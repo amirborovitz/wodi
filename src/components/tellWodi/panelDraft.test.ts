@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_ANSWER, type ChatPanel, type ChatPanelGroup } from './chatQuestions';
 import { initialDraft, replyOf, weightLadder, withChip, withField, withNoLoad, withoutGroup, withPick, withUnit } from './panelDraft';
+import { ladderFocus } from './useLadderScroll';
 
 // The dock changed how a card's numbers are entered — never what the card sends. These pin the
 // answers the pad's steps make, through the same panelAnswer the old boxes used.
@@ -91,10 +92,15 @@ describe('weights on the pad (design C)', () => {
   };
   const panel: ChatPanel = { title: 'Alt Dumbbell Snatch', groups: [snatch] };
 
-  it('the chips sit two steps either side of last time', () => {
-    expect(weightLadder(40, 2.5)).toEqual([35, 37.5, 40, 42.5, 45]);
+  it('the chips run eight steps either side of last time — a row you swipe', () => {
+    const row = weightLadder(42.5, 2.5);
+    expect(row[0]).toBe(22.5);
+    expect(row[row.length - 1]).toBe(62.5);
+    expect(row).toHaveLength(17);
+    // Last time 42.5, a lighter day at 35: still a chip (it was missing when the row stopped at 37.5).
+    expect(row).toContain(35);
     // Never a weight below zero.
-    expect(weightLadder(2.5, 2.5)).toEqual([2.5, 5, 7.5]);
+    expect(weightLadder(5, 2.5)).toEqual([2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25]);
   });
 
   it('last time as it started is one tap: Next sends 40 kg', () => {
@@ -105,5 +111,14 @@ describe('weights on the pad (design C)', () => {
     const reply = replyOf(panel, withUnit(initialDraft(panel), snatch, 'lb'));
     expect(reply.label).toBe('40 lb');
     expect(reply.answers[0]).toMatchObject({ weight: 40, unit: 'lb' });
+  });
+});
+
+describe('ladderFocus — the weight row opens on the right chip', () => {
+  const rung = (label: string, last = false, on = false) => ({ label, last, on, tap: () => {} });
+  it('opens on the weight picked, else last time, else the middle', () => {
+    expect(ladderFocus([rung('35'), rung('37.5', true), rung('40', false, true)])).toBe(2);
+    expect(ladderFocus([rung('35'), rung('37.5', true), rung('40')])).toBe(1);
+    expect(ladderFocus([rung('35'), rung('37.5'), rung('40')])).toBe(1);
   });
 });

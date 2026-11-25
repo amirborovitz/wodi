@@ -114,12 +114,16 @@ export function unitOf(state: PanelDraftState, group: ChatPanelGroup, field: Cha
 }
 
 /**
- * The chips around a weight ("35 · 37.5 · 40 LAST · 42.5 · 45"): two steps either side of where the
- * box started (last time, else the board's Rx), so a nearby weight is one tap. Never below zero.
+ * The chips around a weight ("… 35 · 37.5 · 40 LAST · 42.5 · 45 …"): eight steps either side of
+ * where the box started (last time, else the board's Rx) — a row you swipe, so a lighter or heavier
+ * day than last time is still one tap, not a trip to the pad. Never below zero.
  */
+export const WEIGHT_LADDER_REACH = 8;
+
 export function weightLadder(center: number, step: number): number[] {
   const round = (n: number): number => Math.round(n * 100) / 100;
-  return [-2, -1, 0, 1, 2].map((k) => round(center + k * step)).filter((n) => n > 0);
+  return Array.from({ length: WEIGHT_LADDER_REACH * 2 + 1 }, (_, i) => round(center + (i - WEIGHT_LADDER_REACH) * step))
+    .filter((n) => n > 0);
 }
 
 export function withPick(state: PanelDraftState, group: ChatPanelGroup, option: string): PanelDraftState {
