@@ -10,7 +10,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
  *    comes up to the top. Mid-read, or scrolled back into history, the view stays where you are;
  *  - what you're waiting on is never left below the fold — a question waiting for your tap
  *    (chips, a pick, a card), or Wodi's "typing" / "Reading the board…" bubble: the turn scrolls
- *    up just far enough to show it whole. A tall board photo at the top of the turn otherwise
+ *    up just far enough to show its END, where the buttons are — even when it is taller than
+ *    the screen. A tall board photo at the top of the turn otherwise
  *    pushes it off the screen and nothing says Wodi is working or waiting on you. Within a turn
  *    the view only moves forward, so the bubble giving way to the reply never jumps back up;
  *  - a spacer under the thread lets a short turn sit at the top of a tall screen, the room the
@@ -52,6 +53,17 @@ interface ViewportMessage {
 /** Wodi is waiting on the athlete: a question with something to tap that hasn't been answered. */
 const awaitsAnswer = (m: ViewportMessage): boolean =>
   m.from === 'wodi' && m.answered !== true && ((m.chips?.length ?? 0) > 0 || m.pick != null || m.panel != null);
+
+/**
+ * How far past the turn's top the view scrolls so the row you're waiting on ENDS on screen.
+ * Its end, never its start: a question's chips, pick or card sit at the bottom of its row, so a
+ * row taller than the screen (a reopened two-part board) shown from its start hides exactly
+ * what you have to tap.
+ */
+export function revealPast(top: number, waiting: { top: number; bottom: number } | null, room: number): number {
+  if (!waiting || waiting.top < top) return 0;
+  return Math.max(0, waiting.bottom - room - top);
+}
 
 /** The thread's visible height inside its padding. */
 const roomOf = (el: HTMLDivElement): number => {
@@ -111,11 +123,8 @@ export function useChatViewport(messages: readonly ViewportMessage[], typing: bo
     const top = anchorTop();
     if (!el || top === null) return;
     fitSpacer();
-    // The turn starts at the top — unless that leaves the question waiting on you below the fold:
-    // then scroll up just far enough to show it whole (or its start, if it's taller than the screen).
-    const waiting = offsetOf(awaitingRef.current);
-    const reveal = waiting && waiting.top >= top ? Math.min(waiting.top, waiting.bottom - roomOf(el)) : top;
-    revealedRef.current = Math.max(revealedRef.current, reveal - top);
+    // The turn starts at the top — unless that leaves the question waiting on you below the fold.
+    revealedRef.current = Math.max(revealedRef.current, revealPast(top, offsetOf(awaitingRef.current), roomOf(el)));
     el.scrollTop = top + revealedRef.current;
     placedAtRef.current = el.scrollTop;
   }, [anchorTop, fitSpacer, offsetOf]);
