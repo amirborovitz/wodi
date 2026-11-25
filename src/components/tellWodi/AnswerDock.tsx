@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { DockWeight, PanelDock } from './usePanelDock';
 import { useHoldStep } from './useHoldStep';
+import { LADDER_RUNG_ATTR, useLadderScroll } from './useLadderScroll';
 import styles from './AnswerDock.module.css';
 
 interface AnswerDockProps {
@@ -59,6 +60,7 @@ function UnitSwitch({ dock, disabled }: { dock: PanelDock; disabled: boolean }) 
  */
 export function AnswerDock({ dock, disabled, secondary }: AnswerDockProps) {
   const empty = dock.display === '';
+  const ladderRow = useLadderScroll(dock.ladder);
   return (
     <motion.section
       className={styles.dock}
@@ -171,10 +173,11 @@ export function AnswerDock({ dock, disabled, secondary }: AnswerDockProps) {
         </div>
       )}
 
-      <div className={styles.chips}>
-        {dock.ladder.map((rung) => (
+      <div className={styles.chips} ref={ladderRow}>
+        {dock.ladder.map((rung, index) => (
           <motion.button
             key={`ladder-${rung.label}`}
+            {...{ [LADDER_RUNG_ATTR]: index }}
             type="button"
             className={`${styles.chip} ${styles.rung} ${rung.on ? styles.chipOn : ''}`}
             aria-pressed={rung.on}
