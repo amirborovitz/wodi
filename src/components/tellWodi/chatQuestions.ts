@@ -363,6 +363,12 @@ function asEarlier(name: string, given: GivenLoad): EarlierLoad | undefined {
   };
 }
 
+/** One weight throughout — not a build from one load to another, nor sets at different loads. */
+function isOneLoad(load: EarlierLoad): boolean {
+  if (load.weightEnd != null && load.weightEnd !== load.weight) return false;
+  return new Set((load.weights ?? []).filter((w) => w > 0)).size <= 1;
+}
+
 /**
  * The load a slot offers as "same", if any. First the same lift in an earlier part — a snatch
  * practised before the metcon is usually the same bells. Then, in a metcon, the nearest earlier
@@ -370,13 +376,17 @@ function asEarlier(name: string, given: GivenLoad): EarlierLoad | undefined {
  * through. A block lifted in sets loads each lift on its own, so it never offers another lift's
  * weight. And only from a load of the same kind: a barbell's number is the whole bar, never what a
  * kettlebell or dumbbell weighs.
+ *
+ * "Same" is one load. A lift BUILT across an earlier part's sets ("100 → 117.5 kg") was several,
+ * so no other part is handed it: carried, a deadlift build landed on a metcon's 60 kg deadlifts
+ * (2026-11-25). One load — the practice's 16 kg bells — still carries.
  */
 function earlierLoad(earlierParts: readonly StoryExerciseResult[], result: StoryExerciseResult, movement: ParsedMovement): EarlierLoad | undefined {
   const lift = lastLoadKey(movement.name);
   for (const part of [...earlierParts].reverse()) {
     const same = partLoads(part).reverse().find((l) => lastLoadKey(l.movement.name) === lift);
     const offer = same && asEarlier(same.movement.name, same.given);
-    if (offer) return { ...offer, sameLift: true };
+    if (offer) return isOneLoad(offer) ? { ...offer, sameLift: true } : undefined;
   }
   if (result.kind === 'load') return undefined;
   const loads = partLoads(result);

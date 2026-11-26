@@ -698,14 +698,19 @@ export interface BarbellComplex {
   totalRounds: number;
 }
 
-export function detectBarbellComplex(movements: MovementTotal[], rounds: number): BarbellComplex | null {
-  if (movements.length < 2) return null;
+/**
+ * The part's movements as ONE barbell complex, when the AI said the part is one (`Exercise.complex`,
+ * saved since 2026-09-07). Never guessed from names and loads: the guess read "Band Pull Apart" as
+ * a barbell lift ("pull") and, at an equal logged load, postered bench sets with pull-aparts
+ * between them as a "BPA+BP COMPLEX".
+ */
+export function detectBarbellComplex(movements: MovementTotal[], rounds: number, isComplex: boolean): BarbellComplex | null {
+  if (!isComplex || movements.length < 2) return null;
   if (!movements.every((m) =>
     (m.color === 'yellow' || (m.weight && m.weight > 0) || (m.weightProgression && m.weightProgression.length > 0))
     && !m.totalCalories
     && !m.totalDistance,
   )) return null;
-  if (!movements.every((m) => BARBELL_PATTERNS.some((p) => m.name.toLowerCase().includes(p)))) return null;
 
   const weights = movements.map((m) => m.weight || (m.weightProgression?.length ? Math.max(...m.weightProgression) : 0));
   const baseWeight = weights.find((w) => w > 0) ?? 0;
@@ -783,6 +788,18 @@ export function inferWorkoutFormatForExercise(ex: Exercise, globalFormat?: Worko
   if (/every\s+\d+:\d+|e\d+mom|emom/i.test(rx)) return 'emom';
   if (/intervals?/i.test(rx)) return 'intervals';
   return globalFormat;
+}
+
+/**
+ * THE format of one part, decided once — the poster page's badge and label, its hero number and
+ * its sticker all read this. A strength part is strength (the same predicate that routes it to a
+ * strength page); otherwise the part's own reading. Two resolvers used to disagree here: a 4-set
+ * bodyweight part was badged "TOP SET" by one while the other let it inherit its sibling AMRAP's
+ * format and heroed its 4 sets as "4 rounds".
+ */
+export function partFormat(ex: Exercise, sessionFormat?: WorkoutFormat): WorkoutFormat | undefined {
+  if (isStrengthPagePart(ex)) return 'strength';
+  return inferWorkoutFormatForExercise(ex, sessionFormat);
 }
 
 export function inferTeamSizeFromText(text?: string): number | undefined {
@@ -1072,7 +1089,7 @@ export function getFlexHighlightStamp(
     const stampRounds = exercises.length === 1
       ? (exercises[0]?.sets?.filter((s) => s.completed)?.length || exercises[0]?.sets?.length || 1)
       : 1;
-    const complex = detectBarbellComplex(movements, stampRounds);
+    const complex = detectBarbellComplex(movements, stampRounds, exercises.some((e) => e.complex === true));
     if (complex) {
       const complexMovementNames = complex.complexName.toLowerCase();
       const complexPR = achievements?.find((a) =>
@@ -2239,12 +2256,17 @@ function buildStrengthBlockRows(exercise: Exercise, movements: MovementTotal[]):
       // A lift in ONE block owns its breakdown entry, so the row prints the saved total — the
       // figure the recap reads. A lift split across blocks ("4 × 2" then "4 × 1") has one merged
       // entry, so each block states its own share and the rows add up to it.
-      const blockReps = mov.reps != null && mov.reps > 0 ? mov.reps * rounds : undefined;
+      // A set list ("5-5-4-4-3") states every set's reps itself; it is its own prescription.
+      const setList = section.repsPerSet;
+      const blockReps = setList
+        ? setList.reduce((sum, reps) => sum + reps, 0)
+        : mov.reps != null && mov.reps > 0 ? mov.reps * rounds : undefined;
       const totalReps = (occurrences.get(key) ?? 1) === 1 ? (actual?.totalReps ?? blockReps) : blockReps;
+      const perSet = mov.repsDisplay ?? (mov.reps != null && mov.reps > 0 ? String(mov.reps) : undefined);
 
       return {
-        // The block's prescription as the board wrote it: "4 × 2".
-        primary: mov.reps != null && mov.reps > 0 ? `${rounds} × ${mov.reps}` : `${rounds} sets`,
+        // The block's prescription as the board wrote it: "4 × 2", "3 × 15-20", "5-5-4-4-3".
+        primary: setList ? setList.join('-') : perSet ? `${rounds} × ${perSet}` : `${rounds} sets`,
         name: displayName,
         totalNote: totalReps ? `${totalReps} total` : undefined,
         subNote: totalReps ? `${totalReps} total` : undefined,
@@ -2781,7 +2803,7 @@ export function buildRewardArtifactSections(
   const stampRounds = exercises.length === 1
     ? (mainExercise.sets?.filter((s) => s.completed)?.length || mainExercise.sets?.length || 1)
     : 1;
-  const complex = mainExercise.loggingMode === 'free' ? null : detectBarbellComplex(movements, stampRounds);
+  const complex = mainExercise.loggingMode === 'free' ? null : detectBarbellComplex(movements, stampRounds, exercises.some((e) => e.complex === true));
   if (complex) {
     const unit = complex.unit;
     const startLabel = `${complex.weight}${unit.toUpperCase()}`;
@@ -3243,8 +3265,10 @@ export function buildPageArtifactSections(
       // prescription it would have to be read out of does not mention it.
       const loggedSets = exercise.sets?.filter((set) => set.completed).length || exercise.sets?.length;
       const endsOnMaxSet = exercise.sets?.some((set) => set.isMax) ?? false;
-      const setCount = (isStrengthBlocks ? sequentialBlockSetCount(exercise) : 0)
-        || (templateTiers?.length ?? 0)
+      // Never the blocks' rounds added up: work done between the sets ("3 × 15 pull-aparts" beside
+      // "5-5-4-4-3") is not more sets of the lift — summed, a 5-set bench read "8 sets". Each block
+      // row states its own count; the header carries the part's sets as saved.
+      const setCount = (templateTiers?.length ?? 0)
         || (endsOnMaxSet ? loggedSets : 0)
         || repeatCount
         || loggedSets
@@ -3835,13 +3859,14 @@ function buildStoryMovements(
   rounds: number,
   teamSize?: number,
   repsPerSet?: number[],
+  isComplex = false,
 ): StoryMovementLine[] | undefined {
   if (!movements || movements.length === 0) return undefined;
   const lines: StoryMovementLine[] = [];
   const isPartner = teamSize && teamSize > 1;
   const factor = isPartner ? teamSize : 1;
 
-  const complex = detectBarbellComplex(movements, rounds);
+  const complex = detectBarbellComplex(movements, rounds, isComplex);
   if (complex) {
     lines.push({ perRound: '', name: '', total: '', sectionHeader: complex.complexName.toUpperCase(), sectionColor: 'yellow' });
     const roundsLabel = complex.totalRounds > 1 ? `${complex.totalRounds} ROUNDS` : '';
@@ -4322,7 +4347,7 @@ export function computeHeroResult(
     if (ex?.ladderReps && ex.ladderReps.length > 0 && ex.ladderStep != null && ex.ladderStep > 0) return buildLadderStoryMovements(ex, movements);
     if (ex?.sections && ex.sections.length > 1) return buildSectionedStoryMovements(ex.sections, movements, teamSize, savedIndices?.[0] ?? 0);
     const orderedMovements = orderMovementTotalsByPrescription(ex, movements);
-    return buildStoryMovements(orderedMovements, rounds, teamSize, ex?.suggestedRepsPerSet);
+    return buildStoryMovements(orderedMovements, rounds, teamSize, ex?.suggestedRepsPerSet, ex?.complex === true);
   }
 
   if (isPR && prWeight) {

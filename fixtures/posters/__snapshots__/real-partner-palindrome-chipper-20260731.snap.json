@@ -283,5 +283,9 @@
   "pageTypes": [
     "STRENGTH",
     "FOR TIME"
+  ],
+  "pageHeroes": [
+    "90 REPS",
+    "32:20 MIN"
   ]
 }

@@ -1,0 +1,250 @@
+{
+  "reward": null,
+  "pages": [
+    [
+      {
+        "eyebrow": "WOD",
+        "title": "Gymnastics / Bodyweight 4 Sets",
+        "blueprint": "4 sets",
+        "rows": [
+          {
+            "primary": "4",
+            "name": "Strict Chin-up",
+            "subNote": "16 total",
+            "totalNote": "16 total",
+            "mineKey": "Strict Chin-up",
+            "accent": "cyan",
+            "repeatCount": 4
+          },
+          {
+            "primary": "10-12",
+            "name": "Reverse Shrug",
+            "subNote": "48 total",
+            "totalNote": "48 total",
+            "mineKey": "Reverse Shrug",
+            "accent": "magenta",
+            "repeatCount": 4
+          },
+          {
+            "primary": "-",
+            "name": "Planche Forward Lean",
+            "mineKey": "Planche Forward Lean",
+            "accent": "magenta",
+            "repeatCount": 4
+          }
+        ],
+        "hiddenCount": 0,
+        "isPartnerConfirmed": false
+      }
+    ],
+    [
+      {
+        "eyebrow": "WOD",
+        "title": "24 Minutes AMRAP",
+        "rows": [
+          {
+            "primary": "9×",
+            "name": "Echo Bike",
+            "nameWithLoad": "600m Echo Bike",
+            "subNote": "5.40 km total",
+            "totalNote": "5.40 km total",
+            "mineKey": "Run",
+            "substitutedFrom": "Run",
+            "accent": "magenta",
+            "repeatCount": 9
+          },
+          {
+            "primary": "10",
+            "name": "Hang Power Cleans",
+            "nameWithLoad": "Hang Power Cleans @ 35kg",
+            "loadNote": "35kg",
+            "subNote": "90 total",
+            "totalNote": "90 total",
+            "mineKey": "Hang Power Clean",
+            "accent": "yellow",
+            "repeatCount": 9
+          },
+          {
+            "primary": "10",
+            "name": "Burpees",
+            "subNote": "90 total",
+            "totalNote": "90 total",
+            "mineKey": "Burpee",
+            "accent": "magenta",
+            "repeatCount": 9
+          },
+          {
+            "primary": "20",
+            "name": "Sit-ups",
+            "subNote": "180 total",
+            "totalNote": "180 total",
+            "mineKey": "Sit-up",
+            "accent": "magenta",
+            "repeatCount": 9
+          }
+        ],
+        "hiddenCount": 0,
+        "isPartnerConfirmed": false
+      }
+    ]
+  ],
+  "hero": {
+    "value": "9",
+    "unit": "ROUNDS",
+    "formatLine": "AMRAP + 24 min AMRAP",
+    "storyLine": "180 sit-up · 90 hang power clean · 90 burpee · 48 reverse shrug · 16 strict chin-up · 5.4km echo bike",
+    "storyMovements": [
+      {
+        "perRound": "",
+        "name": "",
+        "total": "",
+        "sectionHeader": "GYMNASTICS / BODYWEIGHT 4 SETS",
+        "sectionColor": "magenta"
+      },
+      {
+        "perRound": "4",
+        "name": "Strict Chin-up",
+        "total": "16 total",
+        "color": "cyan"
+      },
+      {
+        "perRound": "12",
+        "name": "Reverse Shrug",
+        "total": "48 total",
+        "color": "magenta",
+        "unit": "kg"
+      },
+      {
+        "perRound": "",
+        "name": "",
+        "total": "",
+        "sectionHeader": "24 MINUTES AMRAP",
+        "sectionColor": "magenta"
+      },
+      {
+        "perRound": "600m",
+        "name": "Echo Bike",
+        "total": "5.4km total",
+        "color": "magenta"
+      },
+      {
+        "perRound": "10",
+        "name": "Hang Power Clean",
+        "total": "90 total",
+        "color": "yellow",
+        "weight": 35,
+        "unit": "kg"
+      },
+      {
+        "perRound": "10",
+        "name": "Burpee",
+        "total": "90 total",
+        "color": "magenta",
+        "unit": "kg"
+      },
+      {
+        "perRound": "20",
+        "name": "Sit-up",
+        "total": "180 total",
+        "color": "magenta",
+        "unit": "kg"
+      }
+    ],
+    "accentClass": "accentMagenta"
+  },
+  "resultLabel": "TOTAL ROUNDS",
+  "resultValue": "9",
+  "posterRows": {
+    "reward": null,
+    "pages": [
+      [
+        {
+          "kind": "block",
+          "label": "",
+          "cap": "4 sets"
+        },
+        {
+          "kind": "line",
+          "rx": "4 Strict Chin-up",
+          "load": "",
+          "mine": "",
+          "team": "",
+          "total": "16 total"
+        },
+        {
+          "kind": "line",
+          "rx": "10-12 Reverse Shrug",
+          "load": "",
+          "mine": "",
+          "team": "",
+          "total": "48 total"
+        },
+        {
+          "kind": "line",
+          "rx": "- Planche Forward Lean",
+          "load": "",
+          "mine": "",
+          "team": ""
+        }
+      ],
+      [
+        {
+          "kind": "line",
+          "rx": "600m Echo Bike",
+          "swapFrom": "Run",
+          "load": "",
+          "mine": "",
+          "team": "",
+          "total": "5.40 km total"
+        },
+        {
+          "kind": "line",
+          "rx": "10 Hang Power Cleans",
+          "load": "",
+          "mine": "35kg",
+          "team": "",
+          "total": "90 total"
+        },
+        {
+          "kind": "line",
+          "rx": "10 Burpees",
+          "load": "",
+          "mine": "",
+          "team": "",
+          "total": "90 total"
+        },
+        {
+          "kind": "line",
+          "rx": "20 Sit-ups",
+          "load": "",
+          "mine": "",
+          "team": "",
+          "total": "180 total"
+        }
+      ]
+    ]
+  },
+  "partnerSubs": {
+    "reward": null,
+    "pages": [
+      null,
+      null
+    ]
+  },
+  "pageRepsSchemes": [
+    null,
+    null
+  ],
+  "pageMaxPractices": [
+    false,
+    false
+  ],
+  "pageTypes": [
+    "STRENGTH",
+    "AMRAP"
+  ],
+  "pageHeroes": [
+    "64 REPS",
+    "9 ROUNDS"
+  ]
+}

@@ -25,18 +25,18 @@ const doseOnly: MovementTotal[] = [{ name: 'Core', exerciseIndex: 1, totalTime: 
 describe('a core tabata page wears its own format', () => {
   it('reads TABATA off the clock, not the session', () => {
     // The session is a for-time metcon. The page is not.
-    expect(posterPageFormat(coreTabata, 'for_time', false)).toBe('tabata');
-    expect(mapFormatToType(posterPageFormat(coreTabata, 'for_time', false) as 'tabata')).toBe('TABATA');
+    expect(posterPageFormat(coreTabata, 'for_time')).toBe('tabata');
+    expect(mapFormatToType(posterPageFormat(coreTabata, 'for_time') as 'tabata')).toBe('TABATA');
   });
 
   // The gap that let the badge be wrong: 'intervals' and 'emom' were absent from the page
   // builder's own loggingMode list, so both fell through to whatever the SESSION said.
   it('stops an interval or EMOM part inheriting a sibling metcon format', () => {
     const emom = { ...coreTabata, loggingMode: 'emom', intervalSeconds: 60, intervalRestSeconds: undefined, intervalCount: 16 } as unknown as Exercise;
-    expect(posterPageFormat(emom, 'for_time', false)).toBe('emom');
+    expect(posterPageFormat(emom, 'for_time')).toBe('emom');
 
     const intervals = { ...coreTabata, loggingMode: 'intervals', intervalSeconds: 90, intervalRestSeconds: undefined, intervalCount: 12 } as unknown as Exercise;
-    expect(posterPageFormat(intervals, 'for_time', false)).toBe('intervals');
+    expect(posterPageFormat(intervals, 'for_time')).toBe('intervals');
   });
 });
 

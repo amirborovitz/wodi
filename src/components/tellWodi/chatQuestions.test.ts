@@ -625,6 +625,17 @@ describe('a lift already weighed in an earlier part is one tap', () => {
     expect(carried.answers).toEqual([expect.objectContaining({ id: metconId, weight: 16 })]);
   });
 
+  it('a build is never carried — it was several weights, and the next part lifts one', () => {
+    // 25 Nov 2026: deadlift sets built 100 → 117.5 kg, then 7 deadlifts a round @ 40/60kg in the
+    // metcon. "Deadlift · 100 to 117.5 kg — same as earlier" saved the build on the metcon.
+    const fresh = initStoryResults(workout, ['strength', 'for_time'], 'male', undefined, { blankAnswers: true, weightUnit: 'kg' });
+    const practiceSlot = openSlots(fresh, new Set()).find((s) => s.id === practiceId)!;
+    const built = applyAnswer(fresh, practiceSlot, answer(practiceId, { weight: 16, weightEnd: 24 })).results;
+    const slots = openSlots(built, new Set([practiceId, '1.time']));
+    expect(carriedLoads(slots)).toBeNull();
+    expect(slots.find((s) => s.id === metconId)?.sameAs).toBeUndefined();
+  });
+
   it('waits its turn — the time on the metcon is asked first', () => {
     expect(carriedLoads(openSlots(afterPractice(), new Set([practiceId])))).toBeNull();
   });

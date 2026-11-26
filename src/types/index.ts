@@ -613,6 +613,9 @@ export interface ParsedSection {
   // Board-written label for this block ("A", "B", "AMRAP - C", "Min 1"). Display only —
   // never parsed for structure. Drives the poster's block header.
   label?: string;
+  // The block is ONE set list of its movements, a number per set as the board wrote it
+  // ("5-5-4-4-3"); `rounds` is its length. Set by the recipe translation only.
+  repsPerSet?: number[];
   // ── The two halves of block scoring — set at different times, never together ──
   //
   // PARSE time (AI): presence means "this block carries its own score, of this type". Set only

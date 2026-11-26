@@ -311,5 +311,9 @@
   "pageTypes": [
     "STRENGTH",
     "EMOM"
+  ],
+  "pageHeroes": [
+    "18 REPS",
+    "95 REPS"
   ]
 }
