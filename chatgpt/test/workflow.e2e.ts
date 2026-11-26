@@ -33,7 +33,7 @@ test('authenticated MCP → Firestore → original poster skins → Storage → 
   assert(process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_STORAGE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST, 'Run with firebase emulators:exec; never against production');
   const firebase = initializeApp({ projectId: 'demo-wodi', storageBucket: 'demo-wodi.appspot.com' });
   const db = getFirestore(firebase), auth = getAuth(firebase), renderer = new PosterRenderer();
-  const service = new WodiService(db, getStorage(firebase).bucket(), renderer, readBoard);
+  const service = new WodiService(db, getStorage(firebase).bucket(), renderer, readBoard, async () => []);
   const suffix = Date.now().toString();
   const uid = `alice-${suffix}`, other = `bob-${suffix}`;
   for (const user of [uid, other]) { await auth.createUser({ uid: user }); await db.doc(`users/${user}`).set({ weight: 75, sex: 'male', weightUnit: 'kg', stats: { totalWorkouts: 0, totalVolume: 0 } }); }

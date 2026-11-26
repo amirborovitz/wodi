@@ -4,8 +4,8 @@ import type { SwapHabit } from '../../src/services/wodiAgent/athleteHabits';
 import { boardResults } from '../../src/components/tellWodi/boardResults';
 import { buildBoardPreview, type BoardPreview } from '../../src/components/tellWodi/boardPreview';
 import type { LastLoad } from '../../src/utils/lastLoadHistory';
-import { EMPTY_ANSWER, readAnswerLocally, describeAnswer, type ChatQuestion, type ChatSlot, type SlotAnswer } from '../../src/components/tellWodi/chatQuestions';
-import { applySessionAnswers, sessionQuestions, sessionSlots, startSession, type ChatSessionContext, type ChatSessionState } from '../../src/components/tellWodi/chatSession';
+import { EMPTY_ANSWER, pickAnswer, readAnswerLocally, describeAnswer, type ChatChip, type ChatQuestion, type ChatSlot, type SlotAnswer } from '../../src/components/tellWodi/chatQuestions';
+import { answeredSlots, applySessionAnswers, sessionQuestions, sessionSlots, startSession, type ChatSessionContext, type ChatSessionState } from '../../src/components/tellWodi/chatSession';
 import { buildSavedWorkoutTotals, buildWorkoutDocument, sessionPartnerScope, type SavedWorkoutTotals, type WorkoutDocument } from '../../src/services/savedWorkout';
 
 /**
@@ -28,7 +28,7 @@ export interface BoardQuestion {
   text: string;
   hint?: string;
   /** What the question is about — answer each of these by its id. */
-  slots: { slot_id: string; about: string; kind: ChatSlot['kind'] }[];
+  slots: { slot_id: string; about: string; kind: ChatSlot['kind']; choices?: string[] }[];
   /** One-tap answers, exactly as the app offers them — send one back as `option`. */
   options: string[];
 }
@@ -67,6 +67,10 @@ export interface AnswerInput {
   choice?: string;
   swap_to?: string;
   swap_amount?: number;
+  /** The partial round: the moves finished of the round not completed, from the slot's choices. [] = none. */
+  moves?: string[];
+  /** A rounds count given per interval ("about 4 each round") rather than the total. */
+  per_interval?: boolean;
 }
 
 const context = (athlete: BoardAthlete): ChatSessionContext => ({
@@ -96,12 +100,42 @@ export function boardTurn(state: ChatSessionState, athlete: BoardAthlete): Board
       ...(asked.hint ? { hint: asked.hint } : {}),
       slots: asked.slotIds.map((id) => {
         const slot = slots.find((s) => s.id === id);
-        return { slot_id: id, about: slot?.subject ?? '', kind: slot?.kind ?? 'score' };
+        return { slot_id: id, about: slot?.subject ?? '', kind: slot?.kind ?? 'score', ...(slot?.options?.length ? { choices: slot.options } : {}) };
       }),
-      options: asked.chips.map((c) => c.label),
+      options: offeredChips(asked).map((c) => c.label),
     },
   };
 }
+
+/**
+ * Every one-tap answer a question offers, as the app's chat offers it: its chips, and on a
+ * partial-round question the pick's own ends — "Just 9 rounds" (nothing more) and "That's 10 full
+ * rounds" — so ChatGPT shows Wodi's options instead of inventing its own.
+ */
+function offeredChips(question: ChatQuestion): ChatChip[] {
+  const pick = question.pick;
+  if (!pick) return question.chips;
+  return [...question.chips, pickAnswer(pick, []).chip, pickAnswer(pick, pick.options.map((o) => o.value)).chip];
+}
+
+/**
+ * The athlete's words that Wodi's exact reader can't take ("no extra reps", "went up to the
+ * cleans"): in the app these go to its AI reader (readAthleteMessage), and here they do too. Also
+ * the questions that reader may answer — open ones and answered ones, so a correction lands.
+ */
+export function wordsForReader(state: ChatSessionState, inputs: readonly AnswerInput[], athlete: BoardAthlete): { words: AnswerInput[]; slots: ChatSlot[] } {
+  const ctx = context(athlete);
+  const slots = sessionSlots(state, ctx);
+  const question = sessionQuestions(state, ctx, athlete.lastLoads)[0];
+  const chips = question ? offeredChips(question) : [];
+  const words = inputs.filter((input) => {
+    const slot = slots.find((s) => s.id === input.slot_id);
+    return !!slot && !!(input.text ?? input.option) && toSlotAnswer(slot, input, chips).length === 0;
+  });
+  return { words, slots: [...slots, ...answeredSlots(state, ctx)] };
+}
+
+const sameLabel = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 export interface AnswersOutcome {
   state: ChatSessionState;
@@ -123,7 +157,9 @@ export function answerBoard(
   cardAnswers: readonly CardAnswer[] = [],
 ): AnswersOutcome {
   const ctx = context(athlete);
-  const slots = sessionSlots(state, ctx);
+  const open = sessionSlots(state, ctx);
+  // Answered questions too, as the app chat offers them: a correction ("oops, 45 not 40") lands.
+  const slots = [...open, ...answeredSlots(state, ctx)];
   const question = sessionQuestions(state, ctx, athlete.lastLoads)[0];
   const answers: SlotAnswer[] = [];
   const notUnderstood: string[] = [];
@@ -134,7 +170,7 @@ export function answerBoard(
   for (const input of inputs) {
     const slot = slots.find((s) => s.id === input.slot_id);
     if (!slot) { notUnderstood.push(`${input.slot_id}: not a question Wodi is asking`); continue; }
-    const read = toSlotAnswer(slot, input, question?.chips ?? []);
+    const read = toSlotAnswer(slot, input, question ? offeredChips(question) : []);
     if (read.length) answers.push(...read);
     else notUnderstood.push(`${slot.subject}: "${input.text ?? input.option ?? ''}"`);
   }
@@ -147,34 +183,64 @@ export function answerBoard(
   return { state: out.state, understood, not_understood: notUnderstood };
 }
 
+/**
+ * One typed answer, read in the app's order: one of Wodi's own offered options; a skip; the
+ * athlete's words when Wodi's exact reader takes them ("12", "90 to 120"); then ChatGPT's own
+ * understanding — the values it read — kept only when they ANSWER this question (a weight on a
+ * weight question, moves that are this round's moves). Nothing fits: [] — the words then go to
+ * the app's AI reader (wordsForReader), never guessed.
+ */
 function toSlotAnswer(slot: ChatSlot, input: AnswerInput, chips: readonly { label: string; answers: SlotAnswer[] }[]): SlotAnswer[] {
   if (input.option != null) {
-    const chip = chips.find((c) => c.label.trim().toLowerCase() === input.option!.trim().toLowerCase());
+    const chip = chips.find((c) => sameLabel(c.label, input.option!));
     if (chip) return chip.answers.filter((a) => a.id === slot.id);
   }
   if (input.skipped) return [{ id: slot.id, ...EMPTY_ANSWER, skipped: true }];
-  // The athlete's words are read by the app first, exactly as the app's chat does ("12", "90 to
-  // 120"); an option that isn't one of Wodi's is just more words. Only when those aren't a plain
-  // answer do the values ChatGPT read from them count — ChatGPT is this surface's language reader,
-  // as readAthleteMessage is the app's.
   for (const words of [input.text, input.option]) {
     const read = words != null ? readAnswerLocally(slot, words) : null;
     if (read) return [read];
   }
-  const values: Partial<SlotAnswer> = {
-    ...(input.seconds != null && { seconds: input.seconds }),
-    ...(input.count != null && { count: input.count }),
-    ...(input.extra_reps != null && { extraReps: input.extra_reps }),
-    ...(input.weight != null && { weight: input.weight }),
-    ...(input.weight_end != null && { weightEnd: input.weight_end }),
-    ...(input.weights != null && { weights: input.weights }),
-    ...(input.unit != null && { unit: input.unit }),
-    ...(input.no_load && { noLoad: true }),
-    ...(input.choice != null && { choice: input.choice }),
-    ...(input.swap_to != null && { swapTo: input.swap_to }),
-    ...(input.swap_amount != null && { swapAmount: input.swap_amount }),
+  const understood = fromValues(slot, input);
+  return understood ? [understood] : [];
+}
+
+/** ChatGPT's values as an answer to THIS question — or null when they don't answer it. */
+function fromValues(slot: ChatSlot, input: AnswerInput): SlotAnswer | null {
+  const one = (list: readonly string[] | undefined, said: string): string | undefined => list?.find((o) => sameLabel(o, said));
+  const moves = input.moves?.map((m) => one(slot.options, m));
+  const choice = input.choice != null ? one(slot.options, input.choice) : undefined;
+  const answer: SlotAnswer = {
+    id: slot.id, ...EMPTY_ANSWER,
+    seconds: input.seconds ?? null,
+    count: input.count ?? null,
+    extraReps: input.extra_reps ?? null,
+    weight: input.weight ?? null,
+    weightEnd: input.weight_end ?? null,
+    weights: input.weights ?? null,
+    unit: input.unit ?? null,
+    noLoad: input.no_load === true,
+    choice: choice ?? input.choice ?? null,
+    swapTo: input.swap_to ?? null,
+    swapAmount: input.swap_amount ?? null,
+    perInterval: input.per_interval === true,
+    moves: moves && moves.every((m) => m != null) ? (moves as string[]) : null,
   };
-  return Object.keys(values).length ? [{ id: slot.id, ...EMPTY_ANSWER, ...values }] : [];
+  const fits = ((): boolean => {
+    switch (slot.kind) {
+      case 'time': case 'duration': return answer.seconds != null;
+      case 'rounds': case 'reps': case 'count': case 'ladder': case 'distance': case 'sets': case 'times': case 'share': return answer.count != null;
+      case 'partial': return answer.moves != null;
+      case 'weight': return answer.weight != null || !!answer.weights?.length || answer.noLoad;
+      case 'maxset': return answer.count != null || answer.weight != null;
+      case 'choice': return choice != null;
+      case 'score': return answer.count != null || answer.seconds != null;
+      case 'unit': return answer.unit != null;
+      case 'swap': return answer.swapTo != null;
+      case 'amount': return answer.swapAmount != null;
+      case 'clarify': return answer.count != null || answer.seconds != null || answer.choice != null;
+    }
+  })();
+  return fits ? answer : null;
 }
 
 export interface FinishedBoard {

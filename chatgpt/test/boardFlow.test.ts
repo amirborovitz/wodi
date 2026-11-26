@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { ParsedWorkout } from '../../src/types/index';
-import { answerBoard, boardTurn, deserializeBoard, finishBoard, serializeBoard, startBoard, BoardNotFinished, type AnswerInput, type BoardAthlete } from '../src/boardFlow';
+import { answerBoard, boardTurn, deserializeBoard, finishBoard, serializeBoard, startBoard, wordsForReader, BoardNotFinished, type AnswerInput, type BoardAthlete } from '../src/boardFlow';
 
 // The real board of 2026-11-19 exactly as the app's recipe reader produced it (the `parsed` half
 // of workout 2FbfBeuiVLiEGSw15JUp's loggedJson, byte-exact): A. deadlift 4×3 + LU raises between
@@ -69,6 +69,78 @@ test("Wodi's answer card: every question at once, answered in ONE call, saves wh
   // A card answer for a question Wodi isn't asking is refused, never guessed onto another.
   const stray = answerBoard(state, [], athlete, [{ id: 'made-up', weight: 45 }] as never);
   assert.equal(stray.not_understood.length, 1);
+});
+
+// The metcon of 2026-11-24: 24 min AMRAP — 200m run, 10 hang power cleans, 10 burpees, 20 sit-ups.
+const amrap = {
+  title: '24 Minutes AMRAP', type: 'amrap', format: 'amrap', timeCap: 1440,
+  exercises: [{
+    name: '24 Minutes AMRAP', type: 'wod', loggingMode: 'amrap', partKind: 'metcon', timeCap: 1440,
+    prescription: '24 minutes AMRAP:\n200m Run\n10 Hang Power Clean @35/50kg\n10 Burpee\n20 Sit-up',
+    movements: [
+      { name: 'Run', equipment: 'none', implementCount: 1, recipePath: '0', scoreEntryMode: 'per_round', distance: 200, unit: 'm', inputType: 'distance' },
+      { name: 'Hang Power Clean', equipment: 'barbell', implementCount: 1, recipePath: '1', scoreEntryMode: 'per_round', reps: 10, rxWeights: { male: 50, female: 35, unit: 'kg' }, inputType: 'weight' },
+      { name: 'Burpee', equipment: 'none', implementCount: 1, recipePath: '2', scoreEntryMode: 'per_round', reps: 10, inputType: 'none' },
+      { name: 'Sit-up', equipment: 'none', implementCount: 1, recipePath: '3', scoreEntryMode: 'per_round', reps: 20, inputType: 'none' },
+    ],
+  }],
+} as unknown as ParsedWorkout;
+
+test('the partial round offers Wodi\'s own "Just 9 rounds", and picking it is understood', () => {
+  let state = startBoard(amrap, athlete);
+  const rounds = boardTurn(state, athlete).question!;
+  const roundsSlot = rounds.slots.find((s) => s.kind === 'rounds');
+  assert.ok(roundsSlot, `first question: ${rounds.text} [${rounds.slots.map((s) => s.kind)}]`);
+  state = answerBoard(state, [{ slot_id: roundsSlot.slot_id, text: '9' }], athlete).state;
+  const partial = boardTurn(state, athlete).question!;
+  const partialSlot = partial.slots.find((s) => s.kind === 'partial');
+  assert.ok(partialSlot, `after rounds: ${partial.text} [${partial.slots.map((s) => s.kind)}]`);
+  const justRounds = partial.options.find((o) => /^just 9 rounds$/i.test(o));
+  assert.ok(justRounds, `options: ${partial.options.join(' | ')}`);
+  const out = answerBoard(state, [{ slot_id: partialSlot.slot_id, option: justRounds }], athlete);
+  assert.deepEqual(out.not_understood, []);
+  assert.ok(boardTurn(out.state, athlete).question?.slots.every((s) => s.kind !== 'partial'), 'the partial round is not asked again');
+});
+
+test('words Wodi\'s exact reader can\'t take go to the app\'s AI reader — "No extra reps" is not refused', () => {
+  let state = startBoard(amrap, athlete);
+  const roundsSlot = boardTurn(state, athlete).question!.slots.find((s) => s.kind === 'rounds')!;
+  state = answerBoard(state, [{ slot_id: roundsSlot.slot_id, text: '9' }], athlete).state;
+  const partialSlot = boardTurn(state, athlete).question!.slots.find((s) => s.kind === 'partial')!;
+  const typed = [{ slot_id: partialSlot.slot_id, text: 'No extra reps' }];
+  const { words, slots } = wordsForReader(state, typed, athlete);
+  assert.deepEqual(words, typed, 'the sentence goes to the AI reader');
+  assert.ok(slots.some((s) => s.id === partialSlot.slot_id), 'with the question it answers');
+  // Plain answers never do: "9" is read by the app itself.
+  assert.deepEqual(wordsForReader(startBoard(amrap, athlete), [{ slot_id: roundsSlot.slot_id, text: '9' }], athlete).words, []);
+  // What the AI reader returns ("none of the next round") lands like any card answer.
+  const out = answerBoard(state, [], athlete, [{ id: partialSlot.slot_id, moves: [] }]);
+  assert.deepEqual(out.not_understood, []);
+});
+
+test("ChatGPT's own understanding answers first — checked against the question, no extra AI call", () => {
+  let state = startBoard(amrap, athlete);
+  const roundsSlot = boardTurn(state, athlete).question!.slots.find((s) => s.kind === 'rounds')!;
+  // "nine full rounds" isn't a plain answer, but ChatGPT understood it: count 9.
+  const nine = [{ slot_id: roundsSlot.slot_id, text: 'nine full rounds', count: 9 }];
+  assert.deepEqual(wordsForReader(state, nine, athlete).words, [], 'no AI call — ChatGPT already understood it');
+  state = answerBoard(state, nine, athlete).state;
+  const partial = boardTurn(state, athlete).question!.slots.find((s) => s.kind === 'partial')!;
+  assert.ok(partial.choices?.length, 'ChatGPT is told the moves it may pick from');
+  // "No extra reps": ChatGPT sends moves [] — none of the next round.
+  const none = [{ slot_id: partial.slot_id, text: 'No extra reps', moves: [] }];
+  assert.deepEqual(wordsForReader(state, none, athlete).words, []);
+  const out = answerBoard(state, none, athlete);
+  assert.deepEqual(out.not_understood, []);
+  // "Got through the run and the cleans": moves from the choices, in any case.
+  const two = [{ slot_id: partial.slot_id, text: 'run and cleans', moves: partial.choices!.slice(0, 2).map((m) => m.toUpperCase()) }];
+  assert.deepEqual(answerBoard(state, two, athlete).not_understood, []);
+  // A value that doesn't answer THIS question isn't taken: a weight on the rounds question.
+  const wrong = [{ slot_id: roundsSlot.slot_id, text: 'about 50', weight: 50 }];
+  assert.equal(wordsForReader(startBoard(amrap, athlete), wrong, athlete).words.length, 1, 'goes to the AI reader instead');
+  // A move that isn't one of this round's is refused, not guessed.
+  const made = [{ slot_id: partial.slot_id, text: 'deadlifts', moves: ['Deadlift'] }];
+  assert.equal(wordsForReader(state, made, athlete).words.length, 1);
 });
 
 test('saving refuses while Wodi still has a question', () => {

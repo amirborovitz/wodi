@@ -6,9 +6,10 @@ import type { ParsedWorkout, PosterSkinId, PersonalRecord, Workout } from '../..
 import { extractNewPRs } from '../../src/services/achievementDetection';
 import { swapHabits } from '../../src/services/wodiAgent/athleteHabits';
 import { buildLastLoadMap } from '../../src/utils/lastLoadHistory';
+import type { ChatSlot, SlotAnswer } from '../../src/components/tellWodi/chatQuestions';
 import type { PosterRenderer } from './renderer';
 import {
-  answerBoard, boardTurn, deserializeBoard, finishBoard, serializeBoard, startBoard, BoardNotFinished,
+  answerBoard, boardTurn, deserializeBoard, wordsForReader, finishBoard, serializeBoard, startBoard, BoardNotFinished,
   type AnswerInput, type CardAnswer, type BoardAthlete, type BoardTurn, type FinishedBoard,
 } from './boardFlow';
 
@@ -21,6 +22,8 @@ const clean = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 /** Reads a board's words into the app's workout — the app's own reader (parseWorkoutSession). */
 export type BoardReader = (text: string, athleteNote?: string) => Promise<ParsedWorkout>;
+/** Reads an athlete's sentence onto Wodi's questions — the app chat's own AI reader (readAthleteMessage). */
+export type WordsReader = (input: { boardText: string; slots: ChatSlot[]; message: string }) => Promise<SlotAnswer[]>;
 
 /** A board being logged from ChatGPT lives this long between the athlete's answers. */
 const DRAFT_HOURS = 24;
@@ -32,7 +35,7 @@ export interface BoardTurnResult extends BoardTurn {
 }
 
 export class WodiService {
-  constructor(private db: Firestore, private bucket: Bucket, private renderer: PosterRenderer, private readBoardText: BoardReader) {}
+  constructor(private db: Firestore, private bucket: Bucket, private renderer: PosterRenderer, private readBoardText: BoardReader, private readWords: WordsReader) {}
 
   /** The athlete as the chat knows them: their column of a women/men pair, their unit, their usual swaps. */
   private async athlete(uid: string): Promise<BoardAthlete> {
@@ -79,7 +82,16 @@ export class WodiService {
   async answerBoard(uid: string, input: { board_id: string; answers?: AnswerInput[]; card_answers?: CardAnswer[] }): Promise<BoardTurnResult & { understood: string[]; not_understood: string[] }> {
     const athlete = await this.athlete(uid);
     const { ref, json } = await this.draft(uid, input.board_id);
-    const out = answerBoard(deserializeBoard(json), input.answers ?? [], athlete, input.card_answers ?? []);
+    const state = deserializeBoard(json);
+    const typed = input.answers ?? [];
+    // As in the app: Wodi's exact reader first; words it can't take go to the app's AI reader.
+    const { words, slots } = wordsForReader(state, typed, athlete);
+    const read = words.length
+      ? await this.readWords({ boardText: state.workout?.rawText ?? '', slots, message: words.map((w) => w.text ?? w.option).join('\n') })
+      : [];
+    const readIds = new Set(read.map((a) => a.id));
+    const rest = typed.filter((t) => !(words.includes(t) && readIds.has(t.slot_id)));
+    const out = answerBoard(state, rest, athlete, [...(input.card_answers ?? []), ...read]);
     await ref.update({ sessionJson: serializeBoard(out.state) });
     return { board_id: input.board_id, ...boardTurn(out.state, athlete), understood: out.understood, not_understood: out.not_understood };
   }

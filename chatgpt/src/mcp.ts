@@ -33,6 +33,8 @@ const answer = z.object({
   choice: z.string().max(200).optional(),
   swap_to: z.string().max(100).optional(),
   swap_amount: z.number().min(0).max(100_000).optional(),
+  moves: z.array(z.string().max(200)).max(50).optional().describe("A 'partial' question: the moves finished of the round they didn't complete, each exactly as in the slot's choices. [] = none (\"no extra reps\")."),
+  per_interval: z.boolean().optional().describe('A rounds count said per interval ("about 4 each round") rather than in total.'),
 });
 /** An answer built by Wodi's answer card — the app's own chip / panel / pick answer, as the app's chat sends it. */
 const cardAnswer = z.object({
@@ -93,7 +95,7 @@ export function createMcpServer(service: WodiService, principal: Principal): Mcp
     _meta: { securitySchemes: security('workouts:write'), ...card },
   }, input => boardGuard(() => service.readBoard(principal.uid, input)));
   server.registerTool('answer_board', {
-    description: "Only when the athlete types answers in the chat instead of using Wodi's card (the card sends its own taps as card_answers). Ask Wodi's question (question.text) — one question at a time, in Wodi's order — then send their answer here, one entry per slot in question.slots. Send the athlete's own words in `text` AND the values you read from them (e.g. text \"12 reverse shrugs per set\" with count 12); use `option` when they picked one of question.options. Never answer for the athlete or reuse prescribed numbers as their result. Returns what Wodi understood, anything it could not read, and the next question. If something was not read but the athlete's answer was clear, resend it with the values yourself — never ask the athlete to type a clear answer again; only ask again when their answer was genuinely unclear. When done is true, call save_board.",
+    description: "Only when the athlete types answers in the chat instead of using Wodi's card (the card sends its own taps as card_answers). Ask Wodi's question (question.text) — one question at a time, in Wodi's order — then send their answer here, one entry per slot in question.slots. Send the athlete's own words in `text` AND what you understood, in the field for the question's kind: rounds → count (+ extra_reps); reps / count / distance / sets / share → count; time / duration → seconds; weight → weight (+ weight_end for a build, no_load for none); partial → moves, picked from the slot's choices ([] when they finished nothing more, e.g. \"no extra reps\"); choice → choice from the slot's choices; swap → swap_to (+ swap_amount). E.g. text \"12 reverse shrugs per set\" with count 12. Wodi checks every value against the question; use `option` when they picked one of question.options. Never answer for the athlete or reuse prescribed numbers as their result. Returns what Wodi understood, anything it could not read, and the next question. If something was not read but the athlete's answer was clear, resend it with the values yourself — never ask the athlete to type a clear answer again; only ask again when their answer was genuinely unclear. When done is true, call save_board.",
     inputSchema: {
       board_id: boardId,
       answers: z.array(answer).max(20).optional(),
@@ -101,7 +103,7 @@ export function createMcpServer(service: WodiService, principal: Principal): Mcp
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     _meta: { securitySchemes: security('workouts:write'), ...card, ...cardCallable },
-  }, input => boardGuard(() => service.answerBoard(principal.uid, input)));
+  }, input => (console.info(`[card] answer_board from ${input.card_answers?.length ? 'the card' : 'typed chat'}`), boardGuard(() => service.answerBoard(principal.uid, input))));
   server.registerTool('save_board', {
     description: "Step 3. Save the workout once answer_board (or read_board) returned done: true. Wodi builds and saves it exactly as its app would. Send trained_at ONLY if the athlete said the workout was on another day (ISO timestamp with timezone); otherwise it is dated now. Use a new request_id per workout and reuse it on retries. Then call generate_poster with the returned workout_id.",
     inputSchema: {
@@ -133,7 +135,7 @@ export function createMcpServer(service: WodiService, principal: Principal): Mcp
     } catch (error) { return failure(error, 'posters:read'); }
   });
   const widgetMeta = { ui: { domain: process.env.PUBLIC_URL ?? 'https://www.wodi.fit', csp: { connectDomains: [], resourceDomains: [] } }, 'openai/widgetDomain': process.env.PUBLIC_URL ?? 'https://www.wodi.fit', 'openai/widgetCSP': { connect_domains: [], resource_domains: [] } };
-  server.registerResource('board-card', boardCard, { mimeType: 'text/html;profile=mcp-app', _meta: widgetMeta }, async uri => ({ contents: [{ uri: uri.href, mimeType: 'text/html;profile=mcp-app', text: readFileSync(new URL('../dist/board-card.html', import.meta.url), 'utf8'), _meta: widgetMeta }] }));
+  server.registerResource('board-card', boardCard, { mimeType: 'text/html;profile=mcp-app', _meta: widgetMeta }, async uri => (console.info('[card] ChatGPT loaded the answer card'), { contents: [{ uri: uri.href, mimeType: 'text/html;profile=mcp-app', text: readFileSync(new URL('../dist/board-card.html', import.meta.url), 'utf8'), _meta: widgetMeta }] }));
   server.registerResource('poster', template, { mimeType: 'text/html;profile=mcp-app', _meta: widgetMeta }, async uri => ({ contents: [{ uri: uri.href, mimeType: 'text/html;profile=mcp-app', text: readFileSync(new URL('../dist/widget.html', import.meta.url), 'utf8'), _meta: widgetMeta }] }));
   server.registerTool('workout_history', { description: 'List your Firebase workouts, newest first.', inputSchema: { limit }, annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false }, _meta: { securitySchemes: security('workouts:read') } }, ({ limit }) => guard('workouts:read', async () => ({ workouts: await service.history(principal.uid, limit) })));
   server.registerTool('movement_history', { description: 'List completed sets for an exact exercise name, ignoring case, newest first.', inputSchema: { movement: z.string().trim().min(1).max(100), limit }, annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false }, _meta: { securitySchemes: security('workouts:read') } }, ({ movement, limit }) => guard('workouts:read', async () => ({ sets: await service.movementHistory(principal.uid, movement, limit) })));
