@@ -253,5 +253,9 @@
   "pageTypes": [
     "STRENGTH",
     "EMOM"
+  ],
+  "pageHeroes": [
+    "60 KG",
+    "140 REPS"
   ]
 }

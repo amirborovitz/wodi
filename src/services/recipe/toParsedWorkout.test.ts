@@ -52,6 +52,23 @@ describe('a recipe on the logging screens', () => {
     expect(ex.isSecondary).toBeUndefined();
   });
 
+  it('keeps a set scheme one lift in sets when other work sits between its sets', () => {
+    // 25 Nov 2026: "Deadlift 5 sets [5-4-3-2-2], in between 3 sets of 10 front raises" was saved
+    // as five separate deadlifts — the fold ran only when EVERY block was the lift.
+    const deadlift = part([
+      ...[5, 4, 3, 2, 2].map((reps) => block(1, [mv('Deadlift', reps, { equipment: 'barbell' })])),
+      block(3, [mv('Shoulder Front Raise', 10, { equipment: 'dumbbell', implements: 2 })], { label: 'In between' }),
+    ], { mode: 'strength' }, { kind: 'strength' });
+    const ex = recipeToExercise(deadlift, 'text');
+    expect(ex.suggestedSets).toBe(5);
+    expect(ex.suggestedRepsPerSet).toEqual([5, 4, 3, 2, 2]);
+    expect(ex.movements?.map((m) => m.name)).toEqual(['Deadlift', 'Shoulder Front Raise']);
+    expect(ex.sections?.map((s) => [s.rounds, s.repsPerSet, s.label, s.movements.map((m) => m.name)])).toEqual([
+      [5, [5, 4, 3, 2, 2], undefined, ['Deadlift']],
+      [3, undefined, 'In between', ['Shoulder Front Raise']],
+    ]);
+  });
+
   it('keeps the same sets as a set count', () => {
     const squat = part([block(5, [mv('Back Squat', 5, { equipment: 'barbell' })])], { mode: 'strength' }, { kind: 'strength' });
     const ex = recipeToExercise(squat, 'text');

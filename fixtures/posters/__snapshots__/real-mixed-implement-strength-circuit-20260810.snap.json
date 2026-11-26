@@ -230,5 +230,9 @@
   "pageTypes": [
     "STRENGTH",
     "AMRAP"
+  ],
+  "pageHeroes": [
+    "40 KG",
+    "9 ROUNDS"
   ]
 }

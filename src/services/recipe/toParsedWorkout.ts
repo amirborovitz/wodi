@@ -189,41 +189,85 @@ function shapeOf(part: PartRecipe): Shape {
     return { sets: timesOf(body), movements: flatten(body, path, 1) };
   }
 
-  const blocks = body.items.flatMap((item, index) => ('block' in item ? [{ block: item.block, path: childPath(path, index) }] : []));
-  if (blocks.length === body.items.length) {
-    const scheme = setScheme(blocks);
-    if (scheme) return { sets: scheme.repsPerSet.length, movements: scheme.movements, repsPerSet: scheme.repsPerSet };
-  }
-
   // Work before, between and after the repeated blocks, each where the board put it.
   const firstBlock = body.items.findIndex((item) => 'block' in item);
   const lastBlock = body.items.length - 1 - [...body.items].reverse().findIndex((item) => 'block' in item);
   const sections: ParsedSection[] = [];
   let loose: ParsedMovement[] = [];
+  let run: { block: RecipeBlock; path: RecipePath }[] = [];
   const closeLoose = (index: number): void => {
     if (loose.length === 0) return;
     const sectionType = index <= firstBlock ? 'buy_in' : index > lastBlock ? 'cash_out' : 'rounds';
     sections.push({ sectionType, ...(sectionType === 'rounds' ? { rounds: 1 } : {}), movements: loose });
     loose = [];
   };
+  const closeRun = (): void => {
+    sections.push(...runSections(run));
+    run = [];
+  };
   body.items.forEach((item, index) => {
     const itemPath = childPath(path, index);
     if ('movement' in item) {
+      closeRun();
       loose.push(toMovement(item.movement, itemPath, 1));
       return;
     }
     closeLoose(index);
-    const { block } = item;
-    sections.push({
-      sectionType: 'rounds',
-      ...(block.repeatBy === 'board' ? { rounds: block.repeat ?? 1 } : {}),
-      movements: flatten(block, itemPath, 1),
-      ...(block.label ? { label: block.label } : {}),
-      ...(block.score ? { scoreType: block.score } : {}),
-    });
+    run.push({ block: item.block, path: itemPath });
   });
+  closeRun();
   closeLoose(body.items.length);
-  return { sets: 1, sections, movements: sections.flatMap((section) => section.movements) };
+
+  // The part's sets are its set list's: a part that is ONLY a set list is that lift in sets, and
+  // a part that holds one beside other work ("5-5-4-4-3, 3 x 15 pull-aparts in between") keeps
+  // the list as its sets, the other work as its own sections.
+  const schemes = sections.filter((section) => section.repsPerSet);
+  const [scheme] = schemes;
+  if (sections.length === 1 && scheme) return { sets: scheme.repsPerSet!.length, movements: scheme.movements, repsPerSet: scheme.repsPerSet };
+  return {
+    sets: schemes.length === 1 ? scheme.repsPerSet!.length : 1,
+    sections,
+    movements: sections.flatMap((section) => section.movements),
+    ...(schemes.length === 1 ? { repsPerSet: scheme.repsPerSet } : {}),
+  };
+}
+
+/** One block as a section of its part. */
+function blockSection({ block, path }: { block: RecipeBlock; path: RecipePath }): ParsedSection {
+  return {
+    sectionType: 'rounds',
+    ...(block.repeatBy === 'board' ? { rounds: block.repeat ?? 1 } : {}),
+    movements: flatten(block, path, 1),
+    ...(block.label ? { label: block.label } : {}),
+    ...(block.score ? { scoreType: block.score } : {}),
+  };
+}
+
+/**
+ * Consecutive blocks as sections: each longest stretch of them that is one set list ("5-5-4-4-3"
+ * written a block per set) is ONE section of that many sets; every other block is its own. The
+ * same blocks folded the same way wherever they sit — alone in the part, or beside work done
+ * between their sets — so a set list never depends on what else the board wrote.
+ */
+function runSections(run: { block: RecipeBlock; path: RecipePath }[]): ParsedSection[] {
+  const out: ParsedSection[] = [];
+  let start = 0;
+  while (start < run.length) {
+    let end = run.length;
+    let scheme: ReturnType<typeof setScheme>;
+    for (; end - start >= 2; end -= 1) {
+      scheme = setScheme(run.slice(start, end));
+      if (scheme) break;
+    }
+    if (scheme) {
+      out.push({ sectionType: 'rounds', rounds: scheme.repsPerSet.length, movements: scheme.movements, repsPerSet: scheme.repsPerSet });
+      start = end;
+    } else {
+      out.push(blockSection(run[start]));
+      start += 1;
+    }
+  }
+  return out;
 }
 
 function exerciseType(part: PartRecipe): ExerciseType {

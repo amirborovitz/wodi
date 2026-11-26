@@ -448,5 +448,9 @@
   "pageTypes": [
     "STRENGTH",
     "FOR TIME"
+  ],
+  "pageHeroes": [
+    "80 KG",
+    "18:30 MIN"
   ]
 }

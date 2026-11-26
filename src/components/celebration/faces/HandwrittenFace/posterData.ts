@@ -10,10 +10,10 @@
 
 import type { CelebrationData } from '../../../../hooks/useCelebrationData';
 import type { ArtifactSection, ArtifactRow, StoryMovementLine, HeroResult, LinePart } from '../../types';
-import type { Exercise, MovementTotal, Achievement } from '../../../../types';
+import type { Exercise, MovementTotal, Achievement, WorkoutFormat } from '../../../../types';
 // Value import from helpers directly (not the useCelebrationData re-export): the hook module
 // transitively initializes Firebase, which the Node poster-corpus harness must never load.
-import { shouldLogCelebrationDebug, prescribesSingleMovement, buildIntervalSchemeLine } from '../../helpers';
+import { shouldLogCelebrationDebug, prescribesSingleMovement, buildIntervalSchemeLine, partFormat } from '../../helpers';
 import { formatPosterLoad } from '../../posterFormatters';
 import { formatPeakLoadValue, getExercisePeakLoad } from '../../movementResolution';
 import type { PeakLoad } from '../../movementResolution';
@@ -1193,27 +1193,17 @@ function formatAlternatingStationClock(exercise: Exercise): { title: string } | 
  * the one thing on the card no fixture could see. That blind spot is how a core tabata shipped
  * wearing its sibling metcon's "FOR TIME".
  */
-export function posterPageFormat(
-  exercise: Exercise,
-  sessionFormat: string | undefined,
-  isStrengthPage: boolean,
-): string {
-  if (isStrengthPage) return 'strength';
+export function posterPageFormat(exercise: Exercise, sessionFormat: WorkoutFormat | undefined): string {
+  // THE part format (partFormat) — the same one the page's hero number is computed with — plus
+  // the two display words a format can't carry.
+  const format = partFormat(exercise, sessionFormat);
+  if (format === 'strength') return format;
   // TABATA is a format no loggingMode can carry: the parser folds tabata into 'intervals' at the
   // exercise level, so the word survives only on the session. Read off the CLOCK instead, which
-  // is where the protocol actually lives — and ahead of the loggingMode list below, because that
-  // list would answer 'intervals' for the very same block.
+  // is where the protocol actually lives.
   if (isTabataBlock(exercise)) return 'tabata';
-  const ex = exercise as unknown as Record<string, unknown>;
-  const loggingMode = ex['loggingMode'] as string | undefined;
-  if (loggingMode === 'for_time' || loggingMode === 'amrap' || loggingMode === 'amrap_intervals'
-    || loggingMode === 'strength' || loggingMode === 'free') return loggingMode;
-  // The two modes the list above leaves out. They used to fall straight past here and inherit the
-  // SESSION's format — mapFormatToType has always known both words, this list simply never
-  // handed them over.
-  if (loggingMode === 'intervals' || loggingMode === 'emom') return loggingMode;
-  if (ex['type'] === 'strength') return 'strength';
-  return sessionFormat ?? 'for_time';
+  if (exercise.loggingMode === 'free') return 'free';
+  return format ?? 'for_time';
 }
 
 export function buildPosterWodFromPage(
@@ -1233,7 +1223,7 @@ export function buildPosterWodFromPage(
   const date = data.workoutDate;
 
   // This page's own piece decides its format, never the whole workout's — see posterPageFormat.
-  const exFmt: string = posterPageFormat(page.exercise, data.workoutFormat, page.isStrength);
+  const exFmt: string = posterPageFormat(page.exercise, data.workoutFormat);
 
   // A practice scored by a max test is neither a format nor a load story, so neither the
   // session's format ("FOR TIME", inherited from a sibling metcon) nor "STRENGTH" describes it.

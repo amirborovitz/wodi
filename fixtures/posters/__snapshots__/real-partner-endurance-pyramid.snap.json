@@ -279,5 +279,9 @@
   "pageTypes": [
     "EMOM",
     "FOR TIME"
+  ],
+  "pageHeroes": [
+    "✓ ",
+    "24:30 MIN"
   ]
 }

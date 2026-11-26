@@ -166,5 +166,9 @@
   "pageTypes": [
     "FOR TIME",
     "TABATA"
+  ],
+  "pageHeroes": [
+    "12:00 MIN",
+    "4 MIN"
   ]
 }

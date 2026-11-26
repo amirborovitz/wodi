@@ -61,6 +61,7 @@ import {
   inferRoundCountFromMovements,
   getFlexHighlightStamp,
   inferWorkoutFormatForExercise,
+  partFormat,
   inferTeamSizeFromText,
   getRewardVibeLabel,
   getLadderRungValue,
@@ -533,7 +534,7 @@ export function useCelebrationData(
             ?? exercises[0]?.sets?.length
             ?? 1)
         : 1;
-    return detectBarbellComplex(movements, stampRounds);
+    return detectBarbellComplex(movements, stampRounds, exercises.some((e) => e.complex === true));
   }, [verbatimMode, activeBreakdown?.movements, exercises, rawText]);
 
   const isComplex = barbellComplex !== null;
@@ -1072,7 +1073,7 @@ export function useCelebrationData(
         page.movements,
         activeAchievements,
         [page.exercise],
-        inferWorkoutFormatForExercise(page.exercise, workoutFormat),
+        partFormat(page.exercise, workoutFormat),
         durationMinutes,
         !page.isStrength,
         stickerConfig,
@@ -1110,7 +1111,7 @@ export function useCelebrationData(
           && a.value
           && achievementMatchesMovementList(a, page.movements),
       );
-      const pageFormat = inferWorkoutFormatForExercise(page.exercise, workoutFormat);
+      const pageFormat = partFormat(page.exercise, workoutFormat);
       const pageDurationMinutes = Math.max(
         0,
         ...page.exercise.sets

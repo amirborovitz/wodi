@@ -6,6 +6,7 @@ import { initStoryResults, type StoryExerciseResult } from './components/logging
 import { boardResults } from './components/tellWodi/boardResults';
 import { openSlots, applyAnswer, nextQuestion, panelAnswer, EMPTY_ANSWER, type ChatSlot, type SlotAnswer } from './components/tellWodi/chatQuestions';
 import { ATHLETE, asWritten, logAsWritten, savedAsWrittenTotals } from '../scripts/lib/asWritten';
+import { describeBoardToPoster } from '../scripts/lib/boardToPoster';
 import { buildSavedWorkoutTotals, sessionPartnerScope } from './services/savedWorkout';
 import { reopenLogged } from './services/loggedRecord';
 import { removeUndefined } from './utils/firestoreUtils';
@@ -122,6 +123,17 @@ describe('what the athlete ends up seeing — every corpus board, logged and sav
       lines.push('');
     }
     await expect(lines.join('\n')).toMatchFileSnapshot('../fixtures/chat-decisions.txt');
+  });
+
+  // BOARD → SAVE → POSTER, every board, frozen in a file a person can read. The checks above pin
+  // totals; a board can keep every total and still be saved as the wrong thing — "Deadlift 5 sets
+  // [5-4-3-2-2]" with front raises in between was stored as five separate deadlifts and postered
+  // as five "2 Deadlift" rows (2026-11-25). Any change to what a board BECOMES shows here as a
+  // diff. Update with `npx vitest run src/corpusSave.test.ts -u` and say in the commit why.
+  it('turns every board into the save and poster frozen in board-to-poster.txt', async () => {
+    const lines: string[] = [];
+    for (const { name, parsed } of boards) lines.push(name, ...describeBoardToPoster(parsed), '');
+    await expect(lines.join('\n')).toMatchFileSnapshot('../fixtures/board-to-poster.txt');
   });
 
   it('an edit reopens exactly what was logged, and saving it untouched changes nothing', () => {

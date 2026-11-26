@@ -5,7 +5,7 @@
       {
         "eyebrow": "WOD",
         "title": "Deadlift 4x3",
-        "blueprint": "7 sets",
+        "blueprint": "4 sets",
         "rows": [
           {
             "primary": "4 × 3",
@@ -152,7 +152,7 @@
         {
           "kind": "block",
           "label": "",
-          "cap": "7 sets"
+          "cap": "4 sets"
         },
         {
           "kind": "line",
@@ -228,5 +228,9 @@
   "pageTypes": [
     "STRENGTH",
     "EMOM"
+  ],
+  "pageHeroes": [
+    "120 KG",
+    "80 REPS"
   ]
 }

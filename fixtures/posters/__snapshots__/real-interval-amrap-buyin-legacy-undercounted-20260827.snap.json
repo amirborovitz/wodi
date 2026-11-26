@@ -228,5 +228,9 @@
   "pageTypes": [
     "STRENGTH",
     "AMRAP"
+  ],
+  "pageHeroes": [
+    "50 KG",
+    "11 BURPEES OVER THE BAR"
   ]
 }
