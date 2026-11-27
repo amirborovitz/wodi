@@ -1,0 +1,136 @@
+{
+  "reward": [
+    {
+      "eyebrow": "WOD",
+      "title": "For Time",
+      "blueprint": "For time",
+      "rows": [
+        {
+          "primary": "300 CAL",
+          "name": "Echo Bike",
+          "mineKey": "Echo Bike",
+          "accent": "magenta",
+          "repeatCount": 1
+        },
+        {
+          "primary": "56",
+          "name": "Power Clean to Push Presses",
+          "nameWithLoad": "Power Clean to Push Presses @ 40kg",
+          "loadNote": "40kg",
+          "mineKey": "Power Clean to Push Press",
+          "accent": "yellow",
+          "repeatCount": 1
+        }
+      ],
+      "hiddenCount": 0,
+      "isPartnerConfirmed": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "eyebrow": "WOD",
+        "title": "For Time",
+        "blueprint": "For time",
+        "rows": [
+          {
+            "primary": "300 CAL",
+            "name": "Echo Bike",
+            "mineKey": "Echo Bike",
+            "accent": "magenta",
+            "repeatCount": 1
+          },
+          {
+            "primary": "56",
+            "name": "Power Clean to Push Presses",
+            "nameWithLoad": "Power Clean to Push Presses @ 40kg",
+            "loadNote": "40kg",
+            "mineKey": "Power Clean to Push Press",
+            "accent": "yellow",
+            "repeatCount": 1
+          }
+        ],
+        "hiddenCount": 0,
+        "isPartnerConfirmed": false
+      }
+    ]
+  ],
+  "hero": {
+    "value": "37:00",
+    "unit": "MIN",
+    "storyLine": "56 power clean to push press · 300 echo bike cals",
+    "storyMovements": [
+      {
+        "perRound": "300 cal",
+        "name": "Echo Bike",
+        "total": "",
+        "color": "magenta",
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "56",
+        "name": "Power Clean to Push Press",
+        "total": "",
+        "color": "yellow",
+        "weight": 40,
+        "unit": "kg",
+        "wasSubstituted": false
+      }
+    ],
+    "accentClass": "accentMagenta"
+  },
+  "resultLabel": "MY TIME",
+  "resultValue": "37:00",
+  "posterRows": {
+    "reward": [
+      {
+        "kind": "line",
+        "rx": "300 CAL Echo Bike",
+        "load": "",
+        "mine": "300cal",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "56 Power Clean to Push Presses",
+        "load": "",
+        "mine": "40kg",
+        "team": ""
+      }
+    ],
+    "pages": [
+      [
+        {
+          "kind": "line",
+          "rx": "300 CAL Echo Bike",
+          "load": "",
+          "mine": "300cal",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "56 Power Clean to Push Presses",
+          "load": "",
+          "mine": "40kg",
+          "team": ""
+        }
+      ]
+    ]
+  },
+  "partnerSubs": {
+    "reward": null,
+    "pages": [
+      null
+    ]
+  },
+  "pageRepsSchemes": [
+    null
+  ],
+  "pageMaxPractices": [
+    false
+  ],
+  "pageTypes": [
+    "FOR TIME"
+  ],
+  "pageHeroes": null
+}

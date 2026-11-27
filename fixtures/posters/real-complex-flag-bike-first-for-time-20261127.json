@@ -1,0 +1,38 @@
+{
+  "name": "real-complex-flag-bike-first-for-time-20261127",
+  "description": "Real save 2026-11-27 (pgVML1gaOhRpON6hjMQy): 'For time: 300 cal echo bike, 56 power clean to push press'. The reader marked the part complex=true, but a bike is not on the bar, so it is not one complex (detectBarbellComplex — the same answer the hero story gives). Two lines: 300 cal Echo Bike, 56 Power Clean to Push Press @ 40kg. Before the fix the rows were joined on the flag alone and took the Echo Bike row's shape: '300cal' printed, the 40kg dropped, and the replay drew one figure.",
+  "workout": {
+    "title": "For Time",
+    "format": "for_time",
+    "rawText": "For time: 300 cal echo bike 56 power clean to push press in any way you want",
+    "exercises": [
+      {
+        "id": "exercise-0",
+        "name": "For Time",
+        "type": "wod",
+        "prescription": "For time:\n300 Calories Echo Bike\n56 Power Clean to Push Press\nin any way you want",
+        "rawText": "For time:\n300 Calories Echo Bike\n56 Power Clean to Push Press\nin any way you want",
+        "partKind": "metcon",
+        "loggingMode": "for_time",
+        "complex": true,
+        "partnerWorkout": false,
+        "sets": [
+          { "id": "set-summary", "setNumber": 1, "completed": true, "actualReps": 56, "weight": 40, "time": 2220 }
+        ],
+        "movements": [
+          { "name": "Echo Bike", "equipment": "none", "implementCount": 1, "recipePath": "0", "scoreEntryMode": "per_round", "calories": 300, "unit": "cal", "inputType": "calories", "isBodyweight": true },
+          { "name": "Power Clean to Push Press", "equipment": "barbell", "implementCount": 1, "recipePath": "1", "scoreEntryMode": "per_round", "reps": 56, "inputType": "weight", "loadUnit": "kg", "loggedWeights": [40] }
+        ]
+      }
+    ],
+    "workloadBreakdown": {
+      "movements": [
+        { "name": "Power Clean to Push Press", "exerciseIndex": 0, "totalReps": 56, "weight": 40, "unit": "kg", "color": "yellow" },
+        { "name": "Echo Bike", "exerciseIndex": 0, "totalCalories": 300, "unit": "cal", "color": "magenta" }
+      ],
+      "grandTotalReps": 56,
+      "grandTotalVolume": 2240,
+      "grandTotalCalories": 300
+    }
+  }
+}

@@ -154,7 +154,7 @@ export function SkinAurum({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                     {r.label}
                   </span>
                 )}
-                {r.cap && <span style={{ fontFamily: fM, fontSize: 9.5, color: AU_DIM, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{r.cap}</span>}
+                {r.cap && <span style={{ fontFamily: fM, fontSize: 9.5, color: AU_DIM, minWidth: 0 }}>{r.cap}</span>}
                 <BlockHeaderRule ruled={r.ruled} color="rgba(74,56,10,0.28)" />
                 {r.score && (
                   <span style={{ ...gold, fontFamily: fD, fontSize: 19, fontWeight: 900, display: 'inline-block', whiteSpace: 'nowrap', flexShrink: 0 }}>
@@ -215,12 +215,12 @@ export function SkinAurum({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                     )}
                     {parts.isStrength && wod.repsScheme ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 1, flex: 1, minWidth: 0 }}>
-                        <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 700, lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{parts.movName}</span>
+                        <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 700, lineHeight: 1.25 }}>{parts.movName}</span>
                         <span style={{ fontFamily: fD, fontSize: 11, color: AU_FAINT }}>{wod.repsScheme}</span>
                       </div>
                     ) : (
                       <React.Fragment>
-                        <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 700, lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, minWidth: 0 }}>
+                        <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 700, lineHeight: 1.25, flex: 1, minWidth: 0 }}>
                           {parts.movName}
                         </span>
                         {parts.loadTag && (

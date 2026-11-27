@@ -51,7 +51,7 @@ THE PART
 - title: the part's heading as a short name with its count or timing ("8 Rounds For Time", "EMOM 12", "Back Squat 5x5").
 - prescription: the part's lines, paraphrased faithfully, keeping every number and every coaching cue the board wrote (percentages, "build", tempo). Never add a cue that is not written.
 - wodName: a name the board gives this part, or a benchmark it prescribes ("Fran", "Running GRACE"). Null for a heading ("WOD", "Metcon").
-- complex: true when each set is several barbell movements done together on one bar ("1 power clean + 1 front squat").
+- complex: true when each set is several barbell movements done together on one bar ("1 power clean + 1 front squat"). Every movement of a complex is on that bar: a part with any movement off the bar is not a complex. One movement whose name joins two lifts ("clean and jerk") is one movement, not a complex.
 
 LOGGING — how the athlete logs the part
 - mode, from what the athlete does:
