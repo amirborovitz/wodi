@@ -350,6 +350,8 @@ export function createSubstitutionResolver(
         alternative: undefined, // the OR choice was made — don't re-render the option
         reps: saved ? prescribed.reps || undefined : undefined,
         distance: saved ? prescribed.distance : uniformDistance ? actual.distancePerRep : undefined,
+        // A logged per-trip figure is metres; the board's own number keeps the board's unit.
+        ...(!saved && uniformDistance && actual.distancePerRep != null ? { unit: 'm' as const } : {}),
         calories: saved ? prescribed.calories || undefined : undefined,
         rxWeights: undefined,
       },

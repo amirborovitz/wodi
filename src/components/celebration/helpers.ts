@@ -62,6 +62,7 @@ import { readRepsDisplay } from '../../utils/repsDisplay';
 import { boardNest, type BoardNest } from '../../services/recipe/boardNumbers';
 import { isCoreTabataBlock, coreTabataDoseSeconds, doseMinutes, TABATA_PROTOCOL_LABEL } from '../../utils/coreTabata';
 import { namesAPair, stripMovementRolePrefix } from '../../utils/movementNameMatch';
+import { boardDistanceLabel, movementMetres } from '../../utils/distanceUnits';
 
 
 // Prescription↔breakdown joins live in movementResolution.ts; re-exported here because
@@ -507,7 +508,8 @@ function buildLadderAddOnRow(
     prescribed: {
       reps: movement.reps,
       repsDisplay: movement.repsDisplay,
-      distance: movement.distance,
+      distance: movementMetres(movement),
+      distanceLabel: boardDistanceLabel(movement.distance, movement.unit),
       calories: movement.calories,
       time: movement.time,
       weight: movement.rxWeights?.male ?? movement.rxWeights?.female,
@@ -1167,7 +1169,7 @@ export function getFlexHighlightStamp(
 // relay-flagged pacer movement so the swap structure is read off the data, never AI prose.
 function buildPairPacerNote(mov: ParsedMovement): string {
   const qty = (mov.distance ?? 0) > 0
-    ? `${mov.distance}m `
+    ? `${boardDistanceLabel(mov.distance, mov.unit) ?? `${mov.distance}m`} `
     : (mov.calories ?? 0) > 0
       ? `${mov.calories} cal `
       : (mov.reps ?? 0) > 0
@@ -1323,7 +1325,7 @@ export function prescribesSingleMovement(exercise: Exercise): boolean {
 
 function buildCelebrationMovementRow(params: {
   movementName: string;
-  prescribed?: { reps?: number; repsDisplay?: string; distance?: number; calories?: number; time?: number; weight?: number; implementCount?: 1 | 2; relay?: boolean; alternative?: ParsedMovement['alternative'] };
+  prescribed?: { reps?: number; repsDisplay?: string; /** metres */ distance?: number; /** the board's own words when not metres ("1 mile") */ distanceLabel?: string; calories?: number; time?: number; weight?: number; implementCount?: 1 | 2; relay?: boolean; alternative?: ParsedMovement['alternative'] };
   actual?: MovementTotal;
   repeatCount?: number;
   /** How many times this movement is written in the piece this row belongs to. */
@@ -1364,6 +1366,7 @@ function buildCelebrationMovementRow(params: {
         // The board's notation describes the multiplied-out number; the row now states the
         // board's own, so the multiplied spelling would contradict it.
         repsDisplay: undefined,
+        distanceLabel: undefined,
       }
     : params.prescribed;
   const repeatCount = nest ? (params.repeatCount ?? 1) * times : params.repeatCount;
@@ -1454,7 +1457,7 @@ function buildCelebrationMovementRow(params: {
     // relay legs, where the logged total is trips × per-trip rather than rounds × per-round.
     const isCleanRelay = (actual?.wasSubstituted || prescribed?.relay) && relayCount >= 2
       && Math.abs(relayCount * perRoundDistance - (totalDistance ?? 0)) < 1;
-    primary = isCleanRelay ? `${relayCount}×` : `${perRoundDistance}m`;
+    primary = isCleanRelay ? `${relayCount}×` : prescribed?.distanceLabel ?? `${perRoundDistance}m`;
     if (!suppressDistanceTotal && totalDistance && totalDistance !== perRoundDistance) {
       subNoteParts.push(`${formatDistanceValue(totalDistance).toLowerCase()} total`);
     }
@@ -1697,7 +1700,7 @@ function formatProgressiveMovementData(
   if (toShow.length === 0) return { movement: '', parts: [] };
 
   const parts = toShow.map((m): LinePart => {
-    const qty = m.reps ? `${m.reps}` : m.calories ? `${m.calories}cal` : m.distance ? `${m.distance}m` : '';
+    const qty = m.reps ? `${m.reps}` : m.calories ? `${m.calories}cal` : m.distance ? boardDistanceLabel(m.distance, m.unit) ?? `${m.distance}m` : '';
     const name = formatRepMovementNameForPoster(m.name, m.reps || undefined);
     return { text: qty ? `${qty} ${name}` : name, movement: m.name };
   });
@@ -1758,7 +1761,7 @@ function formatBlockLinePart(movement: ParsedMovement): string {
   const qty = statesMaxEffort(movement) ? 'Max'
     : movement.reps ? `${movement.reps}`
     : movement.calories ? `${movement.calories} cal`
-    : movement.distance ? `${Math.round(movement.distance)}m`
+    : movement.distance ? boardDistanceLabel(movement.distance, movement.unit) ?? `${Math.round(movement.distance)}m`
     : '';
   const shortName = abbreviateMovementForPoster(stripMovementRolePrefix(movement.name));
   const name = movement.reps && movement.reps !== 1 ? pluralizeMovementLabel(shortName) : shortName;
@@ -2080,7 +2083,7 @@ function formatSectionMovementPart(exercise: Exercise, movement: ParsedMovement,
         // Metres stay metres. A board that wrote "1000m Row" must not print "1.00 KM" — the
         // same figure in a unit the coach didn't use reads as a different number, and next to
         // the row's own "1000m" it looks like two facts (poster mirrors original notation).
-        ? `${Math.round(movement.distance * multiplier)} M`
+        ? boardDistanceLabel(movement.distance * multiplier, movement.unit)?.toUpperCase() ?? `${Math.round(movement.distance * multiplier)} M`
         : '';
   const load = formatSectionRxLoad(exercise, movement);
   const together = movement.together ? ` ${sharedWorkSuffix(movement.sharedLabel)}` : '';
@@ -2167,7 +2170,8 @@ function buildSequentialMovementRows(
       prescribed: {
         reps: movement.reps,
         repsDisplay: movement.repsDisplay,
-        distance: movement.distance,
+        distance: movementMetres(movement),
+        distanceLabel: boardDistanceLabel(movement.distance, movement.unit),
         calories: movement.calories,
         weight: movement.rxWeights?.male || movement.rxWeights?.female,
         implementCount: movement.implementCount,
@@ -2540,7 +2544,7 @@ function buildMultiSectionForTimeSections(
       }
       return computeMovementTeamShare({
         perRoundReps: movement.reps,
-        perRoundDistance: movement.distance,
+        perRoundDistance: movementMetres(movement),
         perRoundCalories: movement.calories,
         teamSize,
         together: movement.together,

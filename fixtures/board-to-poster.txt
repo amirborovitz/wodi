@@ -115,9 +115,9 @@ board-buyin-cashout-mile
   POSTER
   page 1 · FOR TIME · hero 20:00 MY TIME
     [3 ROUNDS FOR TIME]
-    1m Run
+    1 mile Run
     15 Deadlifts · 15 HSPU
-    1m Run
+    1 mile Run
     100/70kg · mine 50kg
     3.2km Run · 45 Deadlifts · 45 HSPU
 
@@ -346,10 +346,10 @@ board-hyrox-sim
   POSTER
   page 1 · FOR TIME · hero 20:00 MY TIME
     [4-ROUND PYRAMID FOR TIME]
-    1m Run · 1000m SkiErg
-    1m Run · 50m Sled Push · mine 50kg
-    1m Run · 80m Burpee Broad Jump
-    1m Run · 100 Wall Balls · 6kg · mine 50kg
+    1 km Run · 1000m SkiErg
+    1 km Run · 50m Sled Push · mine 50kg
+    1 km Run · 80m Burpee Broad Jump
+    1 km Run · 100 Wall Balls · 6kg · mine 50kg
 
 board-intervals-for-time-each-set
   SAVED
@@ -411,11 +411,11 @@ board-murph-partitioned
 1 mile Run
 100 Pull-up
 20…]
-    1m Run
+    1 mile Run
     100 Pull-ups · mine 50lb
     200 Push-ups · mine 50lb
     300 Air Squats · mine 50lb
-    1m Run
+    1 mile Run
 
 board-named-benchmark-only
   SAVED
@@ -929,7 +929,7 @@ partner-bike-goal-side-job
   page 1 · FOR TIME · hero 40:00 OUR TIME
     [FOR TIME (40 MIN CAP)]
     [BUY-IN]
-    20 M Echo Bike · team 10m
+    20 KM Echo Bike · team 10.00km
     [THEN]
     10 Wall Balls @ 9/6kg · mine 9kg · team 5
     10 Burpees · team 5
