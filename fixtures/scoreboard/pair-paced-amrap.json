@@ -1,0 +1,26 @@
+{
+  "name": "pair-paced-amrap",
+  "box": "owner",
+  "board": "GORILLOT - FIT FOR LIFE\nWOD\nMetcon\nA. STRENGTH (squat)\nFront Squat\n4 sets x 3 reps @70➔85+% (Climbing)\nB. METCON (Medium)\nIn pairs, 12 minutes AMRAP:\nP1 - 200m run\nP2 - AMRAP:\n6 thrusters @35/50kg\n6 Burpees\n* Continue from where you stopped\n** Score is the total rounds completed\nC. Cash out\n2 sets:\n15-20 Tibialis raises\n25-30 sec/side single arm plank hold",
+  "story": "Front squat 4×3 70→85. Pairs AMRAP: team scored 10 rounds, 5 of them mine, I ran 6 times; thrusters 50 kg. Cash-out as written.",
+  "answers": {
+    "1 · Front Squat weight": "70→85",
+    "2 · rounds": 10,
+    "2 · my share": 50,
+    "2 · times": 6,
+    "2 · Thruster weight": 50
+  },
+  "mayAsk": [
+    "2 · unfinished round"
+  ],
+  "expect": {
+    "parts": 3,
+    "saved": {
+      "1 · Front Squat": "12 reps @ 70→85 kg",
+      "2 · Run": "1200 m",
+      "2 · Thruster": "30 reps @ 50 kg",
+      "2 · Burpee": "30 reps"
+    }
+  },
+  "corpus": "pair-paced-amrap"
+}

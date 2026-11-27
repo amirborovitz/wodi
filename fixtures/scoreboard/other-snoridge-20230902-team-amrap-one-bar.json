@@ -1,0 +1,22 @@
+{
+  "name": "other-snoridge-20230902-team-amrap-one-bar",
+  "box": "SnoRidge CrossFit (WA, USA)",
+  "board": "Team WOD (team of 2), one bar per team\nAMRAP 15 min, switch after each full round:\n4 deadlifts\n3 hang power cleans\n2 push presses\n1 front squat\n135/95 lb",
+  "story": "Team scored 20 rounds, 10 of them mine, 135 lb.",
+  "answers": {
+    "1 · rounds": 20,
+    "1 · Deadlift weight|1 · Hang Power Clean weight|1 · Push Press weight|1 · Front Squat weight": 135
+  },
+  "mayAsk": [
+    "1 · my share",
+    "1 · unfinished round"
+  ],
+  "expect": {
+    "saved": {
+      "1 · Deadlift": "40 reps @ 135 lb",
+      "1 · Hang Power Clean": "30 reps @ 135 lb",
+      "1 · Push Press": "20 reps @ 135 lb",
+      "1 · Front Squat": "10 reps @ 135 lb"
+    }
+  }
+}

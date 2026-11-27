@@ -1,0 +1,20 @@
+{
+  "name": "other-snoridge-20261010-team-chipper",
+  "box": "SnoRidge CrossFit (WA, USA)",
+  "board": "Team WOD (team of 2)\nFor time:\n50 partner wall balls (20/14 lb, 10/9 ft)\nRun 200 m\n75 single-arm DB thrusters (50/35 lb)\nRun 400 m\n100 DB snatches (50/35 lb)\nRun 800 m",
+  "story": "Wall ball throws alternate (half each), thrusters and snatches split half and half, we both ran every run; 26:00.",
+  "answers": {
+    "1 · time": "26:00",
+    "1 · my share": 50,
+    "1 · Wall Ball weight": 20,
+    "1 · Single-arm Dumbbell Thruster weight|1 · Dumbbell Snatch weight": 50
+  },
+  "expect": {
+    "saved": {
+      "1 · Wall Ball|1 · Partner Wall Ball": "25 reps @ 20 lb",
+      "1 · Run": "1400 m",
+      "1 · Single-arm Dumbbell Thruster|1 · Single Arm Dumbbell Thruster": "38 reps @ 50 lb",
+      "1 · Dumbbell Snatch": "50 reps @ 50 lb"
+    }
+  }
+}

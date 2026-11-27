@@ -1,0 +1,21 @@
+{
+  "name": "board-ascending-ladder-amrap",
+  "box": "made up",
+  "board": "10 min AMRAP\n3-6-9-12-15-18...\nThrusters 40/30kg\nChest-to-bar Pull-ups",
+  "story": "Through the 12s, plus the 15 thrusters; 40 kg.",
+  "answers": {
+    "1 · rung": 12,
+    "1 · unfinished round": [
+      "Thruster"
+    ],
+    "1 · Thruster weight": 40
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Thruster": "45 reps @ 40 kg",
+      "1 · Chest to Bar Pull-up": "30 reps"
+    }
+  },
+  "corpus": "board-ascending-ladder-amrap"
+}

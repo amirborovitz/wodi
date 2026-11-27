@@ -1,0 +1,19 @@
+{
+  "name": "per-movement-ladder-flat-collapse",
+  "box": "owner",
+  "board": "METCON (Short)\nFor time:\n[50-40-30] air squats\n[30-20-10] twin Dumbbells / Kettlebells push press\n* 15 box jumps after each set\n< 12 minutes T.C. | WEIGHT: 12/20kg",
+  "story": "Finished in 11:20 with two 20 kg dumbbells.",
+  "answers": {
+    "1 · time": "11:20",
+    "1 · Dumbbell Push Press weight": 20
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Air Squat": "120 reps",
+      "1 · Dumbbell Push Press": "60 reps @ 2×20 kg",
+      "1 · Box Jump": "45 reps"
+    }
+  },
+  "corpus": "per-movement-ladder-flat-collapse"
+}

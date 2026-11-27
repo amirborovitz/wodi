@@ -1,0 +1,45 @@
+{
+  "name": "station-emom-flutter-kick-time",
+  "box": "owner",
+  "board": "21/10/26\nA. STRENGTH\n4 sets:\n5 strict Chest to Bar Pull-up @0-1 R.I.R\n6 tempo Good Morning @R.P.E 7-8\nMax tempo Dip @B.W.\nTempo : 3 sec down , 1 sec at bottom\n\nB. METCON (Medium-Long)\nEMOM (50:10) for 20 minutes (4 rounds):\n1. Calories echo bike\n2. Weighted Step-up (alt’)\n3. A.Kettlebell Swing @16/24kg\n4. Double Under / singles\n5. Flutter Kick\n",
+  "story": "4 sets: 5 C2B, 6 good mornings at 40 kg, 10 dips each set. EMOM 4 rounds: 12 cal, 16 step-ups (20 kg), 15 swings (24 kg), 40 double-unders, flutter kicks.",
+  "answers": {
+    "1 · Tempo Good Morning weight": 40,
+    "1 · Tempo Dip reps": {
+      "each": 10,
+      "total": 40
+    },
+    "2 · Echo Bike cal": {
+      "each": 12,
+      "total": 48
+    },
+    "2 · Weighted Step-up reps": {
+      "each": 16,
+      "total": 64
+    },
+    "2 · Weighted Step-up weight": 20,
+    "2 · American Kettlebell Swing reps": {
+      "each": 15,
+      "total": 60
+    },
+    "2 · American Kettlebell Swing weight": 24,
+    "2 · Double Under reps": {
+      "each": 40,
+      "total": 160
+    },
+    "2 · Double Under choice": "Double Under"
+  },
+  "expect": {
+    "parts": 2,
+    "saved": {
+      "1 · Strict Chest to Bar Pull-up": "20 reps",
+      "1 · Tempo Good Morning": "24 reps @ 40 kg",
+      "1 · Tempo Dip": "40 reps",
+      "2 · Echo Bike": "48 cal",
+      "2 · Weighted Step-up": "64 reps @ 20 kg",
+      "2 · American Kettlebell Swing": "60 reps @ 24 kg",
+      "2 · Double Under": "160 reps"
+    }
+  },
+  "corpus": "station-emom-flutter-kick-time"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "other-snoridge-20261005-clean-then-amrap23",
+  "box": "SnoRidge CrossFit (WA, USA)",
+  "board": "Pt. 1: Power clean 3-2-2-1-1-1\nHeaviest load each set\n\nPt. 2: AMRAP 23 min:\n8 shuttle runs (50 ft)\n9 lateral burpees over the bar\n3 power cleans (185/125 lb)",
+  "story": "Cleans 155, 165, 175, 185, 195, 205 lb. AMRAP: 9 rounds + the 8 shuttle runs, 185 lb.",
+  "answers": {
+    "1 · Power Clean weight": "155,165,175,185,195,205",
+    "2 · rounds": 9,
+    "2 · unfinished round": [
+      "Shuttle Run"
+    ],
+    "2 · Power Clean weight": 185
+  },
+  "expect": {
+    "parts": 2,
+    "saved": {
+      "1 · Power Clean": "10 reps @ 155→205 lb",
+      "2 · Shuttle Run": "80 reps|1219 m",
+      "2 · Lateral Burpee over Bar|2 · Lateral Burpee Over the Bar": "81 reps",
+      "2 · Power Clean": "27 reps @ 185 lb"
+    }
+  }
+}

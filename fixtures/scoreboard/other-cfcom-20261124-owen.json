@@ -1,0 +1,16 @@
+{
+  "name": "other-cfcom-20261124-owen",
+  "box": "CrossFit.com (main site)",
+  "board": "Owen\n5 rounds for time:\n24 back squats\n800-m run\nBack squat: bodyweight",
+  "story": "Body weight is 175 lb; 40:00.",
+  "answers": {
+    "1 · time": "40:00",
+    "1 · Back Squat weight": 175
+  },
+  "expect": {
+    "saved": {
+      "1 · Back Squat": "120 reps @ 175 lb",
+      "1 · Run": "4000 m"
+    }
+  }
+}

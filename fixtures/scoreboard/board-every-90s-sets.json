@@ -1,0 +1,17 @@
+{
+  "name": "board-every-90s-sets",
+  "box": "made up",
+  "board": "Every 90s x 8:\n3 Hang Power Snatch @ 50kg\n6 Bar-facing Burpees",
+  "story": "All 8 sets at 50 kg.",
+  "answers": {
+    "1 · Hang Power Snatch weight": 50
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Hang Power Snatch": "24 reps @ 50 kg",
+      "1 · Bar-facing Burpee": "48 reps"
+    }
+  },
+  "corpus": "board-every-90s-sets"
+}

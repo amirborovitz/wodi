@@ -1,0 +1,48 @@
+{
+  "name": "bare-movement-station-emom",
+  "box": "owner",
+  "board": "A. Core & Stability\n3 sets:\n6/6 Kettlebell Windmill\n20/20m Suitcase Carry\n40 sec Weighted Plank Hold\nB. METCON (Long)\nEMOM (50:10) for 25 minutes (5 rounds):\nCalories Echo Bike\nBar Muscle-up / Pull-up\nBox Jump\nRenegade Row\nBurpee\n",
+  "story": "Core: 3 sets of 6/6 windmills (16 kg) and 20/20 m suitcase carry (24 kg), plank held. EMOM 5 rounds: 12 cal bike, 15 pull-ups (not muscle-ups), 15 box jumps, 10 renegade rows (2×15 kg), 12 burpees each round.",
+  "answers": {
+    "1 · Kettlebell Windmill weight": 16,
+    "1 · Suitcase Carry weight": 24,
+    "2 · Echo Bike cal": {
+      "each": 12,
+      "total": 60
+    },
+    "2 · Bar Muscle-up choice": "Pull-up",
+    "2 · Bar Muscle-up reps|2 · Pull-up reps": {
+      "each": 15,
+      "total": 75
+    },
+    "2 · Box Jump reps": {
+      "each": 15,
+      "total": 75
+    },
+    "2 · Renegade Row reps": {
+      "each": 10,
+      "total": 50
+    },
+    "2 · Renegade Row weight": 15,
+    "2 · Burpee reps": {
+      "each": 12,
+      "total": 60
+    }
+  },
+  "mayAsk": [
+    "1 · Weighted Plank Hold weight"
+  ],
+  "expect": {
+    "parts": 2,
+    "saved": {
+      "1 · Kettlebell Windmill": "36 reps @ 16 kg",
+      "1 · Suitcase Carry": "120 m @ 24 kg",
+      "2 · Echo Bike": "60 cal",
+      "2 · Pull-up": "75 reps",
+      "2 · Box Jump": "75 reps",
+      "2 · Renegade Row": "50 reps @ 2×15 kg",
+      "2 · Burpee": "60 reps"
+    }
+  },
+  "corpus": "bare-movement-station-emom"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "board-bodyweight-rounds",
+  "box": "made up",
+  "board": "5 rounds:\n10 Push-ups\n15 Sit-ups\n20 Air Squats",
+  "story": "All 5 rounds.",
+  "answers": {},
+  "mayAsk": [
+    "1 · time"
+  ],
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Push-up": "50 reps",
+      "1 · Sit-up": "75 reps",
+      "1 · Air Squat": "100 reps"
+    }
+  },
+  "corpus": "board-bodyweight-rounds"
+}

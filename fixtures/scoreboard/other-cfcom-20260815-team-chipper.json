@@ -1,0 +1,25 @@
+{
+  "name": "other-cfcom-20260815-team-chipper",
+  "box": "CrossFit.com (main site)",
+  "board": "Teams of 2-4\n2 rounds for time:\n1,940-m run (together)\n250 air squats\n48 burpees\n509-m run with one plate (together, share the plate)\n101 push presses\n11 pull-ups (each athlete)\n82 power cleans\nSplit the reps as needed\n♀ 75-lb barbell, 35-lb plate\n♂ 115-lb barbell, 45-lb plate",
+  "story": "Team of 2, split the reps half and half, both ran together, every athlete did 11 pull-ups each round; 52:00, 115-lb bar.",
+  "answers": {
+    "1 · time": "52:00",
+    "1 · my share": 50,
+    "1 · Push Press weight|1 · Power Clean weight": 115
+  },
+  "mayAsk": [
+    "1 · Plate Run weight|1 · Run weight|1 · Run with Plate weight"
+  ],
+  "expect": {
+    "saved": {
+      "1 · Run": "3880 m",
+      "1 · Plate Run|1 · Run with Plate|1 · Plate Carry Run": "1018 m",
+      "1 · Air Squat": "250 reps",
+      "1 · Burpee": "48 reps",
+      "1 · Push Press": "101 reps @ 115 lb",
+      "1 · Pull-up": "22 reps",
+      "1 · Power Clean": "82 reps @ 115 lb"
+    }
+  }
+}

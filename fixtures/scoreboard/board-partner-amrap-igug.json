@@ -1,0 +1,23 @@
+{
+  "name": "board-partner-amrap-igug",
+  "box": "made up",
+  "board": "Partner AMRAP 20 (I go, you go — one works, one rests)\n10 Power Cleans 60/40kg\n10 Bar-facing Burpees\n200m Run\nTeam score = rounds",
+  "story": "Team got 10 rounds, alternating whole rounds — mine is 5. Cleans at 60 kg.",
+  "answers": {
+    "1 · rounds": 10,
+    "1 · Power Clean weight": 60
+  },
+  "mayAsk": [
+    "1 · unfinished round",
+    "1 · my share"
+  ],
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Power Clean": "50 reps @ 60 kg",
+      "1 · Bar-facing Burpee": "50 reps",
+      "1 · Run": "1000 m"
+    }
+  },
+  "corpus": "board-partner-amrap-igug"
+}

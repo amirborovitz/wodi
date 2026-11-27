@@ -1,0 +1,25 @@
+{
+  "name": "multipart-emom-amrap",
+  "box": "made up",
+  "board": "A. Every 1:30 x 8:\nalternating Power Clean / Squat Clean\n\nB. 16 min AMRAP:\n5 Deadlift @70/100kg\n10 push ups\n15 air squats",
+  "story": "8 sets alternating power clean / squat clean at 70 kg. AMRAP: 8 rounds + 5 deadlifts at 100 kg.",
+  "answers": {
+    "1 · Power Clean weight|1 · Squat Clean weight": 70,
+    "2 · rounds": 8,
+    "2 · unfinished round": [
+      "Deadlift"
+    ],
+    "2 · Deadlift weight": 100
+  },
+  "expect": {
+    "parts": 2,
+    "saved": {
+      "1 · Power Clean": "4 reps @ 70 kg",
+      "1 · Squat Clean": "4 reps @ 70 kg",
+      "2 · Deadlift": "45 reps @ 100 kg",
+      "2 · Push-up": "80 reps",
+      "2 · Air Squat": "120 reps"
+    }
+  },
+  "corpus": "multipart-emom-amrap"
+}

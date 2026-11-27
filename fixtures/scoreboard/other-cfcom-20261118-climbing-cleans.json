@@ -1,0 +1,17 @@
+{
+  "name": "other-cfcom-20261118-climbing-cleans",
+  "box": "CrossFit.com (main site)",
+  "board": "For time:\n21 box jumps\n800-m run\n21 hang power cleans\n15 box jumps\n800-m run\n15 hang power cleans\n9 box jumps\n800-m run\n9 hang power cleans\n♀ 95, 105, 125 lb · 24-in box\n♂ 135, 155, 185 lb · 30-in box",
+  "story": "Rx, 24:00.",
+  "answers": {
+    "1 · time": "24:00",
+    "1 · Hang Power Clean weight": "135,155,185"
+  },
+  "expect": {
+    "saved": {
+      "1 · Box Jump": "45 reps",
+      "1 · Run": "2400 m",
+      "1 · Hang Power Clean": "45 reps @ 135→185 lb"
+    }
+  }
+}

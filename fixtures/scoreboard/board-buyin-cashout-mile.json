@@ -1,0 +1,19 @@
+{
+  "name": "board-buyin-cashout-mile",
+  "box": "made up",
+  "board": "Buy-in: 1 mile run\n3 RFT:\n15 Deadlifts 100/70kg\n15 Handstand Push-ups\nCash-out: 1 mile run",
+  "story": "Finished in 32:10, deadlifts at 100 kg.",
+  "answers": {
+    "1 · time": "32:10",
+    "1 · Deadlift weight": 100
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Run": "3219 m",
+      "1 · Deadlift": "45 reps @ 100 kg",
+      "1 · Handstand Push-up": "45 reps"
+    }
+  },
+  "corpus": "board-buyin-cashout-mile"
+}

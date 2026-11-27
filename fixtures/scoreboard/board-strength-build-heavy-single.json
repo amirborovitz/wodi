@@ -1,0 +1,16 @@
+{
+  "name": "board-strength-build-heavy-single",
+  "box": "made up",
+  "board": "Back Squat\nBuild to a heavy single in 15 min\nthen 2 x 3 @ 85% of today's heavy",
+  "story": "Heavy single 140, then 2 × 3 at 120.",
+  "answers": {
+    "1 · Back Squat weight": "140,120,120"
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Back Squat": "7 reps @ 140→120 kg"
+    }
+  },
+  "corpus": "board-strength-build-heavy-single"
+}

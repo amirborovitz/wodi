@@ -1,0 +1,15 @@
+{
+  "name": "other-cfcom-20261125-muscle-ups-burpees",
+  "box": "CrossFit.com (main site)",
+  "board": "For time:\n15 bar muscle-ups\n45 burpees\n12 bar muscle-ups\n36 burpees\n9 bar muscle-ups\n27 burpees",
+  "story": "19:00.",
+  "answers": {
+    "1 · time": "19:00"
+  },
+  "expect": {
+    "saved": {
+      "1 · Bar Muscle-up": "36 reps",
+      "1 · Burpee": "108 reps"
+    }
+  }
+}

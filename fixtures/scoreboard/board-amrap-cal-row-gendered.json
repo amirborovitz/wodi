@@ -1,0 +1,22 @@
+{
+  "name": "board-amrap-cal-row-gendered",
+  "box": "made up",
+  "board": "AMRAP 12\n15/12 Cal Row\n12 KB Swings 24/16kg\n9 Box Jumps 24/20\"",
+  "story": "6 rounds plus the row of the 7th, KB 24 kg.",
+  "answers": {
+    "1 · rounds": 6,
+    "1 · unfinished round": [
+      "Row"
+    ],
+    "1 · American Kettlebell Swing weight": 24
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Row": "105 cal",
+      "1 · American Kettlebell Swing": "72 reps @ 24 kg",
+      "1 · Box Jump": "54 reps"
+    }
+  },
+  "corpus": "board-amrap-cal-row-gendered"
+}

@@ -1,0 +1,39 @@
+{
+  "name": "owner-20261125-deadlift-sets-then-heats-intervals",
+  "box": "owner",
+  "board": "25/11/26\nMetcon\nA. STRENGTH (Hinge)\nDeadlift\n5 sets, as follows:\n[5-4-3-2-2] @75→90+%\nAs singles (not Touch & Go)\n\n✦ In between, 3 sets of:\n10 shoulder front raises\n\nB. METCON (Intervals)\n[01:00 min AMRAP , 01:00 min REST] x 5\nrounds:\n7 Deadlift\n7 Front Squat\nMax Box Jump\n\n• Cash out / cool down - 400m run\n\n* Work in pairs (two heats) - one work while\nthe other rest\n▹ WEIGHT: 40/60kg ▹",
+  "story": "Deadlift 5-4-3-2-2 building 100→120 kg, 3×10 front raises with two 8 kg dumbbells in between. Then 5 one-minute windows (the partner only shares the bar, each athlete does all 5): 7 deadlifts + 7 front squats at 45 kg, then 8 box jumps in every window. Cash-out run done as 1200 m on the Echo Bike.",
+  "answers": {
+    "1 · Deadlift weight": "100→120",
+    "1 · Shoulder Front Raise weight": 8,
+    "2 · Box Jump reps": {
+      "each": 8,
+      "total": 40
+    },
+    "2 · Deadlift weight": 45,
+    "2 · Front Squat weight": 45
+  },
+  "volunteered": {
+    "2 · Run swap": {
+      "to": "Echo Bike",
+      "amount": 1200,
+      "unit": "distance"
+    }
+  },
+  "expect": {
+    "parts": 2,
+    "saved": {
+      "1 · Deadlift": "16 reps @ 100→120 kg",
+      "1 · Shoulder Front Raise": "30 reps @ 2×8 kg",
+      "2 · Deadlift": "35 reps @ 45 kg",
+      "2 · Front Squat": "35 reps @ 45 kg",
+      "2 · Box Jump": "40 reps",
+      "2 · Echo Bike": "1200 m"
+    }
+  },
+  "aiResponses": {
+    "segment|25/11/26\nMetcon\nA. STRENGTH (Hinge)\nDeadlift\n5 sets, as follows:\n[5-4-3-2-2] @75→90+%\nAs singles (not Touch & Go)\n\n✦ In between, 3 sets of:\n10 shoulder front raises\n\nB. METCON (Intervals)\n[01:00 min AMRAP , 01:00 min REST] x 5\nrounds:\n7 Deadlift\n7 Front Squat\nMax Box Jump\n\n• Cash out / cool down - 400m run\n\n* Work in pairs (two heats) - one work while\nthe other rest\n▹ WEIGHT: 40/60kg ▹": "{\"title\":\"1:00 AMRAP / 1:00 Rest x 5\",\"parts\":[{\"label\":\"A\",\"kind\":\"strength\",\"text\":\"25/11/26\\nMetcon\\nA. STRENGTH (Hinge)\\nDeadlift\\n5 sets, as follows:\\n[5-4-3-2-2] @75→90+%\\nAs singles (not Touch & Go)\\n\\n✦ In between, 3 sets of:\\n10 shoulder front raises\"},{\"label\":\"B\",\"kind\":\"metcon\",\"text\":\"B. METCON (Intervals)\\n[01:00 min AMRAP , 01:00 min REST] x 5\\nrounds:\\n7 Deadlift\\n7 Front Squat\\nMax Box Jump\\n\\n• Cash out / cool down - 400m run\\n\\n* Work in pairs (two heats) - one work while\\nthe other rest\\n▹ WEIGHT: 40/60kg ▹\"}]}",
+    "recipe|25/11/26\nMetcon\nA. STRENGTH (Hinge)\nDeadlift\n5 sets, as follows:\n[5-4-3-2-2] @75→90+%\nAs singles (not Touch & Go)\n\n✦ In between, 3 sets of:\n10 shoulder front raises": "{\"title\":\"Deadlift 5 Sets\",\"kind\":\"strength\",\"prescription\":\"Deadlift\\n5 sets, as follows:\\n[5-4-3-2-2] @75→90+%\\nAs singles (not Touch & Go)\\n\\nIn between, 3 sets of:\\n10 shoulder front raises\",\"logging\":{\"mode\":\"strength\",\"difficulty\":6},\"recipe\":{\"repeatBy\":\"board\",\"items\":[{\"block\":{\"repeatBy\":\"board\",\"items\":[{\"movement\":{\"name\":\"Deadlift\",\"kind\":\"reps\",\"amount\":{\"value\":5},\"equipment\":\"barbell\",\"load\":{\"unit\":\"kg\",\"note\":\"@75→90+%\"},\"implements\":1}}],\"repeat\":1,\"note\":\"@75→90+%. As singles (not Touch & Go).\"}},{\"block\":{\"repeatBy\":\"board\",\"items\":[{\"movement\":{\"name\":\"Deadlift\",\"kind\":\"reps\",\"amount\":{\"value\":4},\"equipment\":\"barbell\",\"load\":{\"unit\":\"kg\",\"note\":\"@75→90+%\"},\"implements\":1}}],\"repeat\":1,\"note\":\"@75→90+%. As singles (not Touch & Go).\"}},{\"block\":{\"repeatBy\":\"board\",\"items\":[{\"movement\":{\"name\":\"Deadlift\",\"kind\":\"reps\",\"amount\":{\"value\":3},\"equipment\":\"barbell\",\"load\":{\"unit\":\"kg\",\"note\":\"@75→90+%\"},\"implements\":1}}],\"repeat\":1,\"note\":\"@75→90+%. As singles (not Touch & Go).\"}},{\"block\":{\"repeatBy\":\"board\",\"items\":[{\"movement\":{\"name\":\"Deadlift\",\"kind\":\"reps\",\"amount\":{\"value\":2},\"equipment\":\"barbell\",\"load\":{\"unit\":\"kg\",\"note\":\"@75→90+%\"},\"implements\":1}}],\"repeat\":1,\"note\":\"@75→90+%. As singles (not Touch & Go).\"}},{\"block\":{\"repeatBy\":\"board\",\"items\":[{\"movement\":{\"name\":\"Deadlift\",\"kind\":\"reps\",\"amount\":{\"value\":2},\"equipment\":\"barbell\",\"load\":{\"unit\":\"kg\",\"note\":\"@75→90+%\"},\"implements\":1}}],\"repeat\":1,\"note\":\"@75→90+%. As singles (not Touch & Go).\"}},{\"block\":{\"repeatBy\":\"board\",\"items\":[{\"movement\":{\"name\":\"Shoulder Front Raise\",\"kind\":\"reps\",\"amount\":{\"value\":10},\"equipment\":\"dumbbell\",\"implements\":2}}],\"repeat\":3,\"label\":\"In between\"}}],\"repeat\":1,\"label\":\"A. STRENGTH (Hinge)\",\"note\":\"Deadlift @75→90+%. As singles (not Touch & Go). In between, 3 sets of shoulder front raises.\"},\"totals\":[{\"movement\":\"Deadlift\",\"kind\":\"reps\",\"dependsOnAthlete\":false,\"how\":\"5 + 4 + 3 + 2 + 2\",\"value\":16},{\"movement\":\"Shoulder Front Raise\",\"kind\":\"reps\",\"dependsOnAthlete\":false,\"how\":\"3 x 10\",\"value\":30}],\"asks\":[{\"question\":\"What weight did you use for the deadlift sets?\",\"answer\":\"weight\"},{\"question\":\"Did you complete the shoulder front raises?\",\"answer\":\"done\"}],\"label\":\"A\"}",
+    "recipe|B. METCON (Intervals)\n[01:00 min AMRAP , 01:00 min REST] x 5\nrounds:\n7 Deadlift\n7 Front Squat\nMax Box Jump\n\n• Cash out / cool down - 400m run\n\n* Work in pairs (two heats) - one work while\nthe other rest\n▹ WEIGHT: 40/60kg ▹": "{\"title\":\"1:00 AMRAP / 1:00 Rest x 5\",\"kind\":\"metcon\",\"prescription\":\"[01:00 min AMRAP, 01:00 min REST] x 5\\nRounds:\\n7 Deadlift\\n7 Front Squat\\nMax Box Jump\\nCash out / cool down - 400m run\\nWork in pairs (two heats) - one work while the other rest\\nWeight: 40/60kg\",\"logging\":{\"mode\":\"amrap_intervals\",\"score\":\"rounds\",\"intervalSeconds\":60,\"intervalRestSeconds\":60,\"intervalCount\":5,\"workSeconds\":300,\"difficulty\":7,\"activeShare\":0.5},\"recipe\":{\"repeatBy\":\"board\",\"items\":[{\"block\":{\"repeatBy\":\"board\",\"items\":[{\"block\":{\"repeatBy\":\"athlete\",\"items\":[{\"movement\":{\"name\":\"Deadlift\",\"kind\":\"reps\",\"amount\":{\"value\":7},\"equipment\":\"barbell\",\"load\":{\"unit\":\"kg\",\"women\":40,\"men\":60},\"implements\":1,\"shared\":\"split\"}},{\"movement\":{\"name\":\"Front Squat\",\"kind\":\"reps\",\"amount\":{\"value\":7},\"equipment\":\"barbell\",\"load\":{\"unit\":\"kg\",\"women\":40,\"men\":60},\"implements\":1,\"shared\":\"split\"}},{\"movement\":{\"name\":\"Box Jump\",\"kind\":\"reps\",\"amount\":{\"max\":true},\"equipment\":\"none\",\"shared\":\"split\"}}],\"clock\":\"01:00 min AMRAP\",\"label\":\"rounds\"}}],\"repeat\":5,\"clock\":\"01:00 min AMRAP, 01:00 min REST\",\"score\":\"rounds\"}},{\"movement\":{\"name\":\"Run\",\"kind\":\"distance\",\"amount\":{\"value\":400},\"equipment\":\"none\",\"distanceUnit\":\"m\",\"shared\":\"split\"}}],\"repeat\":1},\"totals\":[{\"movement\":\"Deadlift\",\"kind\":\"reps\",\"dependsOnAthlete\":true,\"how\":\"AMRAP intervals: 5 x as many rounds as completed in 1:00 windows x 7, split in pairs\"},{\"movement\":\"Front Squat\",\"kind\":\"reps\",\"dependsOnAthlete\":true,\"how\":\"AMRAP intervals: 5 x as many rounds as completed in 1:00 windows x 7, split in pairs\"},{\"movement\":\"Box Jump\",\"kind\":\"reps\",\"dependsOnAthlete\":true,\"how\":\"AMRAP intervals: 5 x max reps each round, split in pairs\"},{\"movement\":\"Run\",\"kind\":\"distance\",\"dependsOnAthlete\":false,\"how\":\"400m cash out split in pairs: 400 x 1/2\",\"value\":200}],\"asks\":[{\"question\":\"How many rounds and reps did you complete across the AMRAP intervals?\",\"answer\":\"rounds_and_reps\"}],\"label\":\"B\",\"clock\":\"01:00 min AMRAP, 01:00 min REST x 5\",\"teamSize\":2,\"share\":0.5,\"partnerNote\":\"Work in pairs (two heats) - one work while the other rest\"}"
+  }
+}

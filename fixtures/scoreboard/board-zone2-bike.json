@@ -1,0 +1,21 @@
+{
+  "name": "board-zone2-bike",
+  "box": "made up",
+  "board": "30 min Zone 2\nBike or Row\nConversational pace",
+  "story": "30 min on the bike, 250 cal.",
+  "answers": {
+    "1 · Bike cal": {
+      "total": 250
+    }
+  },
+  "mayAsk": [
+    "1 · Bike choice"
+  ],
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Bike": "250 cal"
+    }
+  },
+  "corpus": "board-zone2-bike"
+}

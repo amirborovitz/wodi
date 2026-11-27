@@ -1,0 +1,16 @@
+{
+  "name": "board-tempo-strength",
+  "box": "made up",
+  "board": "Strict Press\n4 x 6 @ 31X1\nRest 2:00",
+  "story": "4 × 6 at 40 kg.",
+  "answers": {
+    "1 · Strict Press weight": 40
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Strict Press": "24 reps @ 40 kg"
+    }
+  },
+  "corpus": "board-tempo-strength"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "other-cfcom-20261127-barbell-complex",
+  "box": "CrossFit.com (main site)",
+  "board": "For time:\n100 double-unders\n7 barbell complexes\n25 toes-to-bars\n7 barbell complexes\n25 toes-to-bars\n7 barbell complexes\n100 double-unders\n1 complex = 1 power clean + 1 front squat + 1 push press + 1 thruster (unbroken)\n♀ 75 lb ♂ 115 lb",
+  "story": "Rx 115 lb, 18:00.",
+  "answers": {
+    "1 · time": "18:00",
+    "1 · Power Clean weight|1 · Front Squat weight|1 · Push Press weight|1 · Thruster weight": 115
+  },
+  "expect": {
+    "saved": {
+      "1 · Double Under": "200 reps",
+      "1 · Toes to Bar": "50 reps",
+      "1 · Power Clean": "21 reps @ 115 lb",
+      "1 · Front Squat": "21 reps @ 115 lb",
+      "1 · Push Press": "21 reps @ 115 lb",
+      "1 · Thruster": "21 reps @ 115 lb"
+    }
+  }
+}

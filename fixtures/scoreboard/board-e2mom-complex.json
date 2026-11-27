@@ -1,0 +1,18 @@
+{
+  "name": "board-e2mom-complex",
+  "box": "made up",
+  "board": "E2MOM x 6 sets\n1 Power Clean + 1 Front Squat + 1 Split Jerk\nBuild across sets",
+  "story": "6 complexes building 60→80 kg.",
+  "answers": {
+    "1 · Power Clean weight|1 · Front Squat weight|1 · Split Jerk weight": "60→80"
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Power Clean": "6 reps @ 60→80 kg",
+      "1 · Front Squat": "6 reps @ 60→80 kg",
+      "1 · Split Jerk": "6 reps @ 60→80 kg"
+    }
+  },
+  "corpus": "board-e2mom-complex"
+}

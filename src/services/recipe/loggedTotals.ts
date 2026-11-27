@@ -16,7 +16,7 @@ import { getMovementKeys, movementLookup } from '../../utils/movementKeys';
 import { resolveLoggedQuantity } from '../../utils/tierScaling';
 import { toMetres } from '../../utils/distanceUnits';
 import { movementLoadUnit } from '../../utils/loadUnits';
-import { athleteLoops, recipeIndex, recipeTotals, type AthleteChoices, type RecipePath } from './totals';
+import { athleteLoops, boardRepeatsAround, recipeIndex, recipeTotals, type AthleteChoices, type RecipePath } from './totals';
 import type { QuantityKind, RecipeMovement, Side } from './types';
 
 type Metric = 'reps' | 'calories' | 'distance';
@@ -206,7 +206,10 @@ export function athleteChoicesFromResult(result: ExerciseResult, profileSide?: S
   const loops = athleteLoops(part);
   if (loops.rounds != null && repeats[loops.rounds] == null && result.rounds != null) {
     const blockPath = loops.rounds;
-    repeats[blockPath] = result.rounds;
+    // The rounds are the part's whole score — the chat and the form both save a total, a
+    // per-window answer already multiplied out. An AMRAP inside the board's windows ("x 5") is
+    // that total spread over them, never multiplied by them again.
+    repeats[blockPath] = result.rounds / boardRepeatsAround(part, blockPath);
     const done = new Set((result.partialMovements ?? []).map((name) => name.toLowerCase()));
     for (const { row, path } of rows) {
       if (isInside(path, blockPath) && done.has(row.name.toLowerCase())) partial.add(path);

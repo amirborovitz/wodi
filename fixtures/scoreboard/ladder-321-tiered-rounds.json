@@ -1,0 +1,22 @@
+{
+  "name": "ladder-321-tiered-rounds",
+  "box": "owner",
+  "board": "METCON - THE LADDER\n3-2-1 rounds for time:\n\nx3 rounds:\n600m Echo Bike\n8 alt' DB Snatch\n8 Weighted Step Ups\n8 Toes to Bar\n\nx2 rounds:\n900m Echo Bike\n12 alt' DB Snatch\n12 Weighted Step Ups\n12 Toes to Bar\n\nx1 round:\n1800m Echo Bike\n24 alt' DB Snatch\n24 Weighted Step Ups\n24 Toes to Bar\n\nCash out: 200 D.U. / 400 singles\n\nSame DB @17.5kg for the snatches and the step ups\n",
+  "story": "The whole ladder and 200 double-unders in 33:00, 17.5 kg dumbbell.",
+  "answers": {
+    "1 · time": "33:00",
+    "1 · Alternating Dumbbell Snatch weight|1 · Weighted Step-up weight": 17.5,
+    "1 · Double Under choice": "Double Under"
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Echo Bike": "5400 m",
+      "1 · Alternating Dumbbell Snatch": "72 reps @ 17.5 kg",
+      "1 · Weighted Step-up": "72 reps @ 17.5 kg",
+      "1 · Toes to Bar": "72 reps",
+      "1 · Double Under": "200 reps"
+    }
+  },
+  "corpus": "ladder-321-tiered-rounds"
+}

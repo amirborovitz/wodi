@@ -1,0 +1,18 @@
+{
+  "name": "board-partner-synchro",
+  "box": "made up",
+  "board": "In pairs, synchro:\n5 Rounds for time\n10 Synchro Burpees\n20 Synchro Air Squats\n200m run together",
+  "story": "Synchro, both do everything, 18:00.",
+  "answers": {
+    "1 · time": "18:00"
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Burpee": "50 reps",
+      "1 · Air Squat": "100 reps",
+      "1 · Run": "1000 m"
+    }
+  },
+  "corpus": "board-partner-synchro"
+}

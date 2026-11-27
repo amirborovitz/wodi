@@ -1,0 +1,16 @@
+{
+  "name": "board-max-cj-window",
+  "box": "made up",
+  "board": "15 min to find a 1RM Clean & Jerk",
+  "story": "Hit 100 kg.",
+  "answers": {
+    "1 · Clean and Jerk weight": 100
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Clean and Jerk": "1 reps @ 100 kg"
+    }
+  },
+  "corpus": "board-max-cj-window"
+}

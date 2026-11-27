@@ -1,0 +1,16 @@
+{
+  "name": "board-sled-push-intervals",
+  "box": "made up",
+  "board": "Sled Push\n6 x 25m heavy\nRest 1:30",
+  "story": "6 × 25 m with 100 kg on the sled.",
+  "answers": {
+    "1 · Sled Push weight": 100
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Sled Push": "150 m @ 100 kg"
+    }
+  },
+  "corpus": "board-sled-push-intervals"
+}

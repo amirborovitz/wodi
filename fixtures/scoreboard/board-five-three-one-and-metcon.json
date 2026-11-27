@@ -1,0 +1,23 @@
+{
+  "name": "board-five-three-one-and-metcon",
+  "box": "made up",
+  "board": "A. Front Squat 5-3-1-1-1\nB. 8 min AMRAP:\n8 Toes-to-bar\n16 Alt DB Lunges 2x15kg",
+  "story": "Front squat 80, 90, 100, 105, 110. AMRAP: 5 rounds + 8 toes-to-bar, dumbbells 2×15.",
+  "answers": {
+    "1 · Front Squat weight": "80,90,100,105,110",
+    "2 · rounds": 5,
+    "2 · unfinished round": [
+      "Toes to Bar"
+    ],
+    "2 · Alternating Dumbbell Lunge weight": 15
+  },
+  "expect": {
+    "parts": 2,
+    "saved": {
+      "1 · Front Squat": "11 reps @ 80→110 kg",
+      "2 · Toes to Bar": "48 reps",
+      "2 · Alternating Dumbbell Lunge": "80 reps @ 2×15 kg"
+    }
+  },
+  "corpus": "board-five-three-one-and-metcon"
+}

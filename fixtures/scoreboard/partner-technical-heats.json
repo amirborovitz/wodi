@@ -1,0 +1,19 @@
+{
+  "name": "partner-technical-heats",
+  "box": "made up",
+  "board": "PARTNER WOD\nIn pairs - share a rower\nPartner A goes, Partner B starts when A finishes\n3 rounds for time:\n500m Row\n15 Wall Ball 9/6kg\n10 Burpee\nEach athlete records own time",
+  "story": "My own 3 rounds (we only shared the rower), 14:00, 9 kg ball.",
+  "answers": {
+    "1 · time": "14:00",
+    "1 · Wall Ball weight": 9
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Row": "1500 m",
+      "1 · Wall Ball": "45 reps @ 9 kg",
+      "1 · Burpee": "30 reps"
+    }
+  },
+  "corpus": "partner-technical-heats"
+}

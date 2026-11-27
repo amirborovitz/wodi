@@ -1,0 +1,23 @@
+{
+  "name": "rx-alternative-ring-row",
+  "box": "owner",
+  "board": "15/09/26\nMetcon\n5 RFT:\n400m run\n10 Pull-up / Ring Row\n10 Front Squat @35/50kg\n10 Burpee\n10 Shoulder to Overhead @35/50kg\n10 Toes to Bar\n",
+  "story": "5 rounds in 25:00, pull-ups, 50 kg.",
+  "answers": {
+    "1 · time": "25:00",
+    "1 · Pull-up choice": "Pull-up",
+    "1 · Front Squat weight|1 · Shoulder to Overhead weight": 50
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Run": "2000 m",
+      "1 · Pull-up": "50 reps",
+      "1 · Front Squat": "50 reps @ 50 kg",
+      "1 · Burpee": "50 reps",
+      "1 · Shoulder to Overhead": "50 reps @ 50 kg",
+      "1 · Toes to Bar": "50 reps"
+    }
+  },
+  "corpus": "rx-alternative-ring-row"
+}

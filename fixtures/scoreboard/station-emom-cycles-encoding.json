@@ -1,0 +1,16 @@
+{
+  "name": "station-emom-cycles-encoding",
+  "box": "owner",
+  "board": "METCON (Medium)\nEMOM for 15 minutes (5 rounds):\nmin 1 : 10-12 pull-ups\nmin 2 : 16-20 Alternating Kettlebell swings @16/24kg\nmin 3 : 15 box jumps\n",
+  "story": "5 rounds, ranges as written, 24 kg bell.",
+  "answers": {
+    "1 · Alternating Kettlebell Swing weight": 24
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Box Jump": "75 reps"
+    }
+  },
+  "corpus": "station-emom-cycles-encoding"
+}

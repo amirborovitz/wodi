@@ -1,0 +1,377 @@
+SCOREBOARD — 47 of 60 boards right (78%)
+  owner: 11/18 · made up: 36/42 · not read yet: 22
+
+WRONG  alternating-stations-amrap  (owner)
+  did: 6 windows alternating: 3 × (200 m run + 10 devil presses at 22.5 kg), 3 × (50 double-unders + 20 sit-ups).
+  asked: 1 · Single Dumbbell Alternating Devil Press reps | 1 · Sit-up reps | 1 · Single Dumbbell Alternating Devil Press weight | 1 · Double Under choice
+  saved: 1 · Double Under 300 reps | 1 · Sit-up 120 reps | 1 · Single Dumbbell Alternating Devil Press 60 reps @ 22.5 kg | 1 · Run 1200 m
+  ✗ 1 · Run: saved 1200 m, should be 600 m
+  ✗ 1 · Single Dumbbell Alternating Devil Press: saved 60 reps @ 22.5 kg, should be 30 reps @ 22.5 kg
+  ✗ 1 · Double Under: saved 300 reps, should be 150 reps
+  ✗ 1 · Sit-up: saved 120 reps, should be 60 reps
+
+RIGHT  bare-movement-station-emom  (owner)
+  did: Core: 3 sets of 6/6 windmills (16 kg) and 20/20 m suitcase carry (24 kg), plank held. EMOM 5 rounds: 12 cal bike, 15 pull-ups (not muscle-ups), 15 box jumps, 10 renegade rows (2×15 kg), 12 burpees each round.
+  asked: 1 · Kettlebell Windmill weight | 1 · Suitcase Carry weight | 1 · Weighted Plank Hold weight | 2 · Echo Bike cal | 2 · Bar Muscle-up reps | 2 · Box Jump reps | 2 · Renegade Row reps | 2 · Burpee reps | 2 · Bar Muscle-up choice | 2 · Renegade Row weight
+  saved: 2 · Pull-up 75 reps | 2 · Box Jump 75 reps | 2 · Burpee 60 reps | 2 · Renegade Row 50 reps @ 2×15 kg | 1 · Kettlebell Windmill 36 reps @ 16 kg | 1 · Suitcase Carry 120 m @ 24 kg | 2 · Echo Bike 60 cal
+
+RIGHT  board-amrap-cal-row-gendered  (made up)
+  did: 6 rounds plus the row of the 7th, KB 24 kg.
+  asked: 1 · rounds | 1 · unfinished round | 1 · American Kettlebell Swing weight
+  saved: 1 · American Kettlebell Swing 72 reps @ 24 kg | 1 · Box Jump 54 reps | 1 · Row 105 cal
+
+RIGHT  board-ascending-ladder-amrap  (made up)
+  did: Through the 12s, plus the 15 thrusters; 40 kg.
+  asked: 1 · rung | 1 · unfinished round | 1 · Thruster weight
+  saved: 1 · Thruster 45 reps @ 40 kg | 1 · Chest to Bar Pull-up 30 reps
+
+RIGHT  board-bodyweight-rounds  (made up)
+  did: All 5 rounds.
+  asked: 1 · time
+  saved: 1 · Air Squat 100 reps | 1 · Sit-up 75 reps | 1 · Push-up 50 reps
+
+RIGHT  board-buyin-cashout-mile  (made up)
+  did: Finished in 32:10, deadlifts at 100 kg.
+  asked: 1 · time | 1 · Deadlift weight
+  saved: 1 · Deadlift 45 reps @ 100 kg | 1 · Handstand Push-up 45 reps | 1 · Run 3219 m
+
+RIGHT  board-carries-and-holds  (made up)
+  did: 3 sets: farmer carry with two 32 kg bells, L-sit held, 10/10 presses with a 16 kg bell.
+  asked: 1 · Farmer Carry weight | 1 · Single-arm Kettlebell Press weight
+  saved: 1 · Single-arm Kettlebell Press 60 reps @ 16 kg | 1 · Farmer Carry 120 m @ 2×32 kg
+
+RIGHT  board-chipper-descending  (made up)
+  did: Rx in 14:30.
+  asked: 1 · time | 1 · Wall Ball weight | 1 · Clean and Jerk weight
+  saved: 1 · Double Under 50 reps | 1 · Wall Ball 40 reps @ 9 kg | 1 · Toes to Bar 30 reps | 1 · Burpee 20 reps | 1 · Clean and Jerk 10 reps @ 60 kg
+
+RIGHT  board-dead-heat-nested-intervals  (owner)
+  did: Deadlift 4×3 building 100→110, LU raises done. Every 3:00 × 4 (own heat, no splitting): 200 m run, 2 × (5 power cleans at 60 kg + 5 burpees).
+  asked: 1 · Deadlift weight | 2 · Power Clean weight
+  saved: 2 · Power Clean 40 reps @ 60 kg | 2 · Burpee 40 reps | 1 · LU Raise 30 reps | 1 · Deadlift 12 reps @ 100→110 kg | 2 · Run 800 m
+
+RIGHT  board-death-by-burpees  (made up)
+  did: Finished minute 12, then 5 burpees in minute 13 — 83 burpees.
+  asked: 1 · Burpee reps
+  saved: 1 · Burpee 83 reps
+
+RIGHT  board-e2mom-complex  (made up)
+  did: 6 complexes building 60→80 kg.
+  asked: 1 · Power Clean weight | 1 · Front Squat weight | 1 · Split Jerk weight
+  saved: 1 · Power Clean 6 reps @ 60→80 kg | 1 · Front Squat 6 reps @ 60→80 kg | 1 · Split Jerk 6 reps @ 60→80 kg
+
+RIGHT  board-emom-4-stations  (made up)
+  did: 4 rounds as written, 24 kg kettlebell.
+  asked: 1 · American Kettlebell Swing weight
+  saved: 1 · American Kettlebell Swing 60 reps @ 24 kg | 1 · Burpee 40 reps | 1 · Bike 48 cal
+
+RIGHT  board-emom-odd-even-max  (made up)
+  did: 12 cal each odd minute, 30 double-unders each even minute: 180.
+  asked: 1 · Double Under reps
+  saved: 1 · Double Under 180 reps | 1 · Bike 72 cal
+
+RIGHT  board-every-3-max-pushups  (made up)
+  did: 80 push-ups in total.
+  asked: 1 · Push-up reps
+  saved: 1 · Push-up 80 reps | 1 · Run 2000 m
+
+RIGHT  board-every-90s-sets  (made up)
+  did: All 8 sets at 50 kg.
+  asked: 1 · Hang Power Snatch weight
+  saved: 1 · Bar-facing Burpee 48 reps | 1 · Hang Power Snatch 24 reps @ 50 kg
+
+RIGHT  board-five-three-one-and-metcon  (made up)
+  did: Front squat 80, 90, 100, 105, 110. AMRAP: 5 rounds + 8 toes-to-bar, dumbbells 2×15.
+  asked: 1 · Front Squat weight | 2 · rounds | 2 · unfinished round | 2 · Alternating Dumbbell Lunge weight
+  saved: 2 · Alternating Dumbbell Lunge 80 reps @ 2×15 kg | 2 · Toes to Bar 48 reps | 1 · Front Squat 11 reps @ 80→110 kg
+
+RIGHT  board-fran-style-lbs  (made up)
+  did: Rx 95 lb in 6:40.
+  asked: 1 · time | 1 · Thruster weight
+  saved: 1 · Thruster 45 reps @ 95 lb | 1 · Pull-up 45 reps
+
+RIGHT  board-grace  (made up)
+  did: Rx 60 kg in 4:50.
+  asked: 1 · time | 1 · Clean and Jerk weight
+  saved: 1 · Clean and Jerk 30 reps @ 60 kg
+
+RIGHT  board-hyrox-sim  (made up)
+  did: All 4 rounds in 45:00, wall ball 6 kg.
+  asked: 1 · time | 1 · Sled Push weight | 1 · Wall Ball weight
+  saved: 1 · Wall Ball 100 reps @ 6 kg | 1 · Run 4000 m | 1 · SkiErg 1000 m | 1 · Sled Push 50 m | 1 · Burpee Broad Jump 80 m
+
+RIGHT  board-intervals-for-time-each-set  (made up)
+  did: 5 sets, 12:30 of work in total, 24 kg bell.
+  asked: 1 · time | 1 · American Kettlebell Swing weight
+  saved: 1 · American Kettlebell Swing 75 reps @ 24 kg | 1 · Run 2000 m
+
+RIGHT  board-kb-circuit-per-side  (made up)
+  did: 5 rounds with the 24 kg bell.
+  asked: 1 · time | 1 · American Kettlebell Swing weight | 1 · Goblet Squat weight | 1 · Kettlebell Snatch weight
+  saved: 1 · American Kettlebell Swing 50 reps @ 24 kg | 1 · Goblet Squat 50 reps @ 24 kg | 1 · Kettlebell Snatch 50 reps @ 24 kg
+
+RIGHT  board-max-cj-window  (made up)
+  did: Hit 100 kg.
+  asked: 1 · Clean and Jerk weight
+  saved: 1 · Clean and Jerk 1 reps @ 100 kg
+
+WRONG  board-murph-partitioned  (made up)
+  did: Murph with the vest in 52:00.
+  asked: 1 · time | 1 · Pull-up weight | 1 · Push-up weight | 1 · Air Squat weight
+  saved: 1 · Air Squat 300 reps | 1 · Push-up 200 reps | 1 · Pull-up 100 reps | 1 · Run 3219 m
+  ✗ asked something it shouldn't: 1 · Pull-up weight
+  ✗ asked something it shouldn't: 1 · Push-up weight
+  ✗ asked something it shouldn't: 1 · Air Squat weight
+
+RIGHT  board-named-benchmark-only  (made up)
+  did: 18 rounds + 5 pull-ups.
+  asked: 1 · rounds | 1 · unfinished round
+  saved: 1 · Air Squat 270 reps | 1 · Push-up 180 reps | 1 · Pull-up 95 reps
+
+RIGHT  board-partner-amrap-igug  (made up)
+  did: Team got 10 rounds, alternating whole rounds — mine is 5. Cleans at 60 kg.
+  asked: 1 · rounds | 1 · unfinished round | 1 · my share | 1 · Power Clean weight
+  saved: 1 · Power Clean 50 reps @ 60 kg | 1 · Bar-facing Burpee 50 reps | 1 · Run 1000 m
+
+RIGHT  board-partner-synchro  (made up)
+  did: Synchro, both do everything, 18:00.
+  asked: 1 · time
+  saved: 1 · Air Squat 100 reps | 1 · Burpee 50 reps | 1 · Run 1000 m
+
+RIGHT  board-partner-ygig-chipper  (made up)
+  did: Split half and half, 30:00, dumbbell 22.5 kg.
+  asked: 1 · time | 1 · my share | 1 · Wall Ball weight | 1 · Dumbbell Snatch weight
+  saved: 1 · Wall Ball 40 reps | 1 · Pull-up 30 reps | 1 · Dumbbell Snatch 20 reps @ 22.5 kg | 1 · Bar Muscle-up 10 reps | 1 · Row 50 cal
+
+RIGHT  board-skill-hs-walk  (made up)
+  did: 10 minutes of 15 m handstand walks.
+  asked: 1 · Handstand Walk choice
+  saved: 1 · Handstand Walk 150 m
+
+RIGHT  board-sled-push-intervals  (made up)
+  did: 6 × 25 m with 100 kg on the sled.
+  asked: 1 · Sled Push weight
+  saved: 1 · Sled Push 150 m @ 100 kg
+
+WRONG  board-strength-bench-band-between-sets  (made up)
+  did: Bench 5-5-4-4-3 building 70→80, band pull-aparts as written.
+  asked: 1 · Bench Press weight | 1 · Band Pull Apart weight | 1 · Band Pull Apart reps
+  saved: 1 · Bench Press 21 reps @ 70→80 kg
+  ✗ asked something it shouldn't: 1 · Band Pull Apart weight
+  ✗ asked something it shouldn't: 1 · Band Pull Apart reps
+
+RIGHT  board-strength-build-heavy-single  (made up)
+  did: Heavy single 140, then 2 × 3 at 120.
+  asked: 1 · Back Squat weight
+  saved: 1 · Back Squat 7 reps @ 140→120 kg
+
+RIGHT  board-superset-a1-a2-rpe  (made up)
+  did: Dumbbell bench 2×25 kg, rows 60 kg, 3 × 10 each.
+  asked: 1 · Dumbbell Bench Press weight | 1 · Bent Over Row weight
+  saved: 1 · Dumbbell Bench Press 30 reps @ 2×25 kg | 1 · Bent Over Row 30 reps @ 60 kg
+
+RIGHT  board-tabata-squats  (made up)
+  did: 132 squats over 8 rounds, lowest round 15.
+  asked: 1 · Air Squat reps
+  saved: 1 · Air Squat 132 reps
+
+RIGHT  board-team-of-3-relay  (made up)
+  did: My 6 rounds of the relay, front squats at 50 kg; team time 24:00.
+  asked: 1 · time | 1 · Front Squat weight
+  saved: 1 · Front Squat 60 reps @ 50 kg | 1 · Box Jump Over 60 reps
+
+WRONG  board-team-of-5-30rft-6-each  (owner)
+  did: Body armor as written. Strict press 4×4 building 50→55, chin-ups. Team metcon: my 6 rounds of 10 cal + 6 C&J at 50 kg, team time 20:00.
+  asked: 1 · Banded Scapular Push-up reps | 2 · Strict Press weight | 3 · time | 3 · Touch-and-Go Clean and Jerk weight
+  saved: 1 · Seated Shoulder External Rotation 40 reps | 3 · Touch-and-Go Clean and Jerk 36 reps @ 50 kg | 2 · Strict Press 16 reps @ 50→55 kg | 2 · Chin-up 16 reps | 3 · Echo Bike 60 cal
+  ✗ asked something it shouldn't: 1 · Banded Scapular Push-up reps
+
+RIGHT  board-tempo-strength  (made up)
+  did: 4 × 6 at 40 kg.
+  asked: 1 · Strict Press weight
+  saved: 1 · Strict Press 24 reps @ 40 kg
+
+RIGHT  board-two-pieces-rest-between  (made up)
+  did: Both pieces, 16:00 total, 24 kg bell.
+  asked: 1 · time | 1 · Kettlebell Swing weight | 1 · Wall Ball weight
+  saved: 1 · Kettlebell Swing 42 reps @ 24 kg | 1 · Wall Ball 30 reps | 1 · Pull-up 24 reps | 1 · Burpee 20 reps | 1 · Run 800 m | 1 · Bike 40 cal
+
+WRONG  board-wendler-531-plus  (made up)
+  did: 100×5, 115×3, 130×4 on the last set.
+  asked: 1 · Deadlift weight
+  saved: 1 · Deadlift 9 reps @ 100→130 kg
+  ✗ never asked: 1 · Deadlift max set
+  ✗ 1 · Deadlift: saved 9 reps @ 100→130 kg, should be 12 reps @ 100→130 kg
+
+RIGHT  board-zone2-bike  (made up)
+  did: 30 min on the bike, 250 cal.
+  asked: 1 · Bike cal | 1 · Bike choice
+  saved: 1 · Bike 250 cal
+
+RIGHT  into-connected-emom-complex  (owner)
+  did: Push press 50→60, push jerk 60→70. Metcon in 17:30 with a 24 kg bell.
+  asked: 1 · Push Press weight | 1 · Push Jerk weight | 2 · time | 2 · Russian Kettlebell Swing weight | 2 · Goblet Squat weight
+  saved: 2 · Russian Kettlebell Swing 120 reps @ 24 kg | 2 · Goblet Squat 90 reps @ 24 kg | 2 · Toes to Bar 60 reps | 1 · Push Press 8 reps @ 50→60 kg | 1 · Push Jerk 8 reps @ 60→70 kg | 2 · Run 900 m
+
+RIGHT  ladder-321-tiered-rounds  (owner)
+  did: The whole ladder and 200 double-unders in 33:00, 17.5 kg dumbbell.
+  asked: 1 · time | 1 · Alternating Dumbbell Snatch weight | 1 · Weighted Step-up weight | 1 · Double Under choice
+  saved: 1 · Double Under 200 reps | 1 · Alternating Dumbbell Snatch 72 reps @ 17.5 kg | 1 · Weighted Step-up 72 reps @ 17.5 kg | 1 · Toes to Bar 72 reps | 1 · Echo Bike 5400 m
+
+RIGHT  lettered-blocks-one-score  (owner)
+  did: All three blocks in 31:00, double-unders, 24 kg bell.
+  asked: 1 · time | 1 · American Kettlebell Swing weight | 1 · Double Under choice
+  saved: 1 · Double Under 200 reps | 1 · Sit-up 80 reps | 1 · American Kettlebell Swing 80 reps @ 24 kg | 1 · Air Squat 60 reps | 1 · Push-up 60 reps | 1 · Burpee 40 reps | 1 · Pull-up 40 reps | 1 · Echo Bike 60 cal
+
+WRONG  multipart-emom-amrap  (made up)
+  did: 8 sets alternating power clean / squat clean at 70 kg. AMRAP: 8 rounds + 5 deadlifts at 100 kg.
+  asked: 1 · Power Clean weight | 2 · rounds | 2 · unfinished round | 2 · Deadlift weight
+  saved: 2 · Air Squat 120 reps | 2 · Push-up 80 reps | 2 · Deadlift 45 reps @ 100 kg
+  ✗ saved nothing for 1 · Power Clean (should be 4 reps @ 70 kg)
+  ✗ saved nothing for 1 · Squat Clean (should be 4 reps @ 70 kg)
+
+NOT READ  other-cfcom-20260815-team-chipper  (CrossFit.com (main site)) — no recorded AI read; run with --live
+
+NOT READ  other-cfcom-20260817-chipper  (CrossFit.com (main site)) — no recorded AI read; run with --live
+
+NOT READ  other-cfcom-20260825-three-minute-clocks  (CrossFit.com (main site)) — no recorded AI read; run with --live
+
+NOT READ  other-cfcom-20261104-amrap-heavy-cleans  (CrossFit.com (main site)) — no recorded AI read; run with --live
+
+NOT READ  other-cfcom-20261113-deadlift-wave  (CrossFit.com (main site)) — no recorded AI read; run with --live
+
+NOT READ  other-cfcom-20261114-amrap-bike-muscle-ups  (CrossFit.com (main site)) — no recorded AI read; run with --live
+
+NOT READ  other-cfcom-20261118-climbing-cleans  (CrossFit.com (main site)) — no recorded AI read; run with --live
+
+NOT READ  other-cfcom-20261124-owen  (CrossFit.com (main site)) — no recorded AI read; run with --live
+
+NOT READ  other-cfcom-20261125-muscle-ups-burpees  (CrossFit.com (main site)) — no recorded AI read; run with --live
+
+NOT READ  other-cfcom-20261127-barbell-complex  (CrossFit.com (main site)) — no recorded AI read; run with --live
+
+NOT READ  other-cfsb-20180714-partner-amrap30  (CrossFit South Brooklyn (NY, USA)) — no recorded AI read; run with --live
+
+NOT READ  other-snoridge-20230819-team-descending  (SnoRidge CrossFit (WA, USA)) — no recorded AI read; run with --live
+
+NOT READ  other-snoridge-20230902-team-amrap-one-bar  (SnoRidge CrossFit (WA, USA)) — no recorded AI read; run with --live
+
+NOT READ  other-snoridge-20230913-alt-emom-then-snatch  (SnoRidge CrossFit (WA, USA)) — no recorded AI read; run with --live
+
+NOT READ  other-snoridge-20261001-paused-squat-then-intervals  (SnoRidge CrossFit (WA, USA)) — no recorded AI read; run with --live
+
+NOT READ  other-snoridge-20261003-team-alternating-rounds  (SnoRidge CrossFit (WA, USA)) — no recorded AI read; run with --live
+
+NOT READ  other-snoridge-20261005-clean-then-amrap23  (SnoRidge CrossFit (WA, USA)) — no recorded AI read; run with --live
+
+NOT READ  other-snoridge-20261007-e5mom  (SnoRidge CrossFit (WA, USA)) — no recorded AI read; run with --live
+
+NOT READ  other-snoridge-20261008-press-max-then-couplet  (SnoRidge CrossFit (WA, USA)) — no recorded AI read; run with --live
+
+NOT READ  other-snoridge-20261009-alt-emom-then-rft  (SnoRidge CrossFit (WA, USA)) — no recorded AI read; run with --live
+
+NOT READ  other-snoridge-20261010-team-chipper  (SnoRidge CrossFit (WA, USA)) — no recorded AI read; run with --live
+
+NOT READ  other-tangletown-partner-synchro-snatch-ladder  (Tangletown CrossFit (WA, USA)) — no recorded AI read; run with --live
+
+WRONG  owner-20261124-bodyweight-sets-then-24min-amrap  (owner)
+  did: 4 sets of 4 strict chin-ups, 10-12 reverse shrugs and a 20-30 s planche lean as written. Then the 24-minute AMRAP: 9 full rounds, hang power cleans at 35 kg, nothing into the 10th round.
+  asked: 1 · Reverse Shrug reps | 2 · rounds | 2 · unfinished round | 2 · Hang Power Clean weight
+  saved: 2 · Sit-up 180 reps | 2 · Hang Power Clean 90 reps @ 35 kg | 2 · Burpee 90 reps | 1 · Strict Chin-up 16 reps | 2 · Run 1800 m
+  ✗ asked something it shouldn't: 1 · Reverse Shrug reps
+
+WRONG  owner-20261125-deadlift-sets-then-heats-intervals  (owner)
+  did: Deadlift 5-4-3-2-2 building 100→120 kg, 3×10 front raises with two 8 kg dumbbells in between. Then 5 one-minute windows (the partner only shares the bar, each athlete does all 5): 7 deadlifts + 7 front squats at 45 kg, then 8 box jumps in every window. Cash-out run done as 1200 m on the Echo Bike.
+  asked: 1 · Deadlift weight | 1 · Shoulder Front Raise weight | 2 · rounds | 2 · my share | 2 · Box Jump reps | 2 · Deadlift weight | 2 · Front Squat weight
+  saved: 1 · Shoulder Front Raise 30 reps @ 2×8 kg | 1 · Deadlift 16 reps @ 100→120 kg | 2 · Echo Bike 600 m
+  ✗ asked something it shouldn't: 2 · rounds
+  ✗ asked something it shouldn't: 2 · my share
+  ✗ saved nothing for 2 · Deadlift (should be 35 reps @ 45 kg)
+  ✗ saved nothing for 2 · Front Squat (should be 35 reps @ 45 kg)
+  ✗ saved nothing for 2 · Box Jump (should be 40 reps)
+  ✗ 2 · Echo Bike: saved 600 m, should be 1200 m
+
+WRONG  owner-20261127-bench-sets-and-accessories  (owner)
+  did: Bench 4×8 building 50→55 kg with the goblet lunge hold (16 kg kettlebell) as written. 3 sets of 12 bench flies (two 10 kg dumbbells) and the cyclist squats as written. Skull crushers at 20 kg and strict toes-to-bar as written (2-3 sets of a range).
+  asked: 1 · Bench Press weight | 1 · Goblet Lunge Isometric Hold weight | 2 · Bench Fly weight | 2 · Cyclist Squat reps | 3 · Skull Crusher weight | 3 · Skull Crusher reps | 3 · Strict Toes to Bar reps
+  saved: 2 · Bench Fly 36 reps @ 2×10 kg | 1 · Bench Press 32 reps @ 50→55 kg
+  ✗ asked something it shouldn't: 2 · Cyclist Squat reps
+  ✗ asked something it shouldn't: 3 · Skull Crusher reps
+  ✗ asked something it shouldn't: 3 · Strict Toes to Bar reps
+
+WRONG  pair-paced-amrap  (owner)
+  did: Front squat 4×3 70→85. Pairs AMRAP: team scored 10 rounds, 5 of them mine, I ran 6 times; thrusters 50 kg. Cash-out as written.
+  asked: 1 · Front Squat weight | 2 · rounds | 2 · unfinished round | 2 · my share | 2 · times | 2 · Thruster weight | 3 · Tibialis Raise reps
+  saved: 2 · Thruster 30 reps @ 50 kg | 2 · Burpee 30 reps | 1 · Front Squat 12 reps @ 70→85 kg
+  ✗ asked something it shouldn't: 3 · Tibialis Raise reps
+  ✗ saved nothing for 2 · Run (should be 1200 m)
+
+RIGHT  palindrome-partner-chipper  (owner)
+  did: Core as written. Chipper in pairs, half each, muscle-ups, twin 20 kg bells, 28:00.
+  asked: 1 · Twin Kettlebell Front Rack Carry weight | 2 · time | 2 · my share | 2 · Twin Kettlebell Clean and Jerk weight | 2 · Bar Muscle-up choice
+  saved: 1 · Russian Twist 90 reps | 2 · Twin Kettlebell Clean and Jerk 80 reps @ 2×20 kg | 2 · Box Jump Over 60 reps | 2 · Bar Muscle-up 20 reps | 1 · Twin Kettlebell Front Rack Carry 150 m | 2 · Run 1200 m
+
+WRONG  partner-bike-goal-side-job  (made up)
+  did: I rode half of the 20 km and did 8 sets of 10 wall balls (9 kg) + 10 burpees; 36:00.
+  asked: 1 · time | 1 · my share | 1 · times | 1 · Wall Ball weight
+  saved: 1 · Echo Bike 10000 m
+  ✗ saved nothing for 1 · Wall Ball (should be 80 reps @ 9 kg)
+  ✗ saved nothing for 1 · Burpee (should be 80 reps)
+
+WRONG  partner-runner-amrap  (made up)
+  did: The pair scored 12 rounds, 6 of them mine; I ran 4 times.
+  asked: 1 · rounds | 1 · unfinished round | 1 · my share | 1 · times
+  saved: 1 · Air Squat 90 reps | 1 · Push-up 60 reps | 1 · Pull-up 30 reps
+  ✗ saved nothing for 1 · Run (should be 1600 m)
+
+RIGHT  partner-synchro-together  (made up)
+  did: 5 rounds side by side.
+  asked: 1 · time
+  saved: 1 · Sit-up 100 reps | 1 · Burpee 50 reps | 1 · Run 1000 m
+
+RIGHT  partner-technical-heats  (made up)
+  did: My own 3 rounds (we only shared the rower), 14:00, 9 kg ball.
+  asked: 1 · time | 1 · Wall Ball weight
+  saved: 1 · Wall Ball 45 reps @ 9 kg | 1 · Burpee 30 reps | 1 · Row 1500 m
+
+RIGHT  partner-work-while-hold  (made up)
+  did: I did 60% of the reps, thrusters 43 kg, 11:00.
+  asked: 1 · time | 1 · my share | 1 · Thruster weight
+  saved: 1 · Thruster 27 reps @ 43 kg | 1 · Bar Facing Burpee 27 reps
+
+RIGHT  partner-ygig-split-chipper  (made up)
+  did: Half each, 24:00, 9 kg ball, 60 kg cleans.
+  asked: 1 · time | 1 · my share | 1 · Wall Ball weight | 1 · Power Clean weight
+  saved: 1 · Wall Ball 50 reps @ 9 kg | 1 · Toes to Bar 30 reps | 1 · Power Clean 20 reps @ 60 kg | 1 · Row 40 cal
+
+RIGHT  per-movement-ladder-flat-collapse  (owner)
+  did: Finished in 11:20 with two 20 kg dumbbells.
+  asked: 1 · time | 1 · Dumbbell Push Press weight
+  saved: 1 · Air Squat 120 reps | 1 · Dumbbell Push Press 60 reps @ 2×20 kg | 1 · Box Jump 45 reps
+
+RIGHT  plain-for-time-control  (owner)
+  did: 4 rounds in 30:00, one bar at 50 kg.
+  asked: 1 · time | 1 · Deadlift weight | 1 · Power Clean weight | 1 · Front Squat weight | 1 · Shoulder to Overhead weight
+  saved: 1 · Deadlift 40 reps @ 50 kg | 1 · Power Clean 40 reps @ 50 kg | 1 · Front Squat 40 reps @ 50 kg | 1 · Shoulder to Overhead 40 reps @ 50 kg | 1 · Pull-up 40 reps | 1 · Run 4000 m
+
+RIGHT  rx-alternative-ring-row  (owner)
+  did: 5 rounds in 25:00, pull-ups, 50 kg.
+  asked: 1 · time | 1 · Front Squat weight | 1 · Shoulder to Overhead weight | 1 · Pull-up choice
+  saved: 1 · Pull-up 50 reps | 1 · Front Squat 50 reps @ 50 kg | 1 · Burpee 50 reps | 1 · Shoulder to Overhead 50 reps @ 50 kg | 1 · Toes to Bar 50 reps | 1 · Run 2000 m
+
+WRONG  station-emom-cycles-encoding  (owner)
+  did: 5 rounds, ranges as written, 24 kg bell.
+  asked: 1 · Alternating Kettlebell Swing weight | 1 · Pull-up reps | 1 · Alternating Kettlebell Swing reps
+  saved: 1 · Box Jump 75 reps
+  ✗ asked something it shouldn't: 1 · Pull-up reps
+  ✗ asked something it shouldn't: 1 · Alternating Kettlebell Swing reps
+
+RIGHT  station-emom-flutter-kick-time  (owner)
+  did: 4 sets: 5 C2B, 6 good mornings at 40 kg, 10 dips each set. EMOM 4 rounds: 12 cal, 16 step-ups (20 kg), 15 swings (24 kg), 40 double-unders, flutter kicks.
+  asked: 1 · Tempo Good Morning weight | 1 · Tempo Dip reps | 2 · Echo Bike cal | 2 · Weighted Step-up reps | 2 · American Kettlebell Swing reps | 2 · Double Under reps | 2 · Double Under choice | 2 · Weighted Step-up weight | 2 · American Kettlebell Swing weight
+  saved: 2 · Double Under 160 reps | 2 · Weighted Step-up 64 reps @ 20 kg | 2 · American Kettlebell Swing 60 reps @ 24 kg | 1 · Tempo Dip 40 reps | 1 · Tempo Good Morning 24 reps @ 40 kg | 1 · Strict Chest to Bar Pull-up 20 reps | 2 · Echo Bike 48 cal
+
+RIGHT  thrust-interval-amrap-run-buyin  (owner)
+  did: Back squat 5×3 building 80→100. Intervals: 3 rounds of thrusters + box jumps in each window, 15 in total, twin 20 kg dumbbells.
+  asked: 1 · Back Squat weight | 2 · rounds | 2 · Dumbbell/Kettlebell Thruster weight
+  saved: 2 · Dumbbell/Kettlebell Thruster 90 reps @ 2×20 kg | 2 · Box Jump 90 reps | 1 · Back Squat 15 reps @ 80→100 kg | 2 · Run 1000 m

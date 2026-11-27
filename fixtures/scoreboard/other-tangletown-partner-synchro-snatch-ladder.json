@@ -1,0 +1,21 @@
+{
+  "name": "other-tangletown-partner-synchro-snatch-ladder",
+  "box": "Tangletown CrossFit (WA, USA)",
+  "board": "Partners\nIn 12 min complete:\n20 synchro burpees\n30 snatches (95/65 lb)\n20 synchro burpees\n30 snatches (115/80 lb)\n20 synchro burpees\n30 snatches (135/95 lb)\n20 synchro burpees\nAMRAP snatches (155/115 lb)\nSplit the snatches however you like",
+  "story": "Burpees together; snatches split half and half; the team got 10 snatches at 155 lb.",
+  "answers": {
+    "1 · Snatch reps": {
+      "total": 10
+    },
+    "1 · my share": 50
+  },
+  "mayAsk": [
+    "1 · Snatch weight"
+  ],
+  "expect": {
+    "saved": {
+      "1 · Burpee": "80 reps",
+      "1 · Snatch": "50 reps @ 95→155 lb"
+    }
+  }
+}

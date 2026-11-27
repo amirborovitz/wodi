@@ -73,6 +73,16 @@ describe('what is saved for a part read as a recipe', () => {
     expect(rows['Pull-up']).toMatchObject({ totalReps: 45 });
   });
 
+  it('spreads AMRAP rounds over the windows around them, never multiplies by them (25 Nov: 5 rounds saved as 25)', () => {
+    // "[1:00 AMRAP, 1:00 rest] x 5": the AI nests the AMRAP inside the board's five windows. The
+    // rounds the athlete gives are the part's whole score — 5 rounds of 7 is 35, not 5 x 5 x 7.
+    const windows = part([block(5, [block(undefined, [mv('Deadlift', 7, { equipment: 'barbell' }), mv('Front Squat', 7, { equipment: 'barbell' })])])], { mode: 'amrap_intervals', intervalCount: 5 });
+    const rows = saved(windows, { rounds: 5 });
+    expect(rows['Deadlift']).toMatchObject({ totalReps: 35 });
+    expect(rows['Front Squat']).toMatchObject({ totalReps: 35 });
+    expect(saved(windows, { rounds: 12 })['Deadlift']).toMatchObject({ totalReps: 84 });
+  });
+
   it('climbs a "3-6-9-12…" AMRAP rung by rung, the unfinished one at the next rung', () => {
     const climb = { start: 3, step: 3 };
     const ladder = part([block(undefined, [
