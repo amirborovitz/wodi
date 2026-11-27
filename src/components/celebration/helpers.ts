@@ -3768,9 +3768,18 @@ export function buildPageArtifactSections(
   // one bar, so collapse their rows into a single line that mirrors the board's "+"-joined
   // notation. Keep the first row's shape (shared weight, mineKey) — only the name changes — so the
   // skin renders it exactly like any strength movement row.
-  const complexCollapsed = (exercise.complex && swapLast.length >= 2 && swapLast.every((r) => !r.stationRow && r.roundLabel == null))
+  // Whether the part IS one complex is the same question the hero story asks, so it gets the same
+  // answer (detectBarbellComplex: every movement on the bar). Asking only `exercise.complex` here
+  // joined a 300 cal Echo Bike onto a 40kg barbell line — the bike's "300cal" printed where the
+  // bar's weight belonged, and the replay drew one figure for two movements (2026-11-27).
+  // The joined name states every lift's own count, so the line never leads with one row's count:
+  // a strength row leads with the bar's load ("40KG"); a conditioning row leads with its reps,
+  // which the name already says (its load rides in loadNote).
+  const isOneComplex = detectBarbellComplex(movements, 1, exercise.complex === true) != null;
+  const complexCollapsed = (isOneComplex && swapLast.length >= 2 && swapLast.every((r) => !r.stationRow && r.roundLabel == null))
     ? [{
         ...swapLast[0],
+        primary: isStrength ? swapLast[0].primary : '',
         name: prescribedMovements
           .map((m) => {
             const rep = m.reps ?? prescribedRepsMap[m.name.toLowerCase()];

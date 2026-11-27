@@ -160,7 +160,7 @@ export function SkinFoil({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
                     {r.label}
                   </span>
                 )}
-                {r.cap && <span style={{ fontFamily: fM, fontSize: 9.5, color: FOIL_DIM, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{r.cap}</span>}
+                {r.cap && <span style={{ fontFamily: fM, fontSize: 9.5, color: FOIL_DIM, minWidth: 0 }}>{r.cap}</span>}
                 <BlockHeaderRule ruled={r.ruled} color="rgba(245,194,0,0.24)" />
                 {r.score && (
                   <span style={{ ...silver, fontFamily: fH, fontSize: 24, fontWeight: 700, transform: 'rotate(-2deg)', display: 'inline-block', whiteSpace: 'nowrap', flexShrink: 0 }}>
