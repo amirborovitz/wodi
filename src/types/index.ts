@@ -509,7 +509,10 @@ export interface ParsedMovement {
   // the real total is double. Without it the second half was silently dropped: a 6/6 windmill
   // logged 6, a 20/20m carry logged 20, and every per-side movement counted at half.
   perSide?: boolean;
-  distance?: number;            // Distance in meters
+  // The distance as the board wrote it, in `unit` ("1" + 'mi', "20" + 'km'); metres when `unit`
+  // is absent. Not always metres: convert with `movementMetres` (utils/distanceUnits) for any sum,
+  // and print with `boardDistanceLabel` — a mile printed "1m" reads as one metre.
+  distance?: number;
   time?: number;                // Time in seconds
   calories?: number;            // Calorie target
   rxCalories?: RxCalories;      // Rx calories for cardio machines (male/female)
