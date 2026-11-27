@@ -1,0 +1,24 @@
+{
+  "name": "partner-runner-amrap",
+  "box": "made up",
+  "board": "METCON - in pairs\n16 min:\nP1 - 400m Run\nP2 - AMRAP: 5 Pull-ups, 10 Push-ups, 15 Air Squats\nSwitch when the runner is back\nScore = total rounds of the pair",
+  "story": "The pair scored 12 rounds, 6 of them mine; I ran 4 times.",
+  "answers": {
+    "1 · rounds": 12,
+    "1 · my share": 50,
+    "1 · times": 4
+  },
+  "mayAsk": [
+    "1 · unfinished round"
+  ],
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Run": "1600 m",
+      "1 · Pull-up": "30 reps",
+      "1 · Push-up": "60 reps",
+      "1 · Air Squat": "90 reps"
+    }
+  },
+  "corpus": "partner-runner-amrap"
+}

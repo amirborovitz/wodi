@@ -1,0 +1,26 @@
+{
+  "name": "owner-20261124-bodyweight-sets-then-24min-amrap",
+  "box": "owner",
+  "board": "WOD\n24/11/26\nMetcon\nA. GYMNASTICS / BODYWEIGHT\n4 sets:\n• 4 strict chin ups @0-1 R.I.R\n• 10-12 reverse shrugs (dip bars - slow & controlled)\n• 20-30 sec planche forward lean\n\nB. METCON (Medium-Long)\n24 minutes AMRAP:\n200m run\n10 hang power cleans @35/50kg\n10 burpees\n20 sit ups",
+  "story": "4 sets of 4 strict chin-ups, 10-12 reverse shrugs and a 20-30 s planche lean as written. Then the 24-minute AMRAP: 9 full rounds, hang power cleans at 35 kg, nothing into the 10th round.",
+  "answers": {
+    "2 · rounds": 9,
+    "2 · unfinished round": [],
+    "2 · Hang Power Clean weight": 35
+  },
+  "expect": {
+    "parts": 2,
+    "saved": {
+      "1 · Strict Chin-up": "16 reps",
+      "2 · Run": "1800 m",
+      "2 · Hang Power Clean": "90 reps @ 35 kg",
+      "2 · Burpee": "90 reps",
+      "2 · Sit-up": "180 reps"
+    }
+  },
+  "aiResponses": {
+    "segment|WOD\n24/11/26\nMetcon\nA. GYMNASTICS / BODYWEIGHT\n4 sets:\n• 4 strict chin ups @0-1 R.I.R\n• 10-12 reverse shrugs (dip bars - slow & controlled)\n• 20-30 sec planche forward lean\n\nB. METCON (Medium-Long)\n24 minutes AMRAP:\n200m run\n10 hang power cleans @35/50kg\n10 burpees\n20 sit ups": "{\"title\":\"24 Minutes AMRAP\",\"parts\":[{\"label\":\"A\",\"kind\":\"skill\",\"text\":\"24/11/26\\nA. GYMNASTICS / BODYWEIGHT\\n4 sets:\\n• 4 Strict Chin-up @0-1 R.I.R\\n• 10-12 Reverse Shrug (dip bars - slow & controlled)\\n• 20-30 sec Planche Forward Lean\"},{\"label\":\"B\",\"kind\":\"metcon\",\"text\":\"B. METCON (Medium-Long)\\n24 minutes AMRAP:\\n200m Run\\n10 Hang Power Clean @35/50kg\\n10 Burpee\\n20 Sit-up\"}]}",
+    "recipe|24/11/26\nA. GYMNASTICS / BODYWEIGHT\n4 sets:\n• 4 Strict Chin-up @0-1 R.I.R\n• 10-12 Reverse Shrug (dip bars - slow & controlled)\n• 20-30 sec Planche Forward Lean": "{\"title\":\"Gymnastics / Bodyweight 4 Sets\",\"kind\":\"skill\",\"prescription\":\"4 sets:\\n• 4 Strict Chin-up @0-1 R.I.R\\n• 10-12 Reverse Shrug (dip bars - slow & controlled)\\n• 20-30 sec Planche Forward Lean\",\"logging\":{\"mode\":\"bodyweight\",\"difficulty\":5},\"recipe\":{\"repeatBy\":\"board\",\"items\":[{\"movement\":{\"name\":\"Strict Chin-up\",\"kind\":\"reps\",\"amount\":{\"value\":4},\"equipment\":\"none\",\"load\":{\"unit\":\"kg\",\"note\":\"@0-1 R.I.R\"}}},{\"movement\":{\"name\":\"Reverse Shrug\",\"kind\":\"reps\",\"amount\":{\"low\":10,\"high\":12},\"equipment\":\"none\"}},{\"movement\":{\"name\":\"Planche Forward Lean\",\"kind\":\"seconds\",\"amount\":{\"low\":20,\"high\":30},\"equipment\":\"none\"}}],\"repeat\":4},\"totals\":[{\"movement\":\"Strict Chin-up\",\"kind\":\"reps\",\"dependsOnAthlete\":false,\"how\":\"4 x 4\",\"value\":16},{\"movement\":\"Reverse Shrug\",\"kind\":\"reps\",\"dependsOnAthlete\":true,\"how\":\"4 x 10-12\"},{\"movement\":\"Planche Forward Lean\",\"kind\":\"seconds\",\"dependsOnAthlete\":true,\"how\":\"4 x 20-30\"}],\"asks\":[{\"question\":\"What weight or assistance did you use for the Strict Chin-up?\",\"answer\":\"weight\"},{\"question\":\"How many Reverse Shrug reps did you complete?\",\"answer\":\"reps\"},{\"question\":\"How many seconds did you hold the Planche Forward Lean?\",\"answer\":\"reps\"}],\"label\":\"A\"}",
+    "recipe|B. METCON (Medium-Long)\n24 minutes AMRAP:\n200m Run\n10 Hang Power Clean @35/50kg\n10 Burpee\n20 Sit-up": "{\"title\":\"24 Minutes AMRAP\",\"kind\":\"metcon\",\"prescription\":\"24 minutes AMRAP:\\n200m Run\\n10 Hang Power Clean @35/50kg\\n10 Burpee\\n20 Sit-up\",\"logging\":{\"mode\":\"amrap\",\"workSeconds\":1440,\"difficulty\":7},\"recipe\":{\"repeatBy\":\"athlete\",\"items\":[{\"movement\":{\"name\":\"Run\",\"kind\":\"distance\",\"amount\":{\"value\":200},\"equipment\":\"none\",\"distanceUnit\":\"m\"}},{\"movement\":{\"name\":\"Hang Power Clean\",\"kind\":\"reps\",\"amount\":{\"value\":10},\"equipment\":\"barbell\",\"load\":{\"unit\":\"kg\",\"women\":35,\"men\":50},\"implements\":1}},{\"movement\":{\"name\":\"Burpee\",\"kind\":\"reps\",\"amount\":{\"value\":10},\"equipment\":\"none\"}},{\"movement\":{\"name\":\"Sit-up\",\"kind\":\"reps\",\"amount\":{\"value\":20},\"equipment\":\"none\"}}],\"clock\":\"24 minutes AMRAP\"},\"totals\":[{\"movement\":\"Run\",\"kind\":\"distance\",\"dependsOnAthlete\":true,\"how\":\"per round; total depends on AMRAP rounds completed\"},{\"movement\":\"Hang Power Clean\",\"kind\":\"reps\",\"dependsOnAthlete\":true,\"how\":\"per round; total depends on AMRAP rounds completed\"},{\"movement\":\"Burpee\",\"kind\":\"reps\",\"dependsOnAthlete\":true,\"how\":\"per round; total depends on AMRAP rounds completed\"},{\"movement\":\"Sit-up\",\"kind\":\"reps\",\"dependsOnAthlete\":true,\"how\":\"per round; total depends on AMRAP rounds completed\"}],\"asks\":[{\"question\":\"How many rounds and reps did you complete?\",\"answer\":\"rounds_and_reps\"}],\"label\":\"B\",\"clock\":\"24 minutes AMRAP\"}"
+  }
+}

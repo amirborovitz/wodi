@@ -1,0 +1,25 @@
+{
+  "name": "board-partner-ygig-chipper",
+  "box": "made up",
+  "board": "Partner WOD (YGIG, split as needed)\nFor time, 35 min cap:\n100 Cal Row\n80 Wall Balls\n60 Pull-ups\n40 DB Snatches 22.5/15\n20 Bar Muscle-ups",
+  "story": "Split half and half, 30:00, dumbbell 22.5 kg.",
+  "answers": {
+    "1 · time": "30:00",
+    "1 · my share": 50,
+    "1 · Dumbbell Snatch weight": 22.5
+  },
+  "mayAsk": [
+    "1 · Wall Ball weight"
+  ],
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Row": "50 cal",
+      "1 · Wall Ball": "40 reps",
+      "1 · Pull-up": "30 reps",
+      "1 · Dumbbell Snatch": "20 reps @ 22.5 kg",
+      "1 · Bar Muscle-up": "10 reps"
+    }
+  },
+  "corpus": "board-partner-ygig-chipper"
+}

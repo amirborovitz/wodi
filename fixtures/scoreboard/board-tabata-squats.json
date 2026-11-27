@@ -1,0 +1,21 @@
+{
+  "name": "board-tabata-squats",
+  "box": "made up",
+  "board": "Tabata Air Squats\n8 rounds 20s on / 10s off\nScore = lowest round",
+  "story": "132 squats over 8 rounds, lowest round 15.",
+  "answers": {
+    "1 · Air Squat reps": {
+      "total": 132
+    }
+  },
+  "mayAsk": [
+    "1 · score"
+  ],
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Air Squat": "132 reps"
+    }
+  },
+  "corpus": "board-tabata-squats"
+}

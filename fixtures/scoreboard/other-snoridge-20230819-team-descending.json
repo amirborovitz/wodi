@@ -1,0 +1,22 @@
+{
+  "name": "other-snoridge-20230819-team-descending",
+  "box": "SnoRidge CrossFit (WA, USA)",
+  "board": "Team WOD (team of 2), one bar, one bumper\nFor time:\n50 partner wall balls (20/14 lb)\n40 bumper plate burpees (45 lb)\n30 power clean & jerks (115/75 lb)\n40 wall balls\n30 bumper plate burpees\n20 power clean & jerks\n30 wall balls\n20 bumper plate burpees\n10 power clean & jerks",
+  "story": "Half each, 20-lb ball, 115 lb, 25:00.",
+  "answers": {
+    "1 · time": "25:00",
+    "1 · my share": 50,
+    "1 · Wall Ball weight": 20,
+    "1 · Power Clean and Jerk weight": 115
+  },
+  "mayAsk": [
+    "1 · Bumper Plate Burpee weight"
+  ],
+  "expect": {
+    "saved": {
+      "1 · Wall Ball": "60 reps @ 20 lb",
+      "1 · Bumper Plate Burpee": "45 reps",
+      "1 · Power Clean and Jerk": "30 reps @ 115 lb"
+    }
+  }
+}

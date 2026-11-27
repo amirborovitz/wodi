@@ -1,0 +1,14 @@
+{
+  "name": "other-cfcom-20261113-deadlift-wave",
+  "box": "CrossFit.com (main site)",
+  "board": "Deadlift\n5-3-1-5-3-1-5-3-1 reps",
+  "story": "225, 255, 285, 235, 265, 295, 245, 275, 305 lb.",
+  "answers": {
+    "1 · Deadlift weight": "225,255,285,235,265,295,245,275,305"
+  },
+  "expect": {
+    "saved": {
+      "1 · Deadlift": "27 reps @ 225→305 lb"
+    }
+  }
+}

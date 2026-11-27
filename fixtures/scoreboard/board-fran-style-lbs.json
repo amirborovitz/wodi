@@ -1,0 +1,18 @@
+{
+  "name": "board-fran-style-lbs",
+  "box": "made up",
+  "board": "21-15-9\nThrusters (95/65#)\nPull-ups\nFor time",
+  "story": "Rx 95 lb in 6:40.",
+  "answers": {
+    "1 · time": "6:40",
+    "1 · Thruster weight": 95
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Thruster": "45 reps @ 95 lb",
+      "1 · Pull-up": "45 reps"
+    }
+  },
+  "corpus": "board-fran-style-lbs"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "owner-20261127-bench-sets-and-accessories",
+  "box": "owner",
+  "board": "A. 4 sets:\n8 Bench Press @75-80%\n25-30 sec (each side) Goblet Lunge Isometric\nhold\n\nB. 3 sets:\n12 bench flies\n10-12 cyclist squats\n\nC. 2-3 sets:\n10-12 skull crushers\n8-10 strict Toes to Bar",
+  "story": "Bench 4×8 building 50→55 kg with the goblet lunge hold (16 kg kettlebell) as written. 3 sets of 12 bench flies (two 10 kg dumbbells) and the cyclist squats as written. Skull crushers at 20 kg and strict toes-to-bar as written (2-3 sets of a range).",
+  "answers": {
+    "1 · Bench Press weight": "50→55",
+    "1 · Goblet Lunge Isometric Hold weight": 16,
+    "2 · Bench Fly weight": 10,
+    "3 · Skull Crusher weight": 20
+  },
+  "expect": {
+    "parts": 3,
+    "saved": {
+      "1 · Bench Press": "32 reps @ 50→55 kg",
+      "2 · Bench Fly": "36 reps @ 2×10 kg"
+    }
+  },
+  "aiResponses": {
+    "segment|A. 4 sets:\n8 Bench Press @75-80%\n25-30 sec (each side) Goblet Lunge Isometric\nhold\n\nB. 3 sets:\n12 bench flies\n10-12 cyclist squats\n\nC. 2-3 sets:\n10-12 skull crushers\n8-10 strict Toes to Bar": "{\"title\":\"Bench Press 4 Sets\",\"parts\":[{\"label\":\"A\",\"kind\":\"strength\",\"text\":\"A. 4 sets:\\n8 Bench Press @75-80%\\n25-30 sec (each side) Goblet Lunge Isometric\\nhold\"},{\"label\":\"B\",\"kind\":\"accessory\",\"text\":\"B. 3 sets:\\n12 bench flies\\n10-12 cyclist squats\"},{\"label\":\"C\",\"kind\":\"accessory\",\"text\":\"C. 2-3 sets:\\n10-12 skull crushers\\n8-10 strict Toes to Bar\"}]}",
+    "recipe|A. 4 sets:\n8 Bench Press @75-80%\n25-30 sec (each side) Goblet Lunge Isometric\nhold": "{\"title\":\"Bench Press 4 Sets\",\"kind\":\"strength\",\"prescription\":\"4 sets:\\n8 Bench Press @75-80%\\n25-30 sec (each side) Goblet Lunge Isometric hold\",\"logging\":{\"mode\":\"strength\",\"difficulty\":6},\"recipe\":{\"repeatBy\":\"board\",\"items\":[{\"movement\":{\"name\":\"Bench Press\",\"kind\":\"reps\",\"amount\":{\"value\":8},\"equipment\":\"barbell\",\"load\":{\"unit\":\"kg\",\"note\":\"@75-80%\"},\"implements\":1}},{\"movement\":{\"name\":\"Goblet Lunge Isometric Hold\",\"kind\":\"seconds\",\"amount\":{\"low\":25,\"high\":30},\"equipment\":\"kettlebell\",\"implements\":1,\"perSide\":true}}],\"repeat\":4},\"totals\":[{\"movement\":\"Bench Press\",\"kind\":\"reps\",\"dependsOnAthlete\":false,\"how\":\"4 x 8\",\"value\":32},{\"movement\":\"Goblet Lunge Isometric Hold\",\"kind\":\"seconds\",\"dependsOnAthlete\":true,\"how\":\"4 x 25-30 sec each side\"}],\"asks\":[{\"question\":\"What weight did you use for the Bench Press?\",\"answer\":\"weight\"}],\"label\":\"A\"}",
+    "recipe|B. 3 sets:\n12 bench flies\n10-12 cyclist squats": "{\"title\":\"3 Sets\",\"kind\":\"accessory\",\"prescription\":\"3 sets:\\n12 bench flies\\n10-12 cyclist squats\",\"logging\":{\"mode\":\"sets\",\"difficulty\":4},\"recipe\":{\"repeatBy\":\"board\",\"items\":[{\"movement\":{\"name\":\"Bench Fly\",\"kind\":\"reps\",\"amount\":{\"value\":12},\"equipment\":\"dumbbell\",\"implements\":2}},{\"movement\":{\"name\":\"Cyclist Squat\",\"kind\":\"reps\",\"amount\":{\"low\":10,\"high\":12},\"equipment\":\"none\"}}],\"repeat\":3},\"totals\":[{\"movement\":\"Bench Fly\",\"kind\":\"reps\",\"dependsOnAthlete\":false,\"how\":\"3 x 12\",\"value\":36},{\"movement\":\"Cyclist Squat\",\"kind\":\"reps\",\"dependsOnAthlete\":true,\"how\":\"3 x 10-12\"}],\"asks\":[{\"question\":\"What weight did you use for the bench flies?\",\"answer\":\"weight\"},{\"question\":\"How many cyclist squat reps did you complete?\",\"answer\":\"reps\"}],\"label\":\"B\"}",
+    "recipe|C. 2-3 sets:\n10-12 skull crushers\n8-10 strict Toes to Bar": "{\"title\":\"2-3 Sets\",\"kind\":\"accessory\",\"prescription\":\"2-3 sets:\\n10-12 skull crushers\\n8-10 strict Toes to Bar\",\"logging\":{\"mode\":\"sets\",\"difficulty\":4},\"recipe\":{\"repeatBy\":\"board\",\"items\":[{\"movement\":{\"name\":\"Skull Crusher\",\"kind\":\"reps\",\"amount\":{\"low\":10,\"high\":12},\"equipment\":\"barbell\",\"implements\":1}},{\"movement\":{\"name\":\"Strict Toes to Bar\",\"kind\":\"reps\",\"amount\":{\"low\":8,\"high\":10},\"equipment\":\"none\"}}],\"note\":\"2-3 sets\"},\"totals\":[{\"movement\":\"Skull Crusher\",\"kind\":\"reps\",\"dependsOnAthlete\":true,\"how\":\"2-3 sets x 10-12 reps\"},{\"movement\":\"Strict Toes to Bar\",\"kind\":\"reps\",\"dependsOnAthlete\":true,\"how\":\"2-3 sets x 8-10 reps\"}],\"asks\":[{\"question\":\"What weight did you use for the skull crushers?\",\"answer\":\"weight\"},{\"question\":\"Did you complete the sets?\",\"answer\":\"done\"}],\"label\":\"C\"}"
+  }
+}

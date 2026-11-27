@@ -1,0 +1,22 @@
+{
+  "name": "partner-ygig-split-chipper",
+  "box": "made up",
+  "board": "PARTNER CHIPPER\n30 min cap\nSplit the reps any way you want, one works at a time:\n100 Wall Balls 9/6kg\n80 cal Row\n60 Toes to Bar\n40 Power Clean 60/40kg",
+  "story": "Half each, 24:00, 9 kg ball, 60 kg cleans.",
+  "answers": {
+    "1 · time": "24:00",
+    "1 · my share": 50,
+    "1 · Wall Ball weight": 9,
+    "1 · Power Clean weight": 60
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Wall Ball": "50 reps @ 9 kg",
+      "1 · Row": "40 cal",
+      "1 · Toes to Bar": "30 reps",
+      "1 · Power Clean": "20 reps @ 60 kg"
+    }
+  },
+  "corpus": "partner-ygig-split-chipper"
+}

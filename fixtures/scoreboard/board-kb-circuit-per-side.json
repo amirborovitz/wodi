@@ -1,0 +1,21 @@
+{
+  "name": "board-kb-circuit-per-side",
+  "box": "made up",
+  "board": "5 rounds:\n10 KB Swings\n10 Goblet Squats\n10 KB Snatches (5/5)\n@ 24/16kg",
+  "story": "5 rounds with the 24 kg bell.",
+  "answers": {
+    "1 · American Kettlebell Swing weight|1 · Goblet Squat weight|1 · Kettlebell Snatch weight": 24
+  },
+  "mayAsk": [
+    "1 · time"
+  ],
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · American Kettlebell Swing": "50 reps @ 24 kg",
+      "1 · Goblet Squat": "50 reps @ 24 kg",
+      "1 · Kettlebell Snatch": "50 reps @ 24 kg"
+    }
+  },
+  "corpus": "board-kb-circuit-per-side"
+}

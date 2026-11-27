@@ -1,0 +1,18 @@
+{
+  "name": "other-cfcom-20261114-amrap-bike-muscle-ups",
+  "box": "CrossFit.com (main site)",
+  "board": "AMRAP 12 min:\n15/20-cal Echo bike\n5 muscle-ups",
+  "story": "6 rounds + the 20 calories of the 7th.",
+  "answers": {
+    "1 · rounds": 6,
+    "1 · unfinished round": [
+      "Echo Bike"
+    ]
+  },
+  "expect": {
+    "saved": {
+      "1 · Echo Bike": "140 cal",
+      "1 · Muscle-up": "30 reps"
+    }
+  }
+}

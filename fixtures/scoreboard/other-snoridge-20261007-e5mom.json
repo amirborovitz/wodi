@@ -1,0 +1,19 @@
+{
+  "name": "other-snoridge-20261007-e5mom",
+  "box": "SnoRidge CrossFit (WA, USA)",
+  "board": "E5MOM for 20 min:\nRow 500/400 m\n15 box jumps\n10 bench press (pick load)",
+  "story": "4 rounds, bench at 155 lb.",
+  "answers": {
+    "1 · Bench Press weight": 155
+  },
+  "mayAsk": [
+    "1 · time"
+  ],
+  "expect": {
+    "saved": {
+      "1 · Row": "2000 m",
+      "1 · Box Jump": "60 reps",
+      "1 · Bench Press": "40 reps @ 155 lb"
+    }
+  }
+}

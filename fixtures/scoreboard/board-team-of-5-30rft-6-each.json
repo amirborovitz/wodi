@@ -1,0 +1,25 @@
+{
+  "name": "board-team-of-5-30rft-6-each",
+  "box": "owner",
+  "board": "A. BODY ARMOR - Shoulders\n2 sets:\n10-12 Banded Scapular Push-up\n(slow)\n10/10 Seated Shoulder External Rotation\n(elbow on knee)\n~45/45 sec Sleeper (CR) Stretch\n\nB. STRENGTH (press)\n4 sets:\n4 Strict Press @85-90% (work from the\nfloor)\n4 Chin-up @0-1 R.I.R\n\nC. METCON (Intervals)\nIn teams of 5, I go you go:\n30 RFT (6 each):\n8/10 Calories Echo Bike (30 sec time\nlimit)\n6 Touch-and-Go Clean and Jerk @35/50kg\n\n⊲ 22 minutes T.C. ▷\n* Once a team member gets off the\nbike, the other may start.\n",
+  "story": "Body armor as written. Strict press 4×4 building 50→55, chin-ups. Team metcon: my 6 rounds of 10 cal + 6 C&J at 50 kg, team time 20:00.",
+  "answers": {
+    "2 · Strict Press weight": "50→55",
+    "3 · time": "20:00",
+    "3 · Touch-and-Go Clean and Jerk weight": 50
+  },
+  "mayAsk": [
+    "1 · Seated Shoulder External Rotation weight"
+  ],
+  "expect": {
+    "parts": 3,
+    "saved": {
+      "1 · Seated Shoulder External Rotation": "40 reps",
+      "2 · Strict Press": "16 reps @ 50→55 kg",
+      "2 · Chin-up": "16 reps",
+      "3 · Echo Bike": "60 cal",
+      "3 · Touch-and-Go Clean and Jerk": "36 reps @ 50 kg"
+    }
+  },
+  "corpus": "board-team-of-5-30rft-6-each"
+}

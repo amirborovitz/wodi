@@ -1,0 +1,25 @@
+{
+  "name": "lettered-blocks-one-score",
+  "box": "owner",
+  "board": "Endurance\nMetcon\nFor time:\nA. 10 rounds:\n4 burpees\n6 air squats\n8 sit ups\nB. 10 rounds:\n4 pull ups\n6 push ups\n20 D.U. / 40 singles\nC. 10 rounds:\n5/6 calories echo bike\n8 A.KB swings\n40 minutes T.C.",
+  "story": "All three blocks in 31:00, double-unders, 24 kg bell.",
+  "answers": {
+    "1 · time": "31:00",
+    "1 · Double Under choice": "Double Under",
+    "1 · American Kettlebell Swing weight": 24
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Burpee": "40 reps",
+      "1 · Air Squat": "60 reps",
+      "1 · Sit-up": "80 reps",
+      "1 · Pull-up": "40 reps",
+      "1 · Push-up": "60 reps",
+      "1 · Double Under": "200 reps",
+      "1 · Echo Bike": "60 cal",
+      "1 · American Kettlebell Swing": "80 reps @ 24 kg"
+    }
+  },
+  "corpus": "lettered-blocks-one-score"
+}

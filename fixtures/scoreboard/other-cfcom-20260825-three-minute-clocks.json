@@ -1,0 +1,32 @@
+{
+  "name": "other-cfcom-20260825-three-minute-clocks",
+  "box": "CrossFit.com (main site)",
+  "board": "2 rounds for total reps:\nOn a 3:00 clock:\n400-m run\nMax chest-to-bar pull-ups\nRest 1:00\nOn a 3:00 clock:\n400-m run\nMax handstand push-ups\nRest 1:00\nOn a 3:00 clock:\n400-m run\nMax dumbbell goblet squats\nRest 1:00\n♀ 35-lb DB ♂ 50-lb DB",
+  "story": "Both rounds: 20 chest-to-bar, 16 handstand push-ups, 40 goblet squats in total, 50-lb dumbbell.",
+  "answers": {
+    "1 · Chest to Bar Pull-up reps": {
+      "each": 10,
+      "total": 20
+    },
+    "1 · Handstand Push-up reps": {
+      "each": 8,
+      "total": 16
+    },
+    "1 · Dumbbell Goblet Squat reps|1 · Goblet Squat reps": {
+      "each": 20,
+      "total": 40
+    },
+    "1 · Dumbbell Goblet Squat weight|1 · Goblet Squat weight": 50
+  },
+  "mayAsk": [
+    "1 · score"
+  ],
+  "expect": {
+    "saved": {
+      "1 · Run": "2400 m",
+      "1 · Chest to Bar Pull-up": "20 reps",
+      "1 · Handstand Push-up": "16 reps",
+      "1 · Dumbbell Goblet Squat|1 · Goblet Squat": "40 reps @ 50 lb"
+    }
+  }
+}

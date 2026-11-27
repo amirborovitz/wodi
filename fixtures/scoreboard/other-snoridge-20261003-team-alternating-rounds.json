@@ -1,0 +1,17 @@
+{
+  "name": "other-snoridge-20261003-team-alternating-rounds",
+  "box": "SnoRidge CrossFit (WA, USA)",
+  "board": "Team of 2\n14 rounds for time (7 each), partners alternate full rounds:\n10-cal row\n20 overhead plate walking lunges (45/25 lb)\n10 pull-ups",
+  "story": "My 7 rounds, 45-lb plate, team time 22:00.",
+  "answers": {
+    "1 · time": "22:00",
+    "1 · Overhead Plate Walking Lunge weight|1 · Overhead Walking Lunge weight": 45
+  },
+  "expect": {
+    "saved": {
+      "1 · Row": "70 cal",
+      "1 · Overhead Plate Walking Lunge|1 · Overhead Walking Lunge": "140 reps @ 45 lb",
+      "1 · Pull-up": "70 reps"
+    }
+  }
+}

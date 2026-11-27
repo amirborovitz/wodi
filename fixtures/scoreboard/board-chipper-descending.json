@@ -1,0 +1,22 @@
+{
+  "name": "board-chipper-descending",
+  "box": "made up",
+  "board": "For Time (25 min cap)\n50 Double-unders\n40 Wall Balls 9/6kg\n30 Toes-to-bar\n20 Burpees\n10 Clean & Jerk 60/40kg",
+  "story": "Rx in 14:30.",
+  "answers": {
+    "1 · time": "14:30",
+    "1 · Wall Ball weight": 9,
+    "1 · Clean and Jerk weight": 60
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Double Under": "50 reps",
+      "1 · Wall Ball": "40 reps @ 9 kg",
+      "1 · Toes to Bar": "30 reps",
+      "1 · Burpee": "20 reps",
+      "1 · Clean and Jerk": "10 reps @ 60 kg"
+    }
+  },
+  "corpus": "board-chipper-descending"
+}

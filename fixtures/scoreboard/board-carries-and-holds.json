@@ -1,0 +1,18 @@
+{
+  "name": "board-carries-and-holds",
+  "box": "made up",
+  "board": "3 sets:\n40m Farmer Carry 32/24kg\n30s L-sit hold\n10/10 Single-arm KB Press",
+  "story": "3 sets: farmer carry with two 32 kg bells, L-sit held, 10/10 presses with a 16 kg bell.",
+  "answers": {
+    "1 · Farmer Carry weight": 32,
+    "1 · Single-arm Kettlebell Press weight": 16
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Farmer Carry": "120 m @ 2×32 kg",
+      "1 · Single-arm Kettlebell Press": "60 reps @ 16 kg"
+    }
+  },
+  "corpus": "board-carries-and-holds"
+}

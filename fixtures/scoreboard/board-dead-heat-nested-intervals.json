@@ -1,0 +1,24 @@
+{
+  "name": "board-dead-heat-nested-intervals",
+  "box": "owner",
+  "board": "19/11/26\nA. STRENGTH (Hinge)\nDeadlift\n4 sets x 3 reps @85+%\nAs singles (not Touch & Go)\nIn between, 3 sets of:\n10 “LU” raises\n\nB. METCON (Intervals)\nEvery 03:00 min x 4 rounds:\n200m run\nInto, 2 rounds:\n5 Power Clean (Touch-and-Go)\n5 Burpee\n< WEIGHT: 40/60kg >\n* Aim for 45-60 sec rest\n** Two heats, 01:00 minute apart",
+  "story": "Deadlift 4×3 building 100→110, LU raises done. Every 3:00 × 4 (own heat, no splitting): 200 m run, 2 × (5 power cleans at 60 kg + 5 burpees).",
+  "answers": {
+    "1 · Deadlift weight": "100→110",
+    "2 · Power Clean weight": 60
+  },
+  "mayAsk": [
+    "1 · LU Raise weight"
+  ],
+  "expect": {
+    "parts": 2,
+    "saved": {
+      "1 · Deadlift": "12 reps @ 100→110 kg",
+      "1 · LU Raise": "30 reps",
+      "2 · Run": "800 m",
+      "2 · Power Clean": "40 reps @ 60 kg",
+      "2 · Burpee": "40 reps"
+    }
+  },
+  "corpus": "board-dead-heat-nested-intervals"
+}

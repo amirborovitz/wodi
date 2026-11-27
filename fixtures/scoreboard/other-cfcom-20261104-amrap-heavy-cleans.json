@@ -1,0 +1,19 @@
+{
+  "name": "other-cfcom-20261104-amrap-heavy-cleans",
+  "box": "CrossFit.com (main site)",
+  "board": "AMRAP 12 min:\n15 pull-ups\n3 squat cleans\n♀ 165 lb ♂ 245 lb",
+  "story": "Scaled the cleans to 185 lb: 5 rounds + 15 pull-ups.",
+  "answers": {
+    "1 · rounds": 5,
+    "1 · unfinished round": [
+      "Pull-up"
+    ],
+    "1 · Squat Clean weight": 185
+  },
+  "expect": {
+    "saved": {
+      "1 · Pull-up": "90 reps",
+      "1 · Squat Clean": "15 reps @ 185 lb"
+    }
+  }
+}

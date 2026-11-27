@@ -1,0 +1,17 @@
+{
+  "name": "board-grace",
+  "box": "made up",
+  "board": "GRACE\n30 Clean & Jerks for time\n60/40kg",
+  "story": "Rx 60 kg in 4:50.",
+  "answers": {
+    "1 · time": "4:50",
+    "1 · Clean and Jerk weight": 60
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Clean and Jerk": "30 reps @ 60 kg"
+    }
+  },
+  "corpus": "board-grace"
+}

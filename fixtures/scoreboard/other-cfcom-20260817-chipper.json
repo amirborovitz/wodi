@@ -1,0 +1,17 @@
+{
+  "name": "other-cfcom-20260817-chipper",
+  "box": "CrossFit.com (main site)",
+  "board": "For time:\n50 pull-ups\n50 hang squat cleans\n50-cal row\n♀ 65 lb ♂ 95 lb",
+  "story": "Rx 95 lb in 15:00.",
+  "answers": {
+    "1 · time": "15:00",
+    "1 · Hang Squat Clean weight": 95
+  },
+  "expect": {
+    "saved": {
+      "1 · Pull-up": "50 reps",
+      "1 · Hang Squat Clean": "50 reps @ 95 lb",
+      "1 · Row": "50 cal"
+    }
+  }
+}

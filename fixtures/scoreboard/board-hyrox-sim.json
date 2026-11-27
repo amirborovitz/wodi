@@ -1,0 +1,24 @@
+{
+  "name": "board-hyrox-sim",
+  "box": "made up",
+  "board": "HYROX SIM\n4 rounds:\n1km Run\n+ station:\nR1: 1000m SkiErg\nR2: 50m Sled Push\nR3: 80m Burpee Broad Jumps\nR4: 100 Wall Balls 6/4kg",
+  "story": "All 4 rounds in 45:00, wall ball 6 kg.",
+  "answers": {
+    "1 · time": "45:00",
+    "1 · Wall Ball weight": 6
+  },
+  "mayAsk": [
+    "1 · Sled Push weight"
+  ],
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Run": "4000 m",
+      "1 · SkiErg": "1000 m",
+      "1 · Sled Push": "50 m",
+      "1 · Burpee Broad Jump": "80 m",
+      "1 · Wall Ball": "100 reps @ 6 kg"
+    }
+  },
+  "corpus": "board-hyrox-sim"
+}

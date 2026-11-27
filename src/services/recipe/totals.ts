@@ -147,6 +147,24 @@ export function recipeBlockAt(part: PartRecipe, path: RecipePath): RecipeBlock |
   return block;
 }
 
+/**
+ * How many times the board repeats everything around one place — its enclosing blocks' own
+ * repeats multiplied together, not the place's own. "[3:00 AMRAP, 1:00 rest] x 5" around an AMRAP
+ * block is 5: the athlete's rounds there are spread over five windows.
+ */
+export function boardRepeatsAround(part: PartRecipe, path: RecipePath): number {
+  const indexes = path === '' ? [] : path.split('.').map(Number);
+  let around = 1;
+  let block: RecipeBlock | undefined = part.recipe;
+  for (const index of indexes) {
+    if (!block) break;
+    if (block.repeatBy === 'board') around *= block.repeat ?? 1;
+    const item: RecipeItem | undefined = block.items[index];
+    block = item && 'block' in item ? item.block : undefined;
+  }
+  return around;
+}
+
 /** Does the part's score count rounds — so the score is how often its AMRAP block went round? */
 export function scoredInRounds(part: PartRecipe): boolean {
   return part.logging.mode === 'amrap' || part.logging.mode === 'amrap_intervals' || part.logging.score === 'rounds';

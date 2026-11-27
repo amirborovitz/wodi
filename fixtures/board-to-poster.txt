@@ -1184,8 +1184,8 @@ thrust-interval-amrap-run-buyin
     - 200m · Run
     - 6 · Dumbbell/Kettlebell Thruster · lifted 50
     - 6 · Box Jump
-    total: Dumbbell/Kettlebell Thruster · 150 reps · @ 100 kg
-    total: Box Jump · 150 reps
+    total: Dumbbell/Kettlebell Thruster · 30 reps · @ 100 kg
+    total: Box Jump · 30 reps
     total: Run · 1000 m
   POSTER
   page 1 · STRENGTH · hero 50 KG
@@ -1194,5 +1194,5 @@ thrust-interval-amrap-run-buyin
     Back Squat · mine 50kg · 15 total
   page 2 · AMRAP · hero 5 ROUNDS
     200m Run · 1.00 km total
-    6 Dumbbell/Kettlebell Thrusters · mine 50kg each · 150 total
-    6 Box Jumps · 150 total
+    6 Dumbbell/Kettlebell Thrusters · mine 50kg each · 30 total
+    6 Box Jumps · 30 total

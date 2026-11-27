@@ -1,0 +1,17 @@
+{
+  "name": "board-skill-hs-walk",
+  "box": "made up",
+  "board": "Skill (10 min):\nEMOM 10: 15m Handstand Walk practice\nscale: 3 wall walks",
+  "story": "10 minutes of 15 m handstand walks.",
+  "answers": {},
+  "mayAsk": [
+    "1 · Handstand Walk choice"
+  ],
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Handstand Walk": "150 m"
+    }
+  },
+  "corpus": "board-skill-hs-walk"
+}

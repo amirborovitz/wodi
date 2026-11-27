@@ -1,0 +1,21 @@
+{
+  "name": "board-named-benchmark-only",
+  "box": "made up",
+  "board": "CINDY\n20 min AMRAP\n5 Pull-ups\n10 Push-ups\n15 Air Squats",
+  "story": "18 rounds + 5 pull-ups.",
+  "answers": {
+    "1 · rounds": 18,
+    "1 · unfinished round": [
+      "Pull-up"
+    ]
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Pull-up": "95 reps",
+      "1 · Push-up": "180 reps",
+      "1 · Air Squat": "270 reps"
+    }
+  },
+  "corpus": "board-named-benchmark-only"
+}

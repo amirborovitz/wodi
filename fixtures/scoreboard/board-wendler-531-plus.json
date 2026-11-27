@@ -1,0 +1,17 @@
+{
+  "name": "board-wendler-531-plus",
+  "box": "made up",
+  "board": "Deadlift 5/3/1+\n65% x 5\n75% x 3\n85% x 1+ (AMRAP)",
+  "story": "100×5, 115×3, 130×4 on the last set.",
+  "answers": {
+    "1 · Deadlift weight": "100,115,130",
+    "1 · Deadlift max set": 4
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Deadlift": "12 reps @ 100→130 kg"
+    }
+  },
+  "corpus": "board-wendler-531-plus"
+}

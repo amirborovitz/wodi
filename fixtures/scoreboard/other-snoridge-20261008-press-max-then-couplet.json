@@ -1,0 +1,23 @@
+{
+  "name": "other-snoridge-20261008-press-max-then-couplet",
+  "box": "SnoRidge CrossFit (WA, USA)",
+  "board": "Pt. 1: Shoulder press 1RM\n\nPt. 2: 30-20-10 for time:\nToes-to-bar\nKB goblet alternating reverse lunges (pick load)\n\nCheckout (choose one), AMRAP 1 min:\nA: handstand push-ups\nB: wall walks",
+  "story": "Pressed 135 lb. Couplet in 12:00 with a 53-lb kettlebell. Checkout: 12 handstand push-ups.",
+  "answers": {
+    "1 · Shoulder Press weight|1 · Strict Press weight": 135,
+    "2 · time": "12:00",
+    "2 · Kettlebell Goblet Alternating Reverse Lunge weight|2 · Goblet Reverse Lunge weight": 53,
+    "2 · Handstand Push-up choice|3 · Handstand Push-up choice": "Handstand Push-up",
+    "2 · Handstand Push-up reps|3 · Handstand Push-up reps": {
+      "total": 12
+    }
+  },
+  "expect": {
+    "saved": {
+      "1 · Shoulder Press|1 · Strict Press": "1 reps @ 135 lb",
+      "2 · Toes to Bar": "60 reps",
+      "2 · Kettlebell Goblet Alternating Reverse Lunge|2 · Goblet Reverse Lunge": "60 reps @ 53 lb",
+      "2 · Handstand Push-up|3 · Handstand Push-up": "12 reps"
+    }
+  }
+}

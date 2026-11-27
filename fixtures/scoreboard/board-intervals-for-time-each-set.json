@@ -1,0 +1,18 @@
+{
+  "name": "board-intervals-for-time-each-set",
+  "box": "made up",
+  "board": "5 sets for time:\n400m Run\n15 KB Swings 24/16\nRest 1:1",
+  "story": "5 sets, 12:30 of work in total, 24 kg bell.",
+  "answers": {
+    "1 · time": "12:30",
+    "1 · American Kettlebell Swing weight": 24
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Run": "2000 m",
+      "1 · American Kettlebell Swing": "75 reps @ 24 kg"
+    }
+  },
+  "corpus": "board-intervals-for-time-each-set"
+}

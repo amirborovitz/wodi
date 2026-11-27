@@ -1,0 +1,16 @@
+{
+  "name": "board-strength-bench-band-between-sets",
+  "box": "made up",
+  "board": "A. STRENGTH\nBench Press\n5 sets: 5-5-4-4-3 @ 85-90%\nIn between sets:\n3 x 15-20 Band Pull Apart",
+  "story": "Bench 5-5-4-4-3 building 70→80, band pull-aparts as written.",
+  "answers": {
+    "1 · Bench Press weight": "70→80"
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Bench Press": "21 reps @ 70→80 kg"
+    }
+  },
+  "corpus": "board-strength-bench-band-between-sets"
+}

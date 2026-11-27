@@ -1,0 +1,28 @@
+{
+  "name": "palindrome-partner-chipper",
+  "box": "owner",
+  "board": "31/07/26\nCore\n3 sets:\n30 Russian twists\n~50m twin KB's front rack carry\n\nMETCON (Long)\nIn pairs, I go you go (however):\nFor time:\n600m run (together)\n80 twin KB's C&J\n60 box jumps over\n40 B.M.U / 60 C.T.B pull ups / pull ups\n60 box jumps over\n80 twin KB's C&J\n600m run (together)\n◃ WEIGHT: 12/20kg (x2) | Advanced: 16/24kg (x2) ▹\n◃ 30 minutes T.C. ▹\n",
+  "story": "Core as written. Chipper in pairs, half each, muscle-ups, twin 20 kg bells, 28:00.",
+  "answers": {
+    "2 · time": "28:00",
+    "2 · my share": 50,
+    "2 · Twin Kettlebell Clean and Jerk weight": 20,
+    "2 · Bar Muscle-up choice": "Bar Muscle-up"
+  },
+  "mayAsk": [
+    "1 · Twin Kettlebell Front Rack Carry weight",
+    "1 · Russian Twist weight"
+  ],
+  "expect": {
+    "parts": 2,
+    "saved": {
+      "1 · Russian Twist": "90 reps",
+      "1 · Twin Kettlebell Front Rack Carry": "150 m",
+      "2 · Run": "1200 m",
+      "2 · Twin Kettlebell Clean and Jerk": "80 reps @ 2×20 kg",
+      "2 · Box Jump Over": "60 reps",
+      "2 · Bar Muscle-up": "20 reps"
+    }
+  },
+  "corpus": "palindrome-partner-chipper"
+}

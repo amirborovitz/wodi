@@ -1,0 +1,20 @@
+{
+  "name": "other-snoridge-20261001-paused-squat-then-intervals",
+  "box": "SnoRidge CrossFit (WA, USA)",
+  "board": "Pt. 1: Pause front squat (2 sec on the first rep)\n2-2-2, heaviest load each set\n\nPt. 2: 4 rounds, each for time:\n10 shuttle runs (50 ft)\n12 front squats (135/95 lb)\n2 rope climbs (15 ft)\nRest 1:30 between rounds",
+  "story": "Front squat 185, 195, 205 lb. Part 2 at 135 lb, 10:00 of work in total.",
+  "answers": {
+    "1 · Front Squat weight": "185,195,205",
+    "2 · time": "10:00",
+    "2 · Front Squat weight": 135
+  },
+  "expect": {
+    "parts": 2,
+    "saved": {
+      "1 · Front Squat": "6 reps @ 185→205 lb",
+      "2 · Shuttle Run": "40 reps|610 m",
+      "2 · Front Squat": "48 reps @ 135 lb",
+      "2 · Rope Climb": "8 reps"
+    }
+  }
+}

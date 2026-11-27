@@ -1,0 +1,20 @@
+{
+  "name": "other-snoridge-20261009-alt-emom-then-rft",
+  "box": "SnoRidge CrossFit (WA, USA)",
+  "board": "Pt. 1: Alt EMOM 10 min\nOdd: 3 deadlifts (pick load)\nEven: handstand walk practice\n\nPt. 2: 5 rounds for time:\nRow 300 m\n5 bar muscle-ups\n10 deadlifts (185/135 lb)",
+  "story": "Deadlifts at 225 lb in part 1, handstand walk practice. Part 2 Rx in 14:00.",
+  "answers": {
+    "1 · Deadlift weight": 225,
+    "2 · time": "14:00",
+    "2 · Deadlift weight": 185
+  },
+  "expect": {
+    "parts": 2,
+    "saved": {
+      "1 · Deadlift": "15 reps @ 225 lb",
+      "2 · Row": "1500 m",
+      "2 · Bar Muscle-up": "25 reps",
+      "2 · Deadlift": "50 reps @ 185 lb"
+    }
+  }
+}

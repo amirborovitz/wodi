@@ -1,0 +1,18 @@
+{
+  "name": "board-death-by-burpees",
+  "box": "made up",
+  "board": "Death by Burpees\nMin 1: 1 burpee, min 2: 2 burpees... until you can't",
+  "story": "Finished minute 12, then 5 burpees in minute 13 — 83 burpees.",
+  "answers": {
+    "1 · Burpee reps|1 · score": {
+      "total": 83
+    }
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Burpee": "83 reps"
+    }
+  },
+  "corpus": "board-death-by-burpees"
+}

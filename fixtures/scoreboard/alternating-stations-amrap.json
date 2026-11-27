@@ -1,0 +1,27 @@
+{
+  "name": "alternating-stations-amrap",
+  "box": "owner",
+  "board": "[02:00 min AMRAP / 01:00 min REST] x 6 (alt'):\nB.1 200m run\nMax single DB alt' Devil press @15/22.5kg\nB.2 50 D.U./80 singles\nMax sit ups",
+  "story": "6 windows alternating: 3 × (200 m run + 10 devil presses at 22.5 kg), 3 × (50 double-unders + 20 sit-ups).",
+  "answers": {
+    "1 · Single Dumbbell Alternating Devil Press reps": {
+      "each": 10,
+      "total": 30
+    },
+    "1 · Sit-up reps": {
+      "each": 20,
+      "total": 60
+    },
+    "1 · Double Under choice": "Double Under",
+    "1 · Single Dumbbell Alternating Devil Press weight": 22.5
+  },
+  "expect": {
+    "saved": {
+      "1 · Run": "600 m",
+      "1 · Single Dumbbell Alternating Devil Press": "30 reps @ 22.5 kg",
+      "1 · Double Under": "150 reps",
+      "1 · Sit-up": "60 reps"
+    }
+  },
+  "corpus": "alternating-stations-amrap"
+}

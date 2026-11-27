@@ -1,0 +1,24 @@
+{
+  "name": "thrust-interval-amrap-run-buyin",
+  "box": "owner",
+  "board": "02/10/26\nMetcon\nA. STRENGTH (squat)\nBack Squat\n5 sets x 3 reps @75→90+% (ascending weight)\n(Build a heavy 3 rep for the day)\n\nB. METCON (Intervals)\n[03:00 min AMRAP , 01:00 min REST] x 5\nrounds:\n200m run\nInto, AMRAP:\n6 Dumbbell's/Kettlebell's thrusters @12.5/20kg x2\n6 box jumps\n",
+  "story": "Back squat 5×3 building 80→100. Intervals: 3 rounds of thrusters + box jumps in each window, 15 in total, twin 20 kg dumbbells.",
+  "answers": {
+    "1 · Back Squat weight": "80→100",
+    "2 · rounds": {
+      "each": 3,
+      "total": 15
+    },
+    "2 · Dumbbell/Kettlebell Thruster weight": 20
+  },
+  "expect": {
+    "parts": 2,
+    "saved": {
+      "1 · Back Squat": "15 reps @ 80→100 kg",
+      "2 · Run": "1000 m",
+      "2 · Dumbbell/Kettlebell Thruster": "90 reps @ 2×20 kg",
+      "2 · Box Jump": "90 reps"
+    }
+  },
+  "corpus": "thrust-interval-amrap-run-buyin"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "board-superset-a1-a2-rpe",
+  "box": "made up",
+  "board": "A1. DB Bench Press 3 x 10 @ RPE 8\nA2. Bent Over Row 3 x 10\nRest 90s between rounds",
+  "story": "Dumbbell bench 2×25 kg, rows 60 kg, 3 × 10 each.",
+  "answers": {
+    "1 · Dumbbell Bench Press weight": 25,
+    "1 · Bent Over Row weight": 60
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Dumbbell Bench Press": "30 reps @ 2×25 kg",
+      "1 · Bent Over Row": "30 reps @ 60 kg"
+    }
+  },
+  "corpus": "board-superset-a1-a2-rpe"
+}

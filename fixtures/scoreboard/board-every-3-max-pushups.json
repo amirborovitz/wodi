@@ -1,0 +1,20 @@
+{
+  "name": "board-every-3-max-pushups",
+  "box": "made up",
+  "board": "Every 3:00 x 5:\n400m Run\nMax Push-ups in remaining time\nScore = total push-ups",
+  "story": "80 push-ups in total.",
+  "answers": {
+    "1 · Push-up reps": {
+      "each": 16,
+      "total": 80
+    }
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Run": "2000 m",
+      "1 · Push-up": "80 reps"
+    }
+  },
+  "corpus": "board-every-3-max-pushups"
+}

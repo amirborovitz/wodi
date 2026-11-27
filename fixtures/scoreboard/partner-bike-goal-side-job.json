@@ -1,0 +1,21 @@
+{
+  "name": "partner-bike-goal-side-job",
+  "box": "made up",
+  "board": "TEAM OF 2\nFor time (40 min cap):\n20 km Echo Bike as a team\nOne partner rides while the other does:\n10 Wall Balls 9/6kg\n10 Burpees\nSwitch after each set",
+  "story": "I rode half of the 20 km and did 8 sets of 10 wall balls (9 kg) + 10 burpees; 36:00.",
+  "answers": {
+    "1 · time": "36:00",
+    "1 · my share": 50,
+    "1 · times": 8,
+    "1 · Wall Ball weight": 9
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Echo Bike": "10000 m",
+      "1 · Wall Ball": "80 reps @ 9 kg",
+      "1 · Burpee": "80 reps"
+    }
+  },
+  "corpus": "partner-bike-goal-side-job"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "other-snoridge-20230913-alt-emom-then-snatch",
+  "box": "SnoRidge CrossFit (WA, USA)",
+  "board": "Pt. 1: Alt EMOM 18 min:\n1) 12 med ball cleans (20/14)\n2) Run 100 m\n3) 10 box jump overs (24/20 in)\n\nPt. 2: EMOM 7 min:\n1 hang squat snatch (pick load)",
+  "story": "6 rounds of the three stations, 20-lb ball. Snatches building 135→155 lb.",
+  "answers": {
+    "1 · Med Ball Clean weight": 20,
+    "2 · Hang Squat Snatch weight": "135→155"
+  },
+  "expect": {
+    "parts": 2,
+    "saved": {
+      "1 · Med Ball Clean": "72 reps @ 20 lb",
+      "1 · Run": "600 m",
+      "1 · Box Jump Over": "60 reps",
+      "2 · Hang Squat Snatch": "7 reps @ 135→155 lb"
+    }
+  }
+}

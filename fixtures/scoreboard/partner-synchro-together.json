@@ -1,0 +1,19 @@
+{
+  "name": "partner-synchro-together",
+  "box": "made up",
+  "board": "IN PAIRS\n5 rounds:\n10 synchro Burpees\n20 synchro Sit-ups\n200m Run together",
+  "story": "5 rounds side by side.",
+  "answers": {},
+  "mayAsk": [
+    "1 · time"
+  ],
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Burpee": "50 reps",
+      "1 · Sit-up": "100 reps",
+      "1 · Run": "1000 m"
+    }
+  },
+  "corpus": "partner-synchro-together"
+}

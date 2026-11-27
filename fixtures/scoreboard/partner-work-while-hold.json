@@ -1,0 +1,19 @@
+{
+  "name": "partner-work-while-hold",
+  "box": "made up",
+  "board": "IN PAIRS\n21-15-9\nThrusters 43/30kg\nBar Facing Burpees\nOne works while the partner holds a plank. Switch whenever you want.\nFor time",
+  "story": "I did 60% of the reps, thrusters 43 kg, 11:00.",
+  "answers": {
+    "1 · time": "11:00",
+    "1 · my share": 60,
+    "1 · Thruster weight": 43
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Thruster": "27 reps @ 43 kg",
+      "1 · Bar Facing Burpee": "27 reps"
+    }
+  },
+  "corpus": "partner-work-while-hold"
+}

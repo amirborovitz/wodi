@@ -1,0 +1,22 @@
+{
+  "name": "board-murph-partitioned",
+  "box": "made up",
+  "board": "MURPH (with 20/14 lb vest)\n1 mile Run\n100 Pull-ups\n200 Push-ups\n300 Squats\n1 mile Run\nPartition as needed",
+  "story": "Murph with the vest in 52:00.",
+  "answers": {
+    "1 · time": "52:00"
+  },
+  "mayAsk": [
+    "1 · vest weight"
+  ],
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Run": "3219 m",
+      "1 · Pull-up": "100 reps",
+      "1 · Push-up": "200 reps",
+      "1 · Air Squat": "300 reps"
+    }
+  },
+  "corpus": "board-murph-partitioned"
+}

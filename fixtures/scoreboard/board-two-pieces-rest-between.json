@@ -1,0 +1,25 @@
+{
+  "name": "board-two-pieces-rest-between",
+  "box": "made up",
+  "board": "2 rounds of:\n400m Run\n21 KB Swings\n12 Pull-ups\nRest 3 min, then\n2 rounds of:\n20 Cal Bike\n15 Wall Balls\n10 Burpees",
+  "story": "Both pieces, 16:00 total, 24 kg bell.",
+  "answers": {
+    "1 · time": "16:00",
+    "1 · Kettlebell Swing weight": 24
+  },
+  "mayAsk": [
+    "1 · Wall Ball weight"
+  ],
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Run": "800 m",
+      "1 · Kettlebell Swing": "42 reps @ 24 kg",
+      "1 · Pull-up": "24 reps",
+      "1 · Bike": "40 cal",
+      "1 · Wall Ball": "30 reps",
+      "1 · Burpee": "20 reps"
+    }
+  },
+  "corpus": "board-two-pieces-rest-between"
+}

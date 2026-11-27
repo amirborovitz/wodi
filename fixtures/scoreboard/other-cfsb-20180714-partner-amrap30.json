@@ -1,0 +1,22 @@
+{
+  "name": "other-cfsb-20180714-partner-amrap30",
+  "box": "CrossFit South Brooklyn (NY, USA)",
+  "board": "Partner WOD\nTeam of 2, one partner working at a time, alternate movements\nAMRAP 30 min:\n270-m run\n21 wall balls (20/14 lb)\n15 box jumps (24/20 in)\n9 toes-to-bar",
+  "story": "Team got 8 rounds; we alternated movements so half of it is mine. 20-lb ball.",
+  "answers": {
+    "1 · rounds": 8,
+    "1 · my share": 50,
+    "1 · Wall Ball weight": 20
+  },
+  "mayAsk": [
+    "1 · unfinished round"
+  ],
+  "expect": {
+    "saved": {
+      "1 · Run": "1080 m",
+      "1 · Wall Ball": "84 reps @ 20 lb",
+      "1 · Box Jump": "60 reps",
+      "1 · Toes to Bar": "36 reps"
+    }
+  }
+}

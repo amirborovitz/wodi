@@ -1,0 +1,18 @@
+{
+  "name": "board-emom-4-stations",
+  "box": "made up",
+  "board": "EMOM 16\nmin 1: 12 Cal Bike\nmin 2: 15 KB Swings\nmin 3: 10 Burpees\nmin 4: 30s Plank",
+  "story": "4 rounds as written, 24 kg kettlebell.",
+  "answers": {
+    "1 · American Kettlebell Swing weight": 24
+  },
+  "expect": {
+    "parts": 1,
+    "saved": {
+      "1 · Bike": "48 cal",
+      "1 · American Kettlebell Swing": "60 reps @ 24 kg",
+      "1 · Burpee": "40 reps"
+    }
+  },
+  "corpus": "board-emom-4-stations"
+}
