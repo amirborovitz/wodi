@@ -3,7 +3,7 @@
     {
       "eyebrow": "WOD",
       "title": "Daniel",
-      "blueprint": "50 Pull-ups, 400m Run, 21 Thrusters @42.5kg, 800m Ru…",
+      "blueprint": "50 Pull-ups, 400m Run, 21 Thrusters @42.5kg, 800m Run, 21 Thrusters @42.5kg, 400m Run, 50 Pull-ups",
       "rows": [
         {
           "primary": "50",
@@ -73,7 +73,7 @@
       {
         "eyebrow": "WOD",
         "title": "Daniel",
-        "blueprint": "50 Pull-ups, 400m Run, 21 Thrusters @42.5kg, 800m Ru…",
+        "blueprint": "50 Pull-ups, 400m Run, 21 Thrusters @42.5kg, 800m Run, 21 Thrusters @42.5kg, 400m Run, 50 Pull-ups",
         "rows": [
           {
             "primary": "50",
@@ -177,7 +177,7 @@
       {
         "kind": "block",
         "label": "",
-        "cap": "50 Pull-ups, 400m Run, 21 Thrusters @42.5kg, 800m Ru…"
+        "cap": "50 Pull-ups, 400m Run, 21 Thrusters @42.5kg, 800m Run, 21 Thrusters @42.5kg, 400m Run, 50 Pull-ups"
       },
       {
         "kind": "line",
@@ -234,7 +234,7 @@
         {
           "kind": "block",
           "label": "",
-          "cap": "50 Pull-ups, 400m Run, 21 Thrusters @42.5kg, 800m Ru…"
+          "cap": "50 Pull-ups, 400m Run, 21 Thrusters @42.5kg, 800m Run, 21 Thrusters @42.5kg, 400m Run, 50 Pull-ups"
         },
         {
           "kind": "line",

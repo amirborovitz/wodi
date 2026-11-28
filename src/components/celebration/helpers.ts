@@ -3282,13 +3282,11 @@ export function buildPageArtifactSections(
   } else {
     const raw = normalizeBlueprint(exercise.prescription || exercise.name || '');
     const isExerciseForTime2 = /for\s*time|\brft\b/i.test(exerciseOnlyText);
-    if (raw.length > 55) {
-      blueprint = isExerciseForTime2
-        ? (timeCapLabel ? `For time (${timeCapLabel})` : 'For time')
-        : raw.slice(0, 52) + '…';
-    } else {
-      blueprint = raw;
-    }
+    // A long prescription wraps; it is never cut. Nobody can tap a poster to read the rest, so a
+    // "…" only hides the coach's words (2026-11-27: "Break as you wish - 300 cal…" lost its end).
+    blueprint = raw.length > 55 && isExerciseForTime2
+      ? (timeCapLabel ? `For time (${timeCapLabel})` : 'For time')
+      : raw;
   }
 
   // Progressive/pyramid chippers render the same section-by-section story on a carousel page
