@@ -114,11 +114,13 @@ board-buyin-cashout-mile
     total: Run · 3219 m
   POSTER
   page 1 · FOR TIME · hero 20:00 MY TIME
-    [3 ROUNDS FOR TIME]
+    [BUY-IN]
     1 mile Run
-    15 Deadlifts · 15 HSPU
+    [3× · THEN]
+    15 Deadlifts @ 100/70kg · mine 50kg
+    15 Handstand Push-ups
+    [CASH-OUT]
     1 mile Run
-    100/70kg · mine 50kg
     3.2km Run · 45 Deadlifts · 45 HSPU
 
 board-carries-and-holds
@@ -156,7 +158,7 @@ board-chipper-descending
   page 1 · FOR TIME · hero 25:00 MY TIME
     50 Double Unders
     40 Wall Balls · mine 50kg
-    30 Toes to Bars
+    30 Toes to Bar
     20 Burpees
     10 Clean and Jerks · mine 50kg
 
@@ -295,7 +297,7 @@ board-five-three-one-and-metcon
     [5 sets]
     Front Squat · mine 50kg · 11 total
   page 2 · AMRAP · hero 5 ROUNDS
-    8 Toes to Bars · 40 total
+    8 Toes to Bar · 40 total
     16 Alternating Dumbbell Lunges · mine 50kg each · 80 total
 
 board-fran-style-lbs
@@ -410,7 +412,10 @@ board-murph-partitioned
     [MURPH (with 20/14 lb vest)
 1 mile Run
 100 Pull-up
-20…]
+200 Push-up
+300 Air Squat
+1 mile Run
+Partition as needed]
     1 mile Run
     100 Pull-ups · mine 50lb
     200 Push-ups · mine 50lb
@@ -680,11 +685,12 @@ board-two-scored-metcons
   page 1 · AMRAP · hero 5 ROUNDS
     [2:00 REST BETWEEN]
     [AMRAP A · AMRAP 6:00]
-    6 Deadlifts @ 80/55kg · mine 50kg · 30 total
-    6 Burpee over Barbells · 30 total
+    6 Deadlifts @ 80/55kg · mine 50kg
+    6 Burpee over Barbell
     [AMRAP B · AMRAP 6:00]
-    12 CAL Row · 60 cal total
-    12 Wall Balls · 60 total
+    12 CAL Row
+    12 Wall Balls
+    30 Deadlifts · 30 Burpee over Barbell · 60 cal Row · 60 Wall Balls
 
 board-wendler-531-plus
   SAVED
@@ -751,12 +757,24 @@ into-connected-emom-complex
     4 × 2 Push Jerk · mine 50kg · 8 total
   page 2 · FOR TIME · hero 20:00 MIN
     [3-1-2 ROUNDS FOR TIME (20 MIN CAP)]
+    [BUY-IN]
     300m Run
-    20 Russian KB Swings · 15 Goblet Squats · 10 T2B
+    [3× · THEN]
+    20 Russian KB Swings
+    15 Goblet Squats
+    10 Toes to Bar
+    [1×]
     300m Run
-    20 Russian KB Swings · 15 Goblet Squats · 10 T2B
-    300m Run · 20 Russian KB Swings · 15 Goblet Squats · 10 T2B
-    900m Run · 120 Russian KB Swings · 90 Goblet Squats · 60 T2B · mine 50kg
+    [2×]
+    20 Russian KB Swings
+    15 Goblet Squats
+    10 Toes to Bar
+    [CASH-OUT]
+    300m Run
+    20 Russian KB Swings
+    15 Goblet Squats
+    10 Toes to Bar
+    900m Run · 120 Russian KB Swings · 90 Goblet Squats · 60 T2B
 
 ladder-321-tiered-rounds
   SAVED
@@ -786,11 +804,23 @@ ladder-321-tiered-rounds
     total: Echo Bike · 5400 m
   POSTER
   page 1 · FOR TIME · hero 20:00 MY TIME
-    600m Echo Bike · 8 Alternating DB Snatches · 8 Weighted Step-ups · 8 T2B
-    900m Echo Bike · 12 Alternating DB Snatches · 12 Weighted Step-ups · 12 T2B
-    1800m Echo Bike · 24 Alternating DB Snatches · 24 Weighted Step-ups · 24 T2B
-    200 DU / 400 Single Unders
-    17.5kg · mine 50kg
+    [3×]
+    600m Echo Bike
+    8 Alternating DB Snatches @ 17.5kg · mine 50kg
+    8 Weighted Step-ups @ 17.5kg · mine 50kg
+    8 Toes to Bar
+    [2×]
+    900m Echo Bike
+    12 Alternating DB Snatches @ 17.5kg · mine 50kg
+    12 Weighted Step-ups @ 17.5kg · mine 50kg
+    12 Toes to Bar
+    [1×]
+    1800m Echo Bike
+    24 Alternating DB Snatches @ 17.5kg · mine 50kg
+    24 Weighted Step-ups @ 17.5kg · mine 50kg
+    24 Toes to Bar
+    [CASH-OUT]
+    200 Double Unders / 400 Single Unders
     5.4km Echo Bike · 72 Alternating DB Snatches · 72 Weighted Step-ups · 72 T2B · 200 DU
 
 lettered-blocks-one-score
@@ -819,10 +849,18 @@ lettered-blocks-one-score
   POSTER
   page 1 · FOR TIME · hero 40:00 MY TIME
     [3 X 10 ROUNDS FOR TIME (40 MIN CAP)]
-    4 Burpees · 6 Air Squats · 8 Sit-ups
-    4 Pull-ups · 6 Push-ups · 20 DU / 40 Single Unders
-    Echo Bike · 8 American KB Swings
-    40 Burpees · 60 Air Squats · 80 Sit-ups · 40 Pull-ups · 60 Push-ups · 200 DU · 60 cal Echo Bike · 80 American KB Swings · mine 50kg
+    [10× · PART A]
+    4 Burpees
+    6 Air Squats
+    8 Sit-ups
+    [10× · PART B]
+    4 Pull-ups
+    6 Push-ups
+    20 Double Unders / 40 Single Unders
+    [10× · PART C]
+    5/6cal Echo Bike
+    8 American KB Swings
+    40 Burpees · 60 Air Squats · 80 Sit-ups · 40 Pull-ups · 60 Push-ups · 200 DU · 60 cal Echo Bike · 80 American KB Swings
 
 multipart-emom-amrap
   SAVED
@@ -929,7 +967,7 @@ partner-bike-goal-side-job
   page 1 · FOR TIME · hero 40:00 OUR TIME
     [FOR TIME (40 MIN CAP)]
     [BUY-IN]
-    20 KM Echo Bike · team 10.00km
+    20 km Echo Bike · team 10.00km
     [THEN]
     10 Wall Balls @ 9/6kg · mine 9kg · team 5
     10 Burpees · team 5
@@ -1012,10 +1050,10 @@ partner-ygig-split-chipper
     total: Row · 40 cal
   POSTER
   page 1 · FOR TIME · hero 30:00 OUR TIME
-    [30 min cap. Split the reps any way you want, one wor…]
+    [30 min cap. Split the reps any way you want, one works at a time: 100 Wall Ball 9/6kg, 80 Calories Row, 60 Toes to Bar, 40 Power Clean 60/40kg.]
     100 Wall Balls · mine 50kg · team 50 · 50 total
     80 CAL Row · team 40 cal · 40 cal total
-    60 Toes to Bars · team 30 · 30 total
+    60 Toes to Bar · team 30 · 30 total
     40 Power Cleans · mine 50kg · team 20 · 20 total
 
 per-movement-ladder-flat-collapse
@@ -1074,7 +1112,7 @@ plain-for-time-control
     200m Run
     10 Front Squats · mine 50kg · 40 total
     200m Run
-    10 Shoulder to Overheads · mine 50kg · 40 total
+    10 Shoulder to Overhead · mine 50kg · 40 total
     200m Run
     10 Pull-ups · 40 total
 
@@ -1100,8 +1138,8 @@ rx-alternative-ring-row
     10 Pull-ups · 50 total
     10 Front Squats · mine 50kg · 50 total
     10 Burpees · 50 total
-    10 Shoulder to Overheads · mine 50kg · 50 total
-    10 Toes to Bars · 50 total
+    10 Shoulder to Overhead · mine 50kg · 50 total
+    10 Toes to Bar · 50 total
 
 station-emom-cycles-encoding
   SAVED

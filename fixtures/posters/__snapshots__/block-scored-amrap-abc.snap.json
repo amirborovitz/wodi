@@ -13,7 +13,6 @@
         {
           "primary": "7 CAL Echo Bike",
           "name": "",
-          "totalNote": "35 cal total",
           "mineKey": "Echo Bike",
           "suppressMine": true,
           "accent": "magenta"
@@ -21,14 +20,12 @@
         {
           "primary": "10 Alt Single DB Devil Presses @ 22.5/15kg",
           "name": "",
-          "totalNote": "50 total",
           "mineKey": "Alt Single Dumbbell Devil Press",
           "accent": "yellow"
         },
         {
           "primary": "30 Bicycle Crunches",
           "name": "",
-          "totalNote": "150 total",
           "mineKey": "Bicycle Crunch",
           "suppressMine": true,
           "accent": "magenta"
@@ -47,7 +44,6 @@
         {
           "primary": "50 Double Unders / 100 Single Unders",
           "name": "",
-          "totalNote": "250 total",
           "mineKey": "Double Under",
           "suppressMine": true,
           "accent": "magenta"
@@ -55,14 +51,12 @@
         {
           "primary": "10 Alt Weighted Box Step Ups @ 15kg",
           "name": "",
-          "totalNote": "50 total",
           "mineKey": "Alt Weighted Box Step Up",
           "accent": "yellow"
         },
         {
-          "primary": "10 Toes to Bars",
+          "primary": "10 Toes to Bar",
           "name": "",
-          "totalNote": "50 total",
           "mineKey": "Toes to Bar",
           "suppressMine": true,
           "accent": "magenta"
@@ -81,21 +75,18 @@
         {
           "primary": "15 Russian KB Swings @ 28/20kg",
           "name": "",
-          "totalNote": "105 total",
           "mineKey": "Russian Kettlebell Swing",
           "accent": "yellow"
         },
         {
           "primary": "12 Goblet Squats @ 28/20kg",
           "name": "",
-          "totalNote": "84 total",
           "mineKey": "Goblet Squat",
           "accent": "yellow"
         },
         {
           "primary": "9 Push-ups",
           "name": "",
-          "totalNote": "54 total",
           "mineKey": "Push-up",
           "suppressMine": true,
           "accent": "magenta"
@@ -106,6 +97,56 @@
         "unit": "rds"
       },
       "isPartnerConfirmed": false
+    },
+    {
+      "title": "",
+      "rows": [
+        {
+          "roundLabel": "TOTAL",
+          "name": "",
+          "primary": "35 cal Echo Bike · 50 Alt Single DB Devil Presses · 150 Bicycle Crunches · 250 DU · 50 Alt Weighted Box Step Ups · 50 T2B · 105 Russian KB Swings · 84 Goblet Squats · 54 Push-ups",
+          "suppressMine": true,
+          "accent": "yellow",
+          "parts": [
+            {
+              "text": "35 cal Echo Bike",
+              "movement": "Echo Bike"
+            },
+            {
+              "text": "50 Alt Single DB Devil Presses",
+              "movement": "Alt Single Dumbbell Devil Press"
+            },
+            {
+              "text": "150 Bicycle Crunches",
+              "movement": "Bicycle Crunch"
+            },
+            {
+              "text": "250 DU",
+              "movement": "Double Under"
+            },
+            {
+              "text": "50 Alt Weighted Box Step Ups",
+              "movement": "Alt Weighted Box Step Up"
+            },
+            {
+              "text": "50 T2B",
+              "movement": "Toes to Bar"
+            },
+            {
+              "text": "105 Russian KB Swings",
+              "movement": "Russian Kettlebell Swing"
+            },
+            {
+              "text": "84 Goblet Squats",
+              "movement": "Goblet Squat"
+            },
+            {
+              "text": "54 Push-ups",
+              "movement": "Push-up"
+            }
+          ]
+        }
+      ]
     }
   ],
   "pages": [
@@ -123,7 +164,6 @@
           {
             "primary": "7 CAL Echo Bike",
             "name": "",
-            "totalNote": "35 cal total",
             "mineKey": "Echo Bike",
             "suppressMine": true,
             "accent": "magenta"
@@ -131,14 +171,12 @@
           {
             "primary": "10 Alt Single DB Devil Presses @ 22.5/15kg",
             "name": "",
-            "totalNote": "50 total",
             "mineKey": "Alt Single Dumbbell Devil Press",
             "accent": "yellow"
           },
           {
             "primary": "30 Bicycle Crunches",
             "name": "",
-            "totalNote": "150 total",
             "mineKey": "Bicycle Crunch",
             "suppressMine": true,
             "accent": "magenta"
@@ -157,7 +195,6 @@
           {
             "primary": "50 Double Unders / 100 Single Unders",
             "name": "",
-            "totalNote": "250 total",
             "mineKey": "Double Under",
             "suppressMine": true,
             "accent": "magenta"
@@ -165,14 +202,12 @@
           {
             "primary": "10 Alt Weighted Box Step Ups @ 15kg",
             "name": "",
-            "totalNote": "50 total",
             "mineKey": "Alt Weighted Box Step Up",
             "accent": "yellow"
           },
           {
-            "primary": "10 Toes to Bars",
+            "primary": "10 Toes to Bar",
             "name": "",
-            "totalNote": "50 total",
             "mineKey": "Toes to Bar",
             "suppressMine": true,
             "accent": "magenta"
@@ -191,21 +226,18 @@
           {
             "primary": "15 Russian KB Swings @ 28/20kg",
             "name": "",
-            "totalNote": "105 total",
             "mineKey": "Russian Kettlebell Swing",
             "accent": "yellow"
           },
           {
             "primary": "12 Goblet Squats @ 28/20kg",
             "name": "",
-            "totalNote": "84 total",
             "mineKey": "Goblet Squat",
             "accent": "yellow"
           },
           {
             "primary": "9 Push-ups",
             "name": "",
-            "totalNote": "54 total",
             "mineKey": "Push-up",
             "suppressMine": true,
             "accent": "magenta"
@@ -216,6 +248,56 @@
           "unit": "rds"
         },
         "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "rows": [
+          {
+            "roundLabel": "TOTAL",
+            "name": "",
+            "primary": "35 cal Echo Bike · 50 Alt Single DB Devil Presses · 150 Bicycle Crunches · 250 DU · 50 Alt Weighted Box Step Ups · 50 T2B · 105 Russian KB Swings · 84 Goblet Squats · 54 Push-ups",
+            "suppressMine": true,
+            "accent": "yellow",
+            "parts": [
+              {
+                "text": "35 cal Echo Bike",
+                "movement": "Echo Bike"
+              },
+              {
+                "text": "50 Alt Single DB Devil Presses",
+                "movement": "Alt Single Dumbbell Devil Press"
+              },
+              {
+                "text": "150 Bicycle Crunches",
+                "movement": "Bicycle Crunch"
+              },
+              {
+                "text": "250 DU",
+                "movement": "Double Under"
+              },
+              {
+                "text": "50 Alt Weighted Box Step Ups",
+                "movement": "Alt Weighted Box Step Up"
+              },
+              {
+                "text": "50 T2B",
+                "movement": "Toes to Bar"
+              },
+              {
+                "text": "105 Russian KB Swings",
+                "movement": "Russian Kettlebell Swing"
+              },
+              {
+                "text": "84 Goblet Squats",
+                "movement": "Goblet Squat"
+              },
+              {
+                "text": "54 Push-ups",
+                "movement": "Push-up"
+              }
+            ]
+          }
+        ]
       }
     ]
   ],
@@ -358,24 +440,21 @@
         "rx": "7 CAL Echo Bike",
         "load": "",
         "mine": "",
-        "team": "",
-        "total": "35 cal total"
+        "team": ""
       },
       {
         "kind": "line",
         "rx": "10 Alt Single DB Devil Presses @ 22.5/15kg",
         "load": "",
         "mine": "22.5kg",
-        "team": "",
-        "total": "50 total"
+        "team": ""
       },
       {
         "kind": "line",
         "rx": "30 Bicycle Crunches",
         "load": "",
         "mine": "",
-        "team": "",
-        "total": "150 total"
+        "team": ""
       },
       {
         "kind": "block",
@@ -388,24 +467,21 @@
         "rx": "50 Double Unders / 100 Single Unders",
         "load": "",
         "mine": "",
-        "team": "",
-        "total": "250 total"
+        "team": ""
       },
       {
         "kind": "line",
         "rx": "10 Alt Weighted Box Step Ups",
         "load": "",
         "mine": "15kg",
-        "team": "",
-        "total": "50 total"
+        "team": ""
       },
       {
         "kind": "line",
-        "rx": "10 Toes to Bars",
+        "rx": "10 Toes to Bar",
         "load": "",
         "mine": "",
-        "team": "",
-        "total": "50 total"
+        "team": ""
       },
       {
         "kind": "block",
@@ -418,24 +494,67 @@
         "rx": "15 Russian KB Swings @ 28/20kg",
         "load": "",
         "mine": "20kg",
-        "team": "",
-        "total": "105 total"
+        "team": ""
       },
       {
         "kind": "line",
         "rx": "12 Goblet Squats @ 28/20kg",
         "load": "",
         "mine": "20kg",
-        "team": "",
-        "total": "84 total"
+        "team": ""
       },
       {
         "kind": "line",
         "rx": "9 Push-ups",
         "load": "",
         "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "35 cal Echo Bike · 50 Alt Single DB Devil Presses · 150 Bicycle Crunches · 250 DU · 50 Alt Weighted Box Step Ups · 50 T2B · 105 Russian KB Swings · 84 Goblet Squats · 54 Push-ups",
+        "load": "",
+        "mine": "",
         "team": "",
-        "total": "54 total"
+        "roundLabel": "TOTAL",
+        "parts": [
+          {
+            "text": "35 cal Echo Bike",
+            "movement": "Echo Bike"
+          },
+          {
+            "text": "50 Alt Single DB Devil Presses",
+            "movement": "Alt Single Dumbbell Devil Press"
+          },
+          {
+            "text": "150 Bicycle Crunches",
+            "movement": "Bicycle Crunch"
+          },
+          {
+            "text": "250 DU",
+            "movement": "Double Under"
+          },
+          {
+            "text": "50 Alt Weighted Box Step Ups",
+            "movement": "Alt Weighted Box Step Up"
+          },
+          {
+            "text": "50 T2B",
+            "movement": "Toes to Bar"
+          },
+          {
+            "text": "105 Russian KB Swings",
+            "movement": "Russian Kettlebell Swing"
+          },
+          {
+            "text": "84 Goblet Squats",
+            "movement": "Goblet Squat"
+          },
+          {
+            "text": "54 Push-ups",
+            "movement": "Push-up"
+          }
+        ]
       }
     ],
     "pages": [
@@ -456,24 +575,21 @@
           "rx": "7 CAL Echo Bike",
           "load": "",
           "mine": "",
-          "team": "",
-          "total": "35 cal total"
+          "team": ""
         },
         {
           "kind": "line",
           "rx": "10 Alt Single DB Devil Presses @ 22.5/15kg",
           "load": "",
           "mine": "22.5kg",
-          "team": "",
-          "total": "50 total"
+          "team": ""
         },
         {
           "kind": "line",
           "rx": "30 Bicycle Crunches",
           "load": "",
           "mine": "",
-          "team": "",
-          "total": "150 total"
+          "team": ""
         },
         {
           "kind": "block",
@@ -486,24 +602,21 @@
           "rx": "50 Double Unders / 100 Single Unders",
           "load": "",
           "mine": "",
-          "team": "",
-          "total": "250 total"
+          "team": ""
         },
         {
           "kind": "line",
           "rx": "10 Alt Weighted Box Step Ups",
           "load": "",
           "mine": "15kg",
-          "team": "",
-          "total": "50 total"
+          "team": ""
         },
         {
           "kind": "line",
-          "rx": "10 Toes to Bars",
+          "rx": "10 Toes to Bar",
           "load": "",
           "mine": "",
-          "team": "",
-          "total": "50 total"
+          "team": ""
         },
         {
           "kind": "block",
@@ -516,24 +629,67 @@
           "rx": "15 Russian KB Swings @ 28/20kg",
           "load": "",
           "mine": "20kg",
-          "team": "",
-          "total": "105 total"
+          "team": ""
         },
         {
           "kind": "line",
           "rx": "12 Goblet Squats @ 28/20kg",
           "load": "",
           "mine": "20kg",
-          "team": "",
-          "total": "84 total"
+          "team": ""
         },
         {
           "kind": "line",
           "rx": "9 Push-ups",
           "load": "",
           "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "35 cal Echo Bike · 50 Alt Single DB Devil Presses · 150 Bicycle Crunches · 250 DU · 50 Alt Weighted Box Step Ups · 50 T2B · 105 Russian KB Swings · 84 Goblet Squats · 54 Push-ups",
+          "load": "",
+          "mine": "",
           "team": "",
-          "total": "54 total"
+          "roundLabel": "TOTAL",
+          "parts": [
+            {
+              "text": "35 cal Echo Bike",
+              "movement": "Echo Bike"
+            },
+            {
+              "text": "50 Alt Single DB Devil Presses",
+              "movement": "Alt Single Dumbbell Devil Press"
+            },
+            {
+              "text": "150 Bicycle Crunches",
+              "movement": "Bicycle Crunch"
+            },
+            {
+              "text": "250 DU",
+              "movement": "Double Under"
+            },
+            {
+              "text": "50 Alt Weighted Box Step Ups",
+              "movement": "Alt Weighted Box Step Up"
+            },
+            {
+              "text": "50 T2B",
+              "movement": "Toes to Bar"
+            },
+            {
+              "text": "105 Russian KB Swings",
+              "movement": "Russian Kettlebell Swing"
+            },
+            {
+              "text": "84 Goblet Squats",
+              "movement": "Goblet Squat"
+            },
+            {
+              "text": "54 Push-ups",
+              "movement": "Push-up"
+            }
+          ]
         }
       ]
     ]

@@ -3,78 +3,93 @@
     {
       "title": "Blueprint",
       "blueprint": "3 x 2 rounds for time",
+      "rows": [],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "",
+      "repeat": 2,
       "rows": [
         {
-          "roundLabel": "×2",
+          "primary": "1800m Echo Bike",
           "name": "",
-          "primary": "1800m Echo Bike · 20 Alt DB Snatches · 20 Alt Weighted Box Step Ups",
+          "mineKey": "Echo Bike",
           "suppressMine": true,
-          "accent": "magenta",
-          "parts": [
-            {
-              "text": "1800m Echo Bike",
-              "movement": "Echo Bike"
-            },
-            {
-              "text": "20 Alt DB Snatches",
-              "movement": "Alt Dumbbell Snatch"
-            },
-            {
-              "text": "20 Alt Weighted Box Step Ups",
-              "movement": "Alt Weighted Box Step Up"
-            }
-          ]
+          "accent": "magenta"
         },
         {
-          "roundLabel": "×2",
+          "primary": "20 Alt Dumbbell Snatches @ 22.5/15kg",
           "name": "",
-          "primary": "1800m Echo Bike · 20 Push-ups · 20 T2B",
-          "suppressMine": true,
-          "accent": "magenta",
-          "parts": [
-            {
-              "text": "1800m Echo Bike",
-              "movement": "Echo Bike"
-            },
-            {
-              "text": "20 Push-ups",
-              "movement": "Push-up"
-            },
-            {
-              "text": "20 T2B",
-              "movement": "Toes to Bar"
-            }
-          ]
+          "mineKey": "Alt Dumbbell Snatch",
+          "accent": "yellow"
         },
         {
-          "roundLabel": "×2",
+          "primary": "20 Alt Weighted Box Step Ups @ 22.5/15kg",
           "name": "",
-          "primary": "20 Burpees · 20 Goblet Squats · 40 DU / 80 Single Unders",
+          "mineKey": "Alt Weighted Box Step Up",
+          "accent": "yellow"
+        }
+      ],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "",
+      "repeat": 2,
+      "rows": [
+        {
+          "primary": "1800m Echo Bike",
+          "name": "",
+          "mineKey": "Echo Bike",
           "suppressMine": true,
-          "accent": "magenta",
-          "parts": [
-            {
-              "text": "20 Burpees",
-              "movement": "Burpee"
-            },
-            {
-              "text": "20 Goblet Squats",
-              "movement": "Goblet Squat"
-            },
-            {
-              "text": "40 DU / 80 Single Unders",
-              "movement": "Double Under"
-            }
-          ]
+          "accent": "magenta"
         },
         {
-          "roundLabel": "RX",
+          "primary": "20 Push-ups",
           "name": "",
-          "primary": "22.5/15kg",
-          "mineOverride": "17.5kg",
-          "accent": "yellow",
-          "parts": []
+          "mineKey": "Push-up",
+          "suppressMine": true,
+          "accent": "magenta"
         },
+        {
+          "primary": "20 Toes to Bar",
+          "name": "",
+          "mineKey": "Toes to Bar",
+          "suppressMine": true,
+          "accent": "magenta"
+        }
+      ],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "",
+      "repeat": 2,
+      "rows": [
+        {
+          "primary": "20 Burpees",
+          "name": "",
+          "mineKey": "Burpee",
+          "suppressMine": true,
+          "accent": "magenta"
+        },
+        {
+          "primary": "20 Goblet Squats @ 22.5/15kg",
+          "name": "",
+          "mineKey": "Goblet Squat",
+          "accent": "yellow"
+        },
+        {
+          "primary": "40 Double Unders / 80 Single Unders",
+          "name": "",
+          "mineKey": "Double Under",
+          "suppressMine": true,
+          "accent": "magenta"
+        }
+      ],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "",
+      "rows": [
         {
           "roundLabel": "TOTAL",
           "name": "",
@@ -124,78 +139,93 @@
       {
         "title": "Blueprint",
         "blueprint": "3 x 2 rounds for time",
+        "rows": [],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "repeat": 2,
         "rows": [
           {
-            "roundLabel": "×2",
+            "primary": "1800m Echo Bike",
             "name": "",
-            "primary": "1800m Echo Bike · 20 Alt DB Snatches · 20 Alt Weighted Box Step Ups",
+            "mineKey": "Echo Bike",
             "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "1800m Echo Bike",
-                "movement": "Echo Bike"
-              },
-              {
-                "text": "20 Alt DB Snatches",
-                "movement": "Alt Dumbbell Snatch"
-              },
-              {
-                "text": "20 Alt Weighted Box Step Ups",
-                "movement": "Alt Weighted Box Step Up"
-              }
-            ]
+            "accent": "magenta"
           },
           {
-            "roundLabel": "×2",
+            "primary": "20 Alt Dumbbell Snatches @ 22.5/15kg",
             "name": "",
-            "primary": "1800m Echo Bike · 20 Push-ups · 20 T2B",
-            "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "1800m Echo Bike",
-                "movement": "Echo Bike"
-              },
-              {
-                "text": "20 Push-ups",
-                "movement": "Push-up"
-              },
-              {
-                "text": "20 T2B",
-                "movement": "Toes to Bar"
-              }
-            ]
+            "mineKey": "Alt Dumbbell Snatch",
+            "accent": "yellow"
           },
           {
-            "roundLabel": "×2",
+            "primary": "20 Alt Weighted Box Step Ups @ 22.5/15kg",
             "name": "",
-            "primary": "20 Burpees · 20 Goblet Squats · 40 DU / 80 Single Unders",
+            "mineKey": "Alt Weighted Box Step Up",
+            "accent": "yellow"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "repeat": 2,
+        "rows": [
+          {
+            "primary": "1800m Echo Bike",
+            "name": "",
+            "mineKey": "Echo Bike",
             "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "20 Burpees",
-                "movement": "Burpee"
-              },
-              {
-                "text": "20 Goblet Squats",
-                "movement": "Goblet Squat"
-              },
-              {
-                "text": "40 DU / 80 Single Unders",
-                "movement": "Double Under"
-              }
-            ]
+            "accent": "magenta"
           },
           {
-            "roundLabel": "RX",
+            "primary": "20 Push-ups",
             "name": "",
-            "primary": "22.5/15kg",
-            "mineOverride": "17.5kg",
-            "accent": "yellow",
-            "parts": []
+            "mineKey": "Push-up",
+            "suppressMine": true,
+            "accent": "magenta"
           },
+          {
+            "primary": "20 Toes to Bar",
+            "name": "",
+            "mineKey": "Toes to Bar",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "repeat": 2,
+        "rows": [
+          {
+            "primary": "20 Burpees",
+            "name": "",
+            "mineKey": "Burpee",
+            "suppressMine": true,
+            "accent": "magenta"
+          },
+          {
+            "primary": "20 Goblet Squats @ 22.5/15kg",
+            "name": "",
+            "mineKey": "Goblet Squat",
+            "accent": "yellow"
+          },
+          {
+            "primary": "40 Double Unders / 80 Single Unders",
+            "name": "",
+            "mineKey": "Double Under",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "rows": [
           {
             "roundLabel": "TOTAL",
             "name": "",
@@ -354,79 +384,88 @@
         "cap": ""
       },
       {
-        "kind": "line",
-        "rx": "1800m Echo Bike · 20 Alt DB Snatches · 20 Alt Weighted Box Step Ups",
-        "load": "",
-        "mine": "",
-        "team": "",
-        "roundLabel": "×2",
-        "parts": [
-          {
-            "text": "1800m Echo Bike",
-            "movement": "Echo Bike"
-          },
-          {
-            "text": "20 Alt DB Snatches",
-            "movement": "Alt Dumbbell Snatch"
-          },
-          {
-            "text": "20 Alt Weighted Box Step Ups",
-            "movement": "Alt Weighted Box Step Up"
-          }
-        ]
+        "kind": "block",
+        "label": "",
+        "cap": "",
+        "repeat": 2,
+        "ruled": true
       },
       {
         "kind": "line",
-        "rx": "1800m Echo Bike · 20 Push-ups · 20 T2B",
+        "rx": "1800m Echo Bike",
         "load": "",
         "mine": "",
-        "team": "",
-        "roundLabel": "×2",
-        "parts": [
-          {
-            "text": "1800m Echo Bike",
-            "movement": "Echo Bike"
-          },
-          {
-            "text": "20 Push-ups",
-            "movement": "Push-up"
-          },
-          {
-            "text": "20 T2B",
-            "movement": "Toes to Bar"
-          }
-        ]
+        "team": ""
       },
       {
         "kind": "line",
-        "rx": "20 Burpees · 20 Goblet Squats · 40 DU / 80 Single Unders",
-        "load": "",
-        "mine": "",
-        "team": "",
-        "roundLabel": "×2",
-        "parts": [
-          {
-            "text": "20 Burpees",
-            "movement": "Burpee"
-          },
-          {
-            "text": "20 Goblet Squats",
-            "movement": "Goblet Squat"
-          },
-          {
-            "text": "40 DU / 80 Single Unders",
-            "movement": "Double Under"
-          }
-        ]
-      },
-      {
-        "kind": "line",
-        "rx": "22.5/15kg",
+        "rx": "20 Alt Dumbbell Snatches @ 22.5/15kg",
         "load": "",
         "mine": "17.5kg",
-        "team": "",
-        "roundLabel": "RX",
-        "parts": []
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "20 Alt Weighted Box Step Ups @ 22.5/15kg",
+        "load": "",
+        "mine": "17.5kg",
+        "team": ""
+      },
+      {
+        "kind": "block",
+        "label": "",
+        "cap": "",
+        "repeat": 2,
+        "ruled": true
+      },
+      {
+        "kind": "line",
+        "rx": "1800m Echo Bike",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "20 Push-ups",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "20 Toes to Bar",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "block",
+        "label": "",
+        "cap": "",
+        "repeat": 2,
+        "ruled": true
+      },
+      {
+        "kind": "line",
+        "rx": "20 Burpees",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "20 Goblet Squats @ 22.5/15kg",
+        "load": "",
+        "mine": "17.5kg",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "40 Double Unders / 80 Single Unders",
+        "load": "",
+        "mine": "",
+        "team": ""
       },
       {
         "kind": "line",
@@ -479,79 +518,88 @@
           "cap": ""
         },
         {
-          "kind": "line",
-          "rx": "1800m Echo Bike · 20 Alt DB Snatches · 20 Alt Weighted Box Step Ups",
-          "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "×2",
-          "parts": [
-            {
-              "text": "1800m Echo Bike",
-              "movement": "Echo Bike"
-            },
-            {
-              "text": "20 Alt DB Snatches",
-              "movement": "Alt Dumbbell Snatch"
-            },
-            {
-              "text": "20 Alt Weighted Box Step Ups",
-              "movement": "Alt Weighted Box Step Up"
-            }
-          ]
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "repeat": 2,
+          "ruled": true
         },
         {
           "kind": "line",
-          "rx": "1800m Echo Bike · 20 Push-ups · 20 T2B",
+          "rx": "1800m Echo Bike",
           "load": "",
           "mine": "",
-          "team": "",
-          "roundLabel": "×2",
-          "parts": [
-            {
-              "text": "1800m Echo Bike",
-              "movement": "Echo Bike"
-            },
-            {
-              "text": "20 Push-ups",
-              "movement": "Push-up"
-            },
-            {
-              "text": "20 T2B",
-              "movement": "Toes to Bar"
-            }
-          ]
+          "team": ""
         },
         {
           "kind": "line",
-          "rx": "20 Burpees · 20 Goblet Squats · 40 DU / 80 Single Unders",
-          "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "×2",
-          "parts": [
-            {
-              "text": "20 Burpees",
-              "movement": "Burpee"
-            },
-            {
-              "text": "20 Goblet Squats",
-              "movement": "Goblet Squat"
-            },
-            {
-              "text": "40 DU / 80 Single Unders",
-              "movement": "Double Under"
-            }
-          ]
-        },
-        {
-          "kind": "line",
-          "rx": "22.5/15kg",
+          "rx": "20 Alt Dumbbell Snatches @ 22.5/15kg",
           "load": "",
           "mine": "17.5kg",
-          "team": "",
-          "roundLabel": "RX",
-          "parts": []
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "20 Alt Weighted Box Step Ups @ 22.5/15kg",
+          "load": "",
+          "mine": "17.5kg",
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "repeat": 2,
+          "ruled": true
+        },
+        {
+          "kind": "line",
+          "rx": "1800m Echo Bike",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "20 Push-ups",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "20 Toes to Bar",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "repeat": 2,
+          "ruled": true
+        },
+        {
+          "kind": "line",
+          "rx": "20 Burpees",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "20 Goblet Squats @ 22.5/15kg",
+          "load": "",
+          "mine": "17.5kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "40 Double Unders / 80 Single Unders",
+          "load": "",
+          "mine": "",
+          "team": ""
         },
         {
           "kind": "line",

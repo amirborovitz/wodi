@@ -29,7 +29,7 @@
         },
         {
           "primary": "20-30-40",
-          "name": "Burpees Over Bars",
+          "name": "Burpees Over Bar",
           "totalNote": "90 total",
           "mineKey": "Burpees Over Bar",
           "accent": "magenta"
@@ -68,7 +68,7 @@
           },
           {
             "primary": "20-30-40",
-            "name": "Burpees Over Bars",
+            "name": "Burpees Over Bar",
             "totalNote": "90 total",
             "mineKey": "Burpees Over Bar",
             "accent": "magenta"
@@ -240,7 +240,7 @@
       },
       {
         "kind": "line",
-        "rx": "20-30-40 Burpees Over Bars",
+        "rx": "20-30-40 Burpees Over Bar",
         "load": "",
         "mine": "",
         "team": "",
@@ -280,7 +280,7 @@
         },
         {
           "kind": "line",
-          "rx": "20-30-40 Burpees Over Bars",
+          "rx": "20-30-40 Burpees Over Bar",
           "load": "",
           "mine": "",
           "team": "",

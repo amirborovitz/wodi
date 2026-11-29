@@ -67,7 +67,7 @@
         },
         {
           "primary": "30",
-          "name": "Toes to Bars",
+          "name": "Toes to Bar",
           "subNote": "60 total",
           "totalNote": "60 total",
           "mineKey": "Toes to Bar",
@@ -167,7 +167,7 @@
           },
           {
             "primary": "30",
-            "name": "Toes to Bars",
+            "name": "Toes to Bar",
             "subNote": "60 total",
             "totalNote": "60 total",
             "mineKey": "Toes to Bar",
@@ -326,7 +326,7 @@
       },
       {
         "kind": "line",
-        "rx": "30 Toes to Bars",
+        "rx": "30 Toes to Bar",
         "load": "",
         "mine": "",
         "team": "",
@@ -402,7 +402,7 @@
         },
         {
           "kind": "line",
-          "rx": "30 Toes to Bars",
+          "rx": "30 Toes to Bar",
           "load": "",
           "mine": "",
           "team": "",

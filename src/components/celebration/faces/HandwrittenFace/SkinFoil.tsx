@@ -10,7 +10,7 @@ import { BRAND, fD, fB, fM, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
-import { AchievementBadge, loadVoice, computedVoice, BlockHeaderRule, EffortMeta, FormatTag, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome } from './PosterComponents';
+import { AchievementBadge, BlockRepeat, loadVoice, computedVoice, BlockHeaderRule, EffortMeta, FormatTag, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
 import { PosterDate } from './PosterDate';
@@ -162,6 +162,8 @@ export function SkinFoil({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
                 )}
                 {r.cap && <span style={{ fontFamily: fM, fontSize: 9.5, color: FOIL_DIM, minWidth: 0 }}>{r.cap}</span>}
                 <BlockHeaderRule ruled={r.ruled} color="rgba(245,194,0,0.24)" />
+
+                {r.repeat != null && <BlockRepeat times={r.repeat} numberStyle={{ ...gold }} labelColor={FOIL_DIM} />}
                 {r.score && (
                   <span style={{ ...silver, fontFamily: fH, fontSize: 24, fontWeight: 700, transform: 'rotate(-2deg)', display: 'inline-block', whiteSpace: 'nowrap', flexShrink: 0 }}>
                     {r.score} <span style={{ fontSize: 13 }}>{r.scoreSub}</span>

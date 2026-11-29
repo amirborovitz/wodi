@@ -8,7 +8,8 @@
       "partnerDisplayMode": "sections"
     },
     {
-      "title": "3 ROUNDS OF",
+      "title": "",
+      "repeat": 3,
       "rows": [
         {
           "primary": "50 Wall Ball Shots @ 20/14kg · 150 total",
@@ -30,7 +31,8 @@
       "partnerDisplayMode": "sections"
     },
     {
-      "title": "3 ROUNDS OF",
+      "title": "",
+      "repeat": 3,
       "rows": [
         {
           "primary": "50 CAL Machine · 150 cal total",
@@ -52,7 +54,8 @@
       "partnerDisplayMode": "sections"
     },
     {
-      "title": "3 ROUNDS OF",
+      "title": "",
+      "repeat": 3,
       "rows": [
         {
           "primary": "30 Dual DB Box Step up Overs @ 2x22.5/15kg · 90 total",
@@ -79,67 +82,81 @@
       {
         "title": "Blueprint",
         "blueprint": "3 x 3 rounds for time",
+        "rows": [],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "repeat": 3,
         "rows": [
           {
-            "roundLabel": "×3",
+            "primary": "50 Wall Ball Shots @ 20/14kg",
             "name": "",
-            "primary": "50 Wall Ball Shots @ 20/14kg · 100 DU",
-            "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "50 Wall Ball Shots @ 20/14kg",
-                "movement": "Wall Ball Shot"
-              },
-              {
-                "text": "100 DU",
-                "movement": "Double Under"
-              }
-            ]
+            "mineKey": "Wall Ball Shot",
+            "accent": "yellow"
           },
           {
-            "roundLabel": "×3",
+            "primary": "100 Double Unders",
             "name": "",
-            "primary": "50 cal Machine · 20 Devil Presses @ 2x22.5/15kg",
+            "mineKey": "Double Under",
             "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "50 cal Machine",
-                "movement": "Machine"
-              },
-              {
-                "text": "20 Devil Presses @ 2x22.5/15kg",
-                "movement": "Devil Press"
-              }
-            ]
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "repeat": 3,
+        "rows": [
+          {
+            "primary": "50 CAL Machine",
+            "name": "",
+            "mineKey": "Machine",
+            "suppressMine": true,
+            "accent": "magenta"
           },
           {
-            "roundLabel": "×3",
+            "primary": "20 Devil Presses @ 2x22.5/15kg",
             "name": "",
-            "primary": "30 Dual DB Box Step up Overs @ 2x22.5/15kg · 20 Bar Muscle-ups",
-            "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "30 Dual DB Box Step up Overs @ 2x22.5/15kg",
-                "movement": "Dual Dumbbell Box Step up Over"
-              },
-              {
-                "text": "20 Bar Muscle-ups",
-                "movement": "Bar Muscle-up"
-              }
-            ]
+            "mineKey": "Devil Press",
+            "accent": "yellow"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "repeat": 3,
+        "rows": [
+          {
+            "primary": "30 Dual DB Box Step up Overs @ 2x22.5/15kg",
+            "name": "",
+            "mineKey": "Dual Dumbbell Box Step up Over",
+            "accent": "yellow"
           },
+          {
+            "primary": "20 Bar Muscle-ups",
+            "name": "",
+            "mineKey": "Bar Muscle-up",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "rows": [
           {
             "roundLabel": "TOTAL",
             "name": "",
-            "primary": "150 Wall Ball Shots @ 17.5kg · 300 DU · 150 cal Machine · 60 Devil Presses @ 2×17.5kg · 90 Dual DB Box Step up Overs @ 2×17.5kg · 60 Bar Muscle-ups",
+            "primary": "150 Wall Ball Shots · 300 DU · 150 cal Machine · 60 Devil Presses · 90 Dual DB Box Step up Overs · 60 Bar Muscle-ups",
             "suppressMine": true,
             "accent": "yellow",
             "parts": [
               {
-                "text": "150 Wall Ball Shots @ 17.5kg",
+                "text": "150 Wall Ball Shots",
                 "movement": "Wall Ball Shot"
               },
               {
@@ -151,11 +168,11 @@
                 "movement": "Machine"
               },
               {
-                "text": "60 Devil Presses @ 2×17.5kg",
+                "text": "60 Devil Presses",
                 "movement": "Devil Press"
               },
               {
-                "text": "90 Dual DB Box Step up Overs @ 2×17.5kg",
+                "text": "90 Dual DB Box Step up Overs",
                 "movement": "Dual Dumbbell Box Step up Over"
               },
               {
@@ -254,8 +271,10 @@
       },
       {
         "kind": "block",
-        "label": "3 ROUNDS OF",
-        "cap": ""
+        "label": "",
+        "cap": "",
+        "repeat": 3,
+        "ruled": true
       },
       {
         "kind": "line",
@@ -275,8 +294,10 @@
       },
       {
         "kind": "block",
-        "label": "3 ROUNDS OF",
-        "cap": ""
+        "label": "",
+        "cap": "",
+        "repeat": 3,
+        "ruled": true
       },
       {
         "kind": "line",
@@ -296,8 +317,10 @@
       },
       {
         "kind": "block",
-        "label": "3 ROUNDS OF",
-        "cap": ""
+        "label": "",
+        "cap": "",
+        "repeat": 3,
+        "ruled": true
       },
       {
         "kind": "line",
@@ -324,69 +347,78 @@
           "cap": ""
         },
         {
-          "kind": "line",
-          "rx": "50 Wall Ball Shots @ 20/14kg · 100 DU",
-          "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "×3",
-          "parts": [
-            {
-              "text": "50 Wall Ball Shots @ 20/14kg",
-              "movement": "Wall Ball Shot"
-            },
-            {
-              "text": "100 DU",
-              "movement": "Double Under"
-            }
-          ]
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "repeat": 3,
+          "ruled": true
         },
         {
           "kind": "line",
-          "rx": "50 cal Machine · 20 Devil Presses @ 2x22.5/15kg",
+          "rx": "50 Wall Ball Shots @ 20/14kg",
           "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "×3",
-          "parts": [
-            {
-              "text": "50 cal Machine",
-              "movement": "Machine"
-            },
-            {
-              "text": "20 Devil Presses @ 2x22.5/15kg",
-              "movement": "Devil Press"
-            }
-          ]
+          "mine": "17.5kg",
+          "team": ""
         },
         {
           "kind": "line",
-          "rx": "30 Dual DB Box Step up Overs @ 2x22.5/15kg · 20 Bar Muscle-ups",
+          "rx": "100 Double Unders",
           "load": "",
           "mine": "",
-          "team": "",
-          "roundLabel": "×3",
-          "parts": [
-            {
-              "text": "30 Dual DB Box Step up Overs @ 2x22.5/15kg",
-              "movement": "Dual Dumbbell Box Step up Over"
-            },
-            {
-              "text": "20 Bar Muscle-ups",
-              "movement": "Bar Muscle-up"
-            }
-          ]
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "repeat": 3,
+          "ruled": true
         },
         {
           "kind": "line",
-          "rx": "150 Wall Ball Shots @ 17.5kg · 300 DU · 150 cal Machine · 60 Devil Presses @ 2×17.5kg · 90 Dual DB Box Step up Overs @ 2×17.5kg · 60 Bar Muscle-ups",
+          "rx": "50 CAL Machine",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "20 Devil Presses @ 2x22.5/15kg",
+          "load": "",
+          "mine": "35kg",
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "repeat": 3,
+          "ruled": true
+        },
+        {
+          "kind": "line",
+          "rx": "30 Dual DB Box Step up Overs @ 2x22.5/15kg",
+          "load": "",
+          "mine": "35kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "20 Bar Muscle-ups",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "150 Wall Ball Shots · 300 DU · 150 cal Machine · 60 Devil Presses · 90 Dual DB Box Step up Overs · 60 Bar Muscle-ups",
           "load": "",
           "mine": "",
           "team": "",
           "roundLabel": "TOTAL",
           "parts": [
             {
-              "text": "150 Wall Ball Shots @ 17.5kg",
+              "text": "150 Wall Ball Shots",
               "movement": "Wall Ball Shot"
             },
             {
@@ -398,11 +430,11 @@
               "movement": "Machine"
             },
             {
-              "text": "60 Devil Presses @ 2×17.5kg",
+              "text": "60 Devil Presses",
               "movement": "Devil Press"
             },
             {
-              "text": "90 Dual DB Box Step up Overs @ 2×17.5kg",
+              "text": "90 Dual DB Box Step up Overs",
               "movement": "Dual Dumbbell Box Step up Over"
             },
             {

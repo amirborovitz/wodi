@@ -97,6 +97,11 @@ export interface PosterBlock {
    * list with a blank line in it, and nothing on the card says where the first clock stopped.
    */
   ruled?: boolean;
+  /**
+   * How many times this part goes round ("4" → drawn "4×"). The structure of the piece, so
+   * every skin draws it big at the right of the header — the first thing a reader finds.
+   */
+  repeat?: number;
 }
 
 export interface PosterLine {
@@ -829,6 +834,7 @@ export function sectionsToRows(
   const swapsStated = new Set<string>();
 
   for (const section of sections) {
+    const rowsBeforeSection = rows.length;
     const isDuplicateTitle =
       isDuplicatePosterHeader(section.title, { title: headerContext.title })
       || isRoundCountForTimeCoveredByFormat(section.title, headerContext)
@@ -893,6 +899,18 @@ export function sectionsToRows(
       // ("EMOM 25 MIN · 5 ROUNDS · 0:50 WORK / 0:10 REST"). It is the same for every station on
       // the board, which is exactly why it belongs here and not repeated on each row.
       rows.push({ kind: 'block', label: cap.toUpperCase(), cap: '' } satisfies PosterBlock);
+    }
+
+    // A part that goes round always heads its rows, even with no name to print: its count IS
+    // the header. Added to whichever header the section produced, or as one of its own.
+    if (section.repeat != null) {
+      const opened = rows.length > 0 && rows[rows.length - 1].kind === 'block' ? rows[rows.length - 1] as PosterBlock : undefined;
+      if (opened && rows.length > rowsBeforeSection) {
+        opened.repeat = section.repeat;
+        opened.ruled = true;
+      } else {
+        rows.push({ kind: 'block', label: '', cap: '', repeat: section.repeat, ruled: true } satisfies PosterBlock);
+      }
     }
 
     let nestGroup: string | undefined;

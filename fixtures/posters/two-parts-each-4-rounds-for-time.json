@@ -1,0 +1,56 @@
+{
+  "name": "two-parts-each-4-rounds-for-time",
+  "description": "Owner's board 2026-11-22 (doc dyKw76bDLY3mbn5LWFI9, restated from the saved doc): for time, A. 4 rounds (640/800m Echo Bike, 16 KB swings @12/20kg, 16 box jumps), B. 4 rounds (400m run swapped for 1200m Echo Bike, 16 goblet lunges @12/20kg, 16 burpees). Pins: one block per part with its round count, one movement per line, the women/men bike distance kept, each weight on its own movement, the saved totals once.",
+  "workout": {
+    "rawText": "22/11/26\nMetcon\nFor time:\nA. 4 rounds:\n640/800m echo bike\n16 American Kettlebell Swing @12/20kg\n16 Box Jump\nB. 4 rounds:\n400m run\n16 Goblet Lunge @12/20kg\n16 Burpee",
+    "format": "for_time",
+    "exercises": [
+      {
+        "id": "exercise-0",
+        "name": "For Time",
+        "type": "wod",
+        "loggingMode": "for_time",
+        "partKind": "metcon",
+        "prescription": "For time:\nA. 4 rounds:\n640/800m echo bike\n16 American Kettlebell Swing @12/20kg\n16 Box Jump\nB. 4 rounds:\n400m run\n16 Goblet Lunge @12/20kg\n16 Burpee",
+        "rawText": "22/11/26\nMetcon\nFor time:\nA. 4 rounds:\n640/800m echo bike\n16 American Kettlebell Swing @12/20kg\n16 Box Jump\nB. 4 rounds:\n400m run\n16 Goblet Lunge @12/20kg\n16 Burpee",
+        "sets": [{ "id": "set-summary", "setNumber": 1, "completed": true, "actualReps": 64, "weight": 16, "time": 1600 }],
+        "sections": [
+          {
+            "sectionType": "rounds", "rounds": 4, "label": "A",
+            "movements": [
+              { "name": "Echo Bike", "repsDisplay": "640/800", "unit": "m", "inputType": "distance", "isBodyweight": true },
+              { "name": "American Kettlebell Swing", "reps": 16, "rxWeights": { "male": 20, "female": 12, "unit": "kg" }, "inputType": "weight", "loggedWeights": [16] },
+              { "name": "Box Jump", "reps": 16, "inputType": "none", "isBodyweight": true }
+            ]
+          },
+          {
+            "sectionType": "rounds", "rounds": 4, "label": "B",
+            "movements": [
+              { "name": "Echo Bike", "distance": 1200, "unit": "m", "inputType": "distance", "isBodyweight": true, "reps": 0, "calories": 0,
+                "substitution": { "originalName": "Run", "selectedName": "Echo Bike", "substitutionType": "equivalent", "distanceMultiplier": 3, "originalValue": 400, "adjustedValue": 1200, "targetUnit": "distance", "originalPrescription": { "distance": 400 } } },
+              { "name": "Goblet Lunge", "reps": 16, "rxWeights": { "male": 20, "female": 12, "unit": "kg" }, "inputType": "weight", "loggedWeights": [16] },
+              { "name": "Burpee", "reps": 16, "inputType": "none", "isBodyweight": true }
+            ]
+          }
+        ],
+        "movements": [
+          { "name": "Echo Bike", "repsDisplay": "640/800", "unit": "m", "inputType": "distance", "isBodyweight": true },
+          { "name": "American Kettlebell Swing", "reps": 16, "rxWeights": { "male": 20, "female": 12, "unit": "kg" }, "inputType": "weight", "loggedWeights": [16] },
+          { "name": "Box Jump", "reps": 16, "inputType": "none", "isBodyweight": true },
+          { "name": "Echo Bike", "distance": 1200, "unit": "m", "inputType": "distance", "isBodyweight": true },
+          { "name": "Goblet Lunge", "reps": 16, "rxWeights": { "male": 20, "female": 12, "unit": "kg" }, "inputType": "weight", "loggedWeights": [16] },
+          { "name": "Burpee", "reps": 16, "inputType": "none", "isBodyweight": true }
+        ]
+      }
+    ],
+    "workloadBreakdown": {
+      "movements": [
+        { "name": "American Kettlebell Swing", "exerciseIndex": 0, "totalReps": 64, "weight": 16, "unit": "kg", "color": "yellow" },
+        { "name": "Box Jump", "exerciseIndex": 0, "totalReps": 64, "color": "magenta" },
+        { "name": "Goblet Lunge", "exerciseIndex": 0, "totalReps": 64, "weight": 16, "unit": "kg", "color": "yellow" },
+        { "name": "Burpee", "exerciseIndex": 0, "totalReps": 64, "color": "magenta" },
+        { "name": "Echo Bike", "exerciseIndex": 0, "totalDistance": 8000, "unit": "m", "color": "magenta" }
+      ]
+    }
+  }
+}

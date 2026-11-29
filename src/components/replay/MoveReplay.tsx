@@ -79,7 +79,8 @@ export function MoveReplay({ script, onDone }: MoveReplayProps): React.ReactElem
             <span key={`${line.text}-${i}`} className={i <= beatIndex || heroText !== null ? styles.dotOn : styles.dot} />
           ))}
         </div>
-        <span className={styles.wordmark}>wodi<span className={styles.wordmarkDot}>.</span></span>
+        {/* Plays over the poster and gets screen-recorded with it — signs off like the poster. */}
+        <span className={styles.wordmark}>wodi<span className={styles.wordmarkDot}>.</span>fit</span>
       </div>
     </motion.div>
   );

@@ -76,8 +76,8 @@
         },
         {
           "primary": "10",
-          "name": "Shoulder to Overheads",
-          "nameWithLoad": "Shoulder to Overheads @ 35kg",
+          "name": "Shoulder to Overhead",
+          "nameWithLoad": "Shoulder to Overhead @ 35kg",
           "loadNote": "35kg",
           "subNote": "40 total",
           "totalNote": "40 total",
@@ -186,8 +186,8 @@
           },
           {
             "primary": "10",
-            "name": "Shoulder to Overheads",
-            "nameWithLoad": "Shoulder to Overheads @ 35kg",
+            "name": "Shoulder to Overhead",
+            "nameWithLoad": "Shoulder to Overhead @ 35kg",
             "loadNote": "35kg",
             "subNote": "40 total",
             "totalNote": "40 total",
@@ -340,7 +340,7 @@
       },
       {
         "kind": "line",
-        "rx": "10 Shoulder to Overheads",
+        "rx": "10 Shoulder to Overhead",
         "load": "",
         "mine": "35kg",
         "team": "",
@@ -419,7 +419,7 @@
         },
         {
           "kind": "line",
-          "rx": "10 Shoulder to Overheads",
+          "rx": "10 Shoulder to Overhead",
           "load": "",
           "mine": "35kg",
           "team": "",

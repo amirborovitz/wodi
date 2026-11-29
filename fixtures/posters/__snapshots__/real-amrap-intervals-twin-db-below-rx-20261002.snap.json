@@ -25,45 +25,43 @@
       {
         "title": "Blueprint",
         "blueprint": "in each 3:00 window, in order",
+        "rows": []
+      },
+      {
+        "title": "BUY-IN",
         "rows": [
           {
-            "roundLabel": "BUY-IN",
-            "name": "",
             "primary": "600m Echo Bike",
+            "name": "",
+            "mineKey": "Echo Bike",
             "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "600m Echo Bike",
-                "movement": "Echo Bike"
-              }
-            ]
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "THEN",
+        "rows": [
+          {
+            "primary": "6 Dumbbell Thrusters / Kettlebell Thrusters @ 2x12.5/20kg",
+            "name": "",
+            "mineKey": "Dumbbell Thruster",
+            "accent": "yellow"
           },
           {
-            "roundLabel": "AMRAP",
+            "primary": "6 Box Jumps",
             "name": "",
-            "primary": "6 DB Thrusters / Kettlebell Thrusters · 6 Box Jumps",
+            "mineKey": "Box Jump",
             "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "6 DB Thrusters / Kettlebell Thrusters",
-                "movement": "Dumbbell Thruster"
-              },
-              {
-                "text": "6 Box Jumps",
-                "movement": "Box Jump"
-              }
-            ]
-          },
-          {
-            "roundLabel": "RX",
-            "name": "",
-            "primary": "2x12.5/20kg",
-            "mineOverride": "2×15kg",
-            "accent": "yellow",
-            "parts": []
-          },
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "rows": [
           {
             "roundLabel": "TOTAL",
             "name": "",
@@ -172,45 +170,35 @@
           "cap": ""
         },
         {
+          "kind": "block",
+          "label": "BUY-IN",
+          "cap": ""
+        },
+        {
           "kind": "line",
           "rx": "600m Echo Bike",
           "load": "",
           "mine": "",
-          "team": "",
-          "roundLabel": "BUY-IN",
-          "parts": [
-            {
-              "text": "600m Echo Bike",
-              "movement": "Echo Bike"
-            }
-          ]
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "THEN",
+          "cap": ""
         },
         {
           "kind": "line",
-          "rx": "6 DB Thrusters / Kettlebell Thrusters · 6 Box Jumps",
-          "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "AMRAP",
-          "parts": [
-            {
-              "text": "6 DB Thrusters / Kettlebell Thrusters",
-              "movement": "Dumbbell Thruster"
-            },
-            {
-              "text": "6 Box Jumps",
-              "movement": "Box Jump"
-            }
-          ]
-        },
-        {
-          "kind": "line",
-          "rx": "2x12.5/20kg",
+          "rx": "6 Dumbbell Thrusters / Kettlebell Thrusters @ 2x12.5/20kg",
           "load": "",
           "mine": "2×15kg",
-          "team": "",
-          "roundLabel": "RX",
-          "parts": []
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "6 Box Jumps",
+          "load": "",
+          "mine": "",
+          "team": ""
         },
         {
           "kind": "line",

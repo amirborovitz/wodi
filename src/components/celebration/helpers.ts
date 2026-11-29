@@ -1752,22 +1752,6 @@ function buildProgressiveChipperRows(
   return rows;
 }
 
-/**
- * One movement as a block line states it: "8 DB Snatches", "600m Echo Bike", "Max Burpees".
- * Short names, because a block line carries a whole round and the board's own shorthand is how
- * coaches fit one on a line.
- */
-function formatBlockLinePart(movement: ParsedMovement): string {
-  const qty = statesMaxEffort(movement) ? 'Max'
-    : movement.reps ? `${movement.reps}`
-    : movement.calories ? `${movement.calories} cal`
-    : movement.distance ? boardDistanceLabel(movement.distance, movement.unit) ?? `${Math.round(movement.distance)}m`
-    : '';
-  const shortName = abbreviateMovementForPoster(stripMovementRolePrefix(movement.name));
-  const name = movement.reps && movement.reps !== 1 ? pluralizeMovementLabel(shortName) : shortName;
-  return [qty, `${name}${formatMovementAlternativeSuffix(movement)}`].filter(Boolean).join(' ');
-}
-
 /** A saved total as the totals line states it: "72 DB Snatches", "5.4km Echo Bike". */
 function formatBlockTotalPart(total: MovementTotal): string {
   const distance = total.totalDistance ?? 0;
@@ -1784,112 +1768,35 @@ function formatBlockTotalPart(total: MovementTotal): string {
 }
 
 /**
- * A sectioned for-time board, told the way the coach wrote it: one line per block.
+ * What the whole piece added up to, stated once: "TOTAL  8km Echo Bike · 64 KB Swings · …".
  *
- *   ×3   600m Echo Bike · 8 DB Snatches · 8 Step-ups · 8 T2B
- *   ×2   900m Echo Bike · 12 DB Snatches · 12 Step-ups · 12 T2B
- *   CASH-OUT  200 DU / 400 Single Unders
- *   RX        15/22.5kg                                         17.5kg
- *   TOTAL     5.4km Echo Bike · 72 DB Snatches · …
- *
- * The board first, then what it added up to. Each block is one line because that is what a
- * block IS on a whiteboard — a list of movements under a repeat count — and printing every
- * movement of every block on its own row with its own "24 total" turned a four-line board into
- * seventeen. The totals are the SAVED ones (the single truth the recap and EP read), stated once.
- *
- * Loads are stated once. A metcon almost always has ONE Rx weight for everything loaded —
- * printing "@ 15/22.5kg" after the snatches AND the step-ups is the same fact twice. So when
- * every loaded movement shares the coach's weight, it gets its own RX line, with the athlete's
- * weight beside it: the board's number and mine, one row. Only a board with DIFFERENT weights
- * states each on the movement that carries it (first appearance only), and the athlete's
- * weights then ride on the totals line.
+ * The SAVED totals — the single truth the recap, stats and EP read — never prescription × rounds
+ * re-derived here. A movement the board states in two parts is one entry ("8km Echo Bike"), which
+ * is the number a reader wants and the one no single part's row can give. `withLoads` puts each
+ * movement's weight beside its total, for layouts whose rows don't already carry it.
  */
-function buildBlockLineRows(
+function buildSavedTotalsRow(
   exercise: Exercise,
   movements: MovementTotal[],
-  /**
-   * An AMRAP's round count is the athlete's SCORE, not the board's — so its repeating block is
-   * labelled AMRAP ("as many rounds as you can of this"), never "×20". Same rows otherwise: a
-   * buy-in wrapping an AMRAP is the same structure as one wrapping five rounds for time.
-   */
-  roundsAreScored = false,
-): ArtifactRow[] {
-  const resolveSubstitution = createSubstitutionResolver(exercise, movements);
-  const sections = deriveStructuralSections(exercise).map((section) => {
-    const rounds = section.rounds ?? 1;
-    return {
-      section,
-      rounds,
-      movements: (section.movements ?? []).map((m) => resolveSubstitution(m, rounds).movement),
-    };
-  });
-  // formatSectionRxLoad speaks inline (" @ 15/22.5kg"); the RX line wants the weight alone.
-  const rxLoadOf = (movement: ParsedMovement): string =>
-    formatSectionRxLoad(exercise, movement).replace(/^\s*@\s*/, '');
-  const rxLoads = [...new Set(sections.flatMap((s) => s.movements.map(rxLoadOf)).filter(Boolean))];
-  const sharedRx = rxLoads.length === 1 ? rxLoads[0] : undefined;
-
-  // Different weights: each is printed once, where its movement first appears. The same
-  // "@ 24/16kg" on every block is the repetition this layout exists to remove.
-  const rxStated = new Set<string>();
-  const blockRows = sections.flatMap(({ section, rounds, movements: sectionMovements }): ArtifactRow[] => {
-    const parts = sectionMovements
-      .map((movement): LinePart => {
-        const part = formatBlockLinePart(movement);
-        const key = movement.name.toLowerCase();
-        if (!part || sharedRx || rxStated.has(key)) return { text: part, movement: stripMovementRolePrefix(movement.name) };
-        rxStated.add(key);
-        const rx = rxLoadOf(movement);
-        return { text: rx ? `${part} @ ${rx}` : part, movement: stripMovementRolePrefix(movement.name) };
-      })
-      .filter((part) => part.text);
-    const line = parts.map((part) => part.text).join(' · ');
-    if (!line) return [];
-    const roundLabel = section.sectionType === 'buy_in' ? 'BUY-IN'
-      : section.sectionType === 'cash_out' ? 'CASH-OUT'
-      : roundsAreScored ? 'AMRAP'
-      : `×${rounds}`;
-    return [{ roundLabel, name: '', primary: line, suppressMine: true, accent: 'magenta', parts }];
-  });
-
+  withLoads: boolean,
+): ArtifactRow | undefined {
   const totals = orderMovementTotalsByPrescription(exercise, movements);
-  const loads = totals.map((total) => formatPosterLoad(total));
-  const distinctLoads = [...new Set(loads.filter(Boolean))];
-  const sharedLoad = distinctLoads.length === 1 ? distinctLoads[0] : undefined;
-
-  // The athlete's one weight sits beside the coach's one weight. Kept even when it equals the
-  // board's: "135lb … 135lb" is the athlete saying they went Rx, and an empty column can't.
-  const rxRows: ArtifactRow[] = sharedRx
-    ? [{
-      roundLabel: 'RX',
-      name: '',
-      primary: sharedRx,
-      ...(sharedLoad ? { mineOverride: sharedLoad } : { suppressMine: true }),
-      accent: 'yellow',
-      parts: [],
-    }]
-    : [];
-
-  const totalParts = totals
-    .map((total, i): LinePart => {
+  const parts = totals
+    .map((total): LinePart => {
       const part = formatBlockTotalPart(total);
-      return { text: part && loads[i] && !sharedLoad ? `${part} @ ${loads[i]}` : part, movement: stripMovementRolePrefix(total.name) };
+      const load = withLoads ? formatPosterLoad(total) : '';
+      return { text: part && load ? `${part} @ ${load}` : part, movement: stripMovementRolePrefix(total.name) };
     })
     .filter((part) => part.text);
-  const totalsLine = totalParts.map((part) => part.text).join(' · ');
-  if (!totalsLine) return [...blockRows, ...rxRows];
-  return [
-    ...blockRows,
-    ...rxRows,
-    {
-      roundLabel: 'TOTAL',
-      name: '',
-      primary: totalsLine,
-      ...(sharedLoad && !sharedRx ? { mineOverride: sharedLoad } : { suppressMine: true }),
-      accent: 'yellow',
-      parts: totalParts,
-    },
-  ];
+  if (parts.length === 0) return undefined;
+  return {
+    roundLabel: 'TOTAL',
+    name: '',
+    primary: parts.map((part) => part.text).join(' · '),
+    suppressMine: true,
+    accent: 'yellow',
+    parts,
+  };
 }
 
 /**
@@ -2064,6 +1971,18 @@ function formatMovementAlternativeSuffix(
   return ` / ${[altQty, formatRepMovementNameForPoster(alt.name, alt.reps ?? movement.reps)].filter(Boolean).join(' ')}`;
 }
 
+/**
+ * The board's own words for a quantity no number field can hold — a women/men pair ("640/800" m),
+ * a range. Without it the row printed the movement with no quantity at all ("Echo Bike"), as if the
+ * coach had written none. Notation can't be multiplied, so a multiplied row states nothing here.
+ */
+function boardNotationQuantity(movement: ParsedMovement, multiplier = 1): string {
+  const notation = multiplier === 1 ? readRepsDisplay(movement) : undefined;
+  if (!notation) return '';
+  // A bare figure gets the movement's unit, the way the board wrote it ("640/800m").
+  return /^[\d./\s-]+$/.test(notation) && movement.unit ? `${notation.replace(/\s+/g, '')}${movement.unit}` : notation;
+}
+
 function formatSectionMovementPart(exercise: Exercise, movement: ParsedMovement, multiplier = 1): { text: string; hasWeight: boolean } {
   const qty = statesMaxEffort(movement)
     // The coach's own word, in the slot a quantity would occupy. Same rule the flat row builder
@@ -2083,8 +2002,10 @@ function formatSectionMovementPart(exercise: Exercise, movement: ParsedMovement,
         // Metres stay metres. A board that wrote "1000m Row" must not print "1.00 KM" — the
         // same figure in a unit the coach didn't use reads as a different number, and next to
         // the row's own "1000m" it looks like two facts (poster mirrors original notation).
-        ? boardDistanceLabel(movement.distance * multiplier, movement.unit)?.toUpperCase() ?? `${Math.round(movement.distance * multiplier)} M`
-        : '';
+        // Written the way every other poster row writes a distance ("400m Run"), so a part's
+        // rows and the totals line under them read as one hand.
+        ? boardDistanceLabel(movement.distance * multiplier, movement.unit) ?? `${Math.round(movement.distance * multiplier)}m`
+        : boardNotationQuantity(movement, multiplier);
   const load = formatSectionRxLoad(exercise, movement);
   const together = movement.together ? ` ${sharedWorkSuffix(movement.sharedLabel)}` : '';
   const altSuffix = formatMovementAlternativeSuffix(movement, multiplier);
@@ -2305,29 +2226,6 @@ function formatTotalNote(totals: { distance?: number; calories?: number; reps?: 
   return undefined;
 }
 
-/** A breakdown entry's total, in the row's own words. */
-function totalNoteFor(total: MovementTotal | undefined): string | undefined {
-  return total
-    ? formatTotalNote({
-        distance: total.totalDistance,
-        calories: total.totalCalories,
-        reps: total.totalReps,
-      })
-    : undefined;
-}
-
-/**
- * How many of a piece's blocks state this movement. A breakdown entry is the movement's total
- * across the WHOLE part, so it may only stand in for a section's own row when that section is
- * the only place the movement appears.
- */
-function countSectionsStating(sections: ParsedSection[], name: string): number {
-  const key = name.toLowerCase();
-  return sections.filter((section) =>
-    (section.movements ?? []).some((movement) => movement.name.toLowerCase() === key),
-  ).length;
-}
-
 // Per-section aggregate for a fixed prescription row ("40 DU" × 2 rounds → "80 total").
 // Pure prescription math — for_time work is fixed, so this never leans on breakdown
 // aggregation (which merges a movement appearing in several sections into one number
@@ -2417,13 +2315,6 @@ function deriveStructuralSections(exercise: Exercise): ParsedSection[] {
   ];
 }
 
-/**
- * The "14 ROUNDS OF" / "THEN 3 ROUNDS OF" title a multi-round tier gives itself (see the
- * sectionTitle ladder in buildMultiSectionForTimeSections). Matched — never re-derived — so the
- * sectioned header can tell whether the round count is already stated below it.
- */
-const ROUNDS_OF_TITLE = /\b\d+\s+ROUNDS?\s+OF\b/i;
-
 /** True when the piece's own section headers will state its round count, so the poster's
  *  format line must not print it a second time. */
 function structureCarriesRoundCount(exercise: Exercise | undefined): boolean {
@@ -2437,6 +2328,12 @@ function buildMultiSectionForTimeSections(
   teamSize?: number,
   splitInfo?: PartnerSplitInfo,
   isPartnerConfirmed = !!splitInfo,
+  /**
+   * An AMRAP's round count is the athlete's SCORE, not the board's — so its repeating block never
+   * states an "N×" (the format tag already says AMRAP). Same parts otherwise: a buy-in wrapping
+   * an AMRAP is the same structure as one wrapping five rounds for time.
+   */
+  roundsAreScored = false,
 ): ArtifactSection[] {
   const exerciseSections = deriveStructuralSections(exercise);
   if (exerciseSections.length === 0) return [];
@@ -2501,26 +2398,24 @@ function buildMultiSectionForTimeSections(
     // AMRAP 2:00" invents a second AMRAP — see hasIndependentBlocks.
     const isScoredBlock = section.scoreType != null && hasMultipleClocks;
     const blockScore = formatBlockScore(section);
-    // "N ROUNDS OF" reads as the lead-in to the list printed directly beneath it, which is what
-    // the block actually is. A bare "N ROUNDS" floats above those lines without claiming them.
-    const thenPrefix = previousWasBuyIn ? 'THEN ' : '';
+    // A part is named by the board's own label ("PART A"), and its repeat count is a SEPARATE
+    // fact (`repeat`), drawn big beside the name: how many times the block goes round is the
+    // structure of the piece, so it is the first thing a reader should find — not a word inside
+    // a caption. Unlabelled tiers carry only the count; a tier closing a buy-in says "THEN".
     const sectionTitle = isScoredBlock
       ? formatBlockLabel(exercise, section, sections.length)
       : section.sectionType === 'buy_in'
       ? 'BUY-IN'
       : section.sectionType === 'cash_out'
-        ? 'BUY-OUT'
-        // A single-round tier gets its own "1 ROUND" title only when it sits beside multi-round
-        // tiers (a descending ladder) — dropping it left the ladder's last tier untitled. A
-        // pyramid of all-single-round blocks stays untitled (renders as clean inline lines),
-        // unless a buy-in above it needs closing — then a bare "THEN" does that job.
-        : rounds > 1
-          ? `${thenPrefix}${rounds} ROUNDS OF`
-          : hasMultiRoundTier
-            ? `${thenPrefix}1 ROUND`
-            : previousWasBuyIn
-              ? 'THEN'
-              : '';
+        ? 'CASH-OUT'
+        : formatPartLabel(section) || (previousWasBuyIn ? 'THEN' : '');
+    // A single-round tier states its "1×" only when it sits beside multi-round tiers (a
+    // descending ladder) — without it the ladder's last tier reads as untitled. A pyramid of
+    // all-single-round blocks states no count at all. A scored round count is never a repeat.
+    const repeat = !isScoredBlock && !roundsAreScored && section.sectionType === 'rounds'
+      && (rounds > 1 || hasMultiRoundTier)
+      ? rounds
+      : undefined;
     previousWasBuyIn = section.sectionType === 'buy_in';
     // This athlete's own number for the row, in either partner shape.
     //
@@ -2551,57 +2446,26 @@ function buildMultiSectionForTimeSections(
         isPerRoundValue: rounds > 1,
       });
     };
-    const rows = moveEntries.map(({ movement, logged, part }): ArtifactRow => {
+    const rows = moveEntries.map(({ movement, part }): ArtifactRow => {
       const rowTeamShare = teamShareFor(movement);
-      // Substituted movements total from the logged breakdown (exact), not prescription math.
-      // A single-round tier keeps its totals column too, but ONLY inside a mixed ladder (beside
-      // multi-round tiers) — so the last tier isn't left with an empty column beside its siblings.
-      // An all-single-round pyramid keeps its clean inline rows (no redundant "20 total").
+      // A row states one round of its block: the movement, its quantity and its weight. What the
+      // athlete added up to is said ONCE, under the last part (buildSavedTotalsRow) — a per-row
+      // "64 total" beside every movement of every part is the same kind of fact printed six times,
+      // and a movement the board states in two parts has no single row that can carry its total.
       //
-      // Work done ONCE has no total distinct from its own quantity. A 1000m buy-in printing
-      // "1000m … 1000m total" states the same fact twice, and beside sibling rows whose totals
-      // ARE multiplied (125, 35) it implies the buy-in was multiplied too.
-      const isOnceOnlySection = section.sectionType !== 'rounds' && rounds <= 1;
-      // Does this row's work happen more than once? TWO independent layers can say so: how many
-      // passes the athlete completed, and how many times the block repeats inside one pass
-      // ("2 rounds of 8 Push Press…" — sectionRepeatCount, the same owner the breakdown reads).
-      // Only the first was ever asked, so a buy-in the board repeated printed no total at all.
-      const repeatsWithinPass = sectionRepeatCount(section);
-      const sectionTotal = ((): string | undefined => {
-        if (isOnceOnlySection) return undefined;
-        if (!(completedRounds > 1 || repeatsWithinPass > 1 || hasMultiRoundTier)) return undefined;
-        // A substituted row's truth is the breakdown — the resolver already joined the two.
-        if (logged && !splitInfo) return totalNoteFor(logged);
-        // A movement this piece states ONCE owns its breakdown entry outright, so the row prints
-        // the SAVED total — the one figure the recap, stats and EP read. Prescription × rounds
-        // can only count what the prescription says: it missed a partial round (15 swings
-        // finished after the 6th round of block C printed 90 where 105 were done) and a block
-        // repeated inside one pass (8 × 1 for work done 64 times).
-        // Never on a partner row, where the value column means something else entirely.
-        if (!splitInfo && countSectionsStating(exerciseSections, movement.name) === 1) {
-          const saved = totalNoteFor(findMovementTotal(movements, movement.name));
-          if (saved) return saved;
-        }
-        // Stated in several sections, the breakdown holds ONE merged number that would read
-        // wrong repeated on each row — so each row states its own section's share, which the
-        // prescription answers exactly when only the round count is in play.
-        return repeatsWithinPass <= 1 ? formatSectionRowTotal(movement, completedRounds) : undefined;
-      })();
-      // WHOSE total this is decides where it goes. On a solo row it is the athlete's own number,
-      // so it belongs in the value column. On a partner row it is the PAIR's — and the value
-      // column is the ME column (see PairsLegend), where it read as this athlete's own work and
-      // was the headline bug here. So it joins the prescription instead, on the TEAM side, and
-      // the value column is left free for the two personal facts: the share and the load.
-      const partnerRow = !!splitInfo && !!rowTeamShare;
-      const totalNote = partnerRow ? undefined : sectionTotal;
+      // A PARTNER row keeps the PAIR's total for its block, joined to the prescription on the TEAM
+      // side, so the value column stays free for this athlete's two personal facts: share and load.
+      const doneOnce = section.sectionType !== 'rounds' && rounds <= 1;
+      const pairTotal = splitInfo && rowTeamShare && !doneOnce
+        && (completedRounds > 1 || hasMultiRoundTier) && sectionRepeatCount(section) <= 1
+        ? formatSectionRowTotal(movement, completedRounds)
+        : undefined;
       return {
-        primary: partnerRow && sectionTotal ? `${part.text} · ${sectionTotal}` : part.text,
+        primary: pairTotal ? `${part.text} · ${pairTotal}` : part.text,
         name: '',
-        totalNote,
         mineKey: movement.name,
         // Non-weighted rows must not surface the breakdown AGGREGATE as "mine" (e.g. the
-        // 4×900m bike total stamped on every single 900m row). Totals are totalNote's job,
-        // and only under a rounds>1 multiplier — the mine slot is for logged loads.
+        // 4×900m bike total stamped on every single 900m row) — the mine slot is for logged loads.
         ...(part.hasWeight ? {} : { suppressMine: true }),
         // Deliberately NOT splitInfo.split: a 'rounds' stamp routes the row to the round-ledger
         // renderer (full-width, no value column), and this builder's whole shape is the TEAM|ME
@@ -2624,12 +2488,18 @@ function buildMultiSectionForTimeSections(
         : section.sectionType === 'buy_in' && rounds > 1
           ? `${rounds} rounds`
           : undefined,
+      ...(repeat != null ? { repeat } : {}),
       rows,
       ...(blockScore ? { blockScore } : {}),
       isPartnerConfirmed,
       partnerDisplayMode: isPartnerConfirmed ? 'sections' : undefined,
     });
   }
+
+  // The piece's totals close the last part. A partner piece states the pair's totals on each
+  // row instead (above), so it has no line to add.
+  const totalsRow = splitInfo || sections.length === 0 ? undefined : buildSavedTotalsRow(exercise, movements, false);
+  if (totalsRow) sections.push({ title: '', rows: [totalsRow] });
 
   return sections;
 }
@@ -2641,6 +2511,25 @@ function buildMultiSectionForTimeSections(
  * one logged — an unlogged block shows its prescription with no score rather than a "0", per
  * the poster truth standard (show only what the coach wrote and the athlete entered).
  */
+/**
+ * A part's name as the board labels it. A lone letter or number ("A", "B.", "2)") says nothing on
+ * a header row of its own, so it reads "PART A"; a label the coach spelled out is kept as written.
+ * No label: no name — the part's round count still heads it.
+ *
+ * A label that only states the part's own round count ("x3 rounds" over a 3-round tier) is not a
+ * name: the count is drawn big beside the heading (`repeat`), and printing it again in words says
+ * "3× · X3 ROUNDS".
+ */
+function formatPartLabel(section: ParsedSection): string {
+  const label = section.label?.trim().toUpperCase().replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ');
+  if (!label) return '';
+  // "X3", "X3 ROUNDS", "3X", "3 ROUNDS" — never a bare "3", which is a part number.
+  const count = /^(?:X\s*(\d+)(?:\s*ROUNDS?)?|(\d+)\s*(?:X|ROUNDS?|RDS?))$/.exec(label);
+  const statedRounds = count ? Number(count[1] ?? count[2]) : undefined;
+  if (section.sectionType === 'rounds' && statedRounds === (section.rounds ?? 1)) return '';
+  return /^[A-Z0-9][.)]?$/.test(label) ? `PART ${label.replace(/[.)]$/, '')}` : label;
+}
+
 /**
  * A scored block's poster label. The board writes these terse ("A", "AMRAP - B"); a lone letter
  * on its own header row says nothing, so a bare label is qualified with the piece's own format
@@ -3386,19 +3275,6 @@ export function buildPageArtifactSections(
   const pageIsSectionedForTime = !isStrength
     && (pageRoundSectionsCount > 1 || (pageHasOnceOnlySection && pageStructuralSections.length > 1))
     && /for\s*time|\brft\b/i.test(exercisePartnerScopedText);
-  // Solo: the board, one line per block, then its totals (see buildBlockLineRows). A partner
-  // board keeps the per-movement rows below, because its TEAM | ME columns are per movement —
-  // a whole block on one line has nowhere to put each athlete's share.
-  if (pageIsSectionedForTime && !splitInfo) {
-    const label = getSectionedForTimeLabel(exercise);
-    return [{
-      title: 'Blueprint',
-      blueprint: label
-        ? normalizeBlueprint([label, timeCapLabel ? `(${timeCapLabel})` : null].filter(Boolean).join(' '))
-        : blueprint,
-      rows: buildBlockLineRows(exercise, movements),
-    }];
-  }
   // The same board, scored in rounds: a buy-in (or cash-out) wrapping ONE AMRAP. Listed flat, the
   // buy-in read as one more movement of the AMRAP and nothing said what repeats — THRUST,
   // 2026-10-02: "200m run, into AMRAP: thrusters, box jumps" every 3:00 window looked like a
@@ -3409,11 +3285,14 @@ export function buildPageArtifactSections(
     && (!scoresOpenReps(exercise) || earnsRoundCount(exercise))
     && independentlyScoredSections(exercise).length === 0;
   if (!isStrength && !splitInfo && pageRoundsAreScored && pageHasOnceOnlySection && pageRoundSectionsCount === 1) {
-    return [{
-      title: 'Blueprint',
-      blueprint: exercise.loggingMode === 'amrap_intervals' ? windowScheduleLabel(exercise) : blueprint,
-      rows: buildBlockLineRows(exercise, movements, true),
-    }];
+    return [
+      {
+        title: 'Blueprint',
+        blueprint: exercise.loggingMode === 'amrap_intervals' ? windowScheduleLabel(exercise) : blueprint,
+        rows: [],
+      },
+      ...buildMultiSectionForTimeSections(exercise, movements, teamSize, undefined, false, true),
+    ];
   }
   if (pageIsSectionedForTime) {
     // Both split shapes come through: this builder renders partner work as TEAM|ME columns, and
@@ -3427,11 +3306,11 @@ export function buildPageArtifactSections(
       // read sections[0].blueprint for their format line. Prefer the structural label over the
       // shared blueprint: the latter degrades to a bare "For time" when repeatCount is 1
       // (e.g. a pyramid of single-round sections).
-      // A round tier titles ITSELF "14 ROUNDS OF" on the line directly beneath this header, so a
-      // header reading "14 ROUNDS FOR TIME (20 MIN CAP)" states the count twice in consecutive
-      // lines. When the sections carry it, the header's job is only the format word and the clock.
-      // Read off the BUILT titles rather than re-deriving the structure, so the two can't drift.
-      const sectionsStateRoundCount = sections.some((s) => ROUNDS_OF_TITLE.test(s.title ?? ''));
+      // A round tier states its OWN count ("14×") on the line directly beneath this header, so a
+      // header reading "14 ROUNDS FOR TIME (20 MIN CAP)" says it twice in consecutive lines.
+      // When the sections carry it, the header's job is only the format word and the clock.
+      // Read off the BUILT sections rather than re-deriving the structure, so the two can't drift.
+      const sectionsStateRoundCount = sections.some((s) => s.repeat != null);
       const sectionedLabel = getSectionedForTimeLabel(exercise)
         ?? (sectionsStateRoundCount ? 'for time' : undefined);
       const headerSection: ArtifactSection = {
@@ -4122,7 +4001,7 @@ function buildFormatLine(format: string | undefined, exercises: Exercise[], _dur
     else return undefined;
   } else if (format === 'for_time') {
     const ex = exercises[0];
-    // Silent when the piece's own section headers state the round count ("5 ROUNDS OF" above
+    // Silent when the piece's own section headers state the round count ("5×" above
     // the movements it governs). Printing it here too put a "5 ROUNDS" line above the workout
     // name, two lines from anything it applied to — which is what made a once-only buy-in look
     // like it repeated five times.

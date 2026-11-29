@@ -1,0 +1,465 @@
+{
+  "reward": [
+    {
+      "title": "Blueprint",
+      "blueprint": "2 x 4 rounds for time",
+      "rows": [],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "PART A",
+      "repeat": 4,
+      "rows": [
+        {
+          "primary": "640/800m Echo Bike",
+          "name": "",
+          "mineKey": "Echo Bike",
+          "suppressMine": true,
+          "accent": "magenta"
+        },
+        {
+          "primary": "16 American KB Swings @ 12/20kg",
+          "name": "",
+          "mineKey": "American Kettlebell Swing",
+          "accent": "yellow"
+        },
+        {
+          "primary": "16 Box Jumps",
+          "name": "",
+          "mineKey": "Box Jump",
+          "suppressMine": true,
+          "accent": "magenta"
+        }
+      ],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "PART B",
+      "repeat": 4,
+      "rows": [
+        {
+          "primary": "1200m Echo Bike",
+          "name": "",
+          "mineKey": "Echo Bike",
+          "suppressMine": true,
+          "accent": "magenta"
+        },
+        {
+          "primary": "16 Goblet Lunges @ 12/20kg",
+          "name": "",
+          "mineKey": "Goblet Lunge",
+          "accent": "yellow"
+        },
+        {
+          "primary": "16 Burpees",
+          "name": "",
+          "mineKey": "Burpee",
+          "suppressMine": true,
+          "accent": "magenta"
+        }
+      ],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "",
+      "rows": [
+        {
+          "roundLabel": "TOTAL",
+          "name": "",
+          "primary": "8km Echo Bike · 64 American KB Swings · 64 Box Jumps · 64 Goblet Lunges · 64 Burpees",
+          "suppressMine": true,
+          "accent": "yellow",
+          "parts": [
+            {
+              "text": "8km Echo Bike",
+              "movement": "Echo Bike"
+            },
+            {
+              "text": "64 American KB Swings",
+              "movement": "American Kettlebell Swing"
+            },
+            {
+              "text": "64 Box Jumps",
+              "movement": "Box Jump"
+            },
+            {
+              "text": "64 Goblet Lunges",
+              "movement": "Goblet Lunge"
+            },
+            {
+              "text": "64 Burpees",
+              "movement": "Burpee"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "pages": [
+    [
+      {
+        "title": "Blueprint",
+        "blueprint": "2 x 4 rounds for time",
+        "rows": [],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "PART A",
+        "repeat": 4,
+        "rows": [
+          {
+            "primary": "640/800m Echo Bike",
+            "name": "",
+            "mineKey": "Echo Bike",
+            "suppressMine": true,
+            "accent": "magenta"
+          },
+          {
+            "primary": "16 American KB Swings @ 12/20kg",
+            "name": "",
+            "mineKey": "American Kettlebell Swing",
+            "accent": "yellow"
+          },
+          {
+            "primary": "16 Box Jumps",
+            "name": "",
+            "mineKey": "Box Jump",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "PART B",
+        "repeat": 4,
+        "rows": [
+          {
+            "primary": "1200m Echo Bike",
+            "name": "",
+            "mineKey": "Echo Bike",
+            "suppressMine": true,
+            "accent": "magenta"
+          },
+          {
+            "primary": "16 Goblet Lunges @ 12/20kg",
+            "name": "",
+            "mineKey": "Goblet Lunge",
+            "accent": "yellow"
+          },
+          {
+            "primary": "16 Burpees",
+            "name": "",
+            "mineKey": "Burpee",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "rows": [
+          {
+            "roundLabel": "TOTAL",
+            "name": "",
+            "primary": "8km Echo Bike · 64 American KB Swings · 64 Box Jumps · 64 Goblet Lunges · 64 Burpees",
+            "suppressMine": true,
+            "accent": "yellow",
+            "parts": [
+              {
+                "text": "8km Echo Bike",
+                "movement": "Echo Bike"
+              },
+              {
+                "text": "64 American KB Swings",
+                "movement": "American Kettlebell Swing"
+              },
+              {
+                "text": "64 Box Jumps",
+                "movement": "Box Jump"
+              },
+              {
+                "text": "64 Goblet Lunges",
+                "movement": "Goblet Lunge"
+              },
+              {
+                "text": "64 Burpees",
+                "movement": "Burpee"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  ],
+  "hero": {
+    "value": "26:40",
+    "unit": "MIN",
+    "storyLine": "64 american kettlebell swing · 64 box jump · 64 goblet lunge · 64 burpee · 8.0km echo bike",
+    "storyMovements": [
+      {
+        "perRound": "",
+        "name": "",
+        "total": "",
+        "sectionHeader": "×4 ROUNDS"
+      },
+      {
+        "perRound": "16",
+        "name": "American Kettlebell Swing",
+        "total": "64 total",
+        "color": "yellow",
+        "weight": 16,
+        "unit": "kg",
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "16",
+        "name": "Box Jump",
+        "total": "64 total",
+        "color": "magenta",
+        "unit": "kg",
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "",
+        "name": "",
+        "total": "",
+        "sectionHeader": "×4 ROUNDS"
+      },
+      {
+        "perRound": "1.2km",
+        "name": "Echo Bike",
+        "total": "4.8km total",
+        "color": "magenta",
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "16",
+        "name": "Goblet Lunge",
+        "total": "64 total",
+        "color": "yellow",
+        "weight": 16,
+        "unit": "kg",
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "16",
+        "name": "Burpee",
+        "total": "64 total",
+        "color": "magenta",
+        "unit": "kg",
+        "wasSubstituted": false
+      }
+    ],
+    "accentClass": "accentMagenta"
+  },
+  "resultLabel": "MY TIME",
+  "resultValue": "26:40",
+  "posterRows": {
+    "reward": [
+      {
+        "kind": "block",
+        "label": "2 X 4 ROUNDS FOR TIME",
+        "cap": ""
+      },
+      {
+        "kind": "block",
+        "label": "PART A",
+        "cap": "",
+        "repeat": 4,
+        "ruled": true
+      },
+      {
+        "kind": "line",
+        "rx": "640/800m Echo Bike",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "16 American KB Swings @ 12/20kg",
+        "load": "",
+        "mine": "16kg",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "16 Box Jumps",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "block",
+        "label": "PART B",
+        "cap": "",
+        "repeat": 4,
+        "ruled": true
+      },
+      {
+        "kind": "line",
+        "rx": "1200m Echo Bike",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "16 Goblet Lunges @ 12/20kg",
+        "load": "",
+        "mine": "16kg",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "16 Burpees",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "8km Echo Bike · 64 American KB Swings · 64 Box Jumps · 64 Goblet Lunges · 64 Burpees",
+        "load": "",
+        "mine": "",
+        "team": "",
+        "roundLabel": "TOTAL",
+        "parts": [
+          {
+            "text": "8km Echo Bike",
+            "movement": "Echo Bike"
+          },
+          {
+            "text": "64 American KB Swings",
+            "movement": "American Kettlebell Swing"
+          },
+          {
+            "text": "64 Box Jumps",
+            "movement": "Box Jump"
+          },
+          {
+            "text": "64 Goblet Lunges",
+            "movement": "Goblet Lunge"
+          },
+          {
+            "text": "64 Burpees",
+            "movement": "Burpee"
+          }
+        ]
+      }
+    ],
+    "pages": [
+      [
+        {
+          "kind": "block",
+          "label": "2 X 4 ROUNDS FOR TIME",
+          "cap": ""
+        },
+        {
+          "kind": "block",
+          "label": "PART A",
+          "cap": "",
+          "repeat": 4,
+          "ruled": true
+        },
+        {
+          "kind": "line",
+          "rx": "640/800m Echo Bike",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "16 American KB Swings @ 12/20kg",
+          "load": "",
+          "mine": "16kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "16 Box Jumps",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "PART B",
+          "cap": "",
+          "repeat": 4,
+          "ruled": true
+        },
+        {
+          "kind": "line",
+          "rx": "1200m Echo Bike",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "16 Goblet Lunges @ 12/20kg",
+          "load": "",
+          "mine": "16kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "16 Burpees",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "8km Echo Bike · 64 American KB Swings · 64 Box Jumps · 64 Goblet Lunges · 64 Burpees",
+          "load": "",
+          "mine": "",
+          "team": "",
+          "roundLabel": "TOTAL",
+          "parts": [
+            {
+              "text": "8km Echo Bike",
+              "movement": "Echo Bike"
+            },
+            {
+              "text": "64 American KB Swings",
+              "movement": "American Kettlebell Swing"
+            },
+            {
+              "text": "64 Box Jumps",
+              "movement": "Box Jump"
+            },
+            {
+              "text": "64 Goblet Lunges",
+              "movement": "Goblet Lunge"
+            },
+            {
+              "text": "64 Burpees",
+              "movement": "Burpee"
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  "partnerSubs": {
+    "reward": null,
+    "pages": [
+      null
+    ]
+  },
+  "pageRepsSchemes": [
+    null
+  ],
+  "pageMaxPractices": [
+    false
+  ],
+  "pageTypes": [
+    "FOR TIME"
+  ],
+  "pageHeroes": null
+}
