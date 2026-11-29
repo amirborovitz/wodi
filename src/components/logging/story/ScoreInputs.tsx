@@ -4,6 +4,7 @@ import type { StoryExerciseResult } from './types';
 import { PartialRoundChecklist } from './PartialRoundChecklist';
 import { buildPartialRows } from './partialRoundRows';
 import { StepperInput } from './StepperInput';
+import { pluralizeMovementLabel } from '../../../utils/movementPlural';
 import styles from './ScoreInputs.module.css';
 
 function selectAllInput(target: HTMLInputElement) {
@@ -306,73 +307,29 @@ interface RoundsPerIntervalInputProps {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// OpenRepsPerIntervalInput — the block's open count, window by window
+// OpenRepsPerIntervalInput — the block's open count, one rough number a round
 // ═══════════════════════════════════════════════════════════════════
-// For a board that prescribes all its rounds and leaves one movement open: "[2:00 AMRAP /
-// 2:00 REST] x4 — 2 rounds of 8 Push Press + 8 Box Jumps, INTO max burpees". The rounds are
-// written down, so there is no rounds score to ask for; the burpees are the only number the
-// athlete brings. See services/blockScore.
-//
-// Asked per window rather than as one total because the shape of the four numbers IS the story
-// ("14 · 12 · 11 · 9" — you can see where it fell apart), and because a per-window recollection
-// is more honest than a summed one. Nobody counts burpees precisely while racing a clock, so the
-// prompt says so out loud: a rough number entered beats an exact one skipped. That admission is
-// what earns the "~" the poster prints on the total.
-//
-// Entering the first window copies it forward, so the common case is one number plus small
-// tweaks rather than four entries from a cold start.
-//
-// ONLY while the windows are few enough to remember. The grid drew one box per interval with no
-// limit, so a perfectly ordinary "EMOM 25: max cal bike" asked for twenty-five numbers on a
-// scrolling wall of boxes — for a workout the athlete experienced as "about twelve a minute".
-// Past the threshold the question changes to the average, which is the honest one at that
-// length, and the block's total is that average across the windows.
+// For a board that prescribes its rounds and leaves one movement open: "[1:00 AMRAP / 1:00 REST]
+// x5 — 7 Deadlift, 7 Front Squat, max Box Jump". The jumps are the only number the athlete
+// brings, and nobody counts them precisely while racing a clock. So it is ONE number — roughly
+// how many each round — never a box per round: asking for every round tells the athlete we
+// want accuracy we don't need (owner, 2026-11-29). The app multiplies; the "~" on the total says
+// it's an estimate.
 
-/**
- * How many windows an athlete can still recall one by one. Six is a set of numbers you remember
- * as a shape ("14 · 12 · 11 · 9 · 9 · 8"); twenty-five is a wall of boxes nobody fills honestly,
- * and the per-window story it exists to capture is gone at that length anyway.
- */
-const MAX_RECALLED_WINDOWS = 6;
-
-/**
- * Whether the block is asked window by window, or once as an average.
- *
- * Exported so the boundary has a regression net: the per-window grid drew one box per interval
- * with NO limit, and a 25-minute EMOM with one open movement rendered twenty-five of them. There
- * are no component tests here, so this is the only place that behaviour can be pinned.
- */
-export function asksPerWindow(intervals: number): boolean {
-  return (intervals > 0 ? intervals : 1) <= MAX_RECALLED_WINDOWS;
+/** One round's count as the athlete would say it: the rounded average of what's stored. */
+export function roughCountPerRound(stored: readonly number[] | undefined): number | undefined {
+  if (!stored || !stored.some((v) => v > 0)) return undefined;
+  return Math.round(stored.reduce((sum, v) => sum + Math.max(0, v), 0) / stored.length);
 }
 
-/**
- * One edit to the per-window grid.
- *
- * Window 1 seeds every window the athlete hasn't typed into themselves — six windows of the same
- * movement land in the same neighbourhood, so this is one entry plus adjustments instead of six
- * entries. `touched` is what makes that safe: a keystroke is not a finished number, and "12"
- * reaches this function twice, as 1 and then as 12. Deciding "untouched" from the values on
- * screen instead would freeze the seed at the first digit.
- *
- * Exported for tests — there is no DOM test setup here, so this is the only place the rule can
- * be pinned.
- */
-export function applyWindowEdit(
-  values: (number | undefined)[],
-  index: number,
-  raw: number,
-  touched: ReadonlySet<number>,
-): (number | undefined)[] {
-  const value = Math.max(0, Math.min(999, raw));
-  const next = [...values];
-  next[index] = value;
-  if (index === 0) {
-    for (let i = 1; i < next.length; i += 1) {
-      if (!touched.has(i)) next[i] = value;
-    }
-  }
-  return next;
+/** One round's count, written to every round — the fields the save, poster and EP read. */
+export function fillRounds(perRound: number, windows: number): Pick<StoryExerciseResult, 'maxRepsPerInterval' | 'maxReps'> {
+  const value = Math.max(0, Math.min(999, Math.round(perRound)));
+  const count = windows > 0 ? windows : 1;
+  return {
+    maxRepsPerInterval: Array.from({ length: count }, () => value),
+    maxReps: value > 0 ? value * count : undefined,
+  };
 }
 
 interface OpenRepsPerIntervalInputProps {
@@ -380,7 +337,7 @@ interface OpenRepsPerIntervalInputProps {
   /** The open movement's name, for the prompt — "burpees over the bar", not "reps". */
   movementName: string;
   intervals: number;
-  /** This athlete's last logged count on the movement, to seed window 1. */
+  /** This athlete's last count on the movement, shown as the placeholder. */
   seed?: number;
   onChange: (patch: Partial<StoryExerciseResult>) => void;
 }
@@ -393,120 +350,28 @@ export function OpenRepsPerIntervalInput({
   onChange,
 }: OpenRepsPerIntervalInputProps) {
   const windowCount = intervals > 0 ? intervals : 1;
-  const asAverage = !asksPerWindow(windowCount);
-
-  const values = useMemo(() => {
-    const stored = result.maxRepsPerInterval ?? [];
-    return Array.from({ length: windowCount }, (_, i) => stored[i]);
-  }, [result.maxRepsPerInterval, windowCount]);
-
-  const commit = useCallback((next: (number | undefined)[]) => {
-    const entered = next.filter((v): v is number => typeof v === 'number' && v > 0);
-    onChange({
-      maxRepsPerInterval: next.map((v) => v ?? 0),
-      // The sum is the block's score — kept in the field every existing consumer already reads,
-      // so hero/EP/breakdown need no per-window awareness to get the right total.
-      maxReps: entered.length > 0 ? entered.reduce((sum, v) => sum + v, 0) : undefined,
-    });
-  }, [onChange]);
-
-  // Which windows the athlete has typed into themselves. The stored values can't tell us —
-  // commit() writes a number into every window, so "nobody has touched this one" stops being
-  // visible the moment the first digit lands, and a two-digit count arrives as two edits
-  // ("1", then "12").
-  const seedTrack = useRef<{ key: string; touched: Set<number> } | null>(null);
-  const trackKey = `${movementName}|${windowCount}`;
-  if (seedTrack.current?.key !== trackKey) {
-    // Re-opening a block the athlete already filled in: those per-window numbers are theirs,
-    // so editing window 1 adjusts window 1 alone.
-    const stored = result.maxRepsPerInterval ?? [];
-    seedTrack.current = {
-      key: trackKey,
-      touched: new Set(stored.map((_, i) => i).filter((i) => i > 0)),
-    };
-  }
-  const touched = seedTrack.current.touched;
-
-  const setWindow = useCallback((index: number, raw: number) => {
-    const next = applyWindowEdit(values, index, raw, touched);
-    if (index > 0) touched.add(index);
-    commit(next);
-  }, [values, commit, touched]);
-
-  const total = values.reduce((sum: number, v) => sum + (v ?? 0), 0);
-
-  if (asAverage) {
-    // One number, spread across every window. Written into the SAME field the grid fills so the
-    // total, the poster's "~", and the breakdown all read it without knowing which way it was
-    // asked — a second storage shape here would be a second thing to keep in sync.
-    const average = values[0];
-    const setAverage = (next: number) => {
-      const value = Math.max(0, Math.min(999, next));
-      commit(Array.from({ length: windowCount }, () => value));
-    };
-    return (
-      <div className={styles.center}>
-        <div className={styles.prompt}>
-          How many {movementName.toLowerCase()} in an average round?
-        </div>
-        <div className={styles.roughNote}>
-          Roughly is fine — we'll count it across all {windowCount}.
-        </div>
-        <StepperInput
-          value={average}
-          onChange={(v: number | undefined) => setAverage(v ?? 0)}
-          step={1}
-          min={0}
-          max={999}
-          placeholder={seed ? String(seed) : '0'}
-          unit="per round"
-          size="arcade"
-          emphasis="hero"
-        />
-        {average != null && average > 0 && (
-          <div className={styles.windowTotal}>
-            ~{average * windowCount} total
-          </div>
-        )}
-      </div>
-    );
-  }
+  const perRound = roughCountPerRound(result.maxRepsPerInterval);
+  const what = pluralizeMovementLabel(movementName).toLowerCase();
 
   return (
     <div className={styles.center}>
       <div className={styles.prompt}>
-        How many {movementName.toLowerCase()} each window?
+        {windowCount > 1 ? `Roughly how many ${what} each round?` : `How many ${what} did you get?`}
       </div>
-      <div className={styles.roughNote}>
-        Roughly is fine — nobody counts perfectly mid-workout.
-      </div>
-
-      <div className={styles.windowGrid}>
-        {values.map((value, index) => (
-          <div className={styles.windowCell} key={index}>
-            <span className={styles.windowLabel}>{index + 1}</span>
-            <input
-              className={styles.windowInput}
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={999}
-              placeholder={index === 0 && seed ? String(seed) : '–'}
-              value={value != null ? String(value) : ''}
-              onFocus={(e) => selectAllInput(e.currentTarget)}
-              onChange={(e) => {
-                const parsed = parseInt(e.currentTarget.value, 10);
-                setWindow(index, Number.isNaN(parsed) ? 0 : parsed);
-              }}
-              aria-label={`${movementName}, window ${index + 1} of ${windowCount}`}
-            />
-          </div>
-        ))}
-      </div>
-
-      {total > 0 && (
+      <StepperInput
+        value={perRound}
+        onChange={(v: number | undefined) => onChange(fillRounds(v ?? 0, windowCount))}
+        step={1}
+        min={0}
+        max={999}
+        placeholder={seed ? String(seed) : '0'}
+        unit={windowCount > 1 ? 'per round' : undefined}
+        size="arcade"
+        emphasis="hero"
+      />
+      {windowCount > 1 && perRound != null && perRound > 0 && (
         <div className={styles.windowTotal}>
-          ~{total} total
+          ~{perRound * windowCount} total
         </div>
       )}
     </div>

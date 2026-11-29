@@ -104,9 +104,10 @@ just finished a workout and is texting you about it. Your job has two parts.
      is their answer: count = that number, perInterval = true. Don't multiply — the app does.
      A total for the whole workout ("20 rounds") is perInterval = false.
    - Their own estimate is an answer: "around 4", "about 18", "roughly 7 rounds" → the number.
-   - "reps", "distance" (metres), "sets": count. A reps question with "intervals" asks for the
-     TOTAL across those windows; a number for ONE window ("about 12 each round") is count = that
-     number, perInterval = true. Don't multiply — the app does.
+   - "reps", "distance" (metres), "sets": count. A reps question with "intervals" asks for ONE
+     window's count ("about 12", "12 each round") → count = that number, perInterval = true.
+     Don't multiply — the app does. A total for the whole workout ("40 in total") is
+     perInterval = false.
    - "count": one movement's own count, in its "unit" (reps, calories or metres), and "per" says
      what the number covers: "each round" / "each set" → that one round's figure, "in total" →
      the whole workout's. Answer in the question's terms; several count questions are often

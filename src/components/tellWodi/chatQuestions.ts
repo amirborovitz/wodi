@@ -1666,9 +1666,10 @@ export function nextQuestion(
       const what = name ? pluralizeMovementLabel(stripMovementRolePrefix(name)).toLowerCase() : 'reps';
       const windows = first.intervals ?? 1;
       return {
-        text: windows > 1 ? `How many ${what} in total${onPart}?` : `How many ${what} did you get${onPart}?`,
-        // "About 4 each round" is an answer too: the app multiplies (applyAnswer).
-        ...(windows > 1 ? { placeholder: `Or how many each round — e.g. about 12` } : {}),
+        // Several timed windows: a round's count is the number an athlete carries out of the
+        // workout, so that is what's asked — the app multiplies (applyAnswer). A total is typed.
+        text: windows > 1 ? `Roughly how many ${what} each round${onPart}?` : `How many ${what} did you get${onPart}?`,
+        ...(windows > 1 ? { placeholder: 'Or your total — e.g. 40 in total' } : {}),
         slotIds: [first.id],
         chips: [skipChip([first.id])],
       };
@@ -1984,8 +1985,9 @@ export function readAnswerLocally(slot: ChatSlot | undefined, text: string): Slo
       m = t.match(/^(\d{1,3})(?: ?rounds?)?(?: ?\+ ?(\d{1,3})(?: ?reps?)?)?$/);
       return m ? answer({ count: Number(m[1]), extraReps: m[2] ? Number(m[2]) : null }) : null;
     case 'reps':
+      // Over several windows the question asks for one round's count, so a bare number is that.
       m = t.match(/^(\d{1,4})(?: ?reps?)?$/);
-      return m ? answer({ count: Number(m[1]) }) : null;
+      return m ? answer({ count: Number(m[1]), perInterval: (slot.intervals ?? 1) > 1 }) : null;
     case 'count': {
       m = t.match(/^(\d{1,5}(?:[.,]\d+)?)(?: ?(reps?|cals?|calories|m|meters?|metres?|km|kilometers?|kilometres?|mi|miles?))?$/);
       if (!m) return null;

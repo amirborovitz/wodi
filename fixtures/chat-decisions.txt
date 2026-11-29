@@ -66,11 +66,11 @@ board-emom-4-stations
 
 board-emom-odd-even-max
   part 1 · EMOM 12 · score_open_reps
-    asks: How many double unders in total?
+    asks: Roughly how many double unders each round?
 
 board-every-3-max-pushups
   part 1 · Every 3:00 x 5 · score_open_reps
-    asks: How many push-ups in total?
+    asks: Roughly how many push-ups each round?
 
 board-every-90s-sets
   part 1 · Every 90s x 8 · intervals
@@ -165,7 +165,7 @@ board-superset-a1-a2-rpe
 
 board-tabata-squats
   part 1 · Tabata Air Squat · score_open_reps
-    asks: How many air squats in total?
+    asks: Roughly how many air squats each round?
 
 board-team-of-3-relay
   part 1 · 6 Rounds Each Athlete Relay · score_time

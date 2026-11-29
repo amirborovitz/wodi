@@ -1072,3 +1072,37 @@ describe('a board that says "with dumbbell or bodyweight"', () => {
   });
 });
 
+
+// 1:00 AMRAP / 1:00 rest × 5: 7 Deadlift, 7 Front Squat, max Box Jump (2026-11-25). Asked for a
+// total, the athlete said "8" meaning each round — saved as 8 jumps over the whole workout.
+describe('max reps inside timed windows', () => {
+  const windows = {
+    name: '01:00 AMRAP / 01:00 Rest x 5', type: 'wod', loggingMode: 'amrap_intervals', partKind: 'metcon',
+    prescription: '[01:00 AMRAP, 01:00 REST] x 5: 7 Deadlift, 7 Front Squat, Max Box Jump',
+    intervalCount: 5, intervalSeconds: 60, intervalRestSeconds: 60,
+    movements: [{ name: 'Box Jump', isMaxReps: true, maxMetric: 'reps', inputType: 'none', equipment: 'none', countingMode: 'per_round' }],
+  } as unknown as ParsedExercise;
+  const results = (): StoryExerciseResult[] => [{
+    ...createBlankResult(windows, 0, 'amrap_intervals', 'male', undefined, true, { blankAnswers: true }),
+    kind: 'score_open_reps',
+  }];
+  const slot = { id: '0.reps', kind: 'reps', exerciseIndex: 0, subject: windows.name, asked: true, movementNames: ['Box Jump'], intervals: 5 } as const;
+  const slots = [slot as unknown as ReturnType<typeof openSlots>[number]];
+
+  it('asks for one round, roughly — the number an athlete remembers', () => {
+    expect(nextQuestion(slots, results())!.text).toBe('Roughly how many box jumps each round?');
+  });
+
+  it('a bare number is each round, and the app multiplies', () => {
+    const said = readAnswerLocally(slots[0], '8')!;
+    expect(describeAnswer(slots[0], said)).toBe('8 reps each round');
+    const saved = applyAnswer(results(), slots[0], said).results[0];
+    expect(saved.maxRepsPerInterval).toEqual([8, 8, 8, 8, 8]);
+    expect(saved.maxReps).toBe(40);
+  });
+
+  it('one window is a single number, never "each round"', () => {
+    const one = { ...slots[0], intervals: undefined };
+    expect(readAnswerLocally(one, '8')!.perInterval).toBe(false);
+  });
+});
