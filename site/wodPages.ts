@@ -77,7 +77,7 @@ function shell({ title, description, path, body, jsonLd }: ShellOptions): string
 ${body}
 </main>
 <footer class="foot">
-<p><a class="wordmark small" href="/">wodi<span class="dot">.</span>fit</a> — your CrossFit training buddy.</p>
+<p><a class="wordmark small" href="/">wodi<span class="dot">.</span>fit</a> — the CrossFit app that&#39;s your training buddy.</p>
 <p class="fine">Benchmark workouts are listed for reference. wodi is not affiliated with or endorsed by CrossFit, LLC.</p>
 <p class="fine"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
 </footer>
