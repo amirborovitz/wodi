@@ -96,6 +96,16 @@ export function athleteChoicesFromResult(result: ExerciseResult, profileSide?: S
   const alternatives = new Set<RecipePath>();
   const swaps = new Map<RecipePath, RecipeMovement>();
 
+  // A max effort: the sets hold what the athlete earned, round by round. Theirs only when one
+  // movement is open — and then it is the ONLY count that movement has: a number on its row is a
+  // stale copy (an old answer spread over the rounds), never a second answer. The 25 Nov box
+  // jumps, "8 a round", saved as 2 because the row's copy won.
+  const earned = result.sets.reduce((sum, set) => sum + (set.isMax ? (set.actualReps ?? 0) : 0), 0);
+  const openNames = new Set(rows
+    .filter(({ path }) => movements.get(path)?.amount.max)
+    .map(({ row }) => row.name.toLowerCase()));
+  const earnedIsTheCount = earned > 0 && openNames.size === 1;
+
   for (const { row, key, path } of rows) {
     const onBoard = movements.get(path);
     if (!onBoard) continue;
@@ -152,6 +162,8 @@ export function athleteChoicesFromResult(result: ExerciseResult, profileSide?: S
       continue;
     }
 
+    // The open movement's count is the rounds' (above the loop), not this row's.
+    if (earnedIsTheCount && onBoard.amount.max) continue;
     const metric = METRIC_OF[movement.kind];
     if (!metric) continue;
     const logged = resolveLoggedQuantity(result[ENTRIES[metric]], key, row, row, result.movementSubstitutions, metric);
@@ -173,11 +185,9 @@ export function athleteChoicesFromResult(result: ExerciseResult, profileSide?: S
     if (share !== 1) own.add(path);
   }
 
-  // A max effort: the sets hold what the athlete earned. Theirs only when one movement is open.
-  const openRows = rows.filter(({ path }) => movements.get(path)?.amount.max && totals[path] == null && amounts[path] == null);
-  const earned = result.sets.reduce((sum, set) => sum + (set.isMax ? (set.actualReps ?? 0) : 0), 0);
-  if (earned > 0 && new Set(openRows.map(({ row }) => row.name.toLowerCase())).size === 1) {
-    totals[openRows[0].path] = earned;
+  if (earnedIsTheCount) {
+    const open = rows.find(({ path }) => movements.get(path)?.amount.max);
+    if (open) totals[open.path] = earned;
   }
 
   // Sets logged on a single lift: the reps the athlete wrote set by set are the lift's whole

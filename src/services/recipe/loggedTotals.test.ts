@@ -108,6 +108,20 @@ describe('what is saved for a part read as a recipe', () => {
     expect(saved(test, { sets: [set(1, { actualReps: 17, isMax: true })] })['Toes to Bar']).toMatchObject({ totalReps: 17 });
   });
 
+  it('a max effort\'s count is what was earned round by round, whatever else sits on its row (25 Nov: 8 a round saved as 2)', () => {
+    // "[1:00 AMRAP, 1:00 rest] x 5: 7 Deadlift, 7 Front Squat, Max Box Jump". The athlete's answer
+    // is the box jumps of each round; a stale number on the box-jump row (an old answer spread
+    // over the rounds) must not replace it.
+    const windows = part([block(5, [
+      mv('Deadlift', 7, { equipment: 'barbell' }),
+      mv('Front Squat', 7, { equipment: 'barbell' }),
+      { movement: { name: 'Box Jump', kind: 'reps', amount: { max: true }, equipment: 'none' } },
+    ])], { mode: 'amrap_intervals', intervalCount: 5 });
+    const sets = [1, 2, 3, 4, 5].map((n) => set(n, { actualReps: 8, isMax: true }));
+    expect(saved(windows, { sets })['Box Jump']).toMatchObject({ totalReps: 40 });
+    expect(saved(windows, { sets, movementReps: { 'Box Jump': 2 } })['Box Jump']).toMatchObject({ totalReps: 40 });
+  });
+
   it('saves the board\'s alternative under its own name', () => {
     const cashOut = part([block(2, [
       { movement: { name: 'Double Under', kind: 'reps', amount: { value: 50 }, equipment: 'none', alternative: { name: 'Single Under', kind: 'reps', amount: { value: 100 } } } },
