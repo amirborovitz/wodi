@@ -42,7 +42,7 @@
     [
       {
         "title": "Blueprint",
-        "blueprint": "2 x 5 rounds for time",
+        "blueprint": "2 parts · 5 rounds each",
         "rows": [],
         "isPartnerConfirmed": false
       },
@@ -265,7 +265,7 @@
       [
         {
           "kind": "block",
-          "label": "2 X 5 ROUNDS FOR TIME",
+          "label": "2 PARTS · 5 ROUNDS EACH",
           "cap": ""
         },
         {

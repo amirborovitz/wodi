@@ -2,7 +2,7 @@
   "reward": [
     {
       "title": "Blueprint",
-      "blueprint": "2 x 4 rounds for time",
+      "blueprint": "2 parts · 4 rounds each",
       "rows": [],
       "isPartnerConfirmed": false
     },
@@ -99,7 +99,7 @@
     [
       {
         "title": "Blueprint",
-        "blueprint": "2 x 4 rounds for time",
+        "blueprint": "2 parts · 4 rounds each",
         "rows": [],
         "isPartnerConfirmed": false
       },
@@ -260,7 +260,7 @@
     "reward": [
       {
         "kind": "block",
-        "label": "2 X 4 ROUNDS FOR TIME",
+        "label": "2 PARTS · 4 ROUNDS EACH",
         "cap": ""
       },
       {
@@ -354,7 +354,7 @@
       [
         {
           "kind": "block",
-          "label": "2 X 4 ROUNDS FOR TIME",
+          "label": "2 PARTS · 4 ROUNDS EACH",
           "cap": ""
         },
         {

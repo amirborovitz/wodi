@@ -196,24 +196,31 @@ export function BlockHeaderRule({ ruled, color }: { ruled?: boolean; color: stri
     : <span style={{ flex: 1 }} />;
 }
 
+/**
+ * A part's header row: a heavy rule across the card above it, so each part reads as its own
+ * block — not one more line of a long list. Drawn in the skin's own text colour (currentColor),
+ * so one rule fits every skin. Rows that aren't parts keep the skin's own header style.
+ */
+export function partHeaderChrome(base: React.CSSProperties, isPart: boolean): React.CSSProperties {
+  if (!isPart) return base;
+  return { ...base, alignItems: 'center', borderTop: '2px solid currentColor', paddingTop: 8, marginTop: 14, marginBottom: 4 };
+}
+
 interface BlockRepeatProps {
   times: number;
-  /** The skin's block-label voice (colour, gold fill…), so the count reads as part of the header. */
-  numberStyle: React.CSSProperties;
   labelColor: string;
 }
 
 /**
- * How many times a part goes round — "4× ROUNDS" at the right of the part's header. The round
- * count IS the structure of the piece, so it is drawn big enough to be found first; it was a tiny
- * chip at the start of a long line. Sized well under the session name and the result: it is the
- * coach's number, not the athlete's win, so it never borrows the result's yellow — it speaks in
- * the skin's header voice.
+ * How many times a part goes round — a big "4×" on the brand yellow, "ROUNDS" beside it, at the
+ * right of the part's header. The round count IS the structure of the piece, so it is drawn to be
+ * found first (owner's design, 2026-11-28); it used to be a tiny chip at the start of a long line.
+ * The same yellow chip on every skin, so the structure reads the same whichever look is picked.
  */
-export function BlockRepeat({ times, numberStyle, labelColor }: BlockRepeatProps): React.JSX.Element {
+export function BlockRepeat({ times, labelColor }: BlockRepeatProps): React.JSX.Element {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4, flexShrink: 0, whiteSpace: 'nowrap' }}>
-      <span style={{ fontFamily: fD, fontSize: 30, fontWeight: 900, lineHeight: 0.9, letterSpacing: '-0.02em', ...numberStyle }}>
+    <span style={{ display: 'inline-flex', alignItems: 'flex-end', gap: 5, flexShrink: 0, whiteSpace: 'nowrap' }}>
+      <span style={{ fontFamily: fD, fontSize: 40, fontWeight: 900, lineHeight: 0.85, letterSpacing: '-0.02em', color: BRAND.ink, background: BRAND.yellow, padding: '3px 5px 0' }}>
         {times}×
       </span>
       <span style={{ fontFamily: fM, fontSize: 9, letterSpacing: '0.14em', textTransform: 'uppercase', color: labelColor }}>
@@ -298,6 +305,23 @@ function withSwap(name: string, swapFrom: string | undefined): React.ReactNode {
   );
 }
 
+/**
+ * Did the athlete's weight match one of the board's? "16kg" against "12/20kg" is no; "20kg" is
+ * yes. A pair's count ("2×15kg", "2x12.5/20kg") is the implement count, not the load, so it is
+ * set aside. Different units never match — the board's number is then worth showing.
+ */
+export function loadIsOneOf(mine: string, board: string): boolean {
+  const unitOf = (s: string): string => (/(kg|lb)\b/i.exec(s)?.[1] ?? '').toLowerCase();
+  if (unitOf(mine) !== unitOf(board)) return false;
+  const numbers = (s: string): number[] => s
+    .replace(/^\s*\d+\s*[x×]\s*/i, '')
+    .split('/')
+    .map((part) => parseFloat(part))
+    .filter((n) => Number.isFinite(n));
+  const [own] = numbers(mine);
+  return own != null && numbers(board).includes(own);
+}
+
 export function getMovementValueParts(wod: PosterWod, r: PosterLine): MovementValueParts {
   const { name: movName, load: embeddedLoad } = parseRxLoad(r.rx);
   // Every branch below returns the same name, so the swap is attached once, here.
@@ -369,6 +393,27 @@ export function getMovementValueParts(wod: PosterWod, r: PosterLine): MovementVa
       me: r.mine,
       meIsLoad: true,
       single: null,
+      total,
+      roundLabel: r.roundLabel,
+      isStation: r.station,
+    };
+  }
+
+  // The weight sits on its movement's own line, at the right: the athlete's weight is the value,
+  // and the board's prescription moves under it — only when the athlete went off it, since
+  // "16kg / Rx 12/20kg" says "scaled" and "20kg / Rx 12/20kg" says nothing new. Read off the row's
+  // own text, so every layout that writes "16 KB Swings @ 12/20kg" beside a logged weight gets it.
+  const boardLoad = /^(.*?)\s*@\s*(.+)$/.exec(movName);
+  if (mineIsWeight && boardLoad) {
+    const offBoard = !loadIsOneOf(r.mine, boardLoad[2]);
+    return {
+      movName: withSwap(boardLoad[1], r.swapFrom),
+      isStrength: false,
+      strengthValue: null,
+      team: offBoard ? r.mine : null,
+      me: offBoard ? `Rx ${boardLoad[2]}` : null,
+      meIsLoad: true,
+      single: offBoard ? null : r.mine,
       total,
       roundLabel: r.roundLabel,
       isStation: r.station,

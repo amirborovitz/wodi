@@ -223,7 +223,13 @@ export function restoreStoryResults(editWorkout: Workout, editParsedWorkout: Par
         }
         // A count on the movement is the board's (or the athlete's, baked) and has no input to
         // restore; only an open count comes back from the total.
-        if (bm.totalReps && bm.totalReps > 0 && mov.reps == null) {
+        //
+        // Except the part's own max-effort count: that was restored above, round by round, and
+        // is the one place the save reads it. Writing it onto the movement as well stored one
+        // count twice, and the stale copy won the next save — the 25 Nov box jumps, "8 a round",
+        // came back as 2 after an edit.
+        if (bm.totalReps && bm.totalReps > 0 && mov.reps == null
+          && !(result.kind === 'score_open_reps' && mov.isMaxReps === true)) {
           patched.reps = mov.scoreEntryMode === 'total' ? bm.totalReps : perRoundFrom(bm.totalReps);
         }
         return patched;

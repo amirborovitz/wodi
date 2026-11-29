@@ -848,7 +848,7 @@ lettered-blocks-one-score
     total: Echo Bike · 60 cal
   POSTER
   page 1 · FOR TIME · hero 40:00 MY TIME
-    [3 X 10 ROUNDS FOR TIME (40 MIN CAP)]
+    [3 PARTS · 10 ROUNDS EACH (40 MIN CAP)]
     [10× · PART A]
     4 Burpees
     6 Air Squats

@@ -136,6 +136,7 @@ Public address: **https://wodi.fit** (every canonical/og/sitemap URL uses it; `i
 **Never use "log", "logging", "logbook" or "tracker" in anything a person reads about Wodi** — page title, meta/og descriptions, the sign-in/landing page, manifest, store listings, onboarding, Wodi's own lines, marketing copy, button labels ("Get started", not "Start logging").
 **Why (owner, 2026-11-22):** "log sounds like old logging apps. We are looking for something different." Wodi is a buddy that reads your board, remembers, cheers and makes your poster — say what it *does* for you: *snap, reads, remembers, keeps, poster, buddy*.
 Code identifiers (`loggingMode`, `loggedTotals`, …) are not copy — don't rename them for this.
+**One exception — search text (owner, 2026-11-29):** people searching type "workout log", "WOD tracker", "CrossFit app". The page title, meta/og descriptions and `public/llms.txt` may name those words *to set Wodi apart* ("The CrossFit app that's not another workout log") — never to call Wodi one. In-app copy and the `/wods/` pages stay log-free (`site/wodPages.test.ts` pins that).
 
 ## Domain Rules (short — details in code/memory)
 

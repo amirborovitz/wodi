@@ -14,7 +14,7 @@ import { BRAND, fD, fB, fM, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
-import { AchievementBadge, BlockRepeat, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome } from './PosterComponents';
+import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
 import { PosterDate } from './PosterDate';
@@ -148,16 +148,16 @@ export function SkinAurum({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
           )}
           {rows.map((r, i) =>
             r.kind === 'block' ? (
-              <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 11 : 0, marginBottom: 2 }}>
+              <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 11 : 0, marginBottom: 2 }, r.repeat != null)}>
                 {r.label && (
                   <span style={{ ...gold, fontFamily: fD, fontSize: 15, fontWeight: 900, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
                     {r.label}
                   </span>
                 )}
                 {r.cap && <span style={{ fontFamily: fM, fontSize: 9.5, color: AU_DIM, minWidth: 0 }}>{r.cap}</span>}
-                <BlockHeaderRule ruled={r.ruled} color="rgba(74,56,10,0.28)" />
+                <BlockHeaderRule ruled={r.ruled && r.repeat == null} color="rgba(74,56,10,0.28)" />
 
-                {r.repeat != null && <BlockRepeat times={r.repeat} numberStyle={{ ...gold }} labelColor={AU_DIM} />}
+                {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={AU_DIM} />}
                 {r.score && (
                   <span style={{ ...gold, fontFamily: fD, fontSize: 19, fontWeight: 900, display: 'inline-block', whiteSpace: 'nowrap', flexShrink: 0 }}>
                     {r.score} <span style={{ fontFamily: fM, fontSize: 10, color: AU_DIM }}>{r.scoreSub}</span>

@@ -2,6 +2,8 @@
 
 > Wodi (https://wodi.fit) is your CrossFit training buddy. Snap the whiteboard at your box: Wodi reads the workout, asks only what it needs, remembers your weights, cheers your wins and turns every session into a poster worth sharing.
 
+Wodi is for CrossFit athletes looking for a CrossFit app, a WOD tracker or a workout log — without the busywork those imply. There are no forms to fill in: you snap the board, answer a question or two, and Wodi keeps the rest.
+
 Wodi runs in the browser on iPhone, Android and desktop, and can be added to the home screen like an app. Sign in with Google, Apple or an email code. Wodi is independent. It is not affiliated with Wodify or other apps with similar names, and is unrelated to "WODI" in cricket (Women's One Day International).
 
 ## What Wodi does for you
