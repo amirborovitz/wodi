@@ -9,7 +9,7 @@ import { BRAND, fD, fB, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
-import { AchievementBadge, BlockRepeat, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, splitResultValue, heroScoreScale, stationRowChrome } from './PosterComponents';
+import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, splitResultValue, heroScoreScale, stationRowChrome } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
 import { PosterDate } from './PosterDate';
@@ -104,12 +104,12 @@ export function SkinChalk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
           )}
           {rows.map((r, i) =>
             r.kind === 'block' ? (
-              <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? (compact ? 6 : 10) : 0 }}>
+              <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? (compact ? 6 : 10) : 0 }, r.repeat != null)}>
                 {r.label && <span style={{ fontFamily: fD, fontSize: compact ? 14 : 16, fontWeight: 900, letterSpacing: '0.03em' }}>{r.label}</span>}
                 {r.cap && <span style={{ fontFamily: fD, fontSize: compact ? 9 : 10, fontWeight: 700, letterSpacing: '0.05em', color: '#7a6038', textTransform: 'uppercase' }}>{r.cap}</span>}
-                <BlockHeaderRule ruled={r.ruled} color="rgba(33,29,21,0.18)" />
+                <BlockHeaderRule ruled={r.ruled && r.repeat == null} color="rgba(33,29,21,0.18)" />
 
-                {r.repeat != null && <BlockRepeat times={r.repeat} numberStyle={{ color: BRAND.paperInk }} labelColor={'#7a6038'} />}
+                {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={'#7a6038'} />}
                 {r.score && (
                   <span style={{ fontFamily: fH, fontSize: 25, fontWeight: 700, color: BRAND.paperInk, transform: 'rotate(-2deg)', display: 'inline-block' }}>
                     <span style={hl()}>{r.score} {r.scoreSub}</span>

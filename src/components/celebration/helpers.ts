@@ -298,8 +298,11 @@ export function getSectionedForTimeLabel(exercise?: Exercise | null): string | u
   const roundCounts = roundSections
     .map((section) => section.rounds)
     .filter((rounds): rounds is number => typeof rounds === 'number' && rounds > 0);
+  // "2 x 4 rounds" reads as one count multiplied out; what the athlete did is two parts, each
+  // gone round four times — say it that way (owner's design, 2026-11-28). The FOR TIME tag
+  // already names the format.
   if (roundCounts.length === roundSections.length && new Set(roundCounts).size === 1) {
-    return `${roundSections.length} x ${roundCounts[0]} rounds for time`;
+    return `${roundSections.length} parts · ${roundCounts[0]} ${roundCounts[0] === 1 ? 'round' : 'rounds'} each`;
   }
   // Tiers of different lengths are written the way coaches write them: "3-2-1 rounds for time".
   // "3 sections for time" is the app's word for the structure, and no board has ever said it.
