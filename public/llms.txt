@@ -1,0 +1,29 @@
+# Wodi
+
+> Wodi (https://wodi.fit) is your CrossFit training buddy. Snap the whiteboard at your box: Wodi reads the workout, asks only what it needs, remembers your weights, cheers your wins and turns every session into a poster worth sharing.
+
+Wodi runs in the browser on iPhone, Android and desktop, and can be added to the home screen like an app. Sign in with Google, Apple or an email code. Wodi is independent. It is not affiliated with Wodify or other apps with similar names, and is unrelated to "WODI" in cricket (Women's One Day International).
+
+## What Wodi does for you
+
+- **Reads the board**: take a photo of the gym's whiteboard and Wodi reads the whole workout — rounds, reps, weights, the women's and men's columns, buy-ins, cash-outs, partner work and multi-part sessions.
+- **Asks only what it needs**: your time, your rounds, your weights. The likely answer is one tap.
+- **Remembers**: before class, see what you lifted last time on the same movement.
+- **Answers questions about your training**: when you last did something, how it went, what to load today.
+- **Celebrates personal bests**: on lifts and on benchmark WODs like Fran and Cindy.
+- **Partner workouts**: split the work with a partner and Wodi keeps what you did, not the team total.
+- **A poster for every session**: your result up front and the workout written out so anyone can follow it, ready to save or share. A weekly recap poster sums up the week.
+- **Train together**: a feed of the athletes you follow, to cheer each other on.
+
+## Benchmark WODs
+
+Plain-language guides to the classic CrossFit benchmark workouts — what each one is, the standard weights, and how it is scored:
+
+- [All benchmark WODs](https://wodi.fit/wods/)
+- [Fran](https://wodi.fit/wods/fran/), [Grace](https://wodi.fit/wods/grace/), [Isabel](https://wodi.fit/wods/isabel/), [Diane](https://wodi.fit/wods/diane/), [Elizabeth](https://wodi.fit/wods/elizabeth/), [Helen](https://wodi.fit/wods/helen/), [Karen](https://wodi.fit/wods/karen/), [Annie](https://wodi.fit/wods/annie/), [Jackie](https://wodi.fit/wods/jackie/), [Nancy](https://wodi.fit/wods/nancy/), [Angie](https://wodi.fit/wods/angie/), [Cindy](https://wodi.fit/wods/cindy/), [Chelsea](https://wodi.fit/wods/chelsea/), [Kelly](https://wodi.fit/wods/kelly/), [Murph](https://wodi.fit/wods/murph/), [DT](https://wodi.fit/wods/dt/)
+
+## More
+
+- [Wodi](https://wodi.fit/): the app
+- [Privacy](https://wodi.fit/privacy.html)
+- [Terms](https://wodi.fit/terms.html)
