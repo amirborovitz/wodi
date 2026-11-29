@@ -33,9 +33,8 @@
         "blueprint": "AMRAP 6:00",
         "rows": [
           {
-            "primary": "10 Toes to Bars",
+            "primary": "10 Toes to Bar",
             "name": "",
-            "totalNote": "40 total",
             "mineKey": "Toes to Bar",
             "suppressMine": true,
             "accent": "magenta"
@@ -43,7 +42,6 @@
           {
             "primary": "10 Alt Weighted Box Step Ups @ 15kg",
             "name": "",
-            "totalNote": "40 total",
             "mineKey": "Alt Weighted Box Step Up",
             "accent": "yellow"
           }
@@ -61,14 +59,12 @@
           {
             "primary": "10 American KB Swings @ 20kg",
             "name": "",
-            "totalNote": "40 total",
             "mineKey": "American Kettlebell Swing",
             "accent": "yellow"
           },
           {
             "primary": "40 Double Unders / 80 Single Unders",
             "name": "",
-            "totalNote": "160 total",
             "mineKey": "Double Under",
             "suppressMine": true,
             "accent": "magenta"
@@ -79,6 +75,36 @@
           "unit": "rds"
         },
         "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "rows": [
+          {
+            "roundLabel": "TOTAL",
+            "name": "",
+            "primary": "40 T2B · 40 Alt Weighted Box Step Ups · 40 American KB Swings · 160 DU",
+            "suppressMine": true,
+            "accent": "yellow",
+            "parts": [
+              {
+                "text": "40 T2B",
+                "movement": "Toes to Bar"
+              },
+              {
+                "text": "40 Alt Weighted Box Step Ups",
+                "movement": "Alt Weighted Box Step Up"
+              },
+              {
+                "text": "40 American KB Swings",
+                "movement": "American Kettlebell Swing"
+              },
+              {
+                "text": "160 DU",
+                "movement": "Double Under"
+              }
+            ]
+          }
+        ]
       }
     ]
   ],
@@ -193,19 +219,17 @@
         },
         {
           "kind": "line",
-          "rx": "10 Toes to Bars",
+          "rx": "10 Toes to Bar",
           "load": "",
           "mine": "",
-          "team": "",
-          "total": "40 total"
+          "team": ""
         },
         {
           "kind": "line",
           "rx": "10 Alt Weighted Box Step Ups",
           "load": "",
           "mine": "15kg",
-          "team": "",
-          "total": "40 total"
+          "team": ""
         },
         {
           "kind": "block",
@@ -218,16 +242,40 @@
           "rx": "10 American KB Swings",
           "load": "",
           "mine": "20kg",
-          "team": "",
-          "total": "40 total"
+          "team": ""
         },
         {
           "kind": "line",
           "rx": "40 Double Unders / 80 Single Unders",
           "load": "",
           "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "40 T2B · 40 Alt Weighted Box Step Ups · 40 American KB Swings · 160 DU",
+          "load": "",
+          "mine": "",
           "team": "",
-          "total": "160 total"
+          "roundLabel": "TOTAL",
+          "parts": [
+            {
+              "text": "40 T2B",
+              "movement": "Toes to Bar"
+            },
+            {
+              "text": "40 Alt Weighted Box Step Ups",
+              "movement": "Alt Weighted Box Step Up"
+            },
+            {
+              "text": "40 American KB Swings",
+              "movement": "American Kettlebell Swing"
+            },
+            {
+              "text": "160 DU",
+              "movement": "Double Under"
+            }
+          ]
         }
       ]
     ]

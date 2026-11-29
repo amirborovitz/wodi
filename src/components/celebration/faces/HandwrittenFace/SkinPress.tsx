@@ -7,7 +7,7 @@ import { BRAND, fD, fB, fM, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
-import { AchievementBadge, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome } from './PosterComponents';
+import { AchievementBadge, BlockRepeat, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
 import { PosterDate } from './PosterDate';
@@ -107,6 +107,8 @@ export function SkinPress({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                 {r.label && <span style={{ fontFamily: fD, fontSize: 15, fontWeight: 900, letterSpacing: '0.07em', color: BRAND.paperInk }}>{r.label}</span>}
                 {r.cap && <span style={{ fontFamily: fB, fontSize: 10, fontWeight: 900, letterSpacing: '0.06em', color: 'rgba(33,29,21,0.64)', textTransform: 'uppercase' }}>{r.cap}</span>}
                 <BlockHeaderRule ruled={r.ruled} color="rgba(33,29,21,0.2)" />
+
+                {r.repeat != null && <BlockRepeat times={r.repeat} numberStyle={{ color: BRAND.paperInk }} labelColor={'rgba(33,29,21,0.64)'} />}
                 {r.score && (
                   <span style={{ fontFamily: fH, fontSize: 23, fontWeight: 700, color: BRAND.paperInk, background: BRAND.yellow, padding: '0 6px', transform: 'rotate(-3deg)', display: 'inline-block' }}>
                     {r.score} <span style={{ fontSize: 13, color: 'rgba(33,29,21,0.66)' }}>{r.scoreSub}</span>

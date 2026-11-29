@@ -34,14 +34,12 @@
           {
             "primary": "8 Push Presses @ 50kg",
             "name": "",
-            "totalNote": "8 total",
             "mineKey": "Push Press",
             "accent": "yellow"
           },
           {
             "primary": "8 Box Jumps",
             "name": "",
-            "totalNote": "8 total",
             "mineKey": "Box Jump",
             "suppressMine": true,
             "accent": "magenta"
@@ -61,6 +59,32 @@
           }
         ],
         "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "rows": [
+          {
+            "roundLabel": "TOTAL",
+            "name": "",
+            "primary": "8 Push Presses · 8 Box Jumps · 11 Burpees Over the Bar",
+            "suppressMine": true,
+            "accent": "yellow",
+            "parts": [
+              {
+                "text": "8 Push Presses",
+                "movement": "Push Press"
+              },
+              {
+                "text": "8 Box Jumps",
+                "movement": "Box Jump"
+              },
+              {
+                "text": "11 Burpees Over the Bar",
+                "movement": "Burpees Over the Bar"
+              }
+            ]
+          }
+        ]
       }
     ]
   ],
@@ -184,16 +208,14 @@
           "rx": "8 Push Presses",
           "load": "",
           "mine": "50kg",
-          "team": "",
-          "total": "8 total"
+          "team": ""
         },
         {
           "kind": "line",
           "rx": "8 Box Jumps",
           "load": "",
           "mine": "",
-          "team": "",
-          "total": "8 total"
+          "team": ""
         },
         {
           "kind": "block",
@@ -206,6 +228,28 @@
           "load": "",
           "mine": "",
           "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "8 Push Presses · 8 Box Jumps · 11 Burpees Over the Bar",
+          "load": "",
+          "mine": "",
+          "team": "",
+          "roundLabel": "TOTAL",
+          "parts": [
+            {
+              "text": "8 Push Presses",
+              "movement": "Push Press"
+            },
+            {
+              "text": "8 Box Jumps",
+              "movement": "Box Jump"
+            },
+            {
+              "text": "11 Burpees Over the Bar",
+              "movement": "Burpees Over the Bar"
+            }
+          ]
         }
       ]
     ]

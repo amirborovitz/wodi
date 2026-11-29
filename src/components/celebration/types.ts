@@ -177,6 +177,10 @@ export interface ArtifactSection {
   // This is what keeps such a piece on ONE poster: each block shows its own score in place,
   // instead of the piece being split into a page (and a wordmark) per block.
   blockScore?: { value: string; unit?: string };
+  // How many times this part goes round, as the board states it ("A. 4 rounds:" → 4). The
+  // structure of the piece, so the poster draws it big beside the part's name — never folded
+  // into the title, where it read as one more word of a caption.
+  repeat?: number;
   // Pair-paced structure sub-line ("in pairs · swap each 200m run") — rendered as the poster
   // page's sub so an outside viewer understands the swap format. Built from the relay-flagged
   // pacer movement, never from AI prose.

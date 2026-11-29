@@ -33,7 +33,7 @@
         "title": "",
         "rows": [
           {
-            "primary": "800 M Run (together)",
+            "primary": "800m Run (together)",
             "name": "",
             "mineKey": "Run",
             "suppressMine": true,
@@ -59,10 +59,10 @@
         "partnerDisplayMode": "sections"
       },
       {
-        "title": "BUY-OUT",
+        "title": "CASH-OUT",
         "rows": [
           {
-            "primary": "400 M Farmer Carry",
+            "primary": "400m Farmer Carry",
             "name": "",
             "mineKey": "Farmer Carry",
             "suppressMine": true,
@@ -160,7 +160,7 @@
         },
         {
           "kind": "line",
-          "rx": "800 M Run (together)",
+          "rx": "800m Run (together)",
           "load": "",
           "mine": "",
           "team": ""
@@ -183,12 +183,12 @@
         },
         {
           "kind": "block",
-          "label": "BUY-OUT",
+          "label": "CASH-OUT",
           "cap": ""
         },
         {
           "kind": "line",
-          "rx": "400 M Farmer Carry",
+          "rx": "400m Farmer Carry",
           "load": "",
           "mine": "",
           "team": "100m",

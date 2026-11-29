@@ -2,46 +2,46 @@
   "reward": [
     {
       "title": "Blueprint",
-      "blueprint": "5 rounds for time",
+      "blueprint": "for time",
+      "rows": [],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "BUY-IN",
       "rows": [
         {
-          "roundLabel": "BUY-IN",
-          "name": "",
           "primary": "1000m Row",
+          "name": "",
+          "mineKey": "Row",
           "suppressMine": true,
-          "accent": "magenta",
-          "parts": [
-            {
-              "text": "1000m Row",
-              "movement": "Row"
-            }
-          ]
+          "accent": "magenta"
+        }
+      ],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "THEN",
+      "repeat": 5,
+      "rows": [
+        {
+          "primary": "25 Pull-ups",
+          "name": "",
+          "mineKey": "Pull-up",
+          "suppressMine": true,
+          "accent": "magenta"
         },
         {
-          "roundLabel": "×5",
+          "primary": "7 Push Jerks @ 135lb",
           "name": "",
-          "primary": "25 Pull-ups · 7 Push Jerks",
-          "suppressMine": true,
-          "accent": "magenta",
-          "parts": [
-            {
-              "text": "25 Pull-ups",
-              "movement": "Pull-up"
-            },
-            {
-              "text": "7 Push Jerks",
-              "movement": "Push Jerk"
-            }
-          ]
-        },
-        {
-          "roundLabel": "RX",
-          "name": "",
-          "primary": "135lb",
-          "mineOverride": "135lb",
-          "accent": "yellow",
-          "parts": []
-        },
+          "mineKey": "Push Jerk",
+          "accent": "yellow"
+        }
+      ],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "",
+      "rows": [
         {
           "roundLabel": "TOTAL",
           "name": "",
@@ -70,46 +70,46 @@
     [
       {
         "title": "Blueprint",
-        "blueprint": "5 rounds for time",
+        "blueprint": "for time",
+        "rows": [],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "BUY-IN",
         "rows": [
           {
-            "roundLabel": "BUY-IN",
-            "name": "",
             "primary": "1000m Row",
+            "name": "",
+            "mineKey": "Row",
             "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "1000m Row",
-                "movement": "Row"
-              }
-            ]
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "THEN",
+        "repeat": 5,
+        "rows": [
+          {
+            "primary": "25 Pull-ups",
+            "name": "",
+            "mineKey": "Pull-up",
+            "suppressMine": true,
+            "accent": "magenta"
           },
           {
-            "roundLabel": "×5",
+            "primary": "7 Push Jerks @ 135lb",
             "name": "",
-            "primary": "25 Pull-ups · 7 Push Jerks",
-            "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "25 Pull-ups",
-                "movement": "Pull-up"
-              },
-              {
-                "text": "7 Push Jerks",
-                "movement": "Push Jerk"
-              }
-            ]
-          },
-          {
-            "roundLabel": "RX",
-            "name": "",
-            "primary": "135lb",
-            "mineOverride": "135lb",
-            "accent": "yellow",
-            "parts": []
-          },
+            "mineKey": "Push Jerk",
+            "accent": "yellow"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "rows": [
           {
             "roundLabel": "TOTAL",
             "name": "",
@@ -172,7 +172,7 @@
     "reward": [
       {
         "kind": "block",
-        "label": "5 ROUNDS FOR TIME",
+        "label": "BUY-IN",
         "cap": ""
       },
       {
@@ -180,41 +180,28 @@
         "rx": "1000m Row",
         "load": "",
         "mine": "",
-        "team": "",
-        "roundLabel": "BUY-IN",
-        "parts": [
-          {
-            "text": "1000m Row",
-            "movement": "Row"
-          }
-        ]
+        "team": ""
+      },
+      {
+        "kind": "block",
+        "label": "THEN",
+        "cap": "",
+        "repeat": 5,
+        "ruled": true
       },
       {
         "kind": "line",
-        "rx": "25 Pull-ups · 7 Push Jerks",
+        "rx": "25 Pull-ups",
         "load": "",
         "mine": "",
-        "team": "",
-        "roundLabel": "×5",
-        "parts": [
-          {
-            "text": "25 Pull-ups",
-            "movement": "Pull-up"
-          },
-          {
-            "text": "7 Push Jerks",
-            "movement": "Push Jerk"
-          }
-        ]
+        "team": ""
       },
       {
         "kind": "line",
-        "rx": "135lb",
+        "rx": "7 Push Jerks",
         "load": "",
         "mine": "135lb",
-        "team": "",
-        "roundLabel": "RX",
-        "parts": []
+        "team": ""
       },
       {
         "kind": "line",
@@ -243,7 +230,7 @@
       [
         {
           "kind": "block",
-          "label": "5 ROUNDS FOR TIME",
+          "label": "BUY-IN",
           "cap": ""
         },
         {
@@ -251,41 +238,28 @@
           "rx": "1000m Row",
           "load": "",
           "mine": "",
-          "team": "",
-          "roundLabel": "BUY-IN",
-          "parts": [
-            {
-              "text": "1000m Row",
-              "movement": "Row"
-            }
-          ]
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "THEN",
+          "cap": "",
+          "repeat": 5,
+          "ruled": true
         },
         {
           "kind": "line",
-          "rx": "25 Pull-ups · 7 Push Jerks",
+          "rx": "25 Pull-ups",
           "load": "",
           "mine": "",
-          "team": "",
-          "roundLabel": "×5",
-          "parts": [
-            {
-              "text": "25 Pull-ups",
-              "movement": "Pull-up"
-            },
-            {
-              "text": "7 Push Jerks",
-              "movement": "Push Jerk"
-            }
-          ]
+          "team": ""
         },
         {
           "kind": "line",
-          "rx": "135lb",
+          "rx": "7 Push Jerks",
           "load": "",
           "mine": "135lb",
-          "team": "",
-          "roundLabel": "RX",
-          "parts": []
+          "team": ""
         },
         {
           "kind": "line",

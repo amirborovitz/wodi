@@ -3,103 +3,124 @@
     {
       "title": "Blueprint",
       "blueprint": "3-2-1 rounds for time",
+      "rows": [],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "",
+      "repeat": 3,
       "rows": [
         {
-          "roundLabel": "×3",
+          "primary": "600m Echo Bike",
           "name": "",
-          "primary": "600m Echo Bike · 8 Alt DB Snatches · 8 Weighted Alt Box Step-ups · 8 T2B",
+          "mineKey": "Echo Bike",
           "suppressMine": true,
-          "accent": "magenta",
-          "parts": [
-            {
-              "text": "600m Echo Bike",
-              "movement": "Echo Bike"
-            },
-            {
-              "text": "8 Alt DB Snatches",
-              "movement": "Alt Dumbbell Snatch"
-            },
-            {
-              "text": "8 Weighted Alt Box Step-ups",
-              "movement": "Weighted Alt Box Step-up"
-            },
-            {
-              "text": "8 T2B",
-              "movement": "Toes to Bar"
-            }
-          ]
+          "accent": "magenta"
         },
         {
-          "roundLabel": "×2",
+          "primary": "8 Alt Dumbbell Snatches @ 15/22.5kg",
           "name": "",
-          "primary": "900m Echo Bike · 12 Alt DB Snatches · 12 Weighted Alt Box Step-ups · 12 T2B",
-          "suppressMine": true,
-          "accent": "magenta",
-          "parts": [
-            {
-              "text": "900m Echo Bike",
-              "movement": "Echo Bike"
-            },
-            {
-              "text": "12 Alt DB Snatches",
-              "movement": "Alt Dumbbell Snatch"
-            },
-            {
-              "text": "12 Weighted Alt Box Step-ups",
-              "movement": "Weighted Alt Box Step-up"
-            },
-            {
-              "text": "12 T2B",
-              "movement": "Toes to Bar"
-            }
-          ]
+          "mineKey": "Alt Dumbbell Snatch",
+          "accent": "yellow"
         },
         {
-          "roundLabel": "×1",
+          "primary": "8 Weighted Alt Box Step-ups @ 15/22.5kg",
           "name": "",
-          "primary": "1800m Echo Bike · 24 Alt DB Snatches · 24 Weighted Alt Box Step-ups · 24 T2B",
-          "suppressMine": true,
-          "accent": "magenta",
-          "parts": [
-            {
-              "text": "1800m Echo Bike",
-              "movement": "Echo Bike"
-            },
-            {
-              "text": "24 Alt DB Snatches",
-              "movement": "Alt Dumbbell Snatch"
-            },
-            {
-              "text": "24 Weighted Alt Box Step-ups",
-              "movement": "Weighted Alt Box Step-up"
-            },
-            {
-              "text": "24 T2B",
-              "movement": "Toes to Bar"
-            }
-          ]
+          "mineKey": "Weighted Alt Box Step-up",
+          "accent": "yellow"
         },
         {
-          "roundLabel": "CASH-OUT",
+          "primary": "8 Toes to Bar",
           "name": "",
-          "primary": "200 DU / 400 Single Unders",
+          "mineKey": "Toes to Bar",
           "suppressMine": true,
-          "accent": "magenta",
-          "parts": [
-            {
-              "text": "200 DU / 400 Single Unders",
-              "movement": "Double Under"
-            }
-          ]
+          "accent": "magenta"
+        }
+      ],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "",
+      "repeat": 2,
+      "rows": [
+        {
+          "primary": "900m Echo Bike",
+          "name": "",
+          "mineKey": "Echo Bike",
+          "suppressMine": true,
+          "accent": "magenta"
         },
         {
-          "roundLabel": "RX",
+          "primary": "12 Alt Dumbbell Snatches @ 15/22.5kg",
           "name": "",
-          "primary": "15/22.5kg",
-          "mineOverride": "17.5kg",
-          "accent": "yellow",
-          "parts": []
+          "mineKey": "Alt Dumbbell Snatch",
+          "accent": "yellow"
         },
+        {
+          "primary": "12 Weighted Alt Box Step-ups @ 15/22.5kg",
+          "name": "",
+          "mineKey": "Weighted Alt Box Step-up",
+          "accent": "yellow"
+        },
+        {
+          "primary": "12 Toes to Bar",
+          "name": "",
+          "mineKey": "Toes to Bar",
+          "suppressMine": true,
+          "accent": "magenta"
+        }
+      ],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "",
+      "repeat": 1,
+      "rows": [
+        {
+          "primary": "1800m Echo Bike",
+          "name": "",
+          "mineKey": "Echo Bike",
+          "suppressMine": true,
+          "accent": "magenta"
+        },
+        {
+          "primary": "24 Alt Dumbbell Snatches @ 15/22.5kg",
+          "name": "",
+          "mineKey": "Alt Dumbbell Snatch",
+          "accent": "yellow"
+        },
+        {
+          "primary": "24 Weighted Alt Box Step-ups @ 15/22.5kg",
+          "name": "",
+          "mineKey": "Weighted Alt Box Step-up",
+          "accent": "yellow"
+        },
+        {
+          "primary": "24 Toes to Bar",
+          "name": "",
+          "mineKey": "Toes to Bar",
+          "suppressMine": true,
+          "accent": "magenta"
+        }
+      ],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "CASH-OUT",
+      "rows": [
+        {
+          "primary": "200 Double Unders / 400 Single Unders",
+          "name": "",
+          "mineKey": "Double Under",
+          "suppressMine": true,
+          "accent": "magenta"
+        }
+      ],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "",
+      "rows": [
         {
           "roundLabel": "TOTAL",
           "name": "",
@@ -137,103 +158,124 @@
       {
         "title": "Blueprint",
         "blueprint": "3-2-1 rounds for time",
+        "rows": [],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "repeat": 3,
         "rows": [
           {
-            "roundLabel": "×3",
+            "primary": "600m Echo Bike",
             "name": "",
-            "primary": "600m Echo Bike · 8 Alt DB Snatches · 8 Weighted Alt Box Step-ups · 8 T2B",
+            "mineKey": "Echo Bike",
             "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "600m Echo Bike",
-                "movement": "Echo Bike"
-              },
-              {
-                "text": "8 Alt DB Snatches",
-                "movement": "Alt Dumbbell Snatch"
-              },
-              {
-                "text": "8 Weighted Alt Box Step-ups",
-                "movement": "Weighted Alt Box Step-up"
-              },
-              {
-                "text": "8 T2B",
-                "movement": "Toes to Bar"
-              }
-            ]
+            "accent": "magenta"
           },
           {
-            "roundLabel": "×2",
+            "primary": "8 Alt Dumbbell Snatches @ 15/22.5kg",
             "name": "",
-            "primary": "900m Echo Bike · 12 Alt DB Snatches · 12 Weighted Alt Box Step-ups · 12 T2B",
-            "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "900m Echo Bike",
-                "movement": "Echo Bike"
-              },
-              {
-                "text": "12 Alt DB Snatches",
-                "movement": "Alt Dumbbell Snatch"
-              },
-              {
-                "text": "12 Weighted Alt Box Step-ups",
-                "movement": "Weighted Alt Box Step-up"
-              },
-              {
-                "text": "12 T2B",
-                "movement": "Toes to Bar"
-              }
-            ]
+            "mineKey": "Alt Dumbbell Snatch",
+            "accent": "yellow"
           },
           {
-            "roundLabel": "×1",
+            "primary": "8 Weighted Alt Box Step-ups @ 15/22.5kg",
             "name": "",
-            "primary": "1800m Echo Bike · 24 Alt DB Snatches · 24 Weighted Alt Box Step-ups · 24 T2B",
-            "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "1800m Echo Bike",
-                "movement": "Echo Bike"
-              },
-              {
-                "text": "24 Alt DB Snatches",
-                "movement": "Alt Dumbbell Snatch"
-              },
-              {
-                "text": "24 Weighted Alt Box Step-ups",
-                "movement": "Weighted Alt Box Step-up"
-              },
-              {
-                "text": "24 T2B",
-                "movement": "Toes to Bar"
-              }
-            ]
+            "mineKey": "Weighted Alt Box Step-up",
+            "accent": "yellow"
           },
           {
-            "roundLabel": "CASH-OUT",
+            "primary": "8 Toes to Bar",
             "name": "",
-            "primary": "200 DU / 400 Single Unders",
+            "mineKey": "Toes to Bar",
             "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "200 DU / 400 Single Unders",
-                "movement": "Double Under"
-              }
-            ]
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "repeat": 2,
+        "rows": [
+          {
+            "primary": "900m Echo Bike",
+            "name": "",
+            "mineKey": "Echo Bike",
+            "suppressMine": true,
+            "accent": "magenta"
           },
           {
-            "roundLabel": "RX",
+            "primary": "12 Alt Dumbbell Snatches @ 15/22.5kg",
             "name": "",
-            "primary": "15/22.5kg",
-            "mineOverride": "17.5kg",
-            "accent": "yellow",
-            "parts": []
+            "mineKey": "Alt Dumbbell Snatch",
+            "accent": "yellow"
           },
+          {
+            "primary": "12 Weighted Alt Box Step-ups @ 15/22.5kg",
+            "name": "",
+            "mineKey": "Weighted Alt Box Step-up",
+            "accent": "yellow"
+          },
+          {
+            "primary": "12 Toes to Bar",
+            "name": "",
+            "mineKey": "Toes to Bar",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "repeat": 1,
+        "rows": [
+          {
+            "primary": "1800m Echo Bike",
+            "name": "",
+            "mineKey": "Echo Bike",
+            "suppressMine": true,
+            "accent": "magenta"
+          },
+          {
+            "primary": "24 Alt Dumbbell Snatches @ 15/22.5kg",
+            "name": "",
+            "mineKey": "Alt Dumbbell Snatch",
+            "accent": "yellow"
+          },
+          {
+            "primary": "24 Weighted Alt Box Step-ups @ 15/22.5kg",
+            "name": "",
+            "mineKey": "Weighted Alt Box Step-up",
+            "accent": "yellow"
+          },
+          {
+            "primary": "24 Toes to Bar",
+            "name": "",
+            "mineKey": "Toes to Bar",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "CASH-OUT",
+        "rows": [
+          {
+            "primary": "200 Double Unders / 400 Single Unders",
+            "name": "",
+            "mineKey": "Double Under",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "rows": [
           {
             "roundLabel": "TOTAL",
             "name": "",
@@ -419,105 +461,121 @@
         "cap": ""
       },
       {
-        "kind": "line",
-        "rx": "600m Echo Bike · 8 Alt DB Snatches · 8 Weighted Alt Box Step-ups · 8 T2B",
-        "load": "",
-        "mine": "",
-        "team": "",
-        "roundLabel": "×3",
-        "parts": [
-          {
-            "text": "600m Echo Bike",
-            "movement": "Echo Bike"
-          },
-          {
-            "text": "8 Alt DB Snatches",
-            "movement": "Alt Dumbbell Snatch"
-          },
-          {
-            "text": "8 Weighted Alt Box Step-ups",
-            "movement": "Weighted Alt Box Step-up"
-          },
-          {
-            "text": "8 T2B",
-            "movement": "Toes to Bar"
-          }
-        ]
+        "kind": "block",
+        "label": "",
+        "cap": "",
+        "repeat": 3,
+        "ruled": true
       },
       {
         "kind": "line",
-        "rx": "900m Echo Bike · 12 Alt DB Snatches · 12 Weighted Alt Box Step-ups · 12 T2B",
+        "rx": "600m Echo Bike",
         "load": "",
         "mine": "",
-        "team": "",
-        "roundLabel": "×2",
-        "parts": [
-          {
-            "text": "900m Echo Bike",
-            "movement": "Echo Bike"
-          },
-          {
-            "text": "12 Alt DB Snatches",
-            "movement": "Alt Dumbbell Snatch"
-          },
-          {
-            "text": "12 Weighted Alt Box Step-ups",
-            "movement": "Weighted Alt Box Step-up"
-          },
-          {
-            "text": "12 T2B",
-            "movement": "Toes to Bar"
-          }
-        ]
+        "team": ""
       },
       {
         "kind": "line",
-        "rx": "1800m Echo Bike · 24 Alt DB Snatches · 24 Weighted Alt Box Step-ups · 24 T2B",
-        "load": "",
-        "mine": "",
-        "team": "",
-        "roundLabel": "×1",
-        "parts": [
-          {
-            "text": "1800m Echo Bike",
-            "movement": "Echo Bike"
-          },
-          {
-            "text": "24 Alt DB Snatches",
-            "movement": "Alt Dumbbell Snatch"
-          },
-          {
-            "text": "24 Weighted Alt Box Step-ups",
-            "movement": "Weighted Alt Box Step-up"
-          },
-          {
-            "text": "24 T2B",
-            "movement": "Toes to Bar"
-          }
-        ]
-      },
-      {
-        "kind": "line",
-        "rx": "200 DU / 400 Single Unders",
-        "load": "",
-        "mine": "",
-        "team": "",
-        "roundLabel": "CASH-OUT",
-        "parts": [
-          {
-            "text": "200 DU / 400 Single Unders",
-            "movement": "Double Under"
-          }
-        ]
-      },
-      {
-        "kind": "line",
-        "rx": "15/22.5kg",
+        "rx": "8 Alt Dumbbell Snatches @ 15/22.5kg",
         "load": "",
         "mine": "17.5kg",
-        "team": "",
-        "roundLabel": "RX",
-        "parts": []
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "8 Weighted Alt Box Step-ups @ 15/22.5kg",
+        "load": "",
+        "mine": "17.5kg",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "8 Toes to Bar",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "block",
+        "label": "",
+        "cap": "",
+        "repeat": 2,
+        "ruled": true
+      },
+      {
+        "kind": "line",
+        "rx": "900m Echo Bike",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "12 Alt Dumbbell Snatches @ 15/22.5kg",
+        "load": "",
+        "mine": "17.5kg",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "12 Weighted Alt Box Step-ups @ 15/22.5kg",
+        "load": "",
+        "mine": "17.5kg",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "12 Toes to Bar",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "block",
+        "label": "",
+        "cap": "",
+        "repeat": 1,
+        "ruled": true
+      },
+      {
+        "kind": "line",
+        "rx": "1800m Echo Bike",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "24 Alt Dumbbell Snatches @ 15/22.5kg",
+        "load": "",
+        "mine": "17.5kg",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "24 Weighted Alt Box Step-ups @ 15/22.5kg",
+        "load": "",
+        "mine": "17.5kg",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "24 Toes to Bar",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "block",
+        "label": "CASH-OUT",
+        "cap": ""
+      },
+      {
+        "kind": "line",
+        "rx": "200 Double Unders / 400 Single Unders",
+        "load": "",
+        "mine": "",
+        "team": ""
       },
       {
         "kind": "line",
@@ -558,105 +616,121 @@
           "cap": ""
         },
         {
-          "kind": "line",
-          "rx": "600m Echo Bike · 8 Alt DB Snatches · 8 Weighted Alt Box Step-ups · 8 T2B",
-          "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "×3",
-          "parts": [
-            {
-              "text": "600m Echo Bike",
-              "movement": "Echo Bike"
-            },
-            {
-              "text": "8 Alt DB Snatches",
-              "movement": "Alt Dumbbell Snatch"
-            },
-            {
-              "text": "8 Weighted Alt Box Step-ups",
-              "movement": "Weighted Alt Box Step-up"
-            },
-            {
-              "text": "8 T2B",
-              "movement": "Toes to Bar"
-            }
-          ]
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "repeat": 3,
+          "ruled": true
         },
         {
           "kind": "line",
-          "rx": "900m Echo Bike · 12 Alt DB Snatches · 12 Weighted Alt Box Step-ups · 12 T2B",
+          "rx": "600m Echo Bike",
           "load": "",
           "mine": "",
-          "team": "",
-          "roundLabel": "×2",
-          "parts": [
-            {
-              "text": "900m Echo Bike",
-              "movement": "Echo Bike"
-            },
-            {
-              "text": "12 Alt DB Snatches",
-              "movement": "Alt Dumbbell Snatch"
-            },
-            {
-              "text": "12 Weighted Alt Box Step-ups",
-              "movement": "Weighted Alt Box Step-up"
-            },
-            {
-              "text": "12 T2B",
-              "movement": "Toes to Bar"
-            }
-          ]
+          "team": ""
         },
         {
           "kind": "line",
-          "rx": "1800m Echo Bike · 24 Alt DB Snatches · 24 Weighted Alt Box Step-ups · 24 T2B",
-          "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "×1",
-          "parts": [
-            {
-              "text": "1800m Echo Bike",
-              "movement": "Echo Bike"
-            },
-            {
-              "text": "24 Alt DB Snatches",
-              "movement": "Alt Dumbbell Snatch"
-            },
-            {
-              "text": "24 Weighted Alt Box Step-ups",
-              "movement": "Weighted Alt Box Step-up"
-            },
-            {
-              "text": "24 T2B",
-              "movement": "Toes to Bar"
-            }
-          ]
-        },
-        {
-          "kind": "line",
-          "rx": "200 DU / 400 Single Unders",
-          "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "CASH-OUT",
-          "parts": [
-            {
-              "text": "200 DU / 400 Single Unders",
-              "movement": "Double Under"
-            }
-          ]
-        },
-        {
-          "kind": "line",
-          "rx": "15/22.5kg",
+          "rx": "8 Alt Dumbbell Snatches @ 15/22.5kg",
           "load": "",
           "mine": "17.5kg",
-          "team": "",
-          "roundLabel": "RX",
-          "parts": []
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "8 Weighted Alt Box Step-ups @ 15/22.5kg",
+          "load": "",
+          "mine": "17.5kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "8 Toes to Bar",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "repeat": 2,
+          "ruled": true
+        },
+        {
+          "kind": "line",
+          "rx": "900m Echo Bike",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "12 Alt Dumbbell Snatches @ 15/22.5kg",
+          "load": "",
+          "mine": "17.5kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "12 Weighted Alt Box Step-ups @ 15/22.5kg",
+          "load": "",
+          "mine": "17.5kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "12 Toes to Bar",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "repeat": 1,
+          "ruled": true
+        },
+        {
+          "kind": "line",
+          "rx": "1800m Echo Bike",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "24 Alt Dumbbell Snatches @ 15/22.5kg",
+          "load": "",
+          "mine": "17.5kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "24 Weighted Alt Box Step-ups @ 15/22.5kg",
+          "load": "",
+          "mine": "17.5kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "24 Toes to Bar",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "CASH-OUT",
+          "cap": ""
+        },
+        {
+          "kind": "line",
+          "rx": "200 Double Unders / 400 Single Unders",
+          "load": "",
+          "mine": "",
+          "team": ""
         },
         {
           "kind": "line",

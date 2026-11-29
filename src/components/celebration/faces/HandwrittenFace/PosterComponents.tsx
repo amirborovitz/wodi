@@ -196,6 +196,33 @@ export function BlockHeaderRule({ ruled, color }: { ruled?: boolean; color: stri
     : <span style={{ flex: 1 }} />;
 }
 
+interface BlockRepeatProps {
+  times: number;
+  /** The skin's block-label voice (colour, gold fill…), so the count reads as part of the header. */
+  numberStyle: React.CSSProperties;
+  labelColor: string;
+}
+
+/**
+ * How many times a part goes round — "4× ROUNDS" at the right of the part's header. The round
+ * count IS the structure of the piece, so it is drawn big enough to be found first; it was a tiny
+ * chip at the start of a long line. Sized well under the session name and the result: it is the
+ * coach's number, not the athlete's win, so it never borrows the result's yellow — it speaks in
+ * the skin's header voice.
+ */
+export function BlockRepeat({ times, numberStyle, labelColor }: BlockRepeatProps): React.JSX.Element {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4, flexShrink: 0, whiteSpace: 'nowrap' }}>
+      <span style={{ fontFamily: fD, fontSize: 30, fontWeight: 900, lineHeight: 0.9, letterSpacing: '-0.02em', ...numberStyle }}>
+        {times}×
+      </span>
+      <span style={{ fontFamily: fM, fontSize: 9, letterSpacing: '0.14em', textTransform: 'uppercase', color: labelColor }}>
+        {times === 1 ? 'round' : 'rounds'}
+      </span>
+    </span>
+  );
+}
+
 interface ResultScoreboardProps {
   scores: PosterHeroScore[];
   primaryStyle?: React.CSSProperties;

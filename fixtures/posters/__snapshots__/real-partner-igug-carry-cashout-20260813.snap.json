@@ -28,7 +28,8 @@
         "partnerDisplayMode": "sections"
       },
       {
-        "title": "14 ROUNDS OF",
+        "title": "",
+        "repeat": 14,
         "rows": [
           {
             "primary": "5 Twin KB Snatches @ 2x20kg · 70 total",
@@ -38,7 +39,7 @@
             "accent": "yellow"
           },
           {
-            "primary": "5 Twin KB Shoulder to Overheads @ 2x20kg · 70 total",
+            "primary": "5 Twin KB Shoulder to Overhead @ 2x20kg · 70 total",
             "name": "",
             "mineKey": "Twin Kettlebell Shoulder to Overhead",
             "teamShare": "35",
@@ -57,10 +58,10 @@
         "partnerDisplayMode": "sections"
       },
       {
-        "title": "BUY-OUT",
+        "title": "CASH-OUT",
         "rows": [
           {
-            "primary": "400 M Farmer Carry",
+            "primary": "400m Farmer Carry",
             "name": "",
             "mineKey": "Farmer Carry",
             "suppressMine": true,
@@ -152,8 +153,10 @@
         },
         {
           "kind": "block",
-          "label": "14 ROUNDS OF",
-          "cap": ""
+          "label": "",
+          "cap": "",
+          "repeat": 14,
+          "ruled": true
         },
         {
           "kind": "line",
@@ -165,7 +168,7 @@
         },
         {
           "kind": "line",
-          "rx": "5 Twin KB Shoulder to Overheads @ 2x20kg · 70 total",
+          "rx": "5 Twin KB Shoulder to Overhead @ 2x20kg · 70 total",
           "load": "",
           "mine": "2×20kg",
           "team": "35",
@@ -181,12 +184,12 @@
         },
         {
           "kind": "block",
-          "label": "BUY-OUT",
+          "label": "CASH-OUT",
           "cap": ""
         },
         {
           "kind": "line",
-          "rx": "400 M Farmer Carry",
+          "rx": "400m Farmer Carry",
           "load": "",
           "mine": "",
           "team": "200m",

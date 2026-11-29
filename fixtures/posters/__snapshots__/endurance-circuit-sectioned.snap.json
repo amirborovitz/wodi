@@ -3,57 +3,66 @@
     {
       "title": "Blueprint",
       "blueprint": "2 x 5 rounds for time (24 MIN CAP)",
+      "rows": [],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "",
+      "repeat": 5,
       "rows": [
         {
-          "roundLabel": "×5",
+          "primary": "Echo Bike",
           "name": "",
-          "primary": "Echo Bike · 10 Push Presses · 10 T2B",
+          "mineKey": "Echo Bike",
           "suppressMine": true,
-          "accent": "magenta",
-          "parts": [
-            {
-              "text": "Echo Bike",
-              "movement": "Echo Bike"
-            },
-            {
-              "text": "10 Push Presses",
-              "movement": "Push Press"
-            },
-            {
-              "text": "10 T2B",
-              "movement": "Toes to Bar"
-            }
-          ]
+          "accent": "magenta"
         },
         {
-          "roundLabel": "×5",
+          "primary": "10 Push Presses @ 35/50kg",
           "name": "",
-          "primary": "10 Dips / Push Ups · 10 Sumo Deadlift High Pulls · 20 Air Squats",
-          "suppressMine": true,
-          "accent": "magenta",
-          "parts": [
-            {
-              "text": "10 Dips / Push Ups",
-              "movement": "Dips"
-            },
-            {
-              "text": "10 Sumo Deadlift High Pulls",
-              "movement": "Sumo Deadlift High Pull"
-            },
-            {
-              "text": "20 Air Squats",
-              "movement": "Air Squats"
-            }
-          ]
+          "mineKey": "Push Press",
+          "accent": "yellow"
         },
         {
-          "roundLabel": "RX",
+          "primary": "10 Toes to Bar",
           "name": "",
-          "primary": "35/50kg",
-          "mineOverride": "35kg",
-          "accent": "yellow",
-          "parts": []
+          "mineKey": "Toes to Bar",
+          "suppressMine": true,
+          "accent": "magenta"
+        }
+      ],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "",
+      "repeat": 5,
+      "rows": [
+        {
+          "primary": "10 Dips / Push Ups",
+          "name": "",
+          "mineKey": "Dips",
+          "suppressMine": true,
+          "accent": "magenta"
         },
+        {
+          "primary": "10 Sumo Deadlift High Pulls @ 35/50kg",
+          "name": "",
+          "mineKey": "Sumo Deadlift High Pull",
+          "accent": "yellow"
+        },
+        {
+          "primary": "20 Air Squats",
+          "name": "",
+          "mineKey": "Air Squats",
+          "suppressMine": true,
+          "accent": "magenta"
+        }
+      ],
+      "isPartnerConfirmed": false
+    },
+    {
+      "title": "",
+      "rows": [
         {
           "roundLabel": "TOTAL",
           "name": "",
@@ -95,57 +104,66 @@
       {
         "title": "Blueprint",
         "blueprint": "2 x 5 rounds for time (24 MIN CAP)",
+        "rows": [],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "repeat": 5,
         "rows": [
           {
-            "roundLabel": "×5",
+            "primary": "Echo Bike",
             "name": "",
-            "primary": "Echo Bike · 10 Push Presses · 10 T2B",
+            "mineKey": "Echo Bike",
             "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "Echo Bike",
-                "movement": "Echo Bike"
-              },
-              {
-                "text": "10 Push Presses",
-                "movement": "Push Press"
-              },
-              {
-                "text": "10 T2B",
-                "movement": "Toes to Bar"
-              }
-            ]
+            "accent": "magenta"
           },
           {
-            "roundLabel": "×5",
+            "primary": "10 Push Presses @ 35/50kg",
             "name": "",
-            "primary": "10 Dips / Push Ups · 10 Sumo Deadlift High Pulls · 20 Air Squats",
-            "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "10 Dips / Push Ups",
-                "movement": "Dips"
-              },
-              {
-                "text": "10 Sumo Deadlift High Pulls",
-                "movement": "Sumo Deadlift High Pull"
-              },
-              {
-                "text": "20 Air Squats",
-                "movement": "Air Squats"
-              }
-            ]
+            "mineKey": "Push Press",
+            "accent": "yellow"
           },
           {
-            "roundLabel": "RX",
+            "primary": "10 Toes to Bar",
             "name": "",
-            "primary": "35/50kg",
-            "mineOverride": "35kg",
-            "accent": "yellow",
-            "parts": []
+            "mineKey": "Toes to Bar",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "repeat": 5,
+        "rows": [
+          {
+            "primary": "10 Dips / Push Ups",
+            "name": "",
+            "mineKey": "Dips",
+            "suppressMine": true,
+            "accent": "magenta"
           },
+          {
+            "primary": "10 Sumo Deadlift High Pulls @ 35/50kg",
+            "name": "",
+            "mineKey": "Sumo Deadlift High Pull",
+            "accent": "yellow"
+          },
+          {
+            "primary": "20 Air Squats",
+            "name": "",
+            "mineKey": "Air Squats",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "rows": [
           {
             "roundLabel": "TOTAL",
             "name": "",
@@ -262,57 +280,60 @@
         "cap": ""
       },
       {
-        "kind": "line",
-        "rx": "Echo Bike · 10 Push Presses · 10 T2B",
-        "load": "",
-        "mine": "",
-        "team": "",
-        "roundLabel": "×5",
-        "parts": [
-          {
-            "text": "Echo Bike",
-            "movement": "Echo Bike"
-          },
-          {
-            "text": "10 Push Presses",
-            "movement": "Push Press"
-          },
-          {
-            "text": "10 T2B",
-            "movement": "Toes to Bar"
-          }
-        ]
+        "kind": "block",
+        "label": "",
+        "cap": "",
+        "repeat": 5,
+        "ruled": true
       },
       {
         "kind": "line",
-        "rx": "10 Dips / Push Ups · 10 Sumo Deadlift High Pulls · 20 Air Squats",
+        "rx": "Echo Bike",
         "load": "",
         "mine": "",
-        "team": "",
-        "roundLabel": "×5",
-        "parts": [
-          {
-            "text": "10 Dips / Push Ups",
-            "movement": "Dips"
-          },
-          {
-            "text": "10 Sumo Deadlift High Pulls",
-            "movement": "Sumo Deadlift High Pull"
-          },
-          {
-            "text": "20 Air Squats",
-            "movement": "Air Squats"
-          }
-        ]
+        "team": ""
       },
       {
         "kind": "line",
-        "rx": "35/50kg",
+        "rx": "10 Push Presses @ 35/50kg",
         "load": "",
         "mine": "35kg",
-        "team": "",
-        "roundLabel": "RX",
-        "parts": []
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "10 Toes to Bar",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "block",
+        "label": "",
+        "cap": "",
+        "repeat": 5,
+        "ruled": true
+      },
+      {
+        "kind": "line",
+        "rx": "10 Dips / Push Ups",
+        "load": "",
+        "mine": "",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "10 Sumo Deadlift High Pulls @ 35/50kg",
+        "load": "",
+        "mine": "35kg",
+        "team": ""
+      },
+      {
+        "kind": "line",
+        "rx": "20 Air Squats",
+        "load": "",
+        "mine": "",
+        "team": ""
       },
       {
         "kind": "line",
@@ -357,57 +378,60 @@
           "cap": ""
         },
         {
-          "kind": "line",
-          "rx": "Echo Bike · 10 Push Presses · 10 T2B",
-          "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "×5",
-          "parts": [
-            {
-              "text": "Echo Bike",
-              "movement": "Echo Bike"
-            },
-            {
-              "text": "10 Push Presses",
-              "movement": "Push Press"
-            },
-            {
-              "text": "10 T2B",
-              "movement": "Toes to Bar"
-            }
-          ]
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "repeat": 5,
+          "ruled": true
         },
         {
           "kind": "line",
-          "rx": "10 Dips / Push Ups · 10 Sumo Deadlift High Pulls · 20 Air Squats",
+          "rx": "Echo Bike",
           "load": "",
           "mine": "",
-          "team": "",
-          "roundLabel": "×5",
-          "parts": [
-            {
-              "text": "10 Dips / Push Ups",
-              "movement": "Dips"
-            },
-            {
-              "text": "10 Sumo Deadlift High Pulls",
-              "movement": "Sumo Deadlift High Pull"
-            },
-            {
-              "text": "20 Air Squats",
-              "movement": "Air Squats"
-            }
-          ]
+          "team": ""
         },
         {
           "kind": "line",
-          "rx": "35/50kg",
+          "rx": "10 Push Presses @ 35/50kg",
           "load": "",
           "mine": "35kg",
-          "team": "",
-          "roundLabel": "RX",
-          "parts": []
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "10 Toes to Bar",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "repeat": 5,
+          "ruled": true
+        },
+        {
+          "kind": "line",
+          "rx": "10 Dips / Push Ups",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "10 Sumo Deadlift High Pulls @ 35/50kg",
+          "load": "",
+          "mine": "35kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "20 Air Squats",
+          "load": "",
+          "mine": "",
+          "team": ""
         },
         {
           "kind": "line",

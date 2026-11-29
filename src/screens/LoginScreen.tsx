@@ -258,7 +258,8 @@ function PosterFan() {
               <span className={styles.creamScore}>4:12</span>
             </div>
           </div>
-          <div className={styles.creamFoot}>wodi<span className={styles.dot}>.</span></div>
+          {/* A sample of a real poster, so it signs off like one: the address, not the name. */}
+          <div className={styles.creamFoot}>wodi<span className={styles.dot}>.</span>fit</div>
         </div>
       </div>
       <div className={styles.fade} />

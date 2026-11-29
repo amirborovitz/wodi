@@ -34,117 +34,129 @@
       {
         "title": "Blueprint",
         "blueprint": "3-2-1 rounds for time (20 MIN CAP)",
+        "rows": [],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "BUY-IN",
         "rows": [
           {
-            "roundLabel": "BUY-IN",
-            "name": "",
             "primary": "300m Run",
+            "name": "",
+            "mineKey": "Run",
             "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "300m Run",
-                "movement": "Run"
-              }
-            ]
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "THEN",
+        "repeat": 3,
+        "rows": [
+          {
+            "primary": "20 Russian KB Swings @ 24/16kg",
+            "name": "",
+            "mineKey": "Russian Kettlebell Swing",
+            "accent": "yellow"
           },
           {
-            "roundLabel": "×3",
+            "primary": "15 Goblet Squats @ 24/16kg",
             "name": "",
-            "primary": "20 Russian KB Swings · 15 Goblet Squats · 10 T2B",
-            "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "20 Russian KB Swings",
-                "movement": "Russian Kettlebell Swing"
-              },
-              {
-                "text": "15 Goblet Squats",
-                "movement": "Goblet Squat"
-              },
-              {
-                "text": "10 T2B",
-                "movement": "Toes to Bar"
-              }
-            ]
+            "mineKey": "Goblet Squat",
+            "accent": "yellow"
           },
           {
-            "roundLabel": "BUY-IN",
+            "primary": "10 Toes to Bar",
             "name": "",
+            "mineKey": "Toes to Bar",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "BUY-IN",
+        "rows": [
+          {
             "primary": "300m Run",
+            "name": "",
+            "mineKey": "Run",
             "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "300m Run",
-                "movement": "Run"
-              }
-            ]
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "THEN",
+        "repeat": 2,
+        "rows": [
+          {
+            "primary": "20 Russian KB Swings @ 24/16kg",
+            "name": "",
+            "mineKey": "Russian Kettlebell Swing",
+            "accent": "yellow"
           },
           {
-            "roundLabel": "×2",
+            "primary": "15 Goblet Squats @ 24/16kg",
             "name": "",
-            "primary": "20 Russian KB Swings · 15 Goblet Squats · 10 T2B",
-            "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "20 Russian KB Swings",
-                "movement": "Russian Kettlebell Swing"
-              },
-              {
-                "text": "15 Goblet Squats",
-                "movement": "Goblet Squat"
-              },
-              {
-                "text": "10 T2B",
-                "movement": "Toes to Bar"
-              }
-            ]
+            "mineKey": "Goblet Squat",
+            "accent": "yellow"
           },
           {
-            "roundLabel": "BUY-IN",
+            "primary": "10 Toes to Bar",
             "name": "",
+            "mineKey": "Toes to Bar",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "BUY-IN",
+        "rows": [
+          {
             "primary": "300m Run",
+            "name": "",
+            "mineKey": "Run",
             "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "300m Run",
-                "movement": "Run"
-              }
-            ]
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "THEN",
+        "repeat": 1,
+        "rows": [
+          {
+            "primary": "20 Russian KB Swings @ 24/16kg",
+            "name": "",
+            "mineKey": "Russian Kettlebell Swing",
+            "accent": "yellow"
           },
           {
-            "roundLabel": "×1",
+            "primary": "15 Goblet Squats @ 24/16kg",
             "name": "",
-            "primary": "20 Russian KB Swings · 15 Goblet Squats · 10 T2B",
-            "suppressMine": true,
-            "accent": "magenta",
-            "parts": [
-              {
-                "text": "20 Russian KB Swings",
-                "movement": "Russian Kettlebell Swing"
-              },
-              {
-                "text": "15 Goblet Squats",
-                "movement": "Goblet Squat"
-              },
-              {
-                "text": "10 T2B",
-                "movement": "Toes to Bar"
-              }
-            ]
+            "mineKey": "Goblet Squat",
+            "accent": "yellow"
           },
           {
-            "roundLabel": "RX",
+            "primary": "10 Toes to Bar",
             "name": "",
-            "primary": "24/16kg",
-            "mineOverride": "20kg",
-            "accent": "yellow",
-            "parts": []
-          },
+            "mineKey": "Toes to Bar",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "rows": [
           {
             "roundLabel": "TOTAL",
             "name": "",
@@ -285,121 +297,124 @@
           "cap": ""
         },
         {
-          "kind": "line",
-          "rx": "300m Run",
-          "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "BUY-IN",
-          "parts": [
-            {
-              "text": "300m Run",
-              "movement": "Run"
-            }
-          ]
-        },
-        {
-          "kind": "line",
-          "rx": "20 Russian KB Swings · 15 Goblet Squats · 10 T2B",
-          "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "×3",
-          "parts": [
-            {
-              "text": "20 Russian KB Swings",
-              "movement": "Russian Kettlebell Swing"
-            },
-            {
-              "text": "15 Goblet Squats",
-              "movement": "Goblet Squat"
-            },
-            {
-              "text": "10 T2B",
-              "movement": "Toes to Bar"
-            }
-          ]
+          "kind": "block",
+          "label": "BUY-IN",
+          "cap": ""
         },
         {
           "kind": "line",
           "rx": "300m Run",
           "load": "",
           "mine": "",
-          "team": "",
-          "roundLabel": "BUY-IN",
-          "parts": [
-            {
-              "text": "300m Run",
-              "movement": "Run"
-            }
-          ]
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "THEN",
+          "cap": "",
+          "repeat": 3,
+          "ruled": true
         },
         {
           "kind": "line",
-          "rx": "20 Russian KB Swings · 15 Goblet Squats · 10 T2B",
-          "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "×2",
-          "parts": [
-            {
-              "text": "20 Russian KB Swings",
-              "movement": "Russian Kettlebell Swing"
-            },
-            {
-              "text": "15 Goblet Squats",
-              "movement": "Goblet Squat"
-            },
-            {
-              "text": "10 T2B",
-              "movement": "Toes to Bar"
-            }
-          ]
-        },
-        {
-          "kind": "line",
-          "rx": "300m Run",
-          "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "BUY-IN",
-          "parts": [
-            {
-              "text": "300m Run",
-              "movement": "Run"
-            }
-          ]
-        },
-        {
-          "kind": "line",
-          "rx": "20 Russian KB Swings · 15 Goblet Squats · 10 T2B",
-          "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "×1",
-          "parts": [
-            {
-              "text": "20 Russian KB Swings",
-              "movement": "Russian Kettlebell Swing"
-            },
-            {
-              "text": "15 Goblet Squats",
-              "movement": "Goblet Squat"
-            },
-            {
-              "text": "10 T2B",
-              "movement": "Toes to Bar"
-            }
-          ]
-        },
-        {
-          "kind": "line",
-          "rx": "24/16kg",
+          "rx": "20 Russian KB Swings @ 24/16kg",
           "load": "",
           "mine": "20kg",
-          "team": "",
-          "roundLabel": "RX",
-          "parts": []
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "15 Goblet Squats @ 24/16kg",
+          "load": "",
+          "mine": "20kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "10 Toes to Bar",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "BUY-IN",
+          "cap": ""
+        },
+        {
+          "kind": "line",
+          "rx": "300m Run",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "THEN",
+          "cap": "",
+          "repeat": 2,
+          "ruled": true
+        },
+        {
+          "kind": "line",
+          "rx": "20 Russian KB Swings @ 24/16kg",
+          "load": "",
+          "mine": "20kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "15 Goblet Squats @ 24/16kg",
+          "load": "",
+          "mine": "20kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "10 Toes to Bar",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "BUY-IN",
+          "cap": ""
+        },
+        {
+          "kind": "line",
+          "rx": "300m Run",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "THEN",
+          "cap": "",
+          "repeat": 1,
+          "ruled": true
+        },
+        {
+          "kind": "line",
+          "rx": "20 Russian KB Swings @ 24/16kg",
+          "load": "",
+          "mine": "20kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "15 Goblet Squats @ 24/16kg",
+          "load": "",
+          "mine": "20kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "10 Toes to Bar",
+          "load": "",
+          "mine": "",
+          "team": ""
         },
         {
           "kind": "line",

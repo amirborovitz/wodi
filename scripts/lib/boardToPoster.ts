@@ -64,7 +64,7 @@ function load(t: MovementTotal): string | undefined {
 }
 
 function posterLine(row: PosterRow): string {
-  if (row.kind === 'block') return `    [${join([row.label, row.cap])}]`;
+  if (row.kind === 'block') return `    [${join([row.repeat != null && `${row.repeat}×`, row.label, row.cap])}]`;
   return `    ${join([row.rx, row.load, row.mine && `mine ${row.mine}`, row.team && `team ${row.team}`, row.total])}`;
 }
 

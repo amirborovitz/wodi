@@ -7,6 +7,10 @@ export function pluralizeMovementLabel(name: string): string {
   const cleaned = name.replace(/\s+/g, ' ').trim();
   if (!cleaned) return cleaned;
   if (/^(?:HSPU|T2B|TTB|C2B|DU|BOB|BOR|AKS)$/i.test(cleaned)) return cleaned;
+  // When the last word is where the movement goes (Toes to Bar, Shoulder to Overhead, Burpees
+  // Over the Bar), a count of reps doesn't make more bars. "Chest to Bar Pull-up" still counts
+  // its last word — the movement, not the place.
+  if (/\s(?:to|over|onto|into)\s(?:the\s)?[A-Za-z-]+$/i.test(cleaned)) return cleaned;
 
   const lastWordMatch = cleaned.match(/([A-Za-z][A-Za-z-]*)$/);
   if (!lastWordMatch) return cleaned;

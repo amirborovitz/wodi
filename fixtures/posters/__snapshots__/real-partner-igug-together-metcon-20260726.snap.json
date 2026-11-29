@@ -39,7 +39,7 @@
           },
           {
             "primary": "100",
-            "name": "Toes to Bars",
+            "name": "Toes to Bar",
             "mineKey": "Toes to Bar",
             "accent": "cyan",
             "repeatCount": 1,
@@ -209,7 +209,7 @@
         },
         {
           "kind": "line",
-          "rx": "100 Toes to Bars",
+          "rx": "100 Toes to Bar",
           "load": "",
           "mine": "",
           "team": "50",

@@ -31,7 +31,7 @@
         "title": "",
         "rows": [
           {
-            "primary": "1100 M Echo Bike (together)",
+            "primary": "1100m Echo Bike (together)",
             "name": "",
             "mineKey": "Echo Bike",
             "suppressMine": true,
@@ -52,14 +52,14 @@
         "title": "",
         "rows": [
           {
-            "primary": "1100 M Echo Bike (together)",
+            "primary": "1100m Echo Bike (together)",
             "name": "",
             "mineKey": "Echo Bike",
             "suppressMine": true,
             "accent": "magenta"
           },
           {
-            "primary": "80 Shoulder to Overheads @ 35/50kg",
+            "primary": "80 Shoulder to Overhead @ 35/50kg",
             "name": "",
             "mineKey": "Shoulder to Overhead",
             "teamShare": "40",
@@ -73,7 +73,7 @@
         "title": "",
         "rows": [
           {
-            "primary": "1100 M Echo Bike (together)",
+            "primary": "1100m Echo Bike (together)",
             "name": "",
             "mineKey": "Echo Bike",
             "suppressMine": true,
@@ -94,14 +94,14 @@
         "title": "",
         "rows": [
           {
-            "primary": "1100 M Echo Bike (together)",
+            "primary": "1100m Echo Bike (together)",
             "name": "",
             "mineKey": "Echo Bike",
             "suppressMine": true,
             "accent": "magenta"
           },
           {
-            "primary": "300 M Farmer Carry",
+            "primary": "300m Farmer Carry",
             "name": "",
             "mineKey": "Farmer Carry",
             "suppressMine": true,
@@ -200,7 +200,7 @@
         },
         {
           "kind": "line",
-          "rx": "1100 M Echo Bike (together)",
+          "rx": "1100m Echo Bike (together)",
           "load": "",
           "mine": "",
           "team": ""
@@ -215,14 +215,14 @@
         },
         {
           "kind": "line",
-          "rx": "1100 M Echo Bike (together)",
+          "rx": "1100m Echo Bike (together)",
           "load": "",
           "mine": "",
           "team": ""
         },
         {
           "kind": "line",
-          "rx": "80 Shoulder to Overheads @ 35/50kg",
+          "rx": "80 Shoulder to Overhead @ 35/50kg",
           "load": "",
           "mine": "35kg",
           "team": "40",
@@ -230,7 +230,7 @@
         },
         {
           "kind": "line",
-          "rx": "1100 M Echo Bike (together)",
+          "rx": "1100m Echo Bike (together)",
           "load": "",
           "mine": "",
           "team": ""
@@ -245,14 +245,14 @@
         },
         {
           "kind": "line",
-          "rx": "1100 M Echo Bike (together)",
+          "rx": "1100m Echo Bike (together)",
           "load": "",
           "mine": "",
           "team": ""
         },
         {
           "kind": "line",
-          "rx": "300 M Farmer Carry",
+          "rx": "300m Farmer Carry",
           "load": "",
           "mine": "",
           "team": "150m",
