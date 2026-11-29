@@ -46,6 +46,18 @@ function save(results: ReturnType<typeof toLegacyResult>[], parsed: ParsedWorkou
 const boxJumps = (w: Workout): number | undefined =>
   w.workloadBreakdown!.movements.find((m) => m.name === 'Box Jump')?.totalReps;
 
+describe('an open count is what was earned round by round', () => {
+  it('a stale number on the box-jump row never replaces it (25 Nov: 8 a round saved as 2)', () => {
+    const parsed = board();
+    const results = parsed.exercises.map((ex, i) => createBlankResult(ex, i, ex.loggingMode!, 'male', 5, false));
+    Object.assign(results[0], fillRounds(8, 5));
+    results[0].movementResults = results[0].movementResults!.map((mr) => (
+      mr.movement.name === 'Box Jump' ? { ...mr, reps: 2 } : mr
+    ));
+    expect(boxJumps(save(results.map(toLegacyResult), parsed))).toBe(40);
+  });
+});
+
 describe('an open count survives an edit', () => {
   it('"roughly 8 a round" saves 40 box jumps, first time and after every edit', () => {
     const parsed = board();

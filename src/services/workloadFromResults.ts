@@ -510,9 +510,16 @@ export function buildWorkloadBreakdownFromResults(
       const baseKey = mov.name.toLowerCase();
       if (!basePrescribed.has(baseKey)) basePrescribed.set(baseKey, mov);
       const base = basePrescribed.get(baseKey);
-      const userReps = resolveLoggedQuantity(result.movementReps, mk, mov, base, result.movementSubstitutions, 'reps');
-      const userDistance = resolveLoggedQuantity(result.movementDistances, mk, mov, base, result.movementSubstitutions, 'distance');
-      const userCalories = resolveLoggedQuantity(result.movementCalories, mk, mov, base, result.movementSubstitutions, 'calories');
+      // When the max sets are this movement's score (see maxSetEarned below), they are the ONLY
+      // count it has: a number on its row is a stale copy (an old answer spread over the rounds),
+      // never a second answer. The 25 Nov box jumps, "8 a round", saved as 2 because the row's
+      // copy won.
+      const ownsEarnedSets = movIdx === soleMaxSetClaimant
+        && result.sets.some((s) => s.isMax && (s.actualReps ?? 0) > 0);
+      const entered = (value: number | undefined): number | undefined => (ownsEarnedSets ? undefined : value);
+      const userReps = entered(resolveLoggedQuantity(result.movementReps, mk, mov, base, result.movementSubstitutions, 'reps'));
+      const userDistance = entered(resolveLoggedQuantity(result.movementDistances, mk, mov, base, result.movementSubstitutions, 'distance'));
+      const userCalories = entered(resolveLoggedQuantity(result.movementCalories, mk, mov, base, result.movementSubstitutions, 'calories'));
 
       // A max-effort test has NO prescribed count by definition — the number the athlete earned
       // lives on the max SET, not on the movement. Without this the movement reads as 0
