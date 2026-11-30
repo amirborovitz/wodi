@@ -34,6 +34,11 @@
           "primary": "7 Push Jerks @ 135lb",
           "name": "",
           "mineKey": "Push Jerk",
+          "rxLoad": {
+            "female": 135,
+            "male": 135,
+            "unit": "lb"
+          },
           "accent": "yellow"
         }
       ],
@@ -102,6 +107,11 @@
             "primary": "7 Push Jerks @ 135lb",
             "name": "",
             "mineKey": "Push Jerk",
+            "rxLoad": {
+              "female": 135,
+              "male": 135,
+              "unit": "lb"
+            },
             "accent": "yellow"
           }
         ],
@@ -199,6 +209,11 @@
       {
         "kind": "line",
         "rx": "7 Push Jerks",
+        "rxLoad": {
+          "female": 135,
+          "male": 135,
+          "unit": "lb"
+        },
         "load": "",
         "mine": "135lb",
         "team": ""
@@ -257,6 +272,11 @@
         {
           "kind": "line",
           "rx": "7 Push Jerks",
+          "rxLoad": {
+            "female": 135,
+            "male": 135,
+            "unit": "lb"
+          },
           "load": "",
           "mine": "135lb",
           "team": ""
@@ -301,5 +321,8 @@
   "pageTypes": [
     "FOR TIME"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "2007 HOPPER FOR TIME"
+  ]
 }

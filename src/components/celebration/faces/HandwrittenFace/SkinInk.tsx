@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { BRAND, fD, fB, fM, fH } from './brand';
+import { BRAND, fD, fB, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
@@ -99,7 +99,7 @@ export function SkinInk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
           <span style={{ flex: 1, height: 2, background: '#2d2c25', opacity: 0.36, transform: 'rotate(0.5deg)' }} />
           <HeaderMeta
             effort={<EffortMeta ep={wod.ep} color="rgba(23,24,20,0.86)" />}
-            date={<PosterDate date={wod.date} surface="light" style={{ fontFamily: fM, fontSize: 10, color: 'rgba(23,24,20,0.48)', letterSpacing: '0.06em' }} />}
+            date={<PosterDate date={wod.date} surface="light" style={{ ...loadVoice('rgba(23,24,20,0.5)'), letterSpacing: '0.06em' }} />}
           />
         </div>
 

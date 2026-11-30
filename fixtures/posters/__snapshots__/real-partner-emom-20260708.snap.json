@@ -41,6 +41,11 @@
             "primary": "100 Power Cleans @ 35/50kg",
             "name": "",
             "mineKey": "Power Clean",
+            "rxLoad": {
+              "female": 35,
+              "male": 50,
+              "unit": "kg"
+            },
             "teamShare": "50",
             "accent": "yellow"
           }
@@ -62,6 +67,11 @@
             "primary": "80 Shoulder to Overhead @ 35/50kg",
             "name": "",
             "mineKey": "Shoulder to Overhead",
+            "rxLoad": {
+              "female": 35,
+              "male": 50,
+              "unit": "kg"
+            },
             "teamShare": "40",
             "accent": "yellow"
           }
@@ -83,6 +93,11 @@
             "primary": "60 Thrusters @ 35/50kg",
             "name": "",
             "mineKey": "Thruster",
+            "rxLoad": {
+              "female": 35,
+              "male": 50,
+              "unit": "kg"
+            },
             "teamShare": "30",
             "accent": "yellow"
           }
@@ -208,6 +223,11 @@
         {
           "kind": "line",
           "rx": "100 Power Cleans @ 35/50kg",
+          "rxLoad": {
+            "female": 35,
+            "male": 50,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "35kg",
           "team": "50",
@@ -223,6 +243,11 @@
         {
           "kind": "line",
           "rx": "80 Shoulder to Overhead @ 35/50kg",
+          "rxLoad": {
+            "female": 35,
+            "male": 50,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "35kg",
           "team": "40",
@@ -238,6 +263,11 @@
         {
           "kind": "line",
           "rx": "60 Thrusters @ 35/50kg",
+          "rxLoad": {
+            "female": 35,
+            "male": 50,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "35kg",
           "team": "30",
@@ -283,5 +313,9 @@
   "pageHeroes": [
     "✓ ",
     "25:30 MIN"
+  ],
+  "pageTitles": [
+    "EMOM 8 DOUBLE UNDER PRACTICE",
+    "ENDURANCE RELAY FOR TIME"
   ]
 }

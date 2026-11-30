@@ -25,6 +25,12 @@ export interface HeroResult {
    */
   approximate?: boolean;
   /**
+   * What a summed hero is made of, said once beneath it — "35 Deadlifts · 35 Front Squats ·
+   * ~40 Box Jumps". Present, it replaces the piece's TOTAL row (the same numbers), so the totals
+   * are stated in one place. An estimated part wears its own "~"; the hero never does.
+   */
+  breakdown?: string;
+  /**
    * How many windows an open-count hero was summed over — 4 for a "[2:00 AMRAP, 2:00 REST] × 4"
    * board whose burpees were logged window by window.
    *
@@ -78,9 +84,22 @@ export interface HighlightStampData {
   variant?: 'complex';
 }
 
+/** A board's prescribed load: each side's number, its unit, and how many implements ("2x"). */
+export interface RxLoad {
+  female?: number;
+  male?: number;
+  unit: string;
+  implements?: number;
+}
+
 export interface ArtifactRow {
   primary: string;
   name: string;
+  /**
+   * The board's Rx for this movement, as numbers — so a poster that knows whose workout it is
+   * can state that athlete's own side ("Rx 60") instead of the pair ("Rx 40/60kg").
+   */
+  rxLoad?: RxLoad;
   /**
    * Done ONCE — before the rounds or after them (the parse's role) — so the row never carries a
    * round multiplier, and the page puts it in its own BUY-IN / CASH-OUT block. Absent: every round.
@@ -172,6 +191,12 @@ export interface ArtifactSection {
   title: string;
   eyebrow?: string;
   blueprint?: string;
+  /**
+   * This section only states the rest between the piece's windows ("1:00 rest between"). A
+   * title in the interval notation already says it ("1:00 ON / 1:00 OFF"), and then it goes —
+   * see schemeTitleOver.
+   */
+  restBetween?: boolean;
   // Set only on a separately-scored block of a piece (an A/B/C interval AMRAP) — the athlete's
   // result for THIS block, rendered on the block's own header row ("BLOCK A … 5 ROUNDS").
   // This is what keeps such a piece on ONE poster: each block shows its own score in place,

@@ -46,7 +46,7 @@ export function SkinFlare({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
           <span style={{ flex: 1, height: 1.5, background: 'rgba(0,0,0,0.18)' }} />
           <HeaderMeta
             effort={<EffortMeta ep={wod.ep} color="rgba(0,0,0,0.86)" />}
-            date={<PosterDate date={wod.date} surface="light" style={{ fontFamily: fM, fontSize: 10, color: 'rgba(0,0,0,0.55)', letterSpacing: '0.04em' }} />}
+            date={<PosterDate date={wod.date} surface="light" style={{ ...loadVoice('rgba(0,0,0,0.5)'), letterSpacing: '0.04em' }} />}
           />
         </div>
 

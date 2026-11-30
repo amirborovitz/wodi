@@ -151,5 +151,8 @@
   "pageTypes": [
     "SKILL"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "BACK SQUAT"
+  ]
 }

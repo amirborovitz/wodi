@@ -58,12 +58,22 @@
             "primary": "20 Russian KB Swings @ 24/16kg",
             "name": "",
             "mineKey": "Russian Kettlebell Swing",
+            "rxLoad": {
+              "female": 16,
+              "male": 24,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
             "primary": "15 Goblet Squats @ 24/16kg",
             "name": "",
             "mineKey": "Goblet Squat",
+            "rxLoad": {
+              "female": 16,
+              "male": 24,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -97,12 +107,22 @@
             "primary": "20 Russian KB Swings @ 24/16kg",
             "name": "",
             "mineKey": "Russian Kettlebell Swing",
+            "rxLoad": {
+              "female": 16,
+              "male": 24,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
             "primary": "15 Goblet Squats @ 24/16kg",
             "name": "",
             "mineKey": "Goblet Squat",
+            "rxLoad": {
+              "female": 16,
+              "male": 24,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -136,12 +156,22 @@
             "primary": "20 Russian KB Swings @ 24/16kg",
             "name": "",
             "mineKey": "Russian Kettlebell Swing",
+            "rxLoad": {
+              "female": 16,
+              "male": 24,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
             "primary": "15 Goblet Squats @ 24/16kg",
             "name": "",
             "mineKey": "Goblet Squat",
+            "rxLoad": {
+              "female": 16,
+              "male": 24,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -318,6 +348,11 @@
         {
           "kind": "line",
           "rx": "20 Russian KB Swings @ 24/16kg",
+          "rxLoad": {
+            "female": 16,
+            "male": 24,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "20kg",
           "team": ""
@@ -325,6 +360,11 @@
         {
           "kind": "line",
           "rx": "15 Goblet Squats @ 24/16kg",
+          "rxLoad": {
+            "female": 16,
+            "male": 24,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "20kg",
           "team": ""
@@ -358,6 +398,11 @@
         {
           "kind": "line",
           "rx": "20 Russian KB Swings @ 24/16kg",
+          "rxLoad": {
+            "female": 16,
+            "male": 24,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "20kg",
           "team": ""
@@ -365,6 +410,11 @@
         {
           "kind": "line",
           "rx": "15 Goblet Squats @ 24/16kg",
+          "rxLoad": {
+            "female": 16,
+            "male": 24,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "20kg",
           "team": ""
@@ -398,6 +448,11 @@
         {
           "kind": "line",
           "rx": "20 Russian KB Swings @ 24/16kg",
+          "rxLoad": {
+            "female": 16,
+            "male": 24,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "20kg",
           "team": ""
@@ -405,6 +460,11 @@
         {
           "kind": "line",
           "rx": "15 Goblet Squats @ 24/16kg",
+          "rxLoad": {
+            "female": 16,
+            "male": 24,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "20kg",
           "team": ""
@@ -467,5 +527,9 @@
   "pageHeroes": [
     "80 KG",
     "18:30 MIN"
+  ],
+  "pageTitles": [
+    "WEIGHTLIFTING",
+    "METCON MEDIUM-LONG FOR TIME"
   ]
 }

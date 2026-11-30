@@ -111,5 +111,8 @@
   "pageTypes": [
     "STRENGTH"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "WEIGHTLIFTING"
+  ]
 }

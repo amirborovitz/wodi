@@ -3,6 +3,7 @@
     {
       "title": "Blueprint",
       "blueprint": "2:00 rest between",
+      "restBetween": true,
       "rows": [],
       "isPartnerConfirmed": false
     },
@@ -21,6 +22,11 @@
           "primary": "10 Alt Single DB Devil Presses @ 22.5/15kg",
           "name": "",
           "mineKey": "Alt Single Dumbbell Devil Press",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "accent": "yellow"
         },
         {
@@ -52,6 +58,11 @@
           "primary": "10 Alt Weighted Box Step Ups @ 15kg",
           "name": "",
           "mineKey": "Alt Weighted Box Step Up",
+          "rxLoad": {
+            "female": 15,
+            "male": 15,
+            "unit": "kg"
+          },
           "accent": "yellow"
         },
         {
@@ -76,12 +87,22 @@
           "primary": "15 Russian KB Swings @ 28/20kg",
           "name": "",
           "mineKey": "Russian Kettlebell Swing",
+          "rxLoad": {
+            "female": 20,
+            "male": 28,
+            "unit": "kg"
+          },
           "accent": "yellow"
         },
         {
           "primary": "12 Goblet Squats @ 28/20kg",
           "name": "",
           "mineKey": "Goblet Squat",
+          "rxLoad": {
+            "female": 20,
+            "male": 28,
+            "unit": "kg"
+          },
           "accent": "yellow"
         },
         {
@@ -154,6 +175,7 @@
       {
         "title": "Blueprint",
         "blueprint": "2:00 rest between",
+        "restBetween": true,
         "rows": [],
         "isPartnerConfirmed": false
       },
@@ -172,6 +194,11 @@
             "primary": "10 Alt Single DB Devil Presses @ 22.5/15kg",
             "name": "",
             "mineKey": "Alt Single Dumbbell Devil Press",
+            "rxLoad": {
+              "female": 15,
+              "male": 22.5,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -203,6 +230,11 @@
             "primary": "10 Alt Weighted Box Step Ups @ 15kg",
             "name": "",
             "mineKey": "Alt Weighted Box Step Up",
+            "rxLoad": {
+              "female": 15,
+              "male": 15,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -227,12 +259,22 @@
             "primary": "15 Russian KB Swings @ 28/20kg",
             "name": "",
             "mineKey": "Russian Kettlebell Swing",
+            "rxLoad": {
+              "female": 20,
+              "male": 28,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
             "primary": "12 Goblet Squats @ 28/20kg",
             "name": "",
             "mineKey": "Goblet Squat",
+            "rxLoad": {
+              "female": 20,
+              "male": 28,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -426,11 +468,6 @@
     "reward": [
       {
         "kind": "block",
-        "label": "2:00 REST BETWEEN",
-        "cap": ""
-      },
-      {
-        "kind": "block",
         "label": "AMRAP A",
         "cap": "AMRAP 10:00",
         "ruled": true
@@ -445,6 +482,11 @@
       {
         "kind": "line",
         "rx": "10 Alt Single DB Devil Presses @ 22.5/15kg",
+        "rxLoad": {
+          "female": 15,
+          "male": 22.5,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "22.5kg",
         "team": ""
@@ -472,6 +514,11 @@
       {
         "kind": "line",
         "rx": "10 Alt Weighted Box Step Ups",
+        "rxLoad": {
+          "female": 15,
+          "male": 15,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "15kg",
         "team": ""
@@ -492,6 +539,11 @@
       {
         "kind": "line",
         "rx": "15 Russian KB Swings @ 28/20kg",
+        "rxLoad": {
+          "female": 20,
+          "male": 28,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "20kg",
         "team": ""
@@ -499,6 +551,11 @@
       {
         "kind": "line",
         "rx": "12 Goblet Squats @ 28/20kg",
+        "rxLoad": {
+          "female": 20,
+          "male": 28,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "20kg",
         "team": ""
@@ -561,11 +618,6 @@
       [
         {
           "kind": "block",
-          "label": "2:00 REST BETWEEN",
-          "cap": ""
-        },
-        {
-          "kind": "block",
           "label": "AMRAP A",
           "cap": "AMRAP 10:00",
           "ruled": true
@@ -580,6 +632,11 @@
         {
           "kind": "line",
           "rx": "10 Alt Single DB Devil Presses @ 22.5/15kg",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "22.5kg",
           "team": ""
@@ -607,6 +664,11 @@
         {
           "kind": "line",
           "rx": "10 Alt Weighted Box Step Ups",
+          "rxLoad": {
+            "female": 15,
+            "male": 15,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "15kg",
           "team": ""
@@ -627,6 +689,11 @@
         {
           "kind": "line",
           "rx": "15 Russian KB Swings @ 28/20kg",
+          "rxLoad": {
+            "female": 20,
+            "male": 28,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "20kg",
           "team": ""
@@ -634,6 +701,11 @@
         {
           "kind": "line",
           "rx": "12 Goblet Squats @ 28/20kg",
+          "rxLoad": {
+            "female": 20,
+            "male": 28,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "20kg",
           "team": ""
@@ -709,5 +781,8 @@
   "pageTypes": [
     "AMRAP"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "10:00 ON / 2:00 OFF × 3"
+  ]
 }

@@ -303,5 +303,8 @@
   "pageTypes": [
     "FOR TIME"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "DANIEL"
+  ]
 }

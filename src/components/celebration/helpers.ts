@@ -24,6 +24,7 @@ import type {
   HeroResult,
   HighlightStampData,
   LinePart,
+  RxLoad,
   StoryMovementLine,
 } from './types';
 import {
@@ -53,7 +54,7 @@ import {
   type CelebrationStickerConfig,
 } from '../../services/celebrationStickerConfig';
 import { detectPartnerSplit, buildRoundLedger, type PartnerSplitInfo } from './partnerSplit';
-import { boardLineName, boardLineOfTotal, findMovementTotal, createSubstitutionResolver, resolveOccurrenceLoad, getExercisePeakLoad, formatPeakLoadValue, substitutedFromName } from './movementResolution';
+import { boardLineName, boardLineOfTotal, findMovementTotal, movementsForParts, createSubstitutionResolver, resolveOccurrenceLoad, getExercisePeakLoad, formatPeakLoadValue, substitutedFromName } from './movementResolution';
 import { hasSameMovementsEveryRound, hasSequentialBlocks, ladderTiers, roundTemplateTiers, sectionsEnumerateIntervals, sequentialBlockSetCount } from '../../utils/sectionShape';
 import { timeCapLabelFromText } from '../../utils/timeCap';
 import { blockCadence, formatCadenceClock } from '../../utils/blockClock';
@@ -1305,6 +1306,20 @@ function sharedWorkSuffix(label: SharedWorkLabel | undefined): string {
 }
 
 /**
+ * Whether "(together)" tells the reader anything on this part. It marks the work both partners
+ * do in full against the work they split — so it is news only when the part has both. On a part
+ * where every movement is done together, the word on every line says nothing a line doesn't
+ * (owner's design, 2026-11-29: "say each thing once").
+ */
+function togetherIsNews(exercise: Exercise): boolean {
+  return togetherIsNewsAmong([...(exercise.movements ?? []), ...(exercise.sections ?? []).flatMap((s) => s.movements ?? [])]);
+}
+
+function togetherIsNewsAmong(movements: readonly ParsedMovement[]): boolean {
+  return movements.some((m) => m.together) && movements.some((m) => !m.together);
+}
+
+/**
  * A strength piece whose every set is ONE movement — a build-up ("6-6-5-4-3" on a deadlift).
  * The rep story belongs to the PIECE there, not to any row: it renders once as the poster's
  * reps sequence (formatPosterStrengthRepsSequence) and the row carries only the load.
@@ -1348,6 +1363,8 @@ function buildCelebrationMovementRow(params: {
   teamSize?: number;
   together?: boolean;
   sharedLabel?: SharedWorkLabel;
+  /** Whether the row's "(together)" is news on its part — see togetherIsNews. */
+  saysTogether?: boolean;
   /** The board prescribed no count — the athlete's own max effort IS the quantity. */
   isMaxEffort?: boolean;
   /**
@@ -1356,7 +1373,7 @@ function buildCelebrationMovementRow(params: {
    */
   nest?: BoardNest;
 }): ArtifactRow {
-  const { movementName, actual, occurrenceCount, isStrength, statesOwnReps, suppressCalorieTotal, suppressDistanceTotal, isLadder, partnerSplit, teamSize, together, sharedLabel, isMaxEffort, nest } = params;
+  const { movementName, actual, occurrenceCount, isStrength, statesOwnReps, suppressCalorieTotal, suppressDistanceTotal, isLadder, partnerSplit, teamSize, together, sharedLabel, saysTogether, isMaxEffort, nest } = params;
   const times = nest?.times ?? 1;
   const unfold = (value: number | undefined): number | undefined => (value != null ? value / times : undefined);
   const prescribed = nest && params.prescribed
@@ -1526,7 +1543,7 @@ function buildCelebrationMovementRow(params: {
   // the record of what they did — a menu ("4 Bar Muscle-ups / 8 Chest to Bar Pull-ups") states a
   // prescription nobody performed. The choice still matters upstream: it moves the row's number
   // when the athlete takes it, and it keeps `repsDisplay` from echoing the slash as a rep count.
-  const displayName = isTogether ? `${pluralName} ${sharedWorkSuffix(sharedLabel)}` : pluralName;
+  const displayName = isTogether && saysTogether !== false ? `${pluralName} ${sharedWorkSuffix(sharedLabel)}` : pluralName;
   const hasLoggedWeight = (actual?.weight || 0) > 0;
   const hasPrescribedDistForRelay = (prescribed?.distance ?? 0) > 0 && (perRoundDistance ?? 0) > 0;
   const relayCountForName = hasPrescribedDistForRelay && totalDistance && perRoundDistance && totalDistance > perRoundDistance
@@ -1685,12 +1702,13 @@ export function abbreviateMovementForPoster(name: string): string {
 
 const MAX_FULL_POSTER_MOVEMENT_NAME_LENGTH = 24;
 
-function formatRepMovementNameForPoster(name: string, reps?: number): string {
-  const fullName = reps != null && reps !== 1 ? pluralizeMovementLabel(name) : name;
+function formatRepMovementNameForPoster(name: string, reps?: number, many = false): string {
+  const plural = many || (reps != null && reps !== 1);
+  const fullName = plural ? pluralizeMovementLabel(name) : name;
   if (fullName.length <= MAX_FULL_POSTER_MOVEMENT_NAME_LENGTH) return fullName;
 
   const abbreviated = abbreviateMovementForPoster(name);
-  return reps != null && reps !== 1 ? pluralizeMovementLabel(abbreviated) : abbreviated;
+  return plural ? pluralizeMovementLabel(abbreviated) : abbreviated;
 }
 
 function formatProgressiveMovementData(
@@ -1922,6 +1940,17 @@ export function formatRxPairInBoardOrder(male: number, female: number, sourceTex
     : `${male}/${female}`;
 }
 
+/** The board's Rx as numbers, for the athlete's own side — undefined where none is printed. */
+function sectionRxLoad(exercise: Exercise, movement: ParsedMovement): RxLoad | undefined {
+  if (!formatSectionRxLoad(exercise, movement)) return undefined;
+  return {
+    female: movement.rxWeights?.female,
+    male: movement.rxWeights?.male,
+    unit: rxLoadUnit(movement),
+    ...(movement.implementCount && movement.implementCount > 1 ? { implements: movement.implementCount } : {}),
+  };
+}
+
 function formatSectionRxLoad(exercise: Exercise, movement: ParsedMovement): string {
   if (hasBodyweightPrescription(exercise, movement)) return '';
   if (movement.inputType !== 'weight') return '';
@@ -2010,10 +2039,12 @@ function formatSectionMovementPart(exercise: Exercise, movement: ParsedMovement,
         ? boardDistanceLabel(movement.distance * multiplier, movement.unit) ?? `${Math.round(movement.distance * multiplier)}m`
         : boardNotationQuantity(movement, multiplier);
   const load = formatSectionRxLoad(exercise, movement);
-  const together = movement.together ? ` ${sharedWorkSuffix(movement.sharedLabel)}` : '';
+  const together = movement.together && togetherIsNews(exercise) ? ` ${sharedWorkSuffix(movement.sharedLabel)}` : '';
   const altSuffix = formatMovementAlternativeSuffix(movement, multiplier);
   return {
-    text: [qty, `${formatRepMovementNameForPoster(movement.name, movement.reps ? movement.reps * multiplier : undefined)}${together}${altSuffix}${load}`].filter(Boolean).join(' '),
+    // A max count of reps is many of them — "Max Box Jumps", never "Max Box Jump". A max on a
+    // machine counts its calories or metres, so the machine keeps its singular name.
+    text: [qty, `${formatRepMovementNameForPoster(movement.name, movement.reps ? movement.reps * multiplier : undefined, qty === 'Max' && getMaxMetric(movement) === 'reps')}${together}${altSuffix}${load}`].filter(Boolean).join(' '),
     hasWeight: load !== '',
   };
 }
@@ -2115,6 +2146,7 @@ function buildSequentialMovementRows(
       partnerSplit: options.partnerSplit,
       teamSize: options.teamSize,
       together: movement.together ?? actual?.together,
+      saysTogether: togetherIsNewsAmong(prescribedMovements),
       sharedLabel: movement.sharedLabel ?? actual?.sharedLabel,
       isMaxEffort: statesMax,
       nest: maxSet || onceOnly ? undefined : boardNest(movement),
@@ -2467,6 +2499,7 @@ function buildMultiSectionForTimeSections(
         primary: pairTotal ? `${part.text} · ${pairTotal}` : part.text,
         name: '',
         mineKey: movement.name,
+        ...(sectionRxLoad(exercise, movement) ? { rxLoad: sectionRxLoad(exercise, movement) } : {}),
         // Non-weighted rows must not surface the breakdown AGGREGATE as "mine" (e.g. the
         // 4×900m bike total stamped on every single 900m row) — the mine slot is for logged loads.
         ...(part.hasWeight ? {} : { suppressMine: true }),
@@ -2781,10 +2814,15 @@ function parsePrescribedIntervalCount(text: string): number | undefined {
 export function buildIntervalSchemeLine(
   exercise: Exercise | undefined,
   scopedText?: string,
+  /**
+   * Round counts the card already draws on its blocks ("5×"). The count is said once: when a
+   * block carries it, the scheme line leaves it off ("1:00 ON / 1:00 OFF", not "… × 5").
+   */
+  countsOnBlocks: readonly number[] = [],
 ): string | undefined {
   const scheme = blockCadence(exercise, scopedText);
   if (!scheme) return undefined;
-  const count = scheme.count && scheme.count > 1 ? scheme.count : undefined;
+  const count = scheme.count && scheme.count > 1 && !countsOnBlocks.includes(scheme.count) ? scheme.count : undefined;
   const clock = formatCadenceClock(scheme.workSeconds);
   // An EMOM-style piece's clock is a START cadence — a new round begins every 3:00 — and the
   // board says so with "every". Written as "3:00 × 4" it reads as four 3-minute efforts.
@@ -2795,6 +2833,11 @@ export function buildIntervalSchemeLine(
     ? `${clock} ON / ${formatCadenceClock(scheme.restSeconds)} OFF`
     : clock;
   return count ? `${window} × ${count}` : window;
+}
+
+/** Whether the interval notation of this piece states its rest ("… / 1:00 OFF"). */
+export function schemeStatesRest(exercise: Exercise | undefined): boolean {
+  return !!blockCadence(exercise)?.restSeconds;
 }
 
 /**
@@ -3257,6 +3300,7 @@ export function buildPageArtifactSections(
         ...(pieceLine ? [{
           title: 'Blueprint',
           blueprint: pieceLine,
+          restBetween: true,
           rows: [],
           isPartnerConfirmed: blockSections[0].isPartnerConfirmed,
           partnerDisplayMode: blockSections[0].partnerDisplayMode,
@@ -3578,6 +3622,7 @@ export function buildPageArtifactSections(
           partnerSplit: splitInfo?.split,
           teamSize,
           together: movement.together ?? parsedMovement?.together,
+          saysTogether: togetherIsNews(exercise),
           // A max-effort test ("test your max unbroken toes to bar") has no prescribed count by
           // definition — the logged reps ARE the score, so the row must say Max, not print the
           // athlete's own number back as if the coach had written it.
@@ -4340,6 +4385,34 @@ export function computeHeroResult(
       const maxTotalReps = maxEffortMovements
         .reduce((sum, m) => sum + (findMovementTotal(movements, m.name)?.totalReps || 0), 0);
       const openCountWindows = perWindowOpenCount(amrapExercise);
+      // Prescribed work around the open count ("7 deadlifts, 7 front squats, then max box
+      // jumps"): the score is every rep the athlete did — the open count alone hid 70 barbell
+      // reps behind a rough "~40". Led with the sum, the parts said once beneath it, the
+      // estimate marked where it lives (owner's design, 2026-11-29: "lead with the score").
+      // This part's work only — in a session the breakdown also holds the strength part's lifts.
+      // A page hero is handed its own part's movements already (no savedIndices to scope by).
+      const position = exercises.indexOf(amrapExercise);
+      const partMovements = savedIndices
+        ? movementsForParts(movements, [amrapExercise], [savedIndices[position] ?? position])
+        : movements;
+      const repTotals = orderMovementTotalsByPrescription(amrapExercise, partMovements)
+        .filter((m) => (m.totalReps ?? 0) > 0 && !m.totalDistance && !m.totalCalories);
+      const openNames = new Set(maxEffortMovements.map((m) => m.name.toLowerCase()));
+      const hasPrescribedReps = repTotals.some((m) => !openNames.has(m.name.toLowerCase()));
+      if (maxTotalReps > 0 && hasPrescribedReps) {
+        const sum = repTotals.reduce((total, m) => total + (m.totalReps ?? 0), 0);
+        return {
+          value: `${sum}`,
+          unit: 'REPS',
+          breakdown: repTotals.map((m) => {
+            const part = formatBlockTotalPart(m);
+            return openCountWindows > 1 && openNames.has(m.name.toLowerCase()) ? `~${part}` : part;
+          }).join(' · '),
+          formatLine, storyLine,
+          storyMovements: buildStory(amrapExercise.rounds || 1),
+          accentClass: 'accentMagenta',
+        };
+      }
       if (maxTotalReps > 0) {
         return {
           value: `${maxTotalReps}`,

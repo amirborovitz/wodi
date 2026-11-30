@@ -298,5 +298,8 @@
   "pageTypes": [
     "FOR TIME"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "PYRAMID FOR TIME"
+  ]
 }

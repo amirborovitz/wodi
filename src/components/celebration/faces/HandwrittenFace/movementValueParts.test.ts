@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getMovementValueParts, loadIsOneOf } from './PosterComponents';
+import { getMovementValueParts, loadIsOneOf, ownRx } from './PosterComponents';
 import type { PosterLine, PosterWod } from './posterData';
 
 /**
@@ -31,6 +31,31 @@ describe('the weight sits on its movement', () => {
   it('with no weight entered, the board’s Rx stays on the line', () => {
     const parts = getMovementValueParts(wod, line('16 American KB Swings @ 12/20kg', ''));
     expect(parts.movName).toBe('16 American KB Swings @ 12/20kg');
+  });
+});
+
+describe('the athlete’s own Rx', () => {
+  const rxLoad = { female: 40, male: 60, unit: 'kg' };
+  const own = (sex?: 'male' | 'female') => ({ type: 'FOR TIME', athleteSex: sex }) as PosterWod;
+  const row = { ...line('7 Deadlifts @ 40/60kg', '45kg'), rxLoad } as PosterLine;
+
+  it('states only their side on their own poster', () => {
+    expect(getMovementValueParts(own('male'), row).me).toBe('Rx 60kg');
+    expect(getMovementValueParts(own('female'), row).me).toBe('Rx 40kg');
+  });
+
+  it('keeps the pair when the poster does not know whose it is (a feed poster)', () => {
+    expect(getMovementValueParts(own(undefined), row).me).toBe('Rx 40/60kg');
+  });
+
+  it('says nothing more when they lifted their own Rx', () => {
+    const rx = getMovementValueParts(own('male'), { ...row, mine: '60kg' });
+    expect(rx.single).toBe('60kg');
+    expect(rx.me).toBeNull();
+  });
+
+  it('writes a pair of implements the way the load beside it is written', () => {
+    expect(ownRx({ female: 15, male: 22.5, unit: 'kg', implements: 2 }, 'male')).toBe('2x22.5kg');
   });
 });
 

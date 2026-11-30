@@ -164,5 +164,8 @@
   "pageTypes": [
     "INTERVALS"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "INTERVAL METCON"
+  ]
 }

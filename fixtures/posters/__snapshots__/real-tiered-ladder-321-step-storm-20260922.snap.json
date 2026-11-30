@@ -21,12 +21,22 @@
           "primary": "8 Alt Dumbbell Snatches @ 15/22.5kg",
           "name": "",
           "mineKey": "Alt Dumbbell Snatch",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "accent": "yellow"
         },
         {
           "primary": "8 Weighted Alt Box Step-ups @ 15/22.5kg",
           "name": "",
           "mineKey": "Weighted Alt Box Step-up",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "accent": "yellow"
         },
         {
@@ -54,12 +64,22 @@
           "primary": "12 Alt Dumbbell Snatches @ 15/22.5kg",
           "name": "",
           "mineKey": "Alt Dumbbell Snatch",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "accent": "yellow"
         },
         {
           "primary": "12 Weighted Alt Box Step-ups @ 15/22.5kg",
           "name": "",
           "mineKey": "Weighted Alt Box Step-up",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "accent": "yellow"
         },
         {
@@ -87,12 +107,22 @@
           "primary": "24 Alt Dumbbell Snatches @ 15/22.5kg",
           "name": "",
           "mineKey": "Alt Dumbbell Snatch",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "accent": "yellow"
         },
         {
           "primary": "24 Weighted Alt Box Step-ups @ 15/22.5kg",
           "name": "",
           "mineKey": "Weighted Alt Box Step-up",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "accent": "yellow"
         },
         {
@@ -176,12 +206,22 @@
             "primary": "8 Alt Dumbbell Snatches @ 15/22.5kg",
             "name": "",
             "mineKey": "Alt Dumbbell Snatch",
+            "rxLoad": {
+              "female": 15,
+              "male": 22.5,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
             "primary": "8 Weighted Alt Box Step-ups @ 15/22.5kg",
             "name": "",
             "mineKey": "Weighted Alt Box Step-up",
+            "rxLoad": {
+              "female": 15,
+              "male": 22.5,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -209,12 +249,22 @@
             "primary": "12 Alt Dumbbell Snatches @ 15/22.5kg",
             "name": "",
             "mineKey": "Alt Dumbbell Snatch",
+            "rxLoad": {
+              "female": 15,
+              "male": 22.5,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
             "primary": "12 Weighted Alt Box Step-ups @ 15/22.5kg",
             "name": "",
             "mineKey": "Weighted Alt Box Step-up",
+            "rxLoad": {
+              "female": 15,
+              "male": 22.5,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -242,12 +292,22 @@
             "primary": "24 Alt Dumbbell Snatches @ 15/22.5kg",
             "name": "",
             "mineKey": "Alt Dumbbell Snatch",
+            "rxLoad": {
+              "female": 15,
+              "male": 22.5,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
             "primary": "24 Weighted Alt Box Step-ups @ 15/22.5kg",
             "name": "",
             "mineKey": "Weighted Alt Box Step-up",
+            "rxLoad": {
+              "female": 15,
+              "male": 22.5,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -477,6 +537,11 @@
       {
         "kind": "line",
         "rx": "8 Alt Dumbbell Snatches @ 15/22.5kg",
+        "rxLoad": {
+          "female": 15,
+          "male": 22.5,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "17.5kg",
         "team": ""
@@ -484,6 +549,11 @@
       {
         "kind": "line",
         "rx": "8 Weighted Alt Box Step-ups @ 15/22.5kg",
+        "rxLoad": {
+          "female": 15,
+          "male": 22.5,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "17.5kg",
         "team": ""
@@ -512,6 +582,11 @@
       {
         "kind": "line",
         "rx": "12 Alt Dumbbell Snatches @ 15/22.5kg",
+        "rxLoad": {
+          "female": 15,
+          "male": 22.5,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "17.5kg",
         "team": ""
@@ -519,6 +594,11 @@
       {
         "kind": "line",
         "rx": "12 Weighted Alt Box Step-ups @ 15/22.5kg",
+        "rxLoad": {
+          "female": 15,
+          "male": 22.5,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "17.5kg",
         "team": ""
@@ -547,6 +627,11 @@
       {
         "kind": "line",
         "rx": "24 Alt Dumbbell Snatches @ 15/22.5kg",
+        "rxLoad": {
+          "female": 15,
+          "male": 22.5,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "17.5kg",
         "team": ""
@@ -554,6 +639,11 @@
       {
         "kind": "line",
         "rx": "24 Weighted Alt Box Step-ups @ 15/22.5kg",
+        "rxLoad": {
+          "female": 15,
+          "male": 22.5,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "17.5kg",
         "team": ""
@@ -632,6 +722,11 @@
         {
           "kind": "line",
           "rx": "8 Alt Dumbbell Snatches @ 15/22.5kg",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "17.5kg",
           "team": ""
@@ -639,6 +734,11 @@
         {
           "kind": "line",
           "rx": "8 Weighted Alt Box Step-ups @ 15/22.5kg",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "17.5kg",
           "team": ""
@@ -667,6 +767,11 @@
         {
           "kind": "line",
           "rx": "12 Alt Dumbbell Snatches @ 15/22.5kg",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "17.5kg",
           "team": ""
@@ -674,6 +779,11 @@
         {
           "kind": "line",
           "rx": "12 Weighted Alt Box Step-ups @ 15/22.5kg",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "17.5kg",
           "team": ""
@@ -702,6 +812,11 @@
         {
           "kind": "line",
           "rx": "24 Alt Dumbbell Snatches @ 15/22.5kg",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "17.5kg",
           "team": ""
@@ -709,6 +824,11 @@
         {
           "kind": "line",
           "rx": "24 Weighted Alt Box Step-ups @ 15/22.5kg",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "17.5kg",
           "team": ""
@@ -780,5 +900,8 @@
   "pageTypes": [
     "FOR TIME"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    null
+  ]
 }

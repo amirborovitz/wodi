@@ -1,0 +1,313 @@
+{
+  "reward": null,
+  "pages": [
+    [
+      {
+        "eyebrow": "WOD",
+        "title": "Deadlift 5-4-3-2-2",
+        "blueprint": "5 sets",
+        "rows": [
+          {
+            "primary": "5-4-3-2-2",
+            "name": "Deadlift",
+            "totalNote": "25 total",
+            "subNote": "25 total",
+            "mineKey": "Deadlift",
+            "mineOverride": "100→117.5kg",
+            "accent": "yellow"
+          },
+          {
+            "primary": "3 × 10",
+            "name": "Shoulder Front Raise",
+            "totalNote": "30 total",
+            "subNote": "30 total",
+            "mineKey": "Shoulder Front Raise",
+            "mineOverride": "2×8kg",
+            "accent": "yellow"
+          }
+        ],
+        "hiddenCount": 0,
+        "descLadderScheme": [
+          5,
+          4,
+          3,
+          2,
+          2
+        ],
+        "descLadderCompleted": 5,
+        "isPartnerConfirmed": false
+      }
+    ],
+    [
+      {
+        "title": "Blueprint",
+        "blueprint": "1:00 rest between",
+        "restBetween": true,
+        "rows": [],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "repeat": 5,
+        "rows": [
+          {
+            "primary": "7 Deadlifts @ 40/60kg",
+            "name": "",
+            "mineKey": "Deadlift",
+            "rxLoad": {
+              "female": 40,
+              "male": 60,
+              "unit": "kg"
+            },
+            "accent": "yellow"
+          },
+          {
+            "primary": "7 Front Squats @ 40/60kg",
+            "name": "",
+            "mineKey": "Front Squat",
+            "rxLoad": {
+              "female": 40,
+              "male": 60,
+              "unit": "kg"
+            },
+            "accent": "yellow"
+          },
+          {
+            "primary": "Max Box Jumps",
+            "name": "",
+            "mineKey": "Box Jump",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "CASH-OUT",
+        "rows": [
+          {
+            "primary": "1200m Echo Bike",
+            "name": "",
+            "mineKey": "Echo Bike",
+            "suppressMine": true,
+            "accent": "magenta"
+          }
+        ],
+        "isPartnerConfirmed": false
+      },
+      {
+        "title": "",
+        "rows": [
+          {
+            "roundLabel": "TOTAL",
+            "name": "",
+            "primary": "35 Deadlifts · 35 Front Squats · 40 Box Jumps · 1.2km Echo Bike",
+            "suppressMine": true,
+            "accent": "yellow",
+            "parts": [
+              {
+                "text": "35 Deadlifts",
+                "movement": "Deadlift"
+              },
+              {
+                "text": "35 Front Squats",
+                "movement": "Front Squat"
+              },
+              {
+                "text": "40 Box Jumps",
+                "movement": "Box Jump"
+              },
+              {
+                "text": "1.2km Echo Bike",
+                "movement": "Echo Bike"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  ],
+  "hero": {
+    "value": "110",
+    "unit": "REPS",
+    "breakdown": "35 Deadlifts · 35 Front Squats · ~40 Box Jumps",
+    "formatLine": "1:00 ON / 1:00 OFF × 5 · In Pairs",
+    "storyLine": "40 box jump · 35 deadlift · 35 front squat · 30 shoulder front raise · 25 deadlift · 1.2km echo bike",
+    "storyMovements": [
+      {
+        "perRound": "",
+        "name": "",
+        "total": "",
+        "sectionHeader": "STRENGTH · DEADLIFT",
+        "sectionColor": "yellow"
+      },
+      {
+        "perRound": "",
+        "name": "Deadlift",
+        "total": "",
+        "color": "yellow",
+        "weightProgression": [
+          100,
+          117.5
+        ],
+        "unit": "kg",
+        "strengthTotalReps": 25
+      },
+      {
+        "perRound": "5-4-3-2-2",
+        "name": "Shoulder Front Raise",
+        "total": "30 total",
+        "color": "yellow",
+        "weight": 16,
+        "unit": "kg"
+      },
+      {
+        "perRound": "",
+        "name": "",
+        "total": "",
+        "sectionHeader": "01:00 AMRAP / 01:00 REST X 5",
+        "sectionColor": "magenta"
+      },
+      {
+        "perRound": "7",
+        "name": "Deadlift",
+        "total": "35 total",
+        "color": "yellow",
+        "weight": 45,
+        "unit": "kg"
+      },
+      {
+        "perRound": "7",
+        "name": "Front Squat",
+        "total": "35 total",
+        "color": "yellow",
+        "weight": 45,
+        "unit": "kg"
+      },
+      {
+        "perRound": "8",
+        "name": "Box Jump",
+        "total": "40 total",
+        "color": "magenta",
+        "unit": "kg"
+      },
+      {
+        "perRound": "1.2km",
+        "name": "Echo Bike",
+        "total": "1.2km total",
+        "color": "magenta"
+      }
+    ],
+    "accentClass": "accentMagenta"
+  },
+  "resultLabel": "TOTAL REPS",
+  "resultValue": "110",
+  "resultMeta": "35 Deadlifts · 35 Front Squats · ~40 Box Jumps",
+  "posterRows": {
+    "reward": null,
+    "pages": [
+      [
+        {
+          "kind": "block",
+          "label": "",
+          "cap": "5 sets"
+        },
+        {
+          "kind": "line",
+          "rx": "5-4-3-2-2 Deadlift",
+          "load": "",
+          "mine": "100→117.5kg",
+          "team": "",
+          "total": "25 total"
+        },
+        {
+          "kind": "line",
+          "rx": "3 × 10 Shoulder Front Raise",
+          "load": "",
+          "mine": "2×8kg",
+          "team": "",
+          "total": "30 total"
+        }
+      ],
+      [
+        {
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "repeat": 5,
+          "ruled": true
+        },
+        {
+          "kind": "line",
+          "rx": "7 Deadlifts @ 40/60kg",
+          "rxLoad": {
+            "female": 40,
+            "male": 60,
+            "unit": "kg"
+          },
+          "load": "",
+          "mine": "45kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "7 Front Squats @ 40/60kg",
+          "rxLoad": {
+            "female": 40,
+            "male": 60,
+            "unit": "kg"
+          },
+          "load": "",
+          "mine": "45kg",
+          "team": ""
+        },
+        {
+          "kind": "line",
+          "rx": "Max Box Jumps",
+          "load": "",
+          "mine": "",
+          "team": ""
+        },
+        {
+          "kind": "block",
+          "label": "CASH-OUT",
+          "cap": ""
+        },
+        {
+          "kind": "line",
+          "rx": "1200m Echo Bike",
+          "load": "",
+          "mine": "",
+          "team": ""
+        }
+      ]
+    ]
+  },
+  "partnerSubs": {
+    "reward": null,
+    "pages": [
+      null,
+      null
+    ]
+  },
+  "pageRepsSchemes": [
+    null,
+    null
+  ],
+  "pageMaxPractices": [
+    false,
+    false
+  ],
+  "pageTypes": [
+    "STRENGTH",
+    "AMRAP"
+  ],
+  "pageHeroes": [
+    "117.5 KG",
+    "110 REPS"
+  ],
+  "pageTitles": [
+    "DEADLIFT 5-4-3-2-2",
+    "1:00 ON / 1:00 OFF"
+  ]
+}

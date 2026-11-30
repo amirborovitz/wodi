@@ -53,7 +53,7 @@ export function SkinPress({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
           <span style={{ flex: 1, height: 2, background: BRAND.paperInk, opacity: 0.18 }} />
           <HeaderMeta
             effort={<EffortMeta ep={wod.ep} color="rgba(20,18,16,0.92)" />}
-            date={<PosterDate date={wod.date} surface="light" style={{ fontFamily: fM, fontSize: 10, color: 'rgba(33,29,21,0.54)', letterSpacing: '0.04em' }} />}
+            date={<PosterDate date={wod.date} surface="light" style={{ ...loadVoice('rgba(33,29,21,0.55)'), letterSpacing: '0.04em' }} />}
           />
         </div>
 

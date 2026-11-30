@@ -236,6 +236,8 @@ export interface CelebrationData {
 
   // Persisted poster customization (Firestore-backed)
   workoutId: string | undefined;
+  /** The athlete's side of a pair Rx — set only on their own workout (see PosterWod.athleteSex). */
+  athleteSex: 'male' | 'female' | undefined;
   posterSkin: PosterSkinId | undefined;
   posterVibe: PosterVibeKey | undefined;
   posterSticker: PosterSticker | undefined;
@@ -419,6 +421,10 @@ export function useCelebrationData(
   // ── Poster customization (persisted to Firestore) ──────────────────────────
 
   const workoutId: string | undefined = isReward ? rewardData?.workoutId : workout?.id;
+  // The viewer's profile describes the athlete only on their own workout — never on a poster of
+  // someone else's in the feed.
+  const isOwnWorkout = isReward || (!!user && workout?.userId === user.id);
+  const athleteSex = isOwnWorkout && (user?.sex === 'male' || user?.sex === 'female') ? user.sex : undefined;
   // The poster straight after logging has no workout doc in hand — it carries the skin it was saved in.
   // Without it that poster fell back to Slab, so a favourite never seemed to stick.
   const posterSkin: PosterSkinId | undefined = isReward ? rewardData?.posterSkin : workout?.posterSkin;
@@ -1218,6 +1224,7 @@ export function useCelebrationData(
     workoutDate,
     sourceDate,
     workoutId,
+    athleteSex,
     posterSkin,
     posterVibe,
     posterSticker,

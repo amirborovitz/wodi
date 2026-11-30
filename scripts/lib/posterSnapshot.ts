@@ -23,7 +23,8 @@ import {
   buildResultValue,
   buildHeroResultMeta,
   formatPosterStrengthRepsSequence,
-  composedSchemeTitle,
+  schemeTitleOver,
+  withoutTotalsTheHeroStates,
   isGenericTitle,
   posterPageFormat,
   mapFormatToType,
@@ -216,7 +217,7 @@ export function buildPosterSnapshot(workout: PosterWorkout): { snapshot: PosterS
     // one scheme notation, not the coach's spelling of it, and the block-header dedup below runs
     // against THAT. Passing the raw name here left the harness deduping a header against a title
     // production never shows.
-    title: composedSchemeTitle(exercises[0], rawSectionName) ?? rawSectionName,
+    title: schemeTitleOver(exercises[0], rawSectionName, reward ?? pages[0] ?? []).schemeTitle ?? rawSectionName,
     type: (displayFormat ?? 'wod').replace('_', ' ').toUpperCase(),
     // Mirror the poster's format badge (buildFormatLine's dominant path is heroResult.formatLine)
     // so the format-badge dedup — e.g. suppressing a redundant "8 ROUNDS FOR TIME" block header
@@ -233,23 +234,34 @@ export function buildPosterSnapshot(workout: PosterWorkout): { snapshot: PosterS
   // a name that only spelled the clock. The part's name counts as already said (`partName`) only
   // when it reached that headline. Deduping every page against part A's title — what this did
   // before — judged part B's rows against a header no page in production shows.
+  const pageNamed = (index: number): string | null => {
+    const exercise = exercises[index];
+    const name = exercise?.name?.trim().toUpperCase() || null;
+    return exercise?.wodName?.trim().toUpperCase() || (name && !isGenericTitle(name) ? name : null);
+  };
+  // Each page's title, as the poster prints it — the scheme notation over a name that only spelled the clock.
+  const pageTitles = exercises.map((exercise, index) => schemeTitleOver(exercise, pageNamed(index), pages[index] ?? []).schemeTitle ?? pageNamed(index));
   const pageHeaderContext = (index: number): NonNullable<Parameters<typeof sectionsToRows>[2]> => {
     const exercise = exercises[index];
     const name = exercise?.name?.trim().toUpperCase() || null;
     const structureName = name && !isGenericTitle(name) ? name : null;
     const wodName = exercise?.wodName?.trim().toUpperCase() || null;
-    const named = wodName ?? structureName;
-    const schemeTitle = composedSchemeTitle(exercise, named);
+    const named = pageNamed(index);
+    const { schemeTitle } = schemeTitleOver(exercise, named, pages[index] ?? []);
     const title = schemeTitle ?? named;
     const partIsHeadline = title != null && (title === wodName || title === structureName || title === schemeTitle);
     return { ...headerContext, title, ...(partIsHeadline && exercise?.name ? { partName: exercise.name } : {}) };
   };
-  const rewardSchemeTitle = composedSchemeTitle(exercises[0], rawSectionName);
+  const rewardUnderTitle = schemeTitleOver(exercises[0], rawSectionName, reward ?? []);
+  const rewardSchemeTitle = rewardUnderTitle.schemeTitle;
   const posterRows = {
     reward: reward
-      ? sectionsToRows(reward, mineMap, { ...headerContext, ...(rewardSchemeTitle && exercises[0]?.name ? { partName: exercises[0].name } : {}) })
+      ? withoutTotalsTheHeroStates(sectionsToRows(rewardUnderTitle.sections, mineMap, { ...headerContext, ...(rewardSchemeTitle && exercises[0]?.name ? { partName: exercises[0].name } : {}) }), hero)
       : null,
-    pages: pages.map((sections, index) => sectionsToRows(sections, pageMineMaps?.[index] ?? mineMap, pageHeaderContext(index))),
+    pages: pages.map((sections, index) => withoutTotalsTheHeroStates(
+      sectionsToRows(schemeTitleOver(exercises[index], pageNamed(index), sections).sections, pageMineMaps?.[index] ?? mineMap, pageHeaderContext(index)),
+      pageHeroResults?.[index] ?? hero,
+    )),
   };
 
   // Poster header sub-line for sectioned partner artifacts ("you & your partner - N blocks") —
@@ -323,7 +335,7 @@ export function buildPosterSnapshot(workout: PosterWorkout): { snapshot: PosterS
     .map((c) => `${c.entry.name}: saved ${c.stored ? `${c.stored.value} ${c.stored.unit}` : 'nothing'}, rows print ${c.rows.value} ${c.rows.unit}`);
 
   return {
-    snapshot: { reward, pages, hero, resultLabel, resultValue, resultMeta, posterRows, partnerSubs, pageRepsSchemes, pageMaxPractices, pageTypes, pageHeroes },
+    snapshot: { reward, pages, hero, resultLabel, resultValue, resultMeta, posterRows, partnerSubs, pageRepsSchemes, pageMaxPractices, pageTypes, pageHeroes, pageTitles },
     dropped,
     totalMismatches,
   };
@@ -342,4 +354,5 @@ export interface PosterSnapshot {
   pageMaxPractices: boolean[];
   pageTypes: string[];
   pageHeroes: string[] | null;
+  pageTitles: (string | null)[];
 }
