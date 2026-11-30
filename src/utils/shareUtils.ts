@@ -70,9 +70,46 @@ export function downloadBlob(blob: Blob, filename: string): void {
  * while html2canvas runs and rejects the share. Callers capture ahead of the
  * tap that shares, and this is the one call they need to do it.
  */
-export async function captureBlob(element: HTMLElement, scale = 2): Promise<Blob> {
-  const canvas = await elementToCanvas(element, { scale });
-  return canvasToBlob(canvas, 'png');
+export async function captureBlob(element: HTMLElement): Promise<Blob> {
+  // Drawn at least as wide as it will sit in the story frame, so it is shrunk to fit, never
+  // blown up into a blur.
+  const fill = (STORY_FRAME.width - STORY_FRAME.margin * 2) / Math.max(1, element.offsetWidth);
+  const canvas = await elementToCanvas(element, { scale: Math.max(2, Math.ceil(fill)) });
+  return canvasToBlob(onStoryFrame(canvas), 'png');
+}
+
+/** A phone story's frame (Instagram, WhatsApp, Snapchat): 9:16, at the size they're stored. */
+export const STORY_FRAME = { width: 1080, height: 1920, margin: 72, background: '#0c0d0f' } as const;
+
+/**
+ * Where a poster of this size sits in the story frame: as large as fits inside the margins,
+ * centred, never cropped.
+ */
+export function storyPlacement(posterWidth: number, posterHeight: number): { x: number; y: number; width: number; height: number } {
+  const { width, height, margin } = STORY_FRAME;
+  const fit = Math.min((width - margin * 2) / posterWidth, (height - margin * 2) / posterHeight);
+  const w = Math.round(posterWidth * fit);
+  const h = Math.round(posterHeight * fit);
+  return { x: Math.round((width - w) / 2), y: Math.round((height - h) / 2), width: w, height: h };
+}
+
+/**
+ * The poster on a story-shaped canvas. A story app fills its 9:16 screen with whatever it is
+ * given, so a poster-shaped image was stretched until its sides fell off — "3 ROUNDS", the
+ * totals and wodi.fit cut at the edges (owner, 2026-11-30). Framed, the whole poster shows.
+ */
+function onStoryFrame(poster: HTMLCanvasElement): HTMLCanvasElement {
+  const frame = document.createElement('canvas');
+  frame.width = STORY_FRAME.width;
+  frame.height = STORY_FRAME.height;
+  const ctx = frame.getContext('2d');
+  if (!ctx) return poster;
+  ctx.fillStyle = STORY_FRAME.background;
+  ctx.fillRect(0, 0, frame.width, frame.height);
+  const at = storyPlacement(poster.width, poster.height);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(poster, at.x, at.y, at.width, at.height);
+  return frame;
 }
 
 /**
