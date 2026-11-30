@@ -64,8 +64,9 @@
     ]
   ],
   "hero": {
-    "value": "348",
-    "unit": "V-UP / SIT-UP",
+    "value": "464",
+    "unit": "REPS",
+    "breakdown": "58 DB / KB Thrusters · 58 Burpees · 348 V-up / Sit-ups",
     "formatLine": "3:00 × 4",
     "storyLine": "58 dumbbell / kettlebell thruster · 58 burpee · 348 v-up / sit-up",
     "storyMovements": [
@@ -162,11 +163,11 @@
         "wasSubstituted": false
       }
     ],
-    "accentClass": "accentMagenta",
-    "approximate": false
+    "accentClass": "accentMagenta"
   },
-  "resultLabel": "V-UP / SIT-UP",
-  "resultValue": "348",
+  "resultLabel": "TOTAL REPS",
+  "resultValue": "464",
+  "resultMeta": "58 DB / KB Thrusters · 58 Burpees · 348 V-up / Sit-ups",
   "posterRows": {
     "reward": [
       {
@@ -248,5 +249,8 @@
   "pageTypes": [
     "AMRAP"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "CLOCKWORK THRUSTERS"
+  ]
 }

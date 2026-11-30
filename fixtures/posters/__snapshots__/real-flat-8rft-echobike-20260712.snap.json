@@ -237,5 +237,8 @@
   "pageTypes": [
     "FOR TIME"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "8 ROUND ALTERNATING FOR TIME"
+  ]
 }

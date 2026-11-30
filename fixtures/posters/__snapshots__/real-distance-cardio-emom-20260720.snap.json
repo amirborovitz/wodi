@@ -203,5 +203,8 @@
   "pageTypes": [
     "EMOM"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "10 × EVERY 3:15"
+  ]
 }

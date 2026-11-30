@@ -43,6 +43,11 @@
             "primary": "400 Wall Ball Shots @ 9/6kg",
             "name": "",
             "mineKey": "Wall Ball Shot",
+            "rxLoad": {
+              "female": 6,
+              "male": 9,
+              "unit": "kg"
+            },
             "teamShare": "100",
             "accent": "yellow"
           },
@@ -168,6 +173,11 @@
         {
           "kind": "line",
           "rx": "400 Wall Ball Shots @ 9/6kg",
+          "rxLoad": {
+            "female": 6,
+            "male": 9,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "9kg",
           "team": "100",
@@ -219,5 +229,9 @@
   "pageHeroes": [
     "80 KG",
     "26:00 MIN"
+  ],
+  "pageTitles": [
+    "BACK SQUAT",
+    "QUAD SQUAD FOR TIME"
   ]
 }

@@ -25,6 +25,7 @@
       {
         "title": "Blueprint",
         "blueprint": "2:00 rest between",
+        "restBetween": true,
         "rows": [],
         "isPartnerConfirmed": false
       },
@@ -43,6 +44,11 @@
             "primary": "10 Alt Weighted Box Step Ups @ 15kg",
             "name": "",
             "mineKey": "Alt Weighted Box Step Up",
+            "rxLoad": {
+              "female": 15,
+              "male": 15,
+              "unit": "kg"
+            },
             "accent": "yellow"
           }
         ],
@@ -60,6 +66,11 @@
             "primary": "10 American KB Swings @ 20kg",
             "name": "",
             "mineKey": "American Kettlebell Swing",
+            "rxLoad": {
+              "female": 20,
+              "male": 20,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -208,11 +219,6 @@
       [
         {
           "kind": "block",
-          "label": "2:00 REST BETWEEN",
-          "cap": ""
-        },
-        {
-          "kind": "block",
           "label": "B.1",
           "cap": "AMRAP 6:00",
           "ruled": true
@@ -227,6 +233,11 @@
         {
           "kind": "line",
           "rx": "10 Alt Weighted Box Step Ups",
+          "rxLoad": {
+            "female": 15,
+            "male": 15,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "15kg",
           "team": ""
@@ -240,6 +251,11 @@
         {
           "kind": "line",
           "rx": "10 American KB Swings",
+          "rxLoad": {
+            "female": 20,
+            "male": 20,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "20kg",
           "team": ""
@@ -302,5 +318,9 @@
   "pageHeroes": [
     "65 KG",
     "4 ROUNDS"
+  ],
+  "pageTitles": [
+    "BACK SQUAT",
+    "6:00 ON / 2:00 OFF × 2"
   ]
 }

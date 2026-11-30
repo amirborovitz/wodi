@@ -7,6 +7,7 @@ import { getLadderRungValue } from '../../../../utils/ladderRungs';
 import { BRAND, VIBE, LIGHT_VIBE, fD, fB, fH, fM } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod, PosterLine, PosterRow, PosterHeroScore } from './posterData';
+import type { RxLoad } from '../../types';
 import { PosterDateContext } from './posterDateContext';
 
 /**
@@ -212,15 +213,15 @@ interface BlockRepeatProps {
 }
 
 /**
- * How many times a part goes round — a big "4×" on the brand yellow, "ROUNDS" beside it, at the
- * right of the part's header. The round count IS the structure of the piece, so it is drawn to be
- * found first (owner's design, 2026-11-28); it used to be a tiny chip at the start of a long line.
- * The same yellow chip on every skin, so the structure reads the same whichever look is picked.
+ * How many times a part goes round — a big "4×" in the card's own ink with a yellow underline
+ * band, "ROUNDS" beside it, at the right of the part's header. The round count IS the structure of
+ * the piece, so it is drawn to be found first (owner's design, 2026-11-28); lighter than a filled
+ * chip (2026-11-29), so the score stays the loudest yellow on the card. The same on every skin.
  */
 export function BlockRepeat({ times, labelColor }: BlockRepeatProps): React.JSX.Element {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'flex-end', gap: 5, flexShrink: 0, whiteSpace: 'nowrap' }}>
-      <span style={{ fontFamily: fD, fontSize: 40, fontWeight: 900, lineHeight: 0.85, letterSpacing: '-0.02em', color: BRAND.ink, background: BRAND.yellow, padding: '3px 5px 0' }}>
+      <span style={{ fontFamily: fD, fontSize: 40, fontWeight: 900, lineHeight: 0.85, letterSpacing: '-0.02em', color: 'inherit', background: `linear-gradient(transparent 62%, ${BRAND.yellow} 62%)`, padding: '0 3px' }}>
         {times}×
       </span>
       <span style={{ fontFamily: fM, fontSize: 9, letterSpacing: '0.14em', textTransform: 'uppercase', color: labelColor }}>
@@ -322,6 +323,13 @@ export function loadIsOneOf(mine: string, board: string): boolean {
   return own != null && numbers(board).includes(own);
 }
 
+/** One side of the board's Rx, written like the load it stands beside ("60kg", "2x20kg"). */
+export function ownRx(rx: RxLoad | undefined, sex: 'male' | 'female' | undefined): string | undefined {
+  const value = sex && rx ? rx[sex] : undefined;
+  if (value == null) return undefined;
+  return `${rx?.implements ? `${rx.implements}x` : ''}${value}${rx?.unit ?? ''}`;
+}
+
 export function getMovementValueParts(wod: PosterWod, r: PosterLine): MovementValueParts {
   const { name: movName, load: embeddedLoad } = parseRxLoad(r.rx);
   // Every branch below returns the same name, so the swap is attached once, here.
@@ -405,13 +413,15 @@ export function getMovementValueParts(wod: PosterWod, r: PosterLine): MovementVa
   // own text, so every layout that writes "16 KB Swings @ 12/20kg" beside a logged weight gets it.
   const boardLoad = /^(.*?)\s*@\s*(.+)$/.exec(movName);
   if (mineIsWeight && boardLoad) {
-    const offBoard = !loadIsOneOf(r.mine, boardLoad[2]);
+    // The athlete's own side of the pair when the poster knows it ("Rx 60"), else the pair.
+    const rx = ownRx(r.rxLoad, wod.athleteSex) ?? boardLoad[2];
+    const offBoard = !loadIsOneOf(r.mine, rx);
     return {
       movName: withSwap(boardLoad[1], r.swapFrom),
       isStrength: false,
       strengthValue: null,
       team: offBoard ? r.mine : null,
-      me: offBoard ? `Rx ${boardLoad[2]}` : null,
+      me: offBoard ? `Rx ${rx}` : null,
       meIsLoad: true,
       single: offBoard ? null : r.mine,
       total,

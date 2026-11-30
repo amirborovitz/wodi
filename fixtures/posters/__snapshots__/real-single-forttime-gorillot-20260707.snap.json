@@ -21,12 +21,22 @@
           "primary": "20 Alt Dumbbell Snatches @ 22.5/15kg",
           "name": "",
           "mineKey": "Alt Dumbbell Snatch",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "accent": "yellow"
         },
         {
           "primary": "20 Alt Weighted Box Step Ups @ 22.5/15kg",
           "name": "",
           "mineKey": "Alt Weighted Box Step Up",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "accent": "yellow"
         }
       ],
@@ -75,6 +85,11 @@
           "primary": "20 Goblet Squats @ 22.5/15kg",
           "name": "",
           "mineKey": "Goblet Squat",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "accent": "yellow"
         },
         {
@@ -157,12 +172,22 @@
             "primary": "20 Alt Dumbbell Snatches @ 22.5/15kg",
             "name": "",
             "mineKey": "Alt Dumbbell Snatch",
+            "rxLoad": {
+              "female": 15,
+              "male": 22.5,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
             "primary": "20 Alt Weighted Box Step Ups @ 22.5/15kg",
             "name": "",
             "mineKey": "Alt Weighted Box Step Up",
+            "rxLoad": {
+              "female": 15,
+              "male": 22.5,
+              "unit": "kg"
+            },
             "accent": "yellow"
           }
         ],
@@ -211,6 +236,11 @@
             "primary": "20 Goblet Squats @ 22.5/15kg",
             "name": "",
             "mineKey": "Goblet Squat",
+            "rxLoad": {
+              "female": 15,
+              "male": 22.5,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -400,6 +430,11 @@
       {
         "kind": "line",
         "rx": "20 Alt Dumbbell Snatches @ 22.5/15kg",
+        "rxLoad": {
+          "female": 15,
+          "male": 22.5,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "17.5kg",
         "team": ""
@@ -407,6 +442,11 @@
       {
         "kind": "line",
         "rx": "20 Alt Weighted Box Step Ups @ 22.5/15kg",
+        "rxLoad": {
+          "female": 15,
+          "male": 22.5,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "17.5kg",
         "team": ""
@@ -456,6 +496,11 @@
       {
         "kind": "line",
         "rx": "20 Goblet Squats @ 22.5/15kg",
+        "rxLoad": {
+          "female": 15,
+          "male": 22.5,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "17.5kg",
         "team": ""
@@ -534,6 +579,11 @@
         {
           "kind": "line",
           "rx": "20 Alt Dumbbell Snatches @ 22.5/15kg",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "17.5kg",
           "team": ""
@@ -541,6 +591,11 @@
         {
           "kind": "line",
           "rx": "20 Alt Weighted Box Step Ups @ 22.5/15kg",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "17.5kg",
           "team": ""
@@ -590,6 +645,11 @@
         {
           "kind": "line",
           "rx": "20 Goblet Squats @ 22.5/15kg",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "17.5kg",
           "team": ""
@@ -661,5 +721,8 @@
   "pageTypes": [
     "FOR TIME"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "GORILLOT - FIT FOR LIFE FOR TIME"
+  ]
 }

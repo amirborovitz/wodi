@@ -148,7 +148,7 @@ export function SkinStadium({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onV
           <span style={{ flex: 1 }} />
           <HeaderMeta
             effort={<EffortMeta ep={wod.ep} color={BRAND.yellow} />}
-            date={<PosterDate date={wod.date} style={{ fontFamily: fM, fontSize: 10, color: BRAND.dim, letterSpacing: '0.04em' }} />}
+            date={<PosterDate date={wod.date} style={{ ...loadVoice('rgba(243,241,234,0.42)'), letterSpacing: '0.04em' }} />}
           />
         </div>
 

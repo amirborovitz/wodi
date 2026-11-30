@@ -392,5 +392,8 @@
   "pageTypes": [
     "WOD"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    null
+  ]
 }

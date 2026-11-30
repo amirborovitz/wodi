@@ -15,6 +15,11 @@
           "primary": "50 Wall Ball Shots @ 20/14kg · 150 total",
           "name": "",
           "mineKey": "Wall Ball Shot",
+          "rxLoad": {
+            "female": 14,
+            "male": 20,
+            "unit": "kg"
+          },
           "teamShare": "100",
           "accent": "yellow"
         },
@@ -46,6 +51,12 @@
           "primary": "20 Devil Presses @ 2x22.5/15kg · 60 total",
           "name": "",
           "mineKey": "Devil Press",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg",
+            "implements": 2
+          },
           "teamShare": "20",
           "accent": "yellow"
         }
@@ -61,6 +72,12 @@
           "primary": "30 Dual DB Box Step up Overs @ 2x22.5/15kg · 90 total",
           "name": "",
           "mineKey": "Dual Dumbbell Box Step up Over",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg",
+            "implements": 2
+          },
           "teamShare": "60",
           "accent": "yellow"
         },
@@ -93,6 +110,11 @@
             "primary": "50 Wall Ball Shots @ 20/14kg",
             "name": "",
             "mineKey": "Wall Ball Shot",
+            "rxLoad": {
+              "female": 14,
+              "male": 20,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -120,6 +142,12 @@
             "primary": "20 Devil Presses @ 2x22.5/15kg",
             "name": "",
             "mineKey": "Devil Press",
+            "rxLoad": {
+              "female": 15,
+              "male": 22.5,
+              "unit": "kg",
+              "implements": 2
+            },
             "accent": "yellow"
           }
         ],
@@ -133,6 +161,12 @@
             "primary": "30 Dual DB Box Step up Overs @ 2x22.5/15kg",
             "name": "",
             "mineKey": "Dual Dumbbell Box Step up Over",
+            "rxLoad": {
+              "female": 15,
+              "male": 22.5,
+              "unit": "kg",
+              "implements": 2
+            },
             "accent": "yellow"
           },
           {
@@ -279,6 +313,11 @@
       {
         "kind": "line",
         "rx": "50 Wall Ball Shots @ 20/14kg · 150 total",
+        "rxLoad": {
+          "female": 14,
+          "male": 20,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "17.5kg",
         "team": "100",
@@ -310,6 +349,12 @@
       {
         "kind": "line",
         "rx": "20 Devil Presses @ 2x22.5/15kg · 60 total",
+        "rxLoad": {
+          "female": 15,
+          "male": 22.5,
+          "unit": "kg",
+          "implements": 2
+        },
         "load": "",
         "mine": "35kg",
         "team": "20",
@@ -325,6 +370,12 @@
       {
         "kind": "line",
         "rx": "30 Dual DB Box Step up Overs @ 2x22.5/15kg · 90 total",
+        "rxLoad": {
+          "female": 15,
+          "male": 22.5,
+          "unit": "kg",
+          "implements": 2
+        },
         "load": "",
         "mine": "35kg",
         "team": "60",
@@ -356,6 +407,11 @@
         {
           "kind": "line",
           "rx": "50 Wall Ball Shots @ 20/14kg",
+          "rxLoad": {
+            "female": 14,
+            "male": 20,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "17.5kg",
           "team": ""
@@ -384,6 +440,12 @@
         {
           "kind": "line",
           "rx": "20 Devil Presses @ 2x22.5/15kg",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg",
+            "implements": 2
+          },
           "load": "",
           "mine": "35kg",
           "team": ""
@@ -398,6 +460,12 @@
         {
           "kind": "line",
           "rx": "30 Dual DB Box Step up Overs @ 2x22.5/15kg",
+          "rxLoad": {
+            "female": 15,
+            "male": 22.5,
+            "unit": "kg",
+            "implements": 2
+          },
           "load": "",
           "mine": "35kg",
           "team": ""
@@ -461,5 +529,8 @@
   "pageTypes": [
     "FOR TIME"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "TRIPLE THREAT FOR TIME"
+  ]
 }

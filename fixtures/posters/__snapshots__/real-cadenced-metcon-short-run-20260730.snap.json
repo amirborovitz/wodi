@@ -196,5 +196,8 @@
   "pageTypes": [
     "INTERVALS"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "5 × EVERY 3:00"
+  ]
 }

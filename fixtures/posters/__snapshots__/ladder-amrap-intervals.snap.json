@@ -175,5 +175,8 @@
   "pageTypes": [
     "AMRAP"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "3:00 × 4"
+  ]
 }

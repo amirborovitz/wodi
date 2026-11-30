@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { BRAND, fD, fB, fM, fH } from './brand';
+import { BRAND, fD, fB, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
@@ -65,7 +65,7 @@ export function SkinHazard({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVi
           <span style={{ flex: 1, height: 2, background: BRAND.yellow, opacity: 0.68 }} />
           <HeaderMeta
             effort={<EffortMeta ep={wod.ep} color={BRAND.yellow} />}
-            date={<PosterDate date={wod.date} style={{ fontFamily: fM, fontSize: 10, color: BRAND.dim, letterSpacing: '0.04em' }} />}
+            date={<PosterDate date={wod.date} style={{ ...loadVoice('rgba(243,241,234,0.42)'), letterSpacing: '0.04em' }} />}
           />
         </div>
 

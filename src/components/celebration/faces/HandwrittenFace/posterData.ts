@@ -9,11 +9,11 @@
  */
 
 import type { CelebrationData } from '../../../../hooks/useCelebrationData';
-import type { ArtifactSection, ArtifactRow, StoryMovementLine, HeroResult, LinePart } from '../../types';
+import type { ArtifactSection, ArtifactRow, StoryMovementLine, HeroResult, LinePart, RxLoad } from '../../types';
 import type { Exercise, MovementTotal, Achievement, WorkoutFormat } from '../../../../types';
 // Value import from helpers directly (not the useCelebrationData re-export): the hook module
 // transitively initializes Firebase, which the Node poster-corpus harness must never load.
-import { shouldLogCelebrationDebug, prescribesSingleMovement, buildIntervalSchemeLine, partFormat } from '../../helpers';
+import { shouldLogCelebrationDebug, prescribesSingleMovement, buildIntervalSchemeLine, schemeStatesRest, partFormat } from '../../helpers';
 import { formatPosterLoad } from '../../posterFormatters';
 import { formatPeakLoadValue, getExercisePeakLoad } from '../../movementResolution';
 import type { PeakLoad } from '../../movementResolution';
@@ -33,6 +33,11 @@ export interface PosterTotal {
 }
 
 export interface PosterWod {
+  /**
+   * Whose side of a "40/60kg" Rx is theirs — known only on the athlete's own workout (never on
+   * someone else's poster in the feed), so it states "Rx 60" there and the pair everywhere else.
+   */
+  athleteSex?: 'male' | 'female';
   type: string;         // 'FOR TIME', 'AMRAP', 'STRENGTH', …
   title: string | null; // Named WOD title (CINDY, FRAN…) or null
   date: string;         // 'MAY 14 26'
@@ -125,6 +130,8 @@ export interface PosterLine {
   // The board's movement, when `rx` names the athlete's substitute for it. Kept OUT of `rx` so
   // it can be drawn quieter than the movement that was actually done — see getMovementValueParts.
   swapFrom?: string;
+  /** The board's Rx as numbers — see ArtifactRow.rxLoad. */
+  rxLoad?: RxLoad;
   // Ascending-ladder AMRAP bar-chart track — see ArtifactRow.ladderTrack. When present, skins
   // render the normal rx/load/mine row AND additionally render this chart right below it.
   ladderTrack?: { reps: number[]; step: number; partial?: number; partialMoves?: { done: number; total: number }; cadence?: string; complete?: boolean };
@@ -262,10 +269,21 @@ function structureUnderName(wodName: string, exName: string | null): string | nu
  * name keeps it. The scheme is composed from the exercise's fields at render time, never stored,
  * so every existing poster picks up the notation on its next render and none is retitled in place.
  */
-export function composedSchemeTitle(exercise: Exercise | undefined, currentTitle: string | null): string | null {
-  const schemeLine = buildIntervalSchemeLine(exercise);
-  if (!schemeLine) return null;
-  return !currentTitle || isSchemeTitle(currentTitle) ? schemeLine.toUpperCase() : null;
+export function schemeTitleOver(
+  exercise: Exercise | undefined,
+  currentTitle: string | null,
+  sections: ArtifactSection[],
+): { schemeTitle: string | null; sections: ArtifactSection[] } {
+  // Each thing said once (owner's design, 2026-11-29): a round count a block draws big ("5×") is
+  // left off the title, and a title that states the rest ("1:00 OFF") takes the place of the
+  // card's own "1:00 rest between" line.
+  const countsOnBlocks = sections.flatMap((section) => (section.repeat != null ? [section.repeat] : []));
+  const schemeLine = buildIntervalSchemeLine(exercise, undefined, countsOnBlocks);
+  const schemeTitle = schemeLine && (!currentTitle || isSchemeTitle(currentTitle)) ? schemeLine.toUpperCase() : null;
+  return {
+    schemeTitle,
+    sections: schemeTitle && schemeStatesRest(exercise) ? sections.filter((section) => !section.restBetween) : sections,
+  };
 }
 
 // Suppress section headers that are just describing the workout format — but NOT round/section
@@ -386,10 +404,10 @@ const POSTER_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', '
  * otherwise the › arrow shifts under the athlete's thumb.
  */
 function formatPosterDate(date: Date): string {
-  return `${POSTER_MONTHS[date.getMonth()]} ${String(date.getDate()).padStart(2, '0')} ${String(date.getFullYear()).slice(-2)}`;
+  return `${POSTER_MONTHS[date.getMonth()]} ${String(date.getDate()).padStart(2, '0')} '${String(date.getFullYear()).slice(-2)}`;
 }
 
-/** "2026-06-11" → "JUN 11 26"; null when the string isn't a real calendar date. */
+/** "2026-06-11" → "JUN 11 '26"; null when the string isn't a real calendar date. */
 export function formatIsoPosterDate(iso: string): string | null {
   const date = parseSourceDate(iso);
   return date ? formatPosterDate(date) : null;
@@ -610,6 +628,15 @@ function stripEstimatedTotals(rows: PosterRow[]): PosterRow[] {
   return rows.map((row) => (row.kind === 'line' && row.total ? { ...row, total: undefined } : row));
 }
 
+/**
+ * Each total is said once. A hero that IS the sum of the piece's work states its parts beneath
+ * it (HeroResult.breakdown), so the TOTAL row listing the same numbers goes.
+ */
+export function withoutTotalsTheHeroStates(rows: PosterRow[], hero: HeroResult | null | undefined): PosterRow[] {
+  if (!hero?.breakdown) return rows;
+  return rows.filter((row) => !(row.kind === 'line' && row.roundLabel === 'TOTAL'));
+}
+
 function buildTotals(data: CelebrationData, heroValue: string): PosterTotal[] {
   const items: PosterTotal[] = [];
 
@@ -799,7 +826,8 @@ export function buildHeroResultMeta(
   isAmrap: boolean,
   hero: HeroResult | null | undefined,
 ): string | undefined {
-  return buildAmrapResultMeta(isAmrap, hero).meta
+  return hero?.breakdown
+    ?? buildAmrapResultMeta(isAmrap, hero).meta
     ?? openCountWindowsMeta(hero)
     ?? aerobicHeroSubject(hero);
 }
@@ -1177,6 +1205,7 @@ function artifactRowToPosterLine(row: ArtifactRow, mineMap?: Map<string, string>
     kind: 'line',
     rx: rxLabel.trim(),
     swapFrom: row.substitutedFrom,
+    ...(row.rxLoad ? { rxLoad: row.rxLoad } : {}),
     load,
     mine,
     team,
@@ -1277,7 +1306,8 @@ export function buildPosterWodFromPage(
   let title = wodName ?? stationClock?.title ?? structureName;
   // Station pages compose their own clock title; every other interval piece speaks the app's
   // one notation, so the card can't say the same scheme in two spellings.
-  const schemeTitle = stationClock ? null : composedSchemeTitle(page.exercise, title);
+  const underTitle = stationClock ? { schemeTitle: null, sections } : schemeTitleOver(page.exercise, title, sections);
+  const { schemeTitle } = underTitle;
   if (schemeTitle) title = schemeTitle;
   if (!title && isAmrap && amrapMinutes) {
     title = `${amrapMinutes} MIN`;
@@ -1370,10 +1400,10 @@ export function buildPosterWodFromPage(
   const mineMap = buildMineMap(data, heroResult);
   const teamSize = data.teamSize ?? 1;
   const totalsEstimated = !!data.activeBreakdown?.estimated;
-  const builtRows: PosterRow[] = sections.length > 0
-    ? sectionsToRows(sections, mineMap, { title, partName: partIsHeadline ? page.exercise.name : undefined, type, format, sub, hasScoreboard: !!heroScores?.length })
+  const builtRows: PosterRow[] = underTitle.sections.length > 0
+    ? sectionsToRows(underTitle.sections, mineMap, { title, partName: partIsHeadline ? page.exercise.name : undefined, type, format, sub, hasScoreboard: !!heroScores?.length })
     : [];
-  const rows = totalsEstimated ? stripEstimatedTotals(builtRows) : builtRows;
+  const rows = withoutTotalsTheHeroStates(totalsEstimated ? stripEstimatedTotals(builtRows) : builtRows, heroResult);
   const strengthTopSet = page.isStrength && !isMaxPractice
     ? getTopSetValue(page.exercise, page.movements)
     : null;
@@ -1455,6 +1485,7 @@ export function buildPosterWodFromPage(
   const dedupedFormat = dedupeAmrapFormat(title, formatUnderName, type, isAmrap, amrapMinutes);
 
   return {
+    athleteSex: data.athleteSex,
     type, title, date: formatSourceDate(data.sourceDate, date), format: dedupedFormat, sub, repsScheme,
     blocks: [],
     result: { label: resultLabel, value: resultValue, meta: resultMeta, narrative: heroResult?.amrapNarrative, scores: heroScores },
@@ -1517,7 +1548,8 @@ export function buildPosterWod(
     ? (extractAmrapMinutes(mainEx) ?? (data.durationMinutes > 0 ? Math.round(data.durationMinutes) : undefined))
     : undefined;
   // Same rule as the page builder: one notation for the scheme, carried by the title.
-  const schemeTitle = composedSchemeTitle(mainEx, title);
+  const underTitle = schemeTitleOver(mainEx, title, data.artifactSections);
+  const { schemeTitle } = underTitle;
   if (schemeTitle) title = schemeTitle;
   if (!title && isAmrap && amrapMinutes) {
     title = `${amrapMinutes} MIN`;
@@ -1586,10 +1618,11 @@ export function buildPosterWod(
   // repeats the type pill verbatim ("EMOM" pill + "EMOM" sub-line), drop it. Unnamed posters
   // keep it: there the format IS the headline.
   const dedupedFormat = dedupeAmrapFormat(title, format, type, isAmrap, amrapMinutes);
-  const builtRows = sectionsToRows(data.artifactSections, mineMap, { title, partName: schemeTitle && title === schemeTitle ? mainEx?.name : undefined, type, format: dedupedFormat, sub, hasScoreboard: !!data.heroResult?.blockScores?.length });
-  const rows = totalsEstimated ? stripEstimatedTotals(builtRows) : builtRows;
+  const builtRows = sectionsToRows(underTitle.sections, mineMap, { title, partName: schemeTitle && title === schemeTitle ? mainEx?.name : undefined, type, format: dedupedFormat, sub, hasScoreboard: !!data.heroResult?.blockScores?.length });
+  const rows = withoutTotalsTheHeroStates(totalsEstimated ? stripEstimatedTotals(builtRows) : builtRows, data.heroResult);
 
   const wod: PosterWodInternal = {
+    athleteSex: data.athleteSex,
     type,
     title,
     date: dateStr,

@@ -60,7 +60,7 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
           <span style={{ flex: 1, height: 1.5, background: RULE }} />
           <HeaderMeta
             effort={<EffortMeta ep={wod.ep} color="rgba(11,12,14,0.86)" />}
-            date={<PosterDate date={wod.date} surface="light" style={{ fontFamily: fM, fontSize: 10, color: DIM, letterSpacing: '0.04em' }} />}
+            date={<PosterDate date={wod.date} surface="light" style={{ ...loadVoice(DIM), letterSpacing: '0.04em' }} />}
           />
         </div>
 

@@ -11,7 +11,7 @@ alternating-stations-amrap
     total: Sit-up · 60 reps
     total: Run · 1200 m
   POSTER
-  page 1 · AMRAP · hero 120 TOTAL REPS
+  page 1 · AMRAP · hero 420 TOTAL REPS
     [2:00 WORK / 1:00 REST]
     200m Run · 1.2km total
     Max Single Dumbbell Alternating Devil Press · 15/22.5kg · 60 reps
@@ -466,9 +466,9 @@ board-partner-synchro
     total: Run · 1000 m
   POSTER
   page 1 · FOR TIME · hero 20:00 OUR TIME
-    10 Burpees (together)
-    20 Air Squats (together)
-    200m Run (together)
+    10 Burpees
+    20 Air Squats
+    200m Run
 
 board-partner-ygig-chipper
   SAVED
@@ -582,8 +582,8 @@ board-team-of-3-relay
   POSTER
   page 1 · FOR TIME · hero 20:00 OUR TIME
     [6 rounds]
-    10 Front Squats (together) · mine 50kg · 60 total
-    10 Box Jump Overs (together) · 60 total
+    10 Front Squats · mine 50kg · 60 total
+    10 Box Jump Overs · 60 total
 
 board-team-of-5-30rft-6-each
   SAVED
@@ -619,8 +619,8 @@ board-team-of-5-30rft-6-each
     4 Chin-up · 16 total
   page 3 · FOR TIME · hero 22:00 MIN
     [30 rounds for time (22 MIN CAP)]
-    2 CAL Echo Bike (together) · 60 cal total
-    6 Touch-and-Go Clean and Jerks (together) · mine 50kg · 36 total
+    2 CAL Echo Bike · 60 cal total
+    6 Touch-and-Go Clean and Jerks · mine 50kg · 36 total
 
 board-tempo-strength
   SAVED
@@ -1004,9 +1004,9 @@ partner-synchro-together
   POSTER
   page 1 · FOR TIME · hero 20:00 OUR TIME
     [5 rounds]
-    10 Burpees (together) · 50 total
-    20 Sit-ups (together) · 100 total
-    200m Run (together) · 1.00 km total
+    10 Burpees · 50 total
+    20 Sit-ups · 100 total
+    200m Run · 1.00 km total
 
 partner-technical-heats
   SAVED
@@ -1020,9 +1020,9 @@ partner-technical-heats
     total: Row · 1500 m
   POSTER
   page 1 · FOR TIME · hero 20:00 OUR TIME
-    500m Row (together) · 1.50 km total
-    15 Wall Balls (together) · mine 50kg · 45 total
-    10 Burpees (together) · 30 total
+    500m Row · 1.50 km total
+    15 Wall Balls · mine 50kg · 45 total
+    10 Burpees · 30 total
 
 partner-work-while-hold
   SAVED

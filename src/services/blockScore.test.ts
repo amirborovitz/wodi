@@ -155,21 +155,22 @@ describe('the hero of a fixed-work-into-max board', () => {
     { name: 'Burpees Over The Bar', exerciseIndex: 0, totalReps: 46, color: 'magenta' },
   ];
 
-  it('leads with the burpees, named, and never with a round count', () => {
+  it('leads with every rep the athlete did, never with a round count (owner, 2026-11-29: "lead with the score")', () => {
     const hero = computeHeroResult(
       [savedExercise()], 'amrap_intervals', 0, 86, 26, false, breakdown,
     );
-    expect(hero.value).toBe('46');
-    // The movement's own name — "BURPEES" says what the number counts. "ROUNDS" over this board
-    // was both wrong and unanswerable.
-    expect(hero.unit).toBe('BURPEES OVER THE BAR');
+    // The prescribed work and the open count together — the burpees alone hid 128 reps. "ROUNDS"
+    // over this board was both wrong and unanswerable.
+    expect(hero.value).toBe('174');
+    expect(hero.unit).toBe('REPS');
   });
 
-  it('marks the total approximate, because it is summed from recollections', () => {
+  it('marks the estimate in the breakdown beneath, never on the hero', () => {
     const hero = computeHeroResult(
       [savedExercise()], 'amrap_intervals', 0, 86, 26, false, breakdown,
     );
-    expect(hero.approximate).toBe(true);
+    expect(hero.approximate).toBeFalsy();
+    expect(hero.breakdown).toBe('64 Push Presses · 64 Box Jumps · ~46 Burpees Over The Bar');
   });
 
   it('does not mark a single max test approximate — one set is a tally, not a recollection', () => {

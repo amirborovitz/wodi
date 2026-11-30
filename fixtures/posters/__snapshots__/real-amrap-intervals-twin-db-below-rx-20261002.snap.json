@@ -47,6 +47,12 @@
             "primary": "6 Dumbbell Thrusters / Kettlebell Thrusters @ 2x12.5/20kg",
             "name": "",
             "mineKey": "Dumbbell Thruster",
+            "rxLoad": {
+              "female": 12.5,
+              "male": 20,
+              "unit": "kg",
+              "implements": 2
+            },
             "accent": "yellow"
           },
           {
@@ -189,6 +195,12 @@
         {
           "kind": "line",
           "rx": "6 Dumbbell Thrusters / Kettlebell Thrusters @ 2x12.5/20kg",
+          "rxLoad": {
+            "female": 12.5,
+            "male": 20,
+            "unit": "kg",
+            "implements": 2
+          },
           "load": "",
           "mine": "2×15kg",
           "team": ""
@@ -247,5 +259,9 @@
   "pageHeroes": [
     "90 KG",
     "20 ROUNDS"
+  ],
+  "pageTitles": [
+    "BACK SQUAT",
+    "3:00 ON / 1:00 OFF × 5"
   ]
 }

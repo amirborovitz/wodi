@@ -35,6 +35,12 @@
             "primary": "5 Twin KB Snatches @ 2x20kg · 70 total",
             "name": "",
             "mineKey": "Twin KB Snatch",
+            "rxLoad": {
+              "female": 20,
+              "male": 20,
+              "unit": "kg",
+              "implements": 2
+            },
             "teamShare": "35",
             "accent": "yellow"
           },
@@ -42,6 +48,12 @@
             "primary": "5 Twin KB Shoulder to Overhead @ 2x20kg · 70 total",
             "name": "",
             "mineKey": "Twin Kettlebell Shoulder to Overhead",
+            "rxLoad": {
+              "female": 20,
+              "male": 20,
+              "unit": "kg",
+              "implements": 2
+            },
             "teamShare": "35",
             "accent": "yellow"
           },
@@ -161,6 +173,12 @@
         {
           "kind": "line",
           "rx": "5 Twin KB Snatches @ 2x20kg · 70 total",
+          "rxLoad": {
+            "female": 20,
+            "male": 20,
+            "unit": "kg",
+            "implements": 2
+          },
           "load": "",
           "mine": "2×20kg",
           "team": "35",
@@ -169,6 +187,12 @@
         {
           "kind": "line",
           "rx": "5 Twin KB Shoulder to Overhead @ 2x20kg · 70 total",
+          "rxLoad": {
+            "female": 20,
+            "male": 20,
+            "unit": "kg",
+            "implements": 2
+          },
           "load": "",
           "mine": "2×20kg",
           "team": "35",
@@ -220,5 +244,9 @@
   "pageHeroes": [
     "✓ ",
     "22:00 MIN"
+  ],
+  "pageTitles": [
+    "DOUBLE UNDERS",
+    null
   ]
 }

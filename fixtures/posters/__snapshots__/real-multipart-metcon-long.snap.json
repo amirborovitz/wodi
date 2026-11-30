@@ -61,6 +61,11 @@
             "primary": "10 Push Presses @ 35/50kg",
             "name": "",
             "mineKey": "Push Press",
+            "rxLoad": {
+              "female": 35,
+              "male": 50,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -88,6 +93,11 @@
             "primary": "10 Sumo Deadlift High Pulls @ 35/50kg",
             "name": "",
             "mineKey": "Sumo Deadlift High Pull",
+            "rxLoad": {
+              "female": 35,
+              "male": 50,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -285,6 +295,11 @@
         {
           "kind": "line",
           "rx": "10 Push Presses @ 35/50kg",
+          "rxLoad": {
+            "female": 35,
+            "male": 50,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "35kg",
           "team": ""
@@ -313,6 +328,11 @@
         {
           "kind": "line",
           "rx": "10 Sumo Deadlift High Pulls @ 35/50kg",
+          "rxLoad": {
+            "female": 35,
+            "male": 50,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "35kg",
           "team": ""
@@ -383,5 +403,9 @@
   "pageHeroes": [
     "117 REPS",
     "24:00 MIN"
+  ],
+  "pageTitles": [
+    "3 SETS OF STRENGTH & FLEXIBILITY",
+    "METCON LONG FOR TIME"
   ]
 }

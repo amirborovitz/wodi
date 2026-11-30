@@ -289,5 +289,8 @@
   "pageTypes": [
     "AMRAP"
   ],
-  "pageHeroes": null
+  "pageHeroes": null,
+  "pageTitles": [
+    "14:00"
+  ]
 }

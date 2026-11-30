@@ -36,7 +36,7 @@ export interface PosterDateEditor {
 interface UsePosterDateResult {
   editor: PosterDateEditor;
   /**
-   * Poster label for the edited date ("SEP 14 26"). Null until the athlete changes it, so an
+   * Poster label for the edited date ("SEP 14 '26"). Null until the athlete changes it, so an
    * untouched poster renders exactly what the poster builder produced.
    */
   label: string | null;

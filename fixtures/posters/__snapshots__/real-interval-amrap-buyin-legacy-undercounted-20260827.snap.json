@@ -24,6 +24,7 @@
       {
         "title": "Blueprint",
         "blueprint": "2:00 rest between",
+        "restBetween": true,
         "rows": [],
         "isPartnerConfirmed": false
       },
@@ -35,6 +36,11 @@
             "primary": "8 Push Presses @ 50kg",
             "name": "",
             "mineKey": "Push Press",
+            "rxLoad": {
+              "female": 50,
+              "male": 50,
+              "unit": "kg"
+            },
             "accent": "yellow"
           },
           {
@@ -89,8 +95,9 @@
     ]
   ],
   "hero": {
-    "value": "11",
-    "unit": "BURPEES OVER THE BAR",
+    "value": "27",
+    "unit": "REPS",
+    "breakdown": "8 Push Presses · 8 Box Jumps · ~11 Burpees Over the Bar",
     "formatLine": "2:00 ON / 2:00 OFF × 4 · In Pairs",
     "storyLine": "11 burpees over the bar · 8 power clean · 8 hang squat clean · 8 push jerk · 8 push press · 8 box jump",
     "storyMovements": [
@@ -167,13 +174,11 @@
         "unit": "kg"
       }
     ],
-    "accentClass": "accentMagenta",
-    "approximate": true,
-    "openCountWindows": 4
+    "accentClass": "accentMagenta"
   },
-  "resultLabel": "BURPEES OVER THE BAR",
-  "resultValue": "~11",
-  "resultMeta": "total across 4 rounds",
+  "resultLabel": "TOTAL REPS",
+  "resultValue": "27",
+  "resultMeta": "8 Push Presses · 8 Box Jumps · ~11 Burpees Over the Bar",
   "posterRows": {
     "reward": null,
     "pages": [
@@ -195,17 +200,17 @@
       [
         {
           "kind": "block",
-          "label": "2:00 REST BETWEEN",
-          "cap": ""
-        },
-        {
-          "kind": "block",
           "label": "BUY-IN",
           "cap": "2 rounds"
         },
         {
           "kind": "line",
           "rx": "8 Push Presses",
+          "rxLoad": {
+            "female": 50,
+            "male": 50,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "50kg",
           "team": ""
@@ -228,28 +233,6 @@
           "load": "",
           "mine": "",
           "team": ""
-        },
-        {
-          "kind": "line",
-          "rx": "8 Push Presses · 8 Box Jumps · 11 Burpees Over the Bar",
-          "load": "",
-          "mine": "",
-          "team": "",
-          "roundLabel": "TOTAL",
-          "parts": [
-            {
-              "text": "8 Push Presses",
-              "movement": "Push Press"
-            },
-            {
-              "text": "8 Box Jumps",
-              "movement": "Box Jump"
-            },
-            {
-              "text": "11 Burpees Over the Bar",
-              "movement": "Burpees Over the Bar"
-            }
-          ]
         }
       ]
     ]
@@ -275,6 +258,10 @@
   ],
   "pageHeroes": [
     "50 KG",
-    "11 BURPEES OVER THE BAR"
+    "27 REPS"
+  ],
+  "pageTitles": [
+    "BARBELL COMPLEX",
+    "2:00 ON / 2:00 OFF × 4"
   ]
 }
