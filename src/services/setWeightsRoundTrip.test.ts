@@ -17,6 +17,7 @@ const squat: ParsedExercise = {
   name: 'Back Squat', type: 'strength', loggingMode: 'strength', suggestedSets: 5, suggestedReps: 5,
   prescription: '5x5 Back Squat', rawText: 'Back Squat 5x5',
   movements: [{ name: 'Back Squat', reps: 5, inputType: 'weight', equipment: 'barbell' }],
+  asks: [{ type: 'weight', covers: ['Back Squat'], optional: false, question: '' }],
 } as unknown as ParsedExercise;
 
 const circuit: ParsedExercise = {
@@ -26,6 +27,7 @@ const circuit: ParsedExercise = {
     { name: 'Front Squat', reps: 6, inputType: 'weight', equipment: 'barbell' },
     { name: 'Strict Press', reps: 6, inputType: 'weight', equipment: 'barbell' },
   ],
+  asks: [{ type: 'weight', covers: ['Front Squat'], optional: false, question: '' }, { type: 'weight', covers: ['Strict Press'], optional: false, question: '' }],
 } as unknown as ParsedExercise;
 
 const board = (exercise: ParsedExercise): ParsedWorkout => ({
@@ -143,6 +145,7 @@ describe('editing a lift saved the old way — one summary set, the climb kept o
       prescription: '5 sets every 2 min: 3 Push Press',
       sets: [{ id: 'set-summary', setNumber: 1, completed: true, actualReps: 15, weight: 45 }],
       movements: [{ name: 'Push Press', reps: 3, inputType: 'weight', equipment: 'barbell', loggedWeights: [45, 50] }],
+      asks: [{ type: 'weight', covers: ['Push Press'], optional: false, question: '' }],
     }],
     workloadBreakdown: { movements: [{ name: 'Push Press', exerciseIndex: 0, totalReps: 15, weight: 45, weightProgression: [45, 50], unit: 'kg' }], grandTotalReps: 15, grandTotalVolume: 712 },
   } as unknown as Workout;
@@ -172,6 +175,7 @@ describe('the re-saved GRIND counts what was done', () => {
           prescription: '5 sets every 2 min: 3 Push Press',
           sets: [{ id: 'set-summary', setNumber: 1, completed: true, actualReps: 15, weight: 45 }],
           movements: [{ name: 'Push Press', reps: 3, inputType: 'weight', equipment: 'barbell', loggedWeights: [45, 50] }],
+      asks: [{ type: 'weight', covers: ['Push Press'], optional: false, question: '' }],
         }],
         workloadBreakdown: { movements: [{ name: 'Push Press', exerciseIndex: 0, totalReps: 15, weight: 45, weightProgression: [45, 50], unit: 'kg' }], grandTotalReps: 15, grandTotalVolume: 712 },
       },

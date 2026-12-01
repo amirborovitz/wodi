@@ -368,6 +368,7 @@ describe('a single lift on a clock ("5 sets every 2:00: 3 push press", 45 → 50
       name: '5 Sets Every 2:00', type: 'strength', loggingMode: 'emom', prescription: '5 sets every 2 min: 3 Push Press',
       suggestedSets: 5,
       movements: [{ name: 'Push Press', reps: 3, inputType: 'weight', equipment: 'barbell', countingMode: 'per_round' }],
+      asks: [{ type: 'weight', covers: ['Push Press'], optional: false, question: 'What weight did you use for the push press?' }],
     }],
   } as unknown as ParsedWorkout;
 

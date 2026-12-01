@@ -61,7 +61,8 @@ import { removeUndefined } from '../utils/firestoreUtils';
 import { buildLastMaxRepsMap } from '../utils/maxRepsHistory';
 import { WrapFlash } from '../components/logging/story/WrapFlash';
 import { backFromChat, backFromForm, type BackTarget } from './addWorkoutBack';
-import { isDegradedSavedParse, openingStep, savedBoardOpening } from './addWorkoutOpening';
+import { openingStep, savedBoardOpening } from './addWorkoutOpening';
+import { savedParseNeedsReading } from '../utils/savedParse';
 // BattleReport removed — recap goes straight to reward screen
 import styles from './AddWorkoutScreen.module.css';
 
@@ -606,9 +607,9 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
 
       const stored = plannedWorkout.parsedWorkout;
       const raw = plannedWorkout.raw.trim();
-      // A degraded saved parse (the crash-path fallback frozen at save time) is read again from
-      // the original text and the doc healed, instead of replaying it on every open.
-      const storedDegraded = isDegradedSavedParse(plannedWorkout);
+      // A saved parse that can't be asked from (the crash-path fallback, or a reading from before the
+      // AI decided the questions) is read again from the original text and the doc healed.
+      const storedNeedsReading = savedParseNeedsReading(plannedWorkout);
       const opening = savedBoardOpening(plannedWorkout);
 
       if (opening === 'chat' && stored) {
@@ -631,8 +632,8 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
         const parsedDegraded = parsed.exercises.some(
           (exercise) => exercise.loggingMode === 'free' && !exercise.movements?.length,
         );
-        if (storedDegraded && plannedWorkout.id && !parsedDegraded) {
-          console.info('[SavedWod] healed degraded saved parse:', plannedWorkout.id);
+        if (storedNeedsReading && plannedWorkout.id && !parsedDegraded) {
+          console.info('[SavedWod] read a saved board again:', plannedWorkout.id);
           // JSON round-trip strips undefined values that Firestore rejects
           const cleanParsed = JSON.parse(JSON.stringify(parsed)) as typeof parsed;
           void setDoc(doc(db, 'savedWods', plannedWorkout.id), { parsedWorkout: cleanParsed }, { merge: true });

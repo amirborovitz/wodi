@@ -6,6 +6,10 @@ import { EMPTY_ANSWER, applyAnswer, carriedLoads, describeAnswer, nextQuestion, 
 import { buildWorkloadBreakdownFromResults, type ExerciseResult } from '../../services/workloadFromResults';
 import { buildSavedExercises } from '../../services/buildSavedExercises';
 import type { ParsedWorkout, Workout } from '../../types';
+import type { Ask, AskType } from '../../services/recipe/types';
+
+/** What the AI would ask about a part — the chat asks exactly these. */
+const ask = (type: AskType, covers: string[] = [], extra: Partial<Ask> = {}): Ask => ({ type, covers, optional: false, question: '', ...extra });
 import { habitKey, swapHabits } from '../../services/wodiAgent/athleteHabits';
 import { buildLastLoadMap, type LastLoad } from '../../utils/lastLoadHistory';
 
@@ -30,6 +34,7 @@ const ladder = {
   name: '3-2-1 Rounds For Time',
   type: 'wod',
   loggingMode: 'for_time',
+  asks: [ask('time'), ask('weight', ['Alt Dumbbell Snatch']), ask('weight', ['Weighted Alt Box Step-up']), ask('choice', ['Double Under'])],
   prescription: 'For time: 3 rounds, 2 rounds, 1 round; cash out 200 DU / 400 singles. 25 minute cap',
   rawText: '3 rounds / 2 rounds / 1 round … Cash out: 200 Double Under / 400 singles',
   suggestedSets: 6,
@@ -209,6 +214,7 @@ describe('Tell Wodi — what the chat asks', () => {
       // משה בסגנון, 2026-10-23: 400 / 800 / 1200 / 1600 m of run, the button said only "1200 m".
       const chipper = {
         name: 'For Time', type: 'wod', loggingMode: 'for_time', prescription: 'For time', rawText: '', suggestedSets: 1,
+        asks: [ask('time')],
         movements: [400, 800, 1200, 1600].map((distance) => ({ name: 'Run', distance, inputType: 'distance', equipment: 'none' })),
       } as unknown as ParsedExercise;
       const bike = new Map([[habitKey('Run'), {
@@ -302,6 +308,7 @@ describe('Tell Wodi — what the chat asks', () => {
 describe('Tell Wodi — PLATE STORM (AMRAP rounds + extra reps)', () => {
   const storm = {
     name: '35 minutes AMRAP', type: 'wod', loggingMode: 'amrap',
+    asks: [ask('rounds_reps')],
     prescription: '35 minutes AMRAP: 300m run, 18 Sit-up, 15 plate Ground to Overhead, 12 alt\' Overhead Lunge (plate), 9 Burpee to plate',
     workDuration: 2100,
     movements: [
@@ -377,6 +384,7 @@ describe('Tell Wodi — PLATE STORM (AMRAP rounds + extra reps)', () => {
 describe('Tell Wodi — THRUST (AMRAP intervals)', () => {
   const thrust = {
     name: '3:00 AMRAP x 5', type: 'wod', loggingMode: 'amrap_intervals',
+    asks: [ask('rounds_reps'), ask('weight', ['Dumbbell Thruster'])],
     prescription: '[03:00 AMRAP / 01:00 REST] x 5 rounds: 200m Run into AMRAP of 6 Dumbbell Thrusters @12.5/20kg x2 and 6 Box Jumps',
     intervalCount: 5, workDuration: 900, restDuration: 300,
     movements: [
@@ -435,6 +443,7 @@ describe('the weight unit — asked only when nothing says it', () => {
   // SURGE: the board writes no load for the swings; step-ups and burpees are bodyweight.
   const surge = {
     name: 'SURGE', type: 'wod', loggingMode: 'for_time', prescription: 'For time, 35 min cap',
+    asks: [ask('time'), ask('weight', ['Kettlebell Swing'])],
     movements: [
       { name: 'Kettlebell Swing', reps: 30, inputType: 'weight', equipment: 'kettlebell' },
       { name: 'Step-up', reps: 30, inputType: 'none', equipment: 'none' },
@@ -496,6 +505,7 @@ describe('a second weighted movement — same weight, or another', () => {
   // The chat put the swing's 20 on the step-ups without asking.
   const endurance = {
     name: '3 Rounds For Time', type: 'wod', loggingMode: 'for_time', prescription: '3 RFT',
+    asks: [ask('time'), ask('weight', ['American Kettlebell Swing']), ask('weight', ['Weighted Step-up'])],
     movements: [
       { name: 'Echo Bike', calories: 18, inputType: 'none', equipment: 'none' },
       { name: 'American Kettlebell Swing', reps: 30, rxWeights: { male: 28, female: 20, unit: 'kg' }, inputType: 'weight', equipment: 'kettlebell', implementCount: 1 },
@@ -547,6 +557,7 @@ describe('a second weighted movement — same weight, or another', () => {
 describe('"same weight" — only in a metcon, and only from the same kind of load', () => {
   const press = {
     name: '4 Sets Press Strength', type: 'strength', loggingMode: 'strength', suggestedSets: 4,
+    asks: [ask('weight', ['Strict Press']), ask('weight', ['Standing Side Bend']), ask('weight', ['Suitcase Carry'])],
     movements: [
       { name: 'Strict Press', reps: 6, inputType: 'weight', equipment: 'barbell', countingMode: 'per_round' },
       { name: 'Band Pull Apart', reps: 15, inputType: 'none', equipment: 'none', countingMode: 'per_round' },
@@ -556,6 +567,7 @@ describe('"same weight" — only in a metcon, and only from the same kind of loa
   } as unknown as ParsedExercise;
   const metcon = {
     name: '5 Rounds For Time', type: 'wod', loggingMode: 'for_time', prescription: '5 RFT',
+    asks: [ask('time'), ask('weight', ['Thruster']), ask('weight', ['Weighted Step-up'])],
     movements: [
       { name: 'Thruster', reps: 10, rxWeights: { male: 43, female: 30, unit: 'kg' }, inputType: 'weight', equipment: 'barbell', countingMode: 'per_round' },
       { name: 'Weighted Step-up', reps: 20, inputType: 'weight', equipment: 'other', countingMode: 'per_round' },
@@ -585,10 +597,12 @@ describe('"same weight" — only in a metcon, and only from the same kind of loa
 describe('a lift already weighed in an earlier part is one tap', () => {
   const practice = {
     name: 'Twin Kettlebell Snatch Practice', type: 'skill', loggingMode: 'strength', isSecondary: true,
+    asks: [ask('weight', ['Twin Kettlebell Snatch'])],
     movements: [{ name: 'Twin Kettlebell Snatch', inputType: 'weight', equipment: 'kettlebell', implementCount: 2 }],
   } as unknown as ParsedExercise;
   const metcon = {
     name: 'Ladder For Time', type: 'wod', loggingMode: 'for_time', prescription: 'For time: 20-18-16-14-12-10',
+    asks: [ask('time'), ask('weight', ['Kettlebell Snatch'])],
     movements: [
       { name: 'Kettlebell Snatch', reps: 20, rxWeights: { male: 20, female: 12, unit: 'kg' }, inputType: 'weight', equipment: 'kettlebell', implementCount: 2, countingMode: 'per_round' },
       { name: 'Sit-up', reps: 20, inputType: 'none', equipment: 'none', countingMode: 'per_round' },
@@ -652,6 +666,7 @@ describe('Tell Wodi — a strength block that ends on a max set stays in the cha
     name: 'Back Squat',
     type: 'strength',
     loggingMode: 'strength',
+    asks: [ask('weight', ['Back Squat']), ask('max_set', ['Back Squat'])],
     prescription: 'Back Squat 4 sets, 5th set max reps',
     rawText: 'Back Squat 4 sets\n5th max reps',
     suggestedSets: 5,
@@ -719,11 +734,13 @@ describe('Tell Wodi — a strength block that ends on a max set stays in the cha
 describe('Tell Wodi — the order it asks in', () => {
   const bench = {
     name: 'Bench Press', type: 'strength', loggingMode: 'strength', partKind: 'strength',
+    asks: [ask('weight', ['Bench Press'])],
     prescription: 'Bench Press — 5 sets: 5-5-4-4-3', suggestedSets: 5, suggestedRepsPerSet: [5, 5, 4, 4, 3],
     movements: [{ name: 'Bench Press', inputType: 'weight', equipment: 'barbell', countingMode: 'per_round' }],
   } as unknown as ParsedExercise;
   const chief = {
     name: '2:00 AMRAP x 5', type: 'wod', loggingMode: 'amrap_intervals', partKind: 'metcon',
+    asks: [ask('rounds_reps'), ask('weight', ['Power Clean'])],
     prescription: '[2:00 AMRAP / 2:00 rest] x 5: 3 Power Clean, 6 Push-up, 9 Air Squat',
     intervalCount: 5, intervalSeconds: 120, intervalRestSeconds: 120,
     movements: [
@@ -942,6 +959,7 @@ describe('Tell Wodi — fixing an answer already given', () => {
 describe('"No weight" — a load the board never weighed', () => {
   const block = {
     name: '4 Sets Press Strength', type: 'strength', loggingMode: 'strength', suggestedSets: 4,
+    asks: [ask('weight', ['Strict Press']), ask('weight', ['Standing Side Bend'])],
     movements: [
       { name: 'Strict Press', reps: 6, inputType: 'weight', equipment: 'barbell', countingMode: 'per_round' },
       { name: 'Standing Side Bend', reps: 10, perSide: true, inputType: 'weight', equipment: 'other', countingMode: 'per_round' },
@@ -994,6 +1012,7 @@ describe('"No weight" — a load the board never weighed', () => {
 describe('in a strength block, only the barbell is start → peak', () => {
   const block = {
     name: '4 Sets Press Strength', type: 'strength', loggingMode: 'strength', suggestedSets: 4,
+    asks: [ask('weight', ['Strict Press']), ask('weight', ['Standing Side Bend'])],
     movements: [
       { name: 'Strict Press', reps: 6, inputType: 'weight', equipment: 'barbell', countingMode: 'per_round' },
       { name: 'Standing Side Bend', reps: 10, perSide: true, inputType: 'weight', equipment: 'kettlebell', countingMode: 'per_round' },
@@ -1022,6 +1041,7 @@ describe('in a strength block, only the barbell is start → peak', () => {
 describe('a metcon count on the pad', () => {
   const stations = {
     name: 'Stations', type: 'wod', loggingMode: 'emom', prescription: 'Every 1:15 x 24 min, max effort each station', suggestedSets: 4,
+    asks: [ask('count', ['Echo Bike']), ask('count', ['Tuck-up'])],
     movements: [
       { name: 'Echo Bike', isMaxReps: true, maxMetric: 'calories', inputType: 'calories', equipment: 'machine', countingMode: 'per_round' },
       { name: 'Tuck-up', isMaxReps: true, maxMetric: 'reps', inputType: 'none', equipment: 'none', countingMode: 'per_round' },
@@ -1046,6 +1066,7 @@ describe('a board that says "with dumbbell or bodyweight"', () => {
   } as ParsedMovement;
   const part = {
     name: 'For time', type: 'wod', loggingMode: 'for_time', prescription: 'For time', rawText: '100 Box Step-up with Dumbbell or bodyweight',
+    asks: [ask('time'), ask('weight', ['Dumbbell Box Step-up'])],
     movements: [stepUp],
   } as unknown as ParsedExercise;
   const fresh = (): StoryExerciseResult[] => [createBlankResult(part, 0, 'for_time', 'male', undefined, true, { blankAnswers: true })];
@@ -1078,6 +1099,7 @@ describe('a board that says "with dumbbell or bodyweight"', () => {
 describe('max reps inside timed windows', () => {
   const windows = {
     name: '01:00 AMRAP / 01:00 Rest x 5', type: 'wod', loggingMode: 'amrap_intervals', partKind: 'metcon',
+    asks: [ask('count', ['Box Jump'])],
     prescription: '[01:00 AMRAP, 01:00 REST] x 5: 7 Deadlift, 7 Front Squat, Max Box Jump',
     intervalCount: 5, intervalSeconds: 60, intervalRestSeconds: 60,
     movements: [{ name: 'Box Jump', isMaxReps: true, maxMetric: 'reps', inputType: 'none', equipment: 'none', countingMode: 'per_round' }],

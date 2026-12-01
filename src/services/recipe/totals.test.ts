@@ -151,7 +151,7 @@ describe('reading the AI\'s answer', () => {
         items: [{ movement: { equipment: 'none', name: 'Burpee', kind: 'reps', amount: { value: 5, women: null, men: null, low: null, high: null, max: false }, distanceUnit: null, load: null, implements: null, perSide: false, shared: null, alternative: null }, block: null }],
       },
       totals: [{ movement: 'Burpee', kind: 'reps', value: 20, women: null, men: null, dependsOnAthlete: false, how: '4 x 5' }],
-      asks: [{ question: 'Done?', answer: 'done' }],
+      asks: [],
     });
     expect(p.recipe).toEqual({ repeat: 4, repeatBy: 'board', clock: 'every 3:00', items: [{ movement: { equipment: 'none', name: 'Burpee', kind: 'reps', amount: { value: 5 } } }] });
     expect(p.totals[0]).toEqual({ movement: 'Burpee', kind: 'reps', value: 20, dependsOnAthlete: false, how: '4 x 5' });

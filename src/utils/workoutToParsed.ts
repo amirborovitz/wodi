@@ -166,6 +166,7 @@ function toParsedExercise(saved: Exercise): ParsedExercise {
     ...(exercise.personalRounds != null && { personalRounds: exercise.personalRounds }),
     ...(exercise.activeShare != null && { activeShare: exercise.activeShare }),
     ...(exercise.complex === true && { complex: true }),
+    ...(exercise.asks && { asks: exercise.asks }),
   };
 }
 

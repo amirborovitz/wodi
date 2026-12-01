@@ -52,6 +52,7 @@ describe('last loads — only what the athlete logged', () => {
 describe('suggestions before a workout', () => {
   const board = {
     name: 'For time', type: 'wod', loggingMode: 'for_time', prescription: 'For time',
+    asks: [{ type: 'time', covers: [], optional: false, question: '' }, { type: 'weight', covers: ['Alt Dumbbell Snatch'], optional: false, question: '' }, { type: 'weight', covers: ['Wall Ball'], optional: false, question: '' }],
     movements: [
       { name: 'Alt Dumbbell Snatch', reps: 8, rxWeights: { male: 22.5, female: 15, unit: 'kg' }, inputType: 'weight', equipment: 'dumbbell' },
       { name: 'Wall Ball', reps: 20, rxWeights: { male: 9, female: 6, unit: 'kg' }, inputType: 'weight', equipment: 'medicine_ball' },
@@ -71,6 +72,7 @@ describe('suggestions before a workout', () => {
   it('a lift with no history of its own shows the related lifts that have some', () => {
     const cleanBoard = {
       name: '5 RFT', type: 'wod', loggingMode: 'for_time', prescription: '5 RFT: 300m run, 8 power cleans @40/60kg, 10 burpees',
+      asks: [{ type: 'time', covers: [], optional: false, question: '' }, { type: 'weight', covers: ['Power Clean'], optional: false, question: '' }],
       movements: [
         { name: 'Power Clean', reps: 8, rxWeights: { male: 60, female: 40, unit: 'kg' }, inputType: 'weight', equipment: 'barbell' },
         { name: 'Burpee', reps: 10, inputType: 'none', equipment: 'none' },

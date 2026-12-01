@@ -108,7 +108,35 @@ export interface StatedTotal {
   how: string;
 }
 
-export type AthleteAnswer = 'time' | 'rounds_and_reps' | 'reps' | 'weight' | 'calories' | 'distance' | 'done';
+/**
+ * The kinds of answer an athlete can give. The AI picks one per question; each is saved one way,
+ * so the list is fixed — the AI decides which and what it covers, never a new kind.
+ */
+export type AskType =
+  | 'time'         // the part's finish time, or that they hit the cap
+  | 'rounds_reps'  // rounds done in a window, plus how far into the next
+  | 'ladder_rung'  // the last step of a ladder finished, plus how far into the next
+  | 'count'        // a number the board leaves open on a movement (max reps, max cal, a range)
+  | 'weight'       // the load they used — one or start → top — for every movement it covers
+  | 'max_set'      // a set taken to max reps: reps and weight together
+  | 'distance'     // how far they went, when the distance is theirs
+  | 'hold'         // how long they held, when the time is theirs
+  | 'choice'       // which side of a board's either/or they did
+  | 'times'        // work repeated as far as they got that the score doesn't count
+  | 'free';        // a result that fits none of these, in their words
+
+/** One question about a part, as the AI decided it. */
+export interface Ask {
+  type: AskType;
+  /** The movements the answer is about, named as in the recipe. Empty = the whole part's result. */
+  covers: string[];
+  /** A count's unit of repetition: per round, per set, or one total. */
+  per?: 'round' | 'set' | 'total';
+  /** The save is complete without it — taken if they say it, never asked out loud. */
+  optional: boolean;
+  /** The question in the athlete's words. */
+  question: string;
+}
 
 /**
  * How the athlete logs the part — the AI's reading of the board, in the app's own words. These
@@ -156,7 +184,11 @@ export interface PartRecipe {
   partnerNote?: string;
   recipe: RecipeBlock;
   totals: StatedTotal[];
-  asks: { question: string; answer: AthleteAnswer }[];
+  /**
+   * What the athlete is asked about this part, decided by the AI in the same reading. Absent on a
+   * part read before the AI decided the questions: such a part is read again before it is asked.
+   */
+  asks?: Ask[];
   /**
    * Stated totals that still disagreed with the recipe after a second reading. The recipe's
    * arithmetic is what was saved; these are kept with the workout so the board can be reviewed.
