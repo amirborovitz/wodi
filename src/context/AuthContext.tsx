@@ -25,6 +25,7 @@ import { isHomeScreenApp } from '../utils/homeScreenApp';
 import { primeProfile, upsertPublicProfile } from '../services/feed/publicProfile';
 import { toPublicProfile } from '../services/feed/types';
 import { readWodiNotes } from '../services/wodiAgent/athleteNotes';
+import { readCartoon } from '../components/replay/figure/face';
 import { readSkinOrder } from '../components/celebration/faces/HandwrittenFace/skinRegistry';
 import { identify, track, type SignInFailureReason, type SignInMethod } from '../services/analytics';
 import type { User, UserStats, WodiNote } from '../types';
@@ -253,6 +254,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       displayName: data.displayName || fbUser.displayName || 'Athlete',
       photoUrl: (cachedPhotoNewer ? cached?.photoUrl : data.photoUrl) || fbUser.photoURL || undefined,
       photoUpdatedAt: cachedPhotoNewer ? cached?.photoUpdatedAt : data.photoUpdatedAt || undefined,
+      cartoon: readCartoon(data.cartoon),
       createdAt: data.createdAt?.toDate() || new Date('2026-01-01'),
       // The value we just wrote, not the one we read: the doc and this object
       // must agree on when the current session started.

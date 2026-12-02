@@ -6,6 +6,12 @@ export interface User {
   displayName: string;
   photoUrl?: string;
   photoUpdatedAt?: number;
+  /**
+   * Their cartoon head for the Move Replay, made once from their profile photo by the
+   * `wodiCartoon` function (docs/plans/2026-11-30-cartoon-you.md). Without it the replay wears
+   * their photo, else the plain head.
+   */
+  cartoon?: { url: string; model: string; createdAt: string };
   createdAt: Date;
   /**
    * Start of the athlete's most recent session — stamped by AuthContext every

@@ -13,6 +13,7 @@ import type { Frame, Hands, MoveId } from './figure/moves';
 import { resolveMovement } from '../../data/movementRegistry';
 import type { MovementImplement } from '../../data/movementRegistry';
 import { blendPose, smooth } from './figure/skeleton';
+import type { ReplayFace } from './figure/face';
 
 export interface ReplayBeat {
   /** The poster's own line: "15 Thruster". */
@@ -50,6 +51,8 @@ export interface ReplayScript {
   /** When the figure starts celebrating — the hero lands here. */
   finishAt: number;
   end: number;
+  /** The athlete's face on the figure; none → the plain head. */
+  face: ReplayFace | null;
 }
 
 export const REPLAY_TIMING = {
@@ -242,5 +245,6 @@ export function buildReplayScript(wod: PosterWod): ReplayScript {
     hero,
     finishAt,
     end: finishAt + T.count + T.hold,
+    face: wod.athleteFace ?? null,
   };
 }

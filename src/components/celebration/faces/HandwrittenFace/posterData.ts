@@ -24,6 +24,7 @@ import { isTabataBlock, isCoreTabataBlock } from '../../../../utils/coreTabata';
 import { isMaxEffortPractice } from '../../mainPart';
 import { parseSourceDate } from '../../../../utils/workoutDate';
 import { prescribesUnbrokenMax } from '../../../logging/story/types';
+import type { ReplayFace } from '../../../replay/figure/face';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -38,6 +39,8 @@ export interface PosterWod {
    * someone else's poster in the feed), so it states "Rx 60" there and the pair everywhere else.
    */
   athleteSex?: 'male' | 'female';
+  /** The face the replay's athlete wears (their cartoon, else photo) — only on their own workout. */
+  athleteFace?: ReplayFace;
   type: string;         // 'FOR TIME', 'AMRAP', 'STRENGTH', …
   title: string | null; // Named WOD title (CINDY, FRAN…) or null
   date: string;         // 'MAY 14 26'
@@ -1486,6 +1489,7 @@ export function buildPosterWodFromPage(
 
   return {
     athleteSex: data.athleteSex,
+    athleteFace: data.athleteFace,
     type, title, date: formatSourceDate(data.sourceDate, date), format: dedupedFormat, sub, repsScheme,
     blocks: [],
     result: { label: resultLabel, value: resultValue, meta: resultMeta, narrative: heroResult?.amrapNarrative, scores: heroScores },
@@ -1623,6 +1627,7 @@ export function buildPosterWod(
 
   const wod: PosterWodInternal = {
     athleteSex: data.athleteSex,
+    athleteFace: data.athleteFace,
     type,
     title,
     date: dateStr,

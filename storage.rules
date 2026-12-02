@@ -25,6 +25,20 @@ service firebase.storage {
       allow write: if isOwner(uid) && isImageUnder(8 * 1024 * 1024);
     }
 
+    // Cartoon heads for the Move Replay — made and saved only by the wodiCartoon function (the
+    // admin SDK skips these rules), read by any signed-in athlete because feed replays show them.
+    match /users/{uid}/cartoon/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // A picture chosen for one replay's cartoon (selfie or gallery) — the athlete uploads it,
+    // wodiCartoon reads it and deletes it once the cartoon is made. Nobody else ever reads it.
+    match /users/{uid}/cartoon-photo/{fileName} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && isImageUnder(8 * 1024 * 1024);
+    }
+
     // Feed photos — the optional shot clipped to a poster. Readable by any
     // signed-in athlete because the feed is global; writable only by the owner.
     // The client downscales to ~1080px before upload, so the 4MB cap is a
