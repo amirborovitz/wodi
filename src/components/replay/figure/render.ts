@@ -10,6 +10,8 @@ import type { Frame, Hands } from './moves';
 import { BONES, STAGE, add, skeleton, vec } from './skeleton';
 import type { Point } from './skeleton';
 import type { MovementImplement } from '../../../data/movementRegistry';
+import { faceBox } from './face';
+import type { ReplayFace } from './face';
 
 const NS = 'http://www.w3.org/2000/svg';
 const NEAR = 'var(--wodi-yellow)';
@@ -37,7 +39,29 @@ const segment = (el: SVGElement, a: Point, b: Point): void => set(el, { x1: a[0]
 
 export interface FigurePainter { paint: (frame: Frame, implement: MovementImplement, hands: Hands) => void }
 
-export function createFigurePainter(root: SVGGElement): FigurePainter {
+let clipIds = 0;
+
+/**
+ * The athlete's own face over the drawn head (face.ts). The plain head stays until the picture
+ * has loaded — the replay never waits for it — and comes back if the picture can't load.
+ * Returns the per-frame move: one attribute write, like every other part of the figure.
+ */
+function wearFace(root: SVGGElement, face: ReplayFace, head: SVGElement): (at: Point) => void {
+  const box = faceBox(face.kind, BONES.head);
+  const image = make(root, 'image', { width: box.width, height: box.width, preserveAspectRatio: 'xMidYMid slice' }, { display: 'none' });
+  if (face.kind === 'photo') {
+    const id = `replay-face-${++clipIds}`;
+    const clip = make(make(root, 'defs', {}), 'clipPath', { id, clipPathUnits: 'objectBoundingBox' });
+    make(clip, 'circle', { cx: 0.5, cy: 0.5, r: 0.5 });
+    image.setAttribute('clip-path', `url(#${id})`);
+  }
+  image.addEventListener('load', () => { show(image, true); show(head, false); }, { once: true });
+  image.addEventListener('error', () => { show(image, false); show(head, true); }, { once: true });
+  image.setAttribute('href', face.url);
+  return (at) => set(image, { x: at[0] + box.dx, y: at[1] + box.dy });
+}
+
+export function createFigurePainter(root: SVGGElement, face: ReplayFace | null = null): FigurePainter {
   root.replaceChildren();
   const line = (stroke: string, width: number, parent: SVGElement = root): SVGElement =>
     make(parent, 'line', { 'stroke-width': width, 'stroke-linecap': 'round' }, { stroke });
@@ -104,6 +128,7 @@ export function createFigurePainter(root: SVGGElement): FigurePainter {
   const thF = line(NEAR, 11), shF = line(NEAR, 10);
   const torso = line(NEAR, 15);
   const head = make(root, 'circle', { r: BONES.head }, { fill: NEAR });
+  const wornFace = face ? wearFace(root, face, head) : null;
   const uaF = line(NEAR, 9), faF = line(NEAR, 8);
 
   // ── in the hands ──
@@ -121,6 +146,7 @@ export function createFigurePainter(root: SVGGElement): FigurePainter {
     segment(thF, s.hip, s.kneeF); segment(shF, s.kneeF, s.footF);
     segment(torso, s.hip, s.shoulder);
     set(head, { cx: s.head[0], cy: s.head[1] });
+    wornFace?.(s.head);
     segment(uaF, s.shoulder, s.elbowF); segment(faF, s.elbowF, s.handF);
 
     const lowFoot = Math.max(s.footF[1], s.footB[1]);
