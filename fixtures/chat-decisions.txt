@@ -1,29 +1,29 @@
 alternating-stations-amrap
   part 1 · [02:00 min AMRAP / 01:00 min REST] x 6 · score_open_reps
     asks: How many at each one, each round?
-    asks: What weight did you use for Single Dumbbell Alternating Devil Press?
+    asks: What dumbbell weight did you use for the devil presses?
     asks: Double Under or Single Under?
 
 bare-movement-station-emom
   part 1 · Core & Stability 3 Sets · load
   part 2 · EMOM 25 · score_open_reps
-    asks: What did you lift on the Kettlebell Windmill?
-    asks: What did you lift on the Suitcase Carry?
-    asks: What did you lift on the Weighted Plank Hold?
+    asks: What weight did you use for the kettlebell windmills?
+    asks: What weight did you use for the suitcase carries?
+    asks: What weight did you use for the weighted plank holds?
     asks: How many at each one, each round?
-    asks: What weight did you use for Renegade Row?
+    asks: What weight did you use for the Renegade Rows?
 
 board-amrap-cal-row-gendered
   part 1 · AMRAP 12 · score_rounds
     asks: How many rounds did you get?
     asks: And into round 6 — which moves did you finish?
-    asks: What weight did you use for American Kettlebell Swing?
+    asks: What kettlebell weight did you use?
 
 board-ascending-ladder-amrap
   part 1 · 10 min AMRAP · score_rounds
     asks: Which rung did you finish?
     asks: And into the 12s — which moves did you finish?
-    asks: What weight did you use for Thruster?
+    asks: What weight did you use for the thrusters?
 
 board-bodyweight-rounds
   part 1 · 5 Rounds · score_time
@@ -32,12 +32,12 @@ board-bodyweight-rounds
 board-buyin-cashout-mile
   part 1 · 3 RFT · score_time
     asks: What was your time?
-    asks: What weight did you use for Deadlift?
+    asks: What weight did you use for the deadlifts?
 
 board-carries-and-holds
   part 1 · 3 Sets · load
-    asks: What did you lift on the Farmer Carry?
-    asks: What did you lift on the Single-arm Kettlebell Press?
+    asks: What weight did you use for the farmer carry?
+    asks: What weight did you use for the single-arm kettlebell press?
 
 board-chipper-descending
   part 1 · For Time (25 min cap) · score_time
@@ -47,22 +47,21 @@ board-chipper-descending
 board-dead-heat-nested-intervals
   part 1 · Deadlift 4x3 · load
   part 2 · Every 03:00 x 4 Rounds · intervals
-    asks: What did you lift on the Deadlift?
-    asks: What weight did you use for Power Clean?
+    asks: What weight did you use for the deadlifts?
+    asks: What weight did you use for the power cleans?
 
 board-death-by-burpees
-  part 1 · Death by Burpees · score_open_reps
-    asks: How many burpees did you get?
+  part 1 · Death by Burpees · score_rounds
+    asks: Which rung did you finish?
+    asks: And into the 4s — which moves did you finish?
 
 board-e2mom-complex
   part 1 · E2MOM x 6 Sets · load
-    asks: What did you lift on the Power Clean?
-    asks: What did you lift on the Front Squat?
-    asks: What did you lift on the Split Jerk?
+    asks: What weight did you build from and to for the complex?
 
 board-emom-4-stations
   part 1 · EMOM 16 · intervals
-    asks: What weight did you use for American Kettlebell Swing?
+    asks: What kettlebell weight did you use?
 
 board-emom-odd-even-max
   part 1 · EMOM 12 · score_open_reps
@@ -74,25 +73,25 @@ board-every-3-max-pushups
 
 board-every-90s-sets
   part 1 · Every 90s x 8 · intervals
-    asks: What weight did you use for Hang Power Snatch?
+    asks: What weight did you use for the hang power snatches?
 
 board-five-three-one-and-metcon
   part 1 · Front Squat 5-3-1-1-1 · load
   part 2 · 8 min AMRAP · score_rounds
-    asks: What did you lift on the Front Squat?
+    asks: What weight did you use for the front squats?
     asks: How many rounds did you get on 8 min AMRAP?
     asks: And into round 6 — which moves did you finish?
-    asks: What weight did you use for Alternating Dumbbell Lunge?
+    asks: What dumbbell weight did you use for the alternating lunges?
 
 board-fran-style-lbs
   part 1 · 21-15-9 For Time · score_time
     asks: What was your time?
-    asks: What weight did you use for Thruster?
+    asks: What weight did you use for the thrusters?
 
 board-grace
   part 1 · 30 Clean and Jerk For Time · score_time
     asks: What was your time?
-    asks: What weight did you use for Clean and Jerk?
+    asks: What weight did you use for the clean and jerks?
 
 board-hyrox-sim
   part 1 · 4 Rounds · score_time
@@ -102,21 +101,21 @@ board-hyrox-sim
 board-intervals-for-time-each-set
   part 1 · 5 Sets For Time · score_time
     asks: What was your time?
-    asks: What weight did you use for American Kettlebell Swing?
+    asks: What kettlebell weight did you use?
 
 board-kb-circuit-per-side
   part 1 · 5 Rounds · score_time
     asks: What was your time?
-    asks: What weights did you use?
+    asks: What kettlebell weight did you use?
 
 board-max-cj-window
   part 1 · 15 min 1RM Clean and Jerk · load
-    asks: What weight did you use for Clean and Jerk?
+    asks: What was your heaviest clean and jerk?
 
 board-murph-partitioned
   part 1 · MURPH · score_time
     asks: What was your time?
-    asks: What weights did you use?
+    asks: What vest weight did you use?
 
 board-named-benchmark-only
   part 1 · 20 min AMRAP · score_rounds
@@ -128,7 +127,7 @@ board-partner-amrap-igug
     asks: How many rounds did you get?
     asks: And into round 6 — which moves did you finish?
     asks: How much of the work was yours?
-    asks: What weight did you use for Power Clean?
+    asks: What weight did you use for the power cleans?
 
 board-partner-synchro
   part 1 · 5 Rounds For Time · score_time
@@ -138,7 +137,7 @@ board-partner-ygig-chipper
   part 1 · Partner WOD For Time, 35 min cap · score_time
     asks: What was your time?
     asks: How much of the work was yours?
-    asks: What weights did you use?
+    asks: What dumbbell weight did you use for the snatches?
 
 board-skill-hs-walk
   part 1 · EMOM 10 · intervals
@@ -146,47 +145,46 @@ board-skill-hs-walk
 
 board-sled-push-intervals
   part 1 · Sled Push 6 x 25m · load
-    asks: What did you lift on the Sled Push?
+    asks: What weight did you use for the sled push?
 
 board-strength-bench-band-between-sets
   part 1 · Bench Press 5 Sets · load
-    asks: What did you lift on the Bench Press?
-    asks: What did you lift on the Band Pull Apart?
+    asks: What weight did you use for the bench press sets?
     asks: How many band pull aparts each set?
 
 board-strength-build-heavy-single
   part 1 · Back Squat · load
-    asks: What weight did you use for Back Squat?
+    asks: What was your heavy single back squat?
 
 board-superset-a1-a2-rpe
-  part 1 · Dumbbell Bench Press / Bent Over Row 3x10 · load
-    asks: What did you lift on the Dumbbell Bench Press?
-    asks: What did you lift on the Bent Over Row?
+  part 1 · Dumbbell Bench Press and Bent Over Row 3x10 · load
+    asks: What dumbbell weight did you use for the bench press?
+    asks: What weight did you use for the bent over row?
 
 board-tabata-squats
   part 1 · Tabata Air Squat · score_open_reps
     asks: Roughly how many air squats each round?
 
 board-team-of-3-relay
-  part 1 · 6 Rounds Each Athlete Relay · score_time
+  part 1 · Teams of 3 Relay 6 Rounds Each Athlete · score_time
     asks: What was your time?
-    asks: What weight did you use for Front Squat?
+    asks: What weight did you use for the front squats?
 
 board-team-of-5-30rft-6-each
-  part 1 · Shoulder Body Armor 2 Sets · reps
+  part 1 · 2 Sets Shoulders · reps
   part 2 · Strict Press 4 Sets · load
-  part 3 · 30 RFT · score_time
+  part 3 · 30 Rounds For Time · score_time
     asks: How many banded scapular push-ups each set?
-    asks: What did you lift on the Strict Press?
-    asks: What was your time on 30 RFT?
-    asks: What weight did you use for Touch-and-Go Clean and Jerk?
+    asks: What weight did you use for the Strict Press?
+    asks: What was your time on 30 Rounds For Time?
+    asks: What weight did you use for the touch-and-go clean and jerks?
 
 board-tempo-strength
   part 1 · Strict Press 4x6 · load
-    asks: What did you lift on the Strict Press?
+    asks: What weight did you use for the strict press?
 
 board-two-pieces-rest-between
-  part 1 · 2 Rounds + 2 Rounds · score_time
+  part 1 · 2 Rounds, Rest 3 min, then 2 Rounds · score_time
     asks: What was your time?
     asks: What weights did you use?
 
@@ -194,81 +192,82 @@ board-two-scored-metcons
   part 1 · 6 min AMRAPs · score_rounds
     asks: How many rounds did you get on BLOCK A?
     asks: And into round 6 — which moves did you finish?
-    asks: What weight did you use for Deadlift?
+    asks: What weight did you use for the deadlifts?
     asks: How many rounds did you get on BLOCK B?
     asks: And into round 6 — which moves did you finish?
-    asks: What weight did you use for Wall Ball?
+    asks: What weight wall ball did you use?
 
 board-wendler-531-plus
   part 1 · Deadlift 5/3/1+ · load
-    asks: What did you lift on the Deadlift?
+    asks: What weights did you use for the 65%, 75%, and 85% deadlifts?
+    asks: And the max set on the Deadlift?
 
 board-zone2-bike
   part 1 · 30 min Zone 2 · distance
     asks: How many calories on the Bike in total?
 
 into-connected-emom-complex
-  part 1 · Push Press and Push Jerk 4 Sets Every 01:30 · load
-  part 2 · For Time 20 min cap · score_time
-    asks: What did you lift on the Push Press?
-    asks: What did you lift on the Push Jerk?
-    asks: What was your time on For Time 20 min cap?
-    asks: What weights did you use on Russian Kettlebell Swing?
+  part 1 · Push Press and Push Jerk 4 Sets Each · load
+  part 2 · For Time, 20 min cap · score_time
+    asks: What weight did you use for the Push Press sets, from start to finish?
+    asks: What weight did you use for the Push Jerk sets, from start to finish?
+    asks: What was your time on For Time, 20 min cap?
+    asks: What kettlebell weight did you use?
 
 ladder-321-tiered-rounds
   part 1 · 3-2-1 Rounds For Time · score_time
     asks: What was your time?
-    asks: What weights did you use?
+    asks: What dumbbell weight did you use for the snatches and step-ups?
     asks: Cash-out: Double Under or Single Under?
 
 lettered-blocks-one-score
-  part 1 · 10 Rounds A/B/C For Time · score_time
+  part 1 · 30 Rounds For Time · score_time
     asks: What was your time?
-    asks: What weight did you use for American Kettlebell Swing?
+    asks: What kettlebell weight did you use for the American Kettlebell Swings?
     asks: Double Under or Single Under?
 
 multipart-emom-amrap
   part 1 · Every 1:30 x 8 · load
   part 2 · 16 min AMRAP · score_rounds
-    asks: What did you lift on the Power Clean?
+    asks: How many at each one, each set?
+    asks: What weight did you use for the cleans?
     asks: How many rounds did you get on 16 min AMRAP?
     asks: And into round 6 — which moves did you finish?
-    asks: What weight did you use for Deadlift?
+    asks: What weight did you use for the deadlifts?
 
 pair-paced-amrap
   part 1 · Front Squat 4x3 · load
   part 2 · 12 Minutes AMRAP · score_rounds
   part 3 · 2 Sets · reps
-    asks: What did you lift on the Front Squat?
+    asks: What weight did you start and finish at for the front squats?
     asks: How many rounds did you get on 12 Minutes AMRAP?
     asks: And into round 6 — which moves did you finish?
     asks: How much of the work was yours on 12 Minutes AMRAP?
-    asks: How many times did you do the 200 m Run on 12 Minutes AMRAP?
-    asks: What weight did you use for Thruster?
+    asks: What weight did you use for the thrusters?
+    asks: How long did you hold Single Arm Plank Hold?
     asks: How many tibialis raises each set?
 
 palindrome-partner-chipper
-  part 1 · 3 Sets Core · load
+  part 1 · Core 3 Sets · load
   part 2 · For Time, In Pairs · score_time
-    asks: What did you lift on the Twin Kettlebell Front Rack Carry?
+    asks: What kettlebell weights did you use for the carries?
     asks: What was your time on For Time, In Pairs?
     asks: How much of the work was yours on For Time, In Pairs?
-    asks: What weight did you use for Twin Kettlebell Clean and Jerk?
+    asks: What kettlebell weight did you use?
     asks: Bar Muscle-up or Chest to Bar Pull-up / Pull-up?
 
 partner-bike-goal-side-job
   part 1 · Team of 2 For Time · score_time
     asks: What was your time?
-    asks: How much of the work was yours?
     asks: How many times did you do the 10 Wall Ball + 10 Burpee?
-    asks: What weight did you use for Wall Ball?
+    asks: How much of the work was yours?
+    asks: What wall ball weight did you use?
 
 partner-runner-amrap
   part 1 · 16 min In Pairs · score_rounds
     asks: How many rounds did you get?
     asks: And into round 6 — which moves did you finish?
     asks: How much of the work was yours?
-    asks: How many times did you do the 400 m Run?
 
 partner-synchro-together
   part 1 · 5 Rounds In Pairs · score_time
@@ -277,13 +276,13 @@ partner-synchro-together
 partner-technical-heats
   part 1 · 3 Rounds For Time · score_time
     asks: What was your time?
-    asks: What weight did you use for Wall Ball?
+    asks: What wall ball weight did you use?
 
 partner-work-while-hold
   part 1 · 21-15-9 For Time · score_time
     asks: What was your time?
     asks: How much of the work was yours?
-    asks: What weight did you use for Thruster?
+    asks: What weight did you use for the thrusters?
 
 partner-ygig-split-chipper
   part 1 · 30 min cap Partner Chipper · score_time
@@ -294,40 +293,40 @@ partner-ygig-split-chipper
 per-movement-ladder-flat-collapse
   part 1 · For Time 12 min cap · score_time
     asks: What was your time?
-    asks: What weight did you use for Dumbbell Push Press?
+    asks: What weight did you use for the push press?
 
 plain-for-time-control
-  part 1 · 4 RFT · score_time
+  part 1 · 4 Rounds For Time · score_time
     asks: What was your time?
-    asks: What weights did you use?
+    asks: What barbell weight did you use?
 
 rx-alternative-ring-row
   part 1 · 5 RFT · score_time
     asks: What was your time?
-    asks: What weights did you use?
+    asks: What weight did you use for the Front Squats and Shoulder to Overhead?
     asks: Pull-up or Ring Row?
 
 station-emom-cycles-encoding
   part 1 · EMOM 15 · intervals
-    asks: What weight did you use for Alternating Kettlebell Swing?
     asks: How many at each one, each round?
+    asks: What kettlebell weight did you use?
 
 station-emom-flutter-kick-time
   part 1 · 4 Sets Strength · load
   part 2 · EMOM 20 · score_open_reps
-    asks: What did you lift on the Tempo Good Morning?
+    asks: What weight did you use for the tempo good mornings?
     asks: How many tempo dips each set?
     asks: How many at each one, each round?
     asks: What weights did you use on Weighted Step-up?
 
 station-emom-rep-ranges
   part 1 · EMOM 15 · intervals
-    asks: What weight did you use for Alternating Kettlebell Swing?
     asks: How many at each one, each round?
+    asks: What kettlebell weight did you use?
 
 thrust-interval-amrap-run-buyin
   part 1 · Back Squat 5x3 · load
-  part 2 · [03:00 min AMRAP, 01:00 min REST] x 5 · score_rounds
-    asks: What did you lift on the Back Squat?
-    asks: How many rounds did you get on [03:00 min AMRAP, 01:00 min REST] x 5?
-    asks: What weight did you use for Dumbbell/Kettlebell Thruster?
+  part 2 · 3:00 AMRAP / 1:00 Rest x 5 · score_rounds
+    asks: What weight did you start and finish at for the back squats?
+    asks: How many rounds did you get on 3:00 AMRAP / 1:00 Rest x 5?
+    asks: What weight did you use for the thrusters?

@@ -6,7 +6,7 @@ const parse = (exercises: Partial<ParsedWorkout['exercises'][number]>[]): Parsed
   ({ title: 'For Time', exercises } as unknown as ParsedWorkout);
 
 const board = (overrides: Partial<PlannedWorkout>): PlannedWorkout =>
-  ({ id: 'b1', userId: 'u1', raw: 'For time:\n16 Burpee', parsedWorkout: parse([{ name: 'For Time', loggingMode: 'for_time', movements: [{ name: 'Burpee', reps: 16 }] }]), ...overrides } as unknown as PlannedWorkout);
+  ({ id: 'b1', userId: 'u1', raw: 'For time:\n16 Burpee', parsedWorkout: parse([{ name: 'For Time', loggingMode: 'for_time', movements: [{ name: 'Burpee', reps: 16 }], asks: [{ type: 'time', covers: [], optional: false, question: '' }] }]), ...overrides } as unknown as PlannedWorkout);
 
 const degraded = parse([{ name: 'Board', loggingMode: 'free', movements: [] }]);
 
@@ -17,6 +17,11 @@ describe('openingStep — which screen Add Workout opens on', () => {
 
   it('a saved board whose parse was frozen degraded is read again first', () => {
     expect(openingStep({ planned: board({ parsedWorkout: degraded }), startInChat: false })).toBe('processing');
+  });
+
+  it('a saved board read before the AI decided the questions is read again first', () => {
+    const old = parse([{ name: 'For Time', loggingMode: 'for_time', movements: [{ name: 'Burpee', reps: 16 } as never] }]);
+    expect(openingStep({ planned: board({ parsedWorkout: old }), startInChat: false })).toBe('processing');
   });
 
   it('a degraded parse with no text left to read still opens in its chat', () => {

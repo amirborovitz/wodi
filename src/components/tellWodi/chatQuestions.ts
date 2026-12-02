@@ -3,7 +3,7 @@ import type { StoryExerciseResult, MovementResult } from '../logging/story/types
 import { getWeightStep } from '../logging/story/types';
 import { alternativeSubstitution, buildSubstitutionPatch, namedSwap } from '../logging/story/substitutionPatch';
 import { getScoredBlocks, mergeBlockPatch, scopeResultToBlock } from '../logging/story/blockScoping';
-import { findOpenMovement, findOpenMovements, hasMaxSet, maxSetMovements, openQuantitySlot, resolveBlockScore } from '../../services/blockScore';
+import { hasMaxSet, maxSetMovements, openQuantitySlot, resolveBlockScore } from '../../services/blockScore';
 import { loggedAsTotal } from '../../services/workloadFromResults';
 import { getLadderRungValue } from '../../utils/ladderRungs';
 import { pluralizeMovementLabel } from '../../utils/movementPlural';
@@ -18,7 +18,7 @@ import type { MovementEquipment, ParsedMovement, ParsedWorkout, ParseUncertainty
 import { askableUncertainty } from '../../services/parseUncertainty';
 import { boardNumbers } from '../../services/recipe/boardNumbers';
 import { athleteLoops, recipeBlockAt, recipeIndex } from '../../services/recipe/totals';
-import type { RecipeBlock } from '../../services/recipe/types';
+import type { Ask, RecipeBlock } from '../../services/recipe/types';
 import { toMetres } from '../../utils/distanceUnits';
 import { lastLoadKey, type LastLoad } from '../../utils/lastLoadHistory';
 import { resolveMovement } from '../../data/movementRegistry';
@@ -85,6 +85,8 @@ export interface ChatSlot {
   picks?: number[];
   /** A 'ladder' slot: the rungs to offer, in order — the board's and a few beyond it. */
   rungs?: number[];
+  /** The AI's own question for it (Ask.question) — said as it is where one card asks one thing. */
+  prompt?: string;
   /** What the slot is about, in words the athlete and the AI both read. */
   subject: string;
   /** Movement names the slot writes to (weight / choice). */
@@ -272,22 +274,45 @@ function distinctLoadMovements(result: StoryExerciseResult): MovementResult[] {
   });
 }
 
+/** One name for a movement, whatever role prefix or case the row carries ("Buy-In: Run" is Run). */
+function sameMovement(a: string, b: string): boolean {
+  return stripMovementRolePrefix(a).trim().toLowerCase() === stripMovementRolePrefix(b).trim().toLowerCase();
+}
+
+/** An ask names a row by the row's movement, or by the board's other side of it (a choice). */
+function coversRow(name: string, mr: MovementResult): boolean {
+  return sameMovement(name, mr.movement.name) || (mr.movement.alternative?.name != null && sameMovement(name, mr.movement.alternative.name));
+}
+
+/**
+ * A part scored block by block gets its asks block by block: each ask goes to the first block
+ * holding a movement it covers; a whole-part ask (covering nothing) to the first block.
+ */
+function asksByBlock(asks: readonly Ask[], blocks: readonly StoryExerciseResult[]): Ask[][] {
+  const out: Ask[][] = blocks.map(() => []);
+  for (const ask of asks) {
+    const at = blocks.findIndex((b) => (b.movementResults ?? []).some((mr) => ask.covers.some((name) => coversRow(name, mr))));
+    out[at >= 0 ? at : 0]?.push(ask);
+  }
+  return out;
+}
+
+/** The set a strength block ends on, taken to max reps: its reps and its bar, one card. */
+function maxSetSlot(r: StoryExerciseResult, key: string, i: number): ChatSlot {
+  const mr = r.movementResults?.[0];
+  return {
+    id: `${key}.maxset`, kind: 'maxset', exerciseIndex: i, subject: r.exercise.name,
+    movementNames: [mr?.movement.name ?? r.exercise.name],
+    unit: knownLoadUnit(mr?.movement), equipment: mr?.movement.equipment, asked: true,
+  };
+}
+
 /** Every movement once — a lift that recurs across tiers is one swap decision. */
 function distinctMovements(result: StoryExerciseResult): MovementResult[] {
   const seen = new Set<string>();
   return (result.movementResults ?? []).filter((mr) => {
     const key = mr.movement.name.toLowerCase();
     if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
-
-function distinctChoiceMovements(result: StoryExerciseResult): MovementResult[] {
-  const seen = new Set<string>();
-  return (result.movementResults ?? []).filter((mr) => {
-    const key = mr.movement.name.toLowerCase();
-    if (!mr.movement.alternative?.name || seen.has(key)) return false;
     seen.add(key);
     return true;
   });
@@ -475,7 +500,7 @@ export function openSlots(
    * part of its own (scopeResultToBlock), so it is asked exactly as a part would be — `key`
    * keeps its ids apart from its sibling blocks', `block` sends its answers back to it.
    */
-  const askPart = (r: StoryExerciseResult, earlierParts: readonly StoryExerciseResult[], key: string, part: string, block?: number): void => {
+  const askPart = (r: StoryExerciseResult, asks: readonly Ask[], earlierParts: readonly StoryExerciseResult[], key: string, part: string, block?: number): void => {
     // One part at a time, in board order — its score, its loads, its choices — so the chat never
     // jumps from the metcon's rounds to the strength's weights and back to the metcon's bar.
     const scores: ChatSlot[] = [];
@@ -483,7 +508,10 @@ export function openSlots(
     const choices: ChatSlot[] = [];
     const i = r.exerciseIndex;
     const push = (list: ChatSlot[], slot: ChatSlot): void => {
-      if (!closed.has(slot.id)) list.push(block != null ? { ...slot, block } : slot);
+      // Two asks that land on the same answer (one lift asked twice) are one question: its id is
+      // where the answer is written, so a second would only be a duplicate of it.
+      const taken = [scores, loads, choices, optional].some((l) => l.some((s) => s.id === slot.id));
+      if (!closed.has(slot.id) && !taken) list.push(block != null ? { ...slot, block } : slot);
     };
     const ladder = r.kind === 'score_rounds' ? r.exercise.ladderReps ?? [] : [];
     const blockScore = isScoredKind(r) ? resolveBlockScore(r.exercise) : undefined;
@@ -492,59 +520,183 @@ export function openSlots(
     // own count (a station board), never one score.
     const scoreMovement = r.kind === 'score_open_reps' && openScore?.movements.length === 1 ? openScore.movements[0] : undefined;
 
-    if (r.kind === 'score_time' && toAsk(`${key}.time`, (r.timeSeconds ?? 0) > 0)) {
-      const cap = parseTimeCapSeconds(r.exercise.prescription);
-      push(scores, { id: `${key}.time`, kind: 'time', exerciseIndex: i, subject: part, asked: true, ...(cap ? { cap } : {}) });
-    }
-    // Rounds (or a ladder's last rung finished), then how far into the next one — the moves done,
-    // in order, as the form's checklist asks. Never "how many extra reps": a round of several
-    // moves has no one rep count. A part on several windows has no single unfinished round.
-    if (r.kind === 'score_rounds') {
-      const step = r.ladderStep ?? 0;
-      const intervals = personalIntervalCount(r, teamSize);
-      const moves = partialMoves(r);
-      const partialAsked = (r.partialMovements?.length ?? 0) > 0 || (r.partialReps ?? 0) > 0;
-      if (ladder.length > 0 && toAsk(`${key}.ladder`, step > 0)) {
-        push(scores, {
-          id: `${key}.ladder`, kind: 'ladder', exerciseIndex: i, subject: part, asked: true,
-          rungs: Array.from({ length: Math.max(ladder.length, step + 1) + LADDER_EXTRA_RUNGS }, (_, n) => getLadderRungValue(ladder, n)),
-        });
-      } else if (ladder.length === 0 && toAsk(`${key}.rounds`, (r.rounds ?? 0) > 0)) {
-        push(scores, {
-          id: `${key}.rounds`, kind: 'rounds', exerciseIndex: i, subject: part, asked: true,
-          ...(intervals && intervals > 1 ? { intervals } : {}),
-        });
-      } else if ((ladder.length > 0 || (moves.length > 1 && !(intervals && intervals > 1))) && toAsk(`${key}.partial`, partialAsked)) {
-        push(scores, {
-          id: `${key}.partial`, kind: 'partial', exerciseIndex: i, subject: part, asked: true,
-          options: moves.map((m) => m.name),
-        });
+    const resultLevel = (r.kind === 'load' || r.kind === 'reps') && (r.movementResults?.length ?? 0) <= 1;
+    // WHAT to ask is the AI's: `asks`, decided in the same reading as the board. Each ask only
+    // becomes the chat's card for it — the board's numbers on it, and where its answer is written.
+    // Never a question the AI didn't ask, never one of its questions dropped for a rule of ours.
+    const rowsOf = (ask: Ask): MovementResult[] => distinctMovements(r).filter((mr) => ask.covers.some((name) => coversRow(name, mr)));
+    for (const ask of asks) {
+      const list = (fallback: ChatSlot[]): ChatSlot[] => (ask.optional ? optional : fallback);
+      const said = (slot: ChatSlot): ChatSlot => ({ ...slot, ...(ask.question ? { prompt: ask.question } : {}), ...(ask.optional ? { asked: false } : {}) });
+      const rows = rowsOf(ask);
+      switch (ask.type) {
+        case 'time': {
+          if (!toAsk(`${key}.time`, (r.timeSeconds ?? 0) > 0)) break;
+          const cap = r.exercise.recipe?.logging.timeCapSeconds ?? parseTimeCapSeconds(r.exercise.prescription);
+          push(list(scores), said({ id: `${key}.time`, kind: 'time', exerciseIndex: i, subject: part, asked: true, ...(cap ? { cap } : {}) }));
+          break;
+        }
+        case 'rounds_reps':
+        case 'ladder_rung': {
+          // Rounds (or the last rung finished), then how far into the next — the moves done, in
+          // order. A part on several windows has no single unfinished round.
+          const step = r.ladderStep ?? 0;
+          const intervals = personalIntervalCount(r, teamSize);
+          const moves = partialMoves(r);
+          const partialAsked = (r.partialMovements?.length ?? 0) > 0 || (r.partialReps ?? 0) > 0;
+          if (ladder.length > 0 && toAsk(`${key}.ladder`, step > 0)) {
+            push(list(scores), said({
+              id: `${key}.ladder`, kind: 'ladder', exerciseIndex: i, subject: part, asked: true,
+              rungs: Array.from({ length: Math.max(ladder.length, step + 1) + LADDER_EXTRA_RUNGS }, (_, n) => getLadderRungValue(ladder, n)),
+            }));
+          } else if (ladder.length === 0 && toAsk(`${key}.rounds`, (r.rounds ?? 0) > 0)) {
+            push(list(scores), said({
+              id: `${key}.rounds`, kind: 'rounds', exerciseIndex: i, subject: part, asked: true,
+              ...(intervals && intervals > 1 ? { intervals } : {}),
+            }));
+          } else if ((ladder.length > 0 || (moves.length > 1 && !(intervals && intervals > 1))) && toAsk(`${key}.partial`, partialAsked)) {
+            push(list(scores), said({ id: `${key}.partial`, kind: 'partial', exerciseIndex: i, subject: part, asked: true, options: moves.map((m) => m.name) }));
+          }
+          if (ladder.length === 0 && toAsk(`${key}.extra`, (r.partialReps ?? 0) > 0)) {
+            // The extra reps ride on the rounds answer; listed so a later "…plus 12" still lands.
+            push(optional, { id: `${key}.extra`, kind: 'rounds', exerciseIndex: i, subject: `${part} (extra reps)`, asked: false });
+          }
+          break;
+        }
+        case 'count': {
+          // The part's own open count: its score movement, or a block whose score is its reps.
+          const partCount = r.kind === 'reps' && (block != null || resultLevel);
+          for (const mr of rows.length > 0 ? rows : [undefined]) {
+            // Where the number is written is the save's: the part's own score, a lift's max set,
+            // or the movement's count in the unit the save reads it in (countedWhole).
+            if (partCount || (r.kind === 'score_open_reps' && (!mr || (scoreMovement != null && sameMovement(scoreMovement.name, mr.movement.name))))) {
+              if (!toAsk(`${key}.reps`, (r.maxReps ?? 0) > 0)) continue;
+              const named = mr?.movement ?? scoreMovement;
+              push(list(scores), said({
+                id: `${key}.reps`, kind: 'reps', exerciseIndex: i, subject: part, asked: true, ...(named ? { movementNames: [named.name] } : {}),
+                ...(openScore && openScore.intervals > 1 ? { intervals: openScore.intervals } : {}),
+              }));
+            } else if (!mr) {
+              continue;
+            } else if (r.kind === 'load' && hasMaxSet(r.exercise) && maxSetMovements(r.exercise).some((m) => sameMovement(m.name, mr.movement.name))) {
+              if (!toAsk(`${key}.maxset`, (r.maxReps ?? 0) > 0)) continue;
+              push(list(loads), said(maxSetSlot(r, key, i)));
+            } else {
+              const board = boardNumbers(r.exercise, mr.movement);
+              const metric = openQuantitySlot(mr.movement) ?? board?.metric ?? 'reps';
+              const id = `${key}.count.${mr.movement.name.toLowerCase()}`;
+              if (!toAsk(id, (mr[metric] ?? 0) > 0)) continue;
+              push(list(isScoredKind(r) ? scores : loads), said({
+                id, kind: 'count', exerciseIndex: i,
+                subject: stripMovementRolePrefix(mr.substitution?.selectedName ?? mr.movement.name), movementNames: [mr.movement.name],
+                metric, ...(metric === 'distance' && mr.movement.unit && mr.movement.unit !== 'm' ? { lengthUnit: mr.movement.unit } : {}),
+                total: countedWhole(r, mr.movement, metric), per: isScoredKind(r) || r.kind === 'intervals' ? 'round' : 'set',
+                ...(board ? { picks: board.numbers } : {}), asked: true,
+              }));
+            }
+          }
+          break;
+        }
+        case 'weight': {
+          if (usesResultLevelLoad(r)) {
+            if (!toAsk(`${key}.weight`, (r.weight ?? 0) > 0) || r.loadMode === 'bodyweight') break;
+            const mr = r.movementResults?.[0];
+            const sameAs = earlierLoad(earlierParts, r, mr?.movement ?? { name: r.exercise.name });
+            push(list(loads), said({
+              id: `${key}.weight`, kind: 'weight', exerciseIndex: i, subject: r.exercise.name,
+              movementNames: [mr?.movement.name ?? r.exercise.name],
+              rxWeights: rxPair(mr), unit: knownLoadUnit(mr?.movement), equipment: mr?.movement.equipment, asked: true,
+              ...(isPair(mr?.movement) ? { pair: true } : {}),
+              ...(sameAs ? { sameAs } : {}),
+            }));
+            break;
+          }
+          // One answer for every movement the ask covers: lifts on one bar share its weight.
+          const group = rows.filter((mr) => mr.kind === 'load');
+          if (group.length === 0) break;
+          const [mr] = group;
+          const id = `${key}.weight.${group.map((g) => g.movement.name.toLowerCase()).join(' + ')}`;
+          if (!toAsk(id, group.every(loadAnswered))) break;
+          const sameAs = earlierLoad(earlierParts, r, mr.movement);
+          push(list(loads), said({
+            id, kind: 'weight', exerciseIndex: i,
+            subject: group.map((g) => stripMovementRolePrefix(g.movement.name)).join(' + '),
+            movementNames: group.map((g) => g.movement.name),
+            rxWeights: rxPair(mr), unit: knownLoadUnit(mr.movement), equipment: mr.movement.equipment, asked: true,
+            ...(isPair(mr.movement) ? { pair: true } : {}),
+            ...(isLoadOrBodyweight(mr) ? { orBodyweight: true } : {}),
+            ...(sameAs ? { sameAs } : {}),
+          }));
+          break;
+        }
+        case 'max_set': {
+          if (!toAsk(`${key}.maxset`, (r.maxReps ?? 0) > 0)) break;
+          push(list(loads), said(maxSetSlot(r, key, i)));
+          break;
+        }
+        case 'distance': {
+          if (r.kind === 'distance') {
+            if (toAsk(`${key}.distance`, (r.distanceValue ?? 0) > 0)) {
+              push(list(scores), said({ id: `${key}.distance`, kind: 'distance', exerciseIndex: i, subject: r.exercise.name, asked: true }));
+            }
+            break;
+          }
+          for (const row of rows) {
+            const id = `${key}.count.${row.movement.name.toLowerCase()}`;
+            if (!toAsk(id, (row.distance ?? 0) > 0)) continue;
+            push(list(isScoredKind(r) ? scores : loads), said({
+              id, kind: 'count', exerciseIndex: i, subject: stripMovementRolePrefix(row.movement.name), movementNames: [row.movement.name],
+              metric: 'distance', ...(row.movement.unit && row.movement.unit !== 'm' ? { lengthUnit: row.movement.unit } : {}),
+              total: countedWhole(r, row.movement, 'distance'), per: isScoredKind(r) || r.kind === 'intervals' ? 'round' : 'set', asked: true,
+            }));
+          }
+          break;
+        }
+        case 'hold': {
+          if (!toAsk(`${key}.duration`, (r.durationSeconds ?? 0) > 0)) break;
+          push(list(scores), said({
+            id: `${key}.duration`, kind: 'duration', exerciseIndex: i, asked: true,
+            subject: rows.length > 0 ? stripMovementRolePrefix(rows[0].movement.name) : r.exercise.name,
+          }));
+          break;
+        }
+        case 'choice': {
+          for (const mr of rows.filter((row) => row.movement.alternative?.name)) {
+            // With or without the load is answered on the weight card (isLoadOrBodyweight).
+            if (isLoadOrBodyweight(mr)) continue;
+            const id = `${key}.choice.${mr.movement.name.toLowerCase()}`;
+            if (!toAsk(id, Boolean(mr.substitution))) continue;
+            const alternative = mr.movement.alternative!.name;
+            const habit = habits.get(habitKey(mr.movement.name));
+            push(list(choices), said({
+              id, kind: 'choice', exerciseIndex: i,
+              subject: mr.sectionType === 'cash_out' ? 'Cash-out' : mr.sectionType === 'buy_in' ? 'Buy-in' : mr.movement.name,
+              movementNames: [mr.movement.name],
+              options: [mr.movement.name, alternative], asked: true,
+              ...(habit && habitKey(habit.usually) === habitKey(alternative) ? { usually: alternative } : {}),
+            }));
+          }
+          break;
+        }
+        case 'times': {
+          // A loop repeated as far as they got that the score doesn't count: the loop the covered
+          // movements sit in. Unanswered, it isn't counted.
+          const recipe = r.exercise.recipe;
+          if (!recipe) break;
+          const paths = rows.map((row) => row.movement.recipePath).filter((p): p is string => p != null);
+          const loopPath = athleteLoops(recipe).counted.find((loop) => paths.some((p) => p.startsWith(`${loop}.`)));
+          if (loopPath == null) break;
+          const id = `${key}.times.${loopPath}`;
+          if (!toAsk(id, r.loopCounts?.[loopPath] != null)) break;
+          push(list(scores), said({ id, kind: 'times', exerciseIndex: i, subject: loopName(recipeBlockAt(recipe, loopPath)), loopPath, asked: true }));
+          break;
+        }
+        case 'free': {
+          if (!toAsk(`${key}.score`, Boolean(r.timeSeconds || r.rounds || r.repsTotal || r.weight))) break;
+          push(list(scores), said({ id: `${key}.score`, kind: 'score', exerciseIndex: i, subject: part, asked: true }));
+          break;
+        }
       }
-    }
-    const isOpenScore = r.kind === 'score_open_reps' && !(openScore && openScore.movements.length > 1);
-    // A practice block's max test, or a block whose score is its reps: one number for the part.
-    const isMaxTest = r.kind === 'reps'
-      && (block != null || ((r.movementResults?.length ?? 0) <= 1 && findOpenMovement(r.exercise) != null));
-    if ((isOpenScore || isMaxTest) && toAsk(`${key}.reps`, (r.maxReps ?? 0) > 0)) {
-      const named = scoreMovement ?? (isMaxTest ? findOpenMovement(r.exercise) : undefined);
-      push(scores, {
-        id: `${key}.reps`, kind: 'reps', exerciseIndex: i, subject: part, asked: true,
-        ...(named ? { movementNames: [named.name] } : {}),
-        ...(openScore && openScore.intervals > 1 ? { intervals: openScore.intervals } : {}),
-      });
-    }
-    if (r.kind === 'free_score' && toAsk(`${key}.score`, Boolean(r.timeSeconds || r.rounds || r.repsTotal || r.weight))) {
-      push(scores, { id: `${key}.score`, kind: 'score', exerciseIndex: i, subject: part, asked: true });
-    }
-    // A cardio piece is asked in the unit the board left open. "30 min bike, max calories" is a
-    // count of calories — the movement's own (asked below), never a distance nobody was measuring.
-    const openUnits = findOpenMovements(r.exercise).map(openQuantitySlot);
-    const cardioInMetres = !openUnits.some((unit) => unit != null && unit !== 'distance');
-    if (r.kind === 'distance' && cardioInMetres && toAsk(`${key}.distance`, (r.distanceValue ?? 0) > 0)) {
-      push(scores, { id: `${key}.distance`, kind: 'distance', exerciseIndex: i, subject: r.exercise.name, asked: true });
-    }
-    if (r.kind === 'duration' && toAsk(`${key}.duration`, (r.durationSeconds ?? 0) > 0)) {
-      push(scores, { id: `${key}.duration`, kind: 'duration', exerciseIndex: i, subject: r.exercise.name, asked: true });
     }
     // Partner work split between athletes: the score is the team's, the work is theirs. How much of
     // it they did — an even split is one tap; unanswered, the save takes the even split.
@@ -556,110 +708,6 @@ export function openSlots(
         ...(r.kind === 'score_rounds' && (r.rounds ?? 0) > 0 ? { teamRounds: r.rounds } : {}),
       });
     }
-    // A loop repeated as far as they got that the score doesn't count — the runner's laps, the set
-    // done while off the bike: how many times they did it. Unanswered, it isn't counted.
-    const recipe = r.exercise.recipe;
-    for (const loopPath of recipe ? athleteLoops(recipe).counted : []) {
-      const id = `${key}.times.${loopPath}`;
-      if (!toAsk(id, r.loopCounts?.[loopPath] != null)) continue;
-      push(scores, { id, kind: 'times', exerciseIndex: i, subject: loopName(recipeBlockAt(recipe!, loopPath)), loopPath, asked: true });
-    }
-
-    if (usesResultLevelLoad(r)) {
-      if (toAsk(`${key}.weight`, (r.weight ?? 0) > 0) && r.loadMode !== 'bodyweight') {
-        const mr = r.movementResults?.[0];
-        const sameAs = earlierLoad(earlierParts, r, mr?.movement ?? { name: r.exercise.name });
-        push(loads, {
-          id: `${key}.weight`, kind: 'weight', exerciseIndex: i, subject: r.exercise.name,
-          movementNames: [mr?.movement.name ?? r.exercise.name],
-          rxWeights: rxPair(mr), unit: knownLoadUnit(mr?.movement), equipment: mr?.movement.equipment, asked: true,
-          ...(isPair(mr?.movement) ? { pair: true } : {}),
-          ...(sameAs ? { sameAs } : {}),
-        });
-      }
-    } else {
-      for (const mr of distinctLoadMovements(r)) {
-        const id = `${key}.weight.${mr.movement.name.toLowerCase()}`;
-        if (!toAsk(id, loadAnswered(mr))) continue;
-        const sameAs = earlierLoad(earlierParts, r, mr.movement);
-        push(loads, {
-          id, kind: 'weight', exerciseIndex: i,
-          subject: stripMovementRolePrefix(mr.movement.name), movementNames: [mr.movement.name],
-          rxWeights: rxPair(mr), unit: knownLoadUnit(mr.movement), equipment: mr.movement.equipment, asked: true,
-          ...(isPair(mr.movement) ? { pair: true } : {}),
-          ...(isLoadOrBodyweight(mr) ? { orBodyweight: true } : {}),
-          ...(sameAs ? { sameAs } : {}),
-        });
-      }
-    }
-
-    // The set the block ends on, taken to max reps — asked right after the working weights, so
-    // the two land in one panel ("4 sets, 5th max reps").
-    if (r.kind === 'load' && hasMaxSet(r.exercise) && toAsk(`${key}.maxset`, (r.maxReps ?? 0) > 0)) {
-      const mr = r.movementResults?.[0];
-      push(loads, {
-        id: `${key}.maxset`, kind: 'maxset', exerciseIndex: i, subject: r.exercise.name,
-        movementNames: [mr?.movement.name ?? r.exercise.name],
-        unit: knownLoadUnit(mr?.movement), equipment: mr?.movement.equipment, asked: true,
-      });
-    }
-
-    // Every other movement the board left open is counted on its own: each station of a station
-    // board, the max dips inside every set of a circuit. Not the part's score (asked above), not
-    // a closing max set (asked with the lift), and not a lone lift's or practice's — that number
-    // lives on the result itself (usesResultLevelLoad), so it's the part's own question.
-    const counted = new Set(findOpenMovements(r.exercise).map((m) => m.name.toLowerCase()));
-    if (scoreMovement) counted.delete(scoreMovement.name.toLowerCase());
-    if (isMaxTest) { const tested = findOpenMovement(r.exercise); if (tested) counted.delete(tested.name.toLowerCase()); }
-    // The metres of a cardio piece are its own distance question, asked above.
-    if (r.kind === 'distance') findOpenMovements(r.exercise).filter((m) => openQuantitySlot(m) === 'distance').forEach((m) => counted.delete(m.name.toLowerCase()));
-    if (r.kind === 'load') maxSetMovements(r.exercise).forEach((m) => counted.delete(m.name.toLowerCase()));
-    const resultLevel = (r.kind === 'load' || r.kind === 'reps') && (r.movementResults?.length ?? 0) <= 1;
-    for (const mr of resultLevel ? [] : distinctMovements(r)) {
-      if (!counted.has(mr.movement.name.toLowerCase())) continue;
-      const metric = openQuantitySlot(mr.movement) ?? 'reps';
-      const id = `${key}.count.${mr.movement.name.toLowerCase()}`;
-      if (!toAsk(id, (mr[metric] ?? 0) > 0)) continue;
-      push(isScoredKind(r) ? scores : loads, {
-        id, kind: 'count', exerciseIndex: i,
-        subject: stripMovementRolePrefix(mr.substitution?.selectedName ?? mr.movement.name), movementNames: [mr.movement.name],
-        metric, ...(metric === 'distance' && mr.movement.unit && mr.movement.unit !== 'm' ? { lengthUnit: mr.movement.unit } : {}), total: countedWhole(r, mr.movement, metric), per: isScoredKind(r) || r.kind === 'intervals' ? 'round' : 'set', asked: true,
-      });
-    }
-
-    // A number the board leaves to the athlete by offering several: "8/10 cal" when nobody has
-    // said which column is theirs, "10-12 pull-ups". The board's own numbers are the one-tap
-    // answers; nothing is filled in for them — a pair is never assumed to be the men's.
-    for (const mr of resultLevel ? [] : distinctMovements(r)) {
-      const name = mr.movement.name.toLowerCase();
-      if (counted.has(name)) continue;
-      const board = boardNumbers(r.exercise, mr.movement);
-      if (!board) continue;
-      const id = `${key}.count.${name}`;
-      if (!toAsk(id, (mr[board.metric] ?? 0) > 0)) continue;
-      push(isScoredKind(r) ? scores : loads, {
-        id, kind: 'count', exerciseIndex: i,
-        subject: stripMovementRolePrefix(mr.movement.name), movementNames: [mr.movement.name],
-        metric: board.metric, ...(board.metric === 'distance' && mr.movement.unit && mr.movement.unit !== 'm' ? { lengthUnit: mr.movement.unit } : {}), total: countedWhole(r, mr.movement, board.metric),
-        per: isScoredKind(r) || r.kind === 'intervals' ? 'round' : 'set', picks: board.numbers, asked: true,
-      });
-    }
-
-    for (const mr of distinctChoiceMovements(r)) {
-      // With or without the load is answered on the weight card (isLoadOrBodyweight).
-      if (isLoadOrBodyweight(mr)) continue;
-      if (!toAsk(`${key}.choice.${mr.movement.name.toLowerCase()}`, Boolean(mr.substitution))) continue;
-      const alternative = mr.movement.alternative!.name;
-      const habit = habits.get(habitKey(mr.movement.name));
-      push(choices, {
-        id: `${key}.choice.${mr.movement.name.toLowerCase()}`, kind: 'choice', exerciseIndex: i,
-        subject: mr.sectionType === 'cash_out' ? 'Cash-out' : mr.sectionType === 'buy_in' ? 'Buy-in' : mr.movement.name,
-        movementNames: [mr.movement.name],
-        options: [mr.movement.name, alternative], asked: true,
-        ...(habit && habitKey(habit.usually) === habitKey(alternative) ? { usually: alternative } : {}),
-      });
-    }
-
     // Swaps aren't asked — Rx unless they say otherwise — but the athlete mentions them all the
     // time ("switched the run to echo bike"), so every movement is open to one. The exception is a
     // swap they make most times: that one is asked, their usual answer first. A movement with a
@@ -691,10 +739,6 @@ export function openSlots(
     if (!isScoredKind(r) && r.setsCompleted == null && r.intervalsCompleted == null && r.setsTotal > 1) {
       push(optional, { id: `${key}.sets`, kind: 'sets', exerciseIndex: i, subject: r.exercise.name, asked: false });
     }
-    if (r.kind === 'score_rounds' && ladder.length === 0 && toAsk(`${key}.extra`, (r.partialReps ?? 0) > 0)) {
-      // The extra reps ride on the rounds answer; listed so a later "…plus 12" still lands.
-      push(optional, { id: `${key}.extra`, kind: 'rounds', exerciseIndex: i, subject: `${part} (extra reps)`, asked: false });
-    }
     asked.push(...scores, ...loads, ...choices);
   };
 
@@ -704,9 +748,11 @@ export function openSlots(
     // A part made of separately scored blocks is asked block by block — each its own score.
     const blocks = getScoredBlocks(r.exercise);
     if (blocks.length > 1) {
-      for (const b of blocks) askPart(scopeResultToBlock(r, b), earlierParts, `${r.exerciseIndex}.b${b.sectionIndex}`, b.displayName, b.sectionIndex);
+      const scoped = blocks.map((b) => scopeResultToBlock(r, b));
+      const shared = asksByBlock(r.exercise.asks ?? [], scoped);
+      blocks.forEach((b, n) => askPart(scoped[n], shared[n], earlierParts, `${r.exerciseIndex}.b${b.sectionIndex}`, b.displayName, b.sectionIndex));
     } else {
-      askPart(r, earlierParts, `${r.exerciseIndex}`, multiPart ? r.exercise.name : 'the workout');
+      askPart(r, r.exercise.asks ?? [], earlierParts, `${r.exerciseIndex}`, multiPart ? r.exercise.name : 'the workout');
     }
   }
 
@@ -1314,6 +1360,7 @@ function liftPanelQuestion(
   name: string,
   unit: string,
   likely: LikelyLoads,
+  prompt?: string,
 ): ChatQuestion {
   const groups: ChatPanelGroup[] = [];
   const builds = weight?.equipment === 'barbell';
@@ -1337,7 +1384,7 @@ function liftPanelQuestion(
   const ids = groups.map((group) => group.fields[0].slotId);
   return {
     text: weight && maxSet ? `How did the ${name} go?`
-      : weight ? `What did you lift on the ${name}?`
+      : weight ? prompt ?? `What did you lift on the ${name}?`
       : `And the max set on the ${name}?`,
     // A weight for each set has no pill of its own — it's typed, and the message box says how.
     ...(builds ? { placeholder: `Or type each set: ${unit === 'lb' ? '135, 145, 155' : '60, 65, 70'}` } : {}),
@@ -1756,18 +1803,19 @@ export function nextQuestion(
     case 'duration':
       return { text: `How long did you hold ${first.subject}?`, slotIds: [first.id], chips: [skipChip([first.id])] };
     case 'weight': {
-      const nameOf = (slot: ChatSlot): string => stripMovementRolePrefix(slot.movementNames?.[0] ?? slot.subject);
+      // Every lift the load is for — lifts on one bar share it, so the card names them all.
+      const nameOf = (slot: ChatSlot): string => (slot.movementNames?.length ? slot.movementNames.map(stripMovementRolePrefix).join(' + ') : stripMovementRolePrefix(slot.subject));
       // A lift logged in sets is answered in boxes — start, peak, and the max set if there is one.
       if (result?.kind === 'load' && result.setsTotal > 1) {
         const maxSet = slots.find((s) => s.kind === 'maxset' && s.asked && sameSpot(s, first));
-        return liftPanelQuestion(first, maxSet, nameOf(first), first.unit ?? 'kg', likelyFor(first, lastLoads));
+        return liftPanelQuestion(first, maxSet, nameOf(first), first.unit ?? 'kg', likelyFor(first, lastLoads), first.prompt);
       }
       // Every load the part still needs, on one card: one answer, the button naming each weight.
       const loads = slots.filter((s) => s.asked && s.kind === 'weight' && sameSpot(s, first));
       const groups = loads.map((s) => weightGroup(s, nameOf(s), s.unit ?? 'kg', nameOf(s), false, likelyFor(s, lastLoads)));
       const one = loads.length === 1;
       return {
-        text: one ? `What weight did you use for ${nameOf(first)}?` : `What weights did you use${onPart}?`,
+        text: one ? first.prompt ?? `What weight did you use for ${nameOf(first)}?` : `What weights did you use${onPart}?`,
         slotIds: loads.map((s) => s.id),
         // Skip is on the card itself.
         chips: [],

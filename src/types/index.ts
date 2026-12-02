@@ -1,4 +1,4 @@
-import type { PartRecipe } from '../services/recipe/types';
+import type { Ask, PartRecipe } from '../services/recipe/types';
 // User types
 export interface User {
   id: string;
@@ -299,6 +299,9 @@ export interface Exercise {
   // sequence on a single bar ("1 Power Clean + 1 Hang Power Clean"). Carried from ParsedExercise so
   // the poster renders the sub-movements as one combined line in both reward and detail mode.
   complex?: boolean;
+  // What the athlete was asked about this part (ParsedExercise.asks), kept so a saved workout
+  // reopened in the chat asks the same questions. Absent on workouts saved before the AI decided.
+  asks?: Ask[];
   // This part's own logging mode, persisted so detail-mode rendering never falls back to the
   // session-level format (parts are standalone practices). 'free' routes the poster to
   // verbatim-prescription rendering with the entered score as hero.
@@ -720,6 +723,9 @@ export interface ParsedExercise {
   // AI's own totals. Present on every part read since the recipe reader; the saved totals are this
   // recipe multiplied out (services/recipe/totals.ts), never counted from the fields above.
   recipe?: PartRecipe;
+  // What the athlete is asked about this part — the AI decided it in the same reading (recipe
+  // asks). Absent on a part read before then: the part is read again before anything is asked.
+  asks?: Ask[];
 }
 
 // Movement substitution tracking during logging

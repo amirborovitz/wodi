@@ -27,7 +27,11 @@ export const DISTANCE_UNITS = ['m', 'km', 'mi', 'yd', 'ft'] as const;
 export const LOAD_UNITS = ['kg', 'lb'] as const;
 export const EQUIPMENT = ['barbell', 'dumbbell', 'kettlebell', 'other', 'none'] as const;
 export const PART_KINDS = ['warmup', 'skill', 'strength', 'metcon', 'accessory', 'cooldown'] as const;
-export const ATHLETE_ANSWERS = ['time', 'rounds_and_reps', 'reps', 'weight', 'calories', 'distance', 'done'] as const;
+/** The answers an athlete can give, one way of saving each (see AskType). */
+export const ASK_TYPES = [
+  'time', 'rounds_reps', 'ladder_rung', 'count', 'weight', 'max_set', 'distance', 'hold', 'choice', 'times', 'free',
+] as const;
+export const ASK_PER = ['round', 'set', 'total'] as const;
 export const SCORES = ['time', 'rounds', 'reps', 'load'] as const;
 export const LOGGING_MODES = [
   'strength', 'for_time', 'amrap', 'amrap_intervals', 'intervals',
@@ -115,6 +119,15 @@ export const RECIPE_RESPONSE_SCHEMA: JsonSchema = {
         how: str,
       }),
     },
-    asks: { type: 'array', items: obj({ question: str, answer: oneOf(ATHLETE_ANSWERS) }) },
+    asks: {
+      type: 'array',
+      items: obj({
+        type: oneOf(ASK_TYPES),
+        covers: { type: 'array', items: str },
+        per: nullable(oneOf(ASK_PER)),
+        optional: bool,
+        question: str,
+      }),
+    },
   }),
 };

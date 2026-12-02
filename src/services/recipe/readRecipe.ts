@@ -5,10 +5,10 @@
 
 import type { BlockScoreType, ExerciseLoggingMode, MovementEquipment, WorkoutPartKind } from '../../types';
 import {
-  ATHLETE_ANSWERS, DISTANCE_UNITS, EQUIPMENT, LOAD_UNITS, LOGGING_MODES, PART_KINDS, QUANTITY_KINDS, SCORES,
+  ASK_PER, ASK_TYPES, DISTANCE_UNITS, EQUIPMENT, LOAD_UNITS, LOGGING_MODES, PART_KINDS, QUANTITY_KINDS, SCORES,
 } from './schema';
 import type {
-  Amount, AthleteAnswer, DistanceUnit, Load, LoadUnit, PartLogging, PartRecipe, QuantityKind, RecipeBlock,
+  Amount, Ask, AskType, DistanceUnit, Load, LoadUnit, PartLogging, PartRecipe, QuantityKind, RecipeBlock,
   RecipeItem, RecipeMovement, StatedTotal,
 } from './types';
 
@@ -182,6 +182,27 @@ function readLogging(raw: unknown): PartLogging {
   return logging;
 }
 
+/**
+ * The AI's questions. A reading from before the AI decided the questions wrote only
+ * `{question, answer}` — that is no list of questions at all, so the part has none and is read
+ * again before anything is asked (never asked by guesswork).
+ */
+function readAsks(raw: unknown): Ask[] | undefined {
+  const items = list(raw, 'asks');
+  if (items.some((a) => record(a, 'asks[]').type == null)) return undefined;
+  return items.map((a, i) => {
+    const ask = record(a, `asks[${i}]`);
+    const read: Ask = {
+      type: oneOf<AskType>(ASK_TYPES, ask.type, `asks[${i}].type`),
+      covers: list(ask.covers, `asks[${i}].covers`).map((name, j) => text(name, `asks[${i}].covers[${j}]`).trim()).filter(Boolean),
+      optional: ask.optional === true,
+      question: text(ask.question, `asks[${i}].question`).trim(),
+    };
+    if (ask.per != null) read.per = oneOf(ASK_PER, ask.per, `asks[${i}].per`);
+    return read;
+  });
+}
+
 export function readRecipe(raw: unknown): PartRecipe {
   const r = record(raw, 'part');
   const part: PartRecipe = {
@@ -191,14 +212,9 @@ export function readRecipe(raw: unknown): PartRecipe {
     logging: readLogging(r.logging),
     recipe: readBlock(r.recipe, 'recipe'),
     totals: list(r.totals, 'totals').map((t, i) => readTotal(t, `totals[${i}]`)),
-    asks: list(r.asks, 'asks').map((a, i) => {
-      const ask = record(a, `asks[${i}]`);
-      return {
-        question: text(ask.question, `asks[${i}].question`),
-        answer: oneOf<AthleteAnswer>(ATHLETE_ANSWERS, ask.answer, `asks[${i}].answer`),
-      };
-    }),
   };
+  const asks = readAsks(r.asks);
+  if (asks) part.asks = asks;
   const label = optionalText(r.label, 'label');
   if (label) part.label = label;
   const wodName = optionalText(r.wodName, 'wodName');

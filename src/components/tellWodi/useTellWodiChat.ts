@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ParsedWorkout, PlannedWorkout, PosterVibeKey, SavedChat, SavedChatMessage } from '../../types';
 import type { StoryExerciseResult } from '../logging/story/types';
+import { savedParseNeedsReading } from '../../utils/savedParse';
 import { readAthleteMessage, type ChatTurn } from '../../services/tellWodiReader';
 import type { AskFn } from './useAskWodi';
 import type { SwapHabit } from '../../services/wodiAgent/athleteHabits';
@@ -796,17 +797,34 @@ export function useTellWodiChat({
     });
   };
 
-  /** Their words are about the waiting board: the chat takes it on and reads them against it. */
-  const takeWaitingBoard = (): void => {
+  /**
+   * Their words are about the waiting board: the chat takes it on and reads them against it. A
+   * board read before the AI decided the questions is read again from its text first — the chat
+   * asks only what the AI asks, so its old reading would be saved without a question.
+   */
+  const takeWaitingBoard = async (): Promise<void> => {
     const pending = pendingWordsRef.current;
     pendingWordsRef.current = null;
-    const workout = pending?.board.parsedWorkout;
+    let workout = pending?.board.parsedWorkout;
     if (!pending || !workout) return;
+    if (savedParseNeedsReading(pending.board) && pending.board.raw.trim()) {
+      setBusy('reading-board');
+      try {
+        workout = await callbacks.current.readBoard({ text: pending.board.raw });
+      } catch (err) {
+        console.error('[TellWodi] reading a saved board again failed', err);
+        push({ from: 'wodi', text: "I couldn't read that board again. Try once more in a moment." });
+        setBusy(null);
+        return;
+      }
+      setBusy(null);
+    }
     boardStartRef.current = Math.max(0, messagesRef.current.findIndex((m) => m.id === pending.sentId));
     priorRef.current = pending.board.chat?.messages ?? [];
     waitingRef.current = false;
     openBoard(workout);
-    callbacks.current.onTakeBoard(pending.board);
+    // The board as read now — a fresh reading replaces the saved one everywhere.
+    callbacks.current.onTakeBoard({ ...pending.board, parsedWorkout: workout });
     // Read once the screen holds this board — words that answer everything save at once, and the
     // save must be of this board (see the effect below).
     setTakenBoardWords({ text: pending.text, sentId: pending.sentId });
@@ -884,7 +902,7 @@ export function useTellWodiChat({
       return;
     }
     if (chip.action === 'this-board') {
-      takeWaitingBoard();
+      void takeWaitingBoard();
       return;
     }
     if (chip.action === 'new-board') {

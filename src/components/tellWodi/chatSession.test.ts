@@ -11,6 +11,7 @@ const metcon = {
   prescription: 'Every 03:00 min x 4 rounds:\n200m run\nInto, 2 rounds:\n5 Touch-and-Go Power Clean\n5 Burpee',
   rawText: 'B. METCON (Intervals)\nEvery 03:00 min x 4 rounds:\n200m run\nInto, 2 rounds:\n5 Touch-and-Go Power Clean\n5 Burpee\n< WEIGHT: 40/60kg >',
   intervalCount: 4, intervalSeconds: 180, workDuration: 720, suggestedSets: 4,
+  asks: [{ type: 'weight', covers: ['Touch-and-Go Power Clean'], optional: false, question: '' }],
   movements: [
     { name: 'Run', equipment: 'none', implementCount: 1, recipePath: '0', scoreEntryMode: 'per_round', distance: 200, unit: 'm', inputType: 'distance' },
     { name: 'Touch-and-Go Power Clean', equipment: 'barbell', implementCount: 1, recipePath: '1.0', recipeFold: 2, scoreEntryMode: 'per_round', reps: 10, rxWeights: { male: 60, female: 40, unit: 'kg' }, inputType: 'weight' },

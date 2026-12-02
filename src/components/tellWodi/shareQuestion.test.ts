@@ -20,7 +20,7 @@ const pairsAmrap: PartRecipe = {
   title: 'AMRAP 12 in pairs', kind: 'metcon', prescription: 'In pairs, 12 min AMRAP: 6 thrusters, 6 burpees, I go you go',
   logging: { mode: 'amrap' }, teamSize: 2, share: 0.5,
   recipe: { repeat: 1, repeatBy: 'board', items: [{ block: { repeatBy: 'athlete', items: [mv('Thruster', 6, { equipment: 'barbell' }), mv('Burpee', 6)] } }] },
-  totals: [], asks: [],
+  totals: [], asks: [{ type: 'rounds_reps', covers: [], optional: false, question: '' }, { type: 'weight', covers: ['Thruster'], optional: false, question: '' }],
 };
 
 const soloAmrap: PartRecipe = { ...pairsAmrap, teamSize: undefined, share: undefined, recipe: { repeat: 1, repeatBy: 'board', items: [{ block: { repeatBy: 'athlete', items: [mv('Burpee', 6, { shared: undefined })] } }] } };

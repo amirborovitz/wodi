@@ -322,6 +322,7 @@ export function recipeToExercise(part: PartRecipe, partText: string): ParsedExer
     ...(isMainKind(part) ? {} : { isSecondary: true }),
     ...partnerFields(part, shape),
     recipe: part,
+    ...(part.asks ? { asks: part.asks } : {}),
   };
 }
 
