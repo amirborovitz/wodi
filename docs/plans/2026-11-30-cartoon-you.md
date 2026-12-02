@@ -109,3 +109,22 @@ The prompt always asks for a flattering picture: no wrinkles, lines or marks, no
    replay sits and follows the same rule: nothing over the score, the story or wodi.fit.
 4. **Yes to step 1** — the owner's cartoon made with both OpenAI image models,
    GPT-Image-2.6 Sunburst and GPT-Image-2.6 Flare.
+
+## Owner's turn (2026-12-02): a cartoon body, and your face only by choice
+
+The stick figure became a drawn cartoon (owner: "can't we do something much better, like a real
+cartoon" → picked a cut-out body on the existing skeleton; preview
+https://claude.ai/artifact/YZGDb6XJEP19KB6rSuevaV). No pose changed.
+
+- `figure/puppet.ts` — tapered muscled limbs, Wodi tee, shorts, sneakers, headband, a drawn head
+  whose face reacts.
+- `figure/motion.ts` — everything lively is read from how the body moves, never from the movement's
+  name: squash on take-off/landing, stretch driving up, grit rising / gasp dropping, landing
+  dust, speed lines, sweat after 6 s, the plates' bounce. Held by kit (bar, rings, rower…) → no
+  squash, no dust.
+- **The drawn head is everyone's default.** Profile → "Your replay" → **Drawn / My face**. My
+  face draws the cartoon from the profile photo the first time (`wodiCartoon`, Sunburst,
+  cartoon style), then saves `users.cartoon` + `users.replayFace = 'mine'`; "Draw me again"
+  makes a new one. The profile photo is no longer used as a head on its own (that option is gone).
+- Still open from the steps above: the offer card under the replay, a selfie/gallery picture for
+  one replay, delete-my-cartoon, the feed showing other athletes' cartoons.

@@ -47,11 +47,13 @@
   text-wrap: balance;
 }
 
+/* A soft light on the athlete, so the cartoon's dark outline and shorts read against the night. */
 .stage {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
   display: block;
+  background: radial-gradient(ellipse 55% 60% at 50% 62%, color-mix(in srgb, var(--wodi-white) 10%, var(--wodi-bg)) 0%, transparent 100%);
 }
 
 /* Fixed height, so a line arriving or the result landing never moves the athlete. The line's size

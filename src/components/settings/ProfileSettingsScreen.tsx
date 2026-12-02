@@ -11,6 +11,7 @@ import {
 } from '../../hooks/useProfileFields';
 import type { ProfileFieldKey } from '../../hooks/useProfileFields';
 import { useProfilePhoto } from '../../hooks/useProfilePhoto';
+import { useReplayFace } from '../../hooks/useReplayFace';
 import { INSTAGRAM_MAX_LENGTH, instagramUrl, normalizeInstagram } from '../../utils/instagram';
 import styles from './ProfileSettingsScreen.module.css';
 
@@ -35,6 +36,7 @@ export function ProfileSettingsScreen({
   const { user } = useAuth();
   const { fields, setField, commit, savedKey, errors, saving } = useProfileFields();
   const photo = useProfilePhoto();
+  const replayFace = useReplayFace();
 
   // Built from what would be stored, not from what is typed, so a pasted URL or
   // an "@name" still opens the right profile before the field has been left.
@@ -207,6 +209,44 @@ export function ProfileSettingsScreen({
         <p className={styles.sectionNote}>
           <span className={styles.requiredDot} aria-hidden="true" /> Required — everything
           else is optional.
+        </p>
+
+        {/* Who performs the replay on your own posters: the drawn athlete, or a cartoon of you. */}
+        <h2 className={styles.sectionTitle}>Your replay</h2>
+        <section className={styles.card}>
+          <div className={styles.row}>
+            <span className={styles.label}>Replay athlete</span>
+            <div className={styles.choices} role="group" aria-label="Replay athlete">
+              {([['drawn', 'Drawn'], ['mine', 'My face']] as const).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`${styles.choice} ${replayFace.choice === value ? styles.choiceOn : ''}`}
+                  onClick={() => replayFace.choose(value)}
+                  aria-pressed={replayFace.choice === value}
+                  disabled={replayFace.status === 'drawing'}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {(replayFace.status === 'drawing' || replayFace.cartoonUrl) && (
+            <div className={styles.row}>
+              {replayFace.status === 'drawing' ? (
+                <span className={styles.drawing}><span className={styles.spinner} /> Wodi is drawing you. This takes about a minute.</span>
+              ) : (
+                <>
+                  <img src={replayFace.cartoonUrl} alt="Your cartoon" className={styles.cartoon} />
+                  <button type="button" className={styles.choice} onClick={replayFace.redraw}>Draw me again</button>
+                </>
+              )}
+            </div>
+          )}
+          <FieldNote id="profile-error-replay" message={replayFace.error ?? undefined} />
+        </section>
+        <p className={styles.sectionNote}>
+          My face turns your profile photo into a cartoon. Your photo is sent to OpenAI to draw it.
         </p>
 
         {/* Private — drives calculations, never shown to anyone else. */}
