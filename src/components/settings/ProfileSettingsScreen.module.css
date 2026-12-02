@@ -406,3 +406,21 @@
     font-size: 12px;
   }
 }
+
+/* ── Your replay ──────────────────────────────────────────── */
+
+.cartoon {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin-right: auto;
+}
+
+.drawing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--wodi-dim);
+}

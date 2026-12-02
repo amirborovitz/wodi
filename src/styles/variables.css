@@ -11,6 +11,22 @@
   --wodi-dim2:    rgba(242,240,235,0.22);  /* tertiary */
   --wodi-line:    rgba(242,240,235,0.08);
   --wodi-line2:   rgba(242,240,235,0.12);
+
+  /* The Move Replay's cartoon athlete (components/replay/figure/puppet.ts). The far side is the
+     same colour in shade. The tee is --wodi-yellow. */
+  --replay-ink:        #0b0c0e;
+  --replay-skin:       #e8b48c;
+  --replay-skin-far:   #b8876a;
+  --replay-tee-far:    #b89100;
+  --replay-shorts:     #2a2f38;
+  --replay-shorts-far: #1d2128;
+  --replay-shoe:       #f2f0eb;
+  --replay-shoe-far:   #a9aaa6;
+  --replay-hair:       #2b1d14;
+  --replay-eye:        #ffffff;
+  --replay-blush:      rgba(255,138,122,0.4);
+  --replay-dust:       #4a4e57;
+  --replay-sweat:      #8fd3ff;
   --font-display: 'Barlow Condensed', sans-serif;
   --font-poster:  'Anton', 'Barlow Condensed', sans-serif;  /* poster titles, the sign-in headline */
   --font-body:    'Barlow', sans-serif;

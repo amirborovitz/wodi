@@ -1,22 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { faceBox, readCartoon, replayFace } from './face';
+import { faceBox, readCartoon, readReplayFaceChoice, replayFace } from './face';
 
 const CARTOON = 'https://firebasestorage.googleapis.com/v0/b/x/o/users%2Fu%2Fcartoon%2F1.png?alt=media&token=t';
-const PHOTO = 'https://lh3.googleusercontent.com/a/abc=s96-c';
 
 describe('the face the replay athlete wears', () => {
-  it('their cartoon first, else their photo, else the plain head', () => {
-    expect(replayFace(CARTOON, PHOTO)).toEqual({ url: CARTOON, kind: 'cartoon' });
-    expect(replayFace(undefined, PHOTO)).toEqual({ url: PHOTO, kind: 'photo' });
-    expect(replayFace(undefined, undefined)).toBeUndefined();
+  it('is the drawn head unless the athlete chose their own and has a cartoon', () => {
+    expect(replayFace('mine', CARTOON)).toEqual({ url: CARTOON });
+    expect(replayFace('drawn', CARTOON)).toBeUndefined();
+    expect(replayFace(undefined, CARTOON)).toBeUndefined();
+    expect(replayFace('mine', undefined)).toBeUndefined();
   });
 
-  it('is drawn bigger than the plain head, centred on it', () => {
-    for (const kind of ['cartoon', 'photo'] as const) {
-      const box = faceBox(kind, 13);
-      expect(box.width).toBeGreaterThan(26);
-      expect(box.dx).toBe(-box.width / 2);
-    }
+  it('reads anything but "mine" as the drawn head', () => {
+    expect(readReplayFaceChoice('mine')).toBe('mine');
+    expect(readReplayFaceChoice('photo')).toBe('drawn');
+    expect(readReplayFaceChoice(undefined)).toBe('drawn');
+  });
+
+  it('is drawn bigger than the head, centred on it', () => {
+    const box = faceBox(16);
+    expect(box.width).toBeGreaterThan(32);
+    expect(box.dx).toBe(-box.width / 2);
   });
 });
 

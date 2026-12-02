@@ -25,7 +25,7 @@ import { isHomeScreenApp } from '../utils/homeScreenApp';
 import { primeProfile, upsertPublicProfile } from '../services/feed/publicProfile';
 import { toPublicProfile } from '../services/feed/types';
 import { readWodiNotes } from '../services/wodiAgent/athleteNotes';
-import { readCartoon } from '../components/replay/figure/face';
+import { readCartoon, readReplayFaceChoice } from '../components/replay/figure/face';
 import { readSkinOrder } from '../components/celebration/faces/HandwrittenFace/skinRegistry';
 import { identify, track, type SignInFailureReason, type SignInMethod } from '../services/analytics';
 import type { User, UserStats, WodiNote } from '../types';
@@ -63,6 +63,9 @@ export interface UserProfileUpdate {
   skinOrder?: string[];
   /** The unit the athlete lifts in — see User.weightUnit. */
   weightUnit?: 'kg' | 'lb';
+  /** See User.cartoon and User.replayFace — written by useReplayFace. */
+  cartoon?: { url: string; model: string; createdAt: string };
+  replayFace?: 'drawn' | 'mine';
 }
 
 interface AuthContextValue {
@@ -255,6 +258,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       photoUrl: (cachedPhotoNewer ? cached?.photoUrl : data.photoUrl) || fbUser.photoURL || undefined,
       photoUpdatedAt: cachedPhotoNewer ? cached?.photoUpdatedAt : data.photoUpdatedAt || undefined,
       cartoon: readCartoon(data.cartoon),
+      replayFace: readReplayFaceChoice(data.replayFace),
       createdAt: data.createdAt?.toDate() || new Date('2026-01-01'),
       // The value we just wrote, not the one we read: the doc and this object
       // must agree on when the current session started.

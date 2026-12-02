@@ -7,15 +7,15 @@
 
 import { BIKE, ROWER } from './moves';
 import type { Frame, Hands } from './moves';
-import { BONES, STAGE, add, skeleton, vec } from './skeleton';
+import { STAGE, add, skeleton, vec } from './skeleton';
 import type { Point } from './skeleton';
 import type { MovementImplement } from '../../../data/movementRegistry';
-import { faceBox } from './face';
 import type { ReplayFace } from './face';
+import { createMotionTracker, floorContact, squashSkeleton } from './motion';
+import { createAthlete } from './puppet';
+import { createEffects } from './effects';
 
 const NS = 'http://www.w3.org/2000/svg';
-const NEAR = 'var(--wodi-yellow)';
-const FAR = 'color-mix(in srgb, var(--wodi-yellow) 45%, var(--wodi-bg))';
 const KIT = 'var(--wodi-white)';
 const RIG = 'var(--wodi-dim2)';
 const FAR_KIT = 'var(--wodi-dim)';
@@ -38,28 +38,6 @@ const show = (el: SVGElement, on: boolean): void => { el.style.display = on ? ''
 const segment = (el: SVGElement, a: Point, b: Point): void => set(el, { x1: a[0], y1: a[1], x2: b[0], y2: b[1] });
 
 export interface FigurePainter { paint: (frame: Frame, implement: MovementImplement, hands: Hands) => void }
-
-let clipIds = 0;
-
-/**
- * The athlete's own face over the drawn head (face.ts). The plain head stays until the picture
- * has loaded — the replay never waits for it — and comes back if the picture can't load.
- * Returns the per-frame move: one attribute write, like every other part of the figure.
- */
-function wearFace(root: SVGGElement, face: ReplayFace, head: SVGElement): (at: Point) => void {
-  const box = faceBox(face.kind, BONES.head);
-  const image = make(root, 'image', { width: box.width, height: box.width, preserveAspectRatio: 'xMidYMid slice' }, { display: 'none' });
-  if (face.kind === 'photo') {
-    const id = `replay-face-${++clipIds}`;
-    const clip = make(make(root, 'defs', {}), 'clipPath', { id, clipPathUnits: 'objectBoundingBox' });
-    make(clip, 'circle', { cx: 0.5, cy: 0.5, r: 0.5 });
-    image.setAttribute('clip-path', `url(#${id})`);
-  }
-  image.addEventListener('load', () => { show(image, true); show(head, false); }, { once: true });
-  image.addEventListener('error', () => { show(image, false); show(head, true); }, { once: true });
-  image.setAttribute('href', face.url);
-  return (at) => set(image, { x: at[0] + box.dx, y: at[1] + box.dy });
-}
 
 export function createFigurePainter(root: SVGGElement, face: ReplayFace | null = null): FigurePainter {
   root.replaceChildren();
@@ -123,13 +101,13 @@ export function createFigurePainter(root: SVGGElement, face: ReplayFace | null =
   const farDumbbell = make(root, 'circle', { r: 8, 'stroke-width': 3 }, { fill: 'var(--wodi-bg)', stroke: FAR_KIT });
   const farKettlebell = make(root, 'circle', { r: 9 }, { fill: FAR_KIT });
 
-  // ── the athlete: far limbs, near legs, body, head, near arm ──
-  const uaB = line(FAR, 9), faB = line(FAR, 8), thB = line(FAR, 11), shB = line(FAR, 10);
-  const thF = line(NEAR, 11), shF = line(NEAR, 10);
-  const torso = line(NEAR, 15);
-  const head = make(root, 'circle', { r: BONES.head }, { fill: NEAR });
-  const wornFace = face ? wearFace(root, face, head) : null;
-  const uaF = line(NEAR, 9), faF = line(NEAR, 8);
+  // A bar seen a little from the front: its far plate behind the athlete, the bar across the chest.
+  const farPlate = make(root, 'circle', { r: 17, 'stroke-width': 4 }, { fill: 'var(--wodi-bg)', stroke: FAR_KIT });
+
+  // ── the athlete (puppet.ts), drawn over the skeleton ──
+  const athlete = createAthlete(root, face);
+  const bar = make(athlete.barSlot, 'line', { 'stroke-width': 3.5, 'stroke-linecap': 'round' }, { stroke: KIT });
+  const motion = createMotionTracker();
 
   // ── in the hands ──
   // Seen from the side, a bar and a dumbbell both point straight at you: a plate, big or small.
@@ -138,16 +116,18 @@ export function createFigurePainter(root: SVGGElement, face: ReplayFace | null =
   const dumbbell = make(root, 'circle', { r: 8, 'stroke-width': 3 }, { fill: 'var(--wodi-bg)', stroke: KIT });
   const kettlebell = make(root, 'circle', { r: 9 }, { fill: KIT });
   const ball = make(root, 'circle', { r: 12, 'stroke-width': 3 }, { fill: 'var(--wodi-bg)', stroke: KIT });
+  const effects = createEffects(make(root, 'g', {}) as SVGGElement);
 
   function paint({ pose, props }: Frame, implement: MovementImplement, hands: Hands): void {
-    const s = skeleton(pose);
-    segment(thB, s.hip, s.kneeB); segment(shB, s.kneeB, s.footB);
-    segment(uaB, s.shoulder, s.elbowB); segment(faB, s.elbowB, s.handB);
-    segment(thF, s.hip, s.kneeF); segment(shF, s.kneeF, s.footF);
-    segment(torso, s.hip, s.shoulder);
-    set(head, { cx: s.head[0], cy: s.head[1] });
-    wornFace?.(s.head);
-    segment(uaF, s.shoulder, s.elbowF); segment(faF, s.elbowF, s.handF);
+    const posed = skeleton(pose);
+    const m = motion.update(posed, performance.now() / 1000);
+    // Hanging, sitting or swimming, the kit holds the body: it doesn't squash against the floor.
+    const heldByKit = props.pullBar || props.rings || props.climbRope !== undefined || props.dipBars !== undefined
+      || props.rower || props.bike || props.bench !== undefined || props.water;
+    const s = heldByKit ? posed : squashSkeleton(posed, m.squash, floorContact(posed));
+    athlete.paint(s, pose, m.mood, m.airborne);
+    // Feet swinging under a bar or on pedals land on nothing: no dust there.
+    effects.update(heldByKit ? { ...m, landed: null } : m, s.head);
 
     const lowFoot = Math.max(s.footF[1], s.footB[1]);
     set(shadow, { cx: (s.footF[0] + s.footB[0]) / 2 });
@@ -155,7 +135,15 @@ export function createFigurePainter(root: SVGGElement, face: ReplayFace | null =
 
     const load = props.held ? implement : null;
     show(plate, load === 'barbell'); show(hub, load === 'barbell');
-    if (load === 'barbell') { set(plate, { cx: s.handF[0], cy: s.handF[1] }); set(hub, { cx: s.handF[0], cy: s.handF[1] }); }
+    show(farPlate, load === 'barbell'); show(bar, load === 'barbell');
+    if (load === 'barbell') {
+      // The plates ride a touch behind the hands, so they bounce when the bar stops.
+      const near: Point = [s.handF[0] + 3, s.handF[1] + m.barLag];
+      const far: Point = [s.handF[0] - 11, s.handF[1] - 9 + m.barLag];
+      set(plate, { cx: near[0], cy: near[1] }); set(hub, { cx: near[0], cy: near[1] });
+      set(farPlate, { cx: far[0], cy: far[1] });
+      segment(bar, far, near);
+    }
     const pair = hands === 'pair';
     show(dumbbell, load === 'dumbbell');
     show(farDumbbell, load === 'dumbbell' && pair);
