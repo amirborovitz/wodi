@@ -9,6 +9,8 @@
 /** A cut-out cartoon head (head and neck) on a clear background. */
 export interface ReplayFace {
   url: string;
+  /** Already loaded (a video inlines the picture first): worn from the first frame, no waiting. */
+  loaded?: true;
 }
 
 /** What the athlete picked in their profile; unset is the drawn head. */

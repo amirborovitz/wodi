@@ -39,7 +39,7 @@ export function ChatPoster({ workout, onOpen }: ChatPosterProps): React.ReactEle
     if (!capturing) return;
     let second = 0;
     const first = requestAnimationFrame(() => {
-      second = requestAnimationFrame(() => share.open(captureRef.current));
+      second = requestAnimationFrame(() => share.open(captureRef.current, replay.script));
     });
     return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
     // eslint-disable-next-line react-hooks/exhaustive-deps

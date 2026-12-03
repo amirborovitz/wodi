@@ -1,15 +1,23 @@
 import { useRef, useState } from 'react';
 import type { ActionMenuItem } from '../components/ui/ActionMenuSheet';
 import { captureBlob, downloadBlob, isNativeShareSupported, shareImage } from '../utils/shareUtils';
+import type { SharedFileType } from '../utils/shareUtils';
 import { track } from '../services/analytics';
+import type { ReplayScript } from '../components/replay/replayScript';
+import { canMakeReplayVideo } from '../components/replay/video/support';
+
+type Prep = 'preparing' | 'ready' | 'failed';
 
 export interface PosterShare {
   /** The share sheet's title while it's open ("Preparing image…"); null when it's closed. */
   title: string | null;
-  /** Open the sheet and start turning this poster into an image. */
-  open: (poster: HTMLElement | null) => void;
+  /**
+   * Open the sheet and start turning this poster into an image — and, when it has a replay,
+   * into a video: the replay, then the poster.
+   */
+  open: (poster: HTMLElement | null, replay?: ReplayScript | null) => void;
   close: () => void;
-  /** "Share image…" where the browser can share files, and "Save image". */
+  /** "Share image…" where the browser can share files, and "Save image"; the same for the video. */
   items: ActionMenuItem[];
 }
 
@@ -19,53 +27,86 @@ export interface PosterShare {
  * Capture cannot sit between the tap and `navigator.share`: html2canvas takes long enough that
  * Safari drops the transient activation and refuses the share, which is why the old one-tap
  * version fell through to a download on iOS. Opening the sheet starts the capture; the tap that
- * shares is a fresh gesture on an image that is already in hand.
+ * shares is a fresh gesture on a file that is already in hand. The video is made the same way,
+ * after the image (it ends on it), and takes a few seconds more.
  */
 export function usePosterShare(name: () => string): PosterShare {
   const [isOpen, setIsOpen] = useState(false);
-  const [state, setState] = useState<'preparing' | 'ready' | 'failed'>('preparing');
-  const blobRef = useRef<Blob | null>(null);
+  const [image, setImage] = useState<Prep>('preparing');
+  const [video, setVideo] = useState<Prep | null>(null);
+  const imageRef = useRef<Blob | null>(null);
+  const videoRef = useRef<Blob | null>(null);
+  // A sheet opened again starts over; a video still being made for the last one is dropped.
+  const runRef = useRef(0);
 
-  const open = (poster: HTMLElement | null): void => {
+  const open = (poster: HTMLElement | null, replay?: ReplayScript | null): void => {
     if (!poster) return;
-    blobRef.current = null;
-    setState('preparing');
+    const run = ++runRef.current;
+    imageRef.current = null;
+    videoRef.current = null;
+    setImage('preparing');
+    const makeVideo = !!replay && canMakeReplayVideo();
+    setVideo(makeVideo ? 'preparing' : null);
     setIsOpen(true);
+
     void captureBlob(poster)
-      .then((blob) => { blobRef.current = blob; setState('ready'); })
-      .catch((err) => { console.error('Failed to render poster:', err); setState('failed'); });
+      .then((blob) => { if (run === runRef.current) { imageRef.current = blob; setImage('ready'); } return blob; })
+      .catch((err) => { console.error('Failed to render poster:', err); if (run === runRef.current) setImage('failed'); return null; })
+      .then(async (posterPng) => {
+        if (!makeVideo || !replay || run !== runRef.current) return;
+        try {
+          const { makeReplayVideo } = await import('../components/replay/video/replayVideo');
+          const blob = await makeReplayVideo(replay, posterPng);
+          if (run === runRef.current) { videoRef.current = blob; setVideo('ready'); }
+        } catch (err) {
+          console.error('Failed to make the replay video:', err);
+          if (run === runRef.current) setVideo('failed');
+        }
+      });
   };
 
-  const shareToApps = (): void => {
-    const blob = blobRef.current;
+  const send = (blob: Blob | null, type: SharedFileType, poster: 'workout' | 'replay_video'): void => {
     if (!blob) return;
-    void shareImage(blob, name()).then((shared) => {
+    const ext = type === 'video/mp4' ? 'mp4' : 'png';
+    void shareImage(blob, name(), undefined, type).then((shared) => {
       // Every non-iOS desktop browser and Chrome on iOS refuse file shares, so a
-      // decline that isn't a cancel still has to leave the athlete with the image.
-      if (!shared) downloadBlob(blob, `${name()}.png`);
-      track('poster_shared', { poster: 'workout', method: shared ? 'share_sheet' : 'download' });
+      // decline that isn't a cancel still has to leave the athlete with the file.
+      if (!shared) downloadBlob(blob, `${name()}.${ext}`);
+      track('poster_shared', { poster, method: shared ? 'share_sheet' : 'download' });
     });
   };
 
-  const saveImage = (): void => {
-    const blob = blobRef.current;
+  const save = (blob: Blob | null, ext: 'png' | 'mp4', poster: 'workout' | 'replay_video'): void => {
     if (!blob) return;
-    downloadBlob(blob, `${name()}.png`);
-    track('poster_shared', { poster: 'workout', method: 'download' });
+    downloadBlob(blob, `${name()}.${ext}`);
+    track('poster_shared', { poster, method: 'download' });
   };
+
+  const videoItems: ActionMenuItem[] = video === null ? [] : [
+    ...(isNativeShareSupported('video/mp4')
+      ? [{
+          label: video === 'preparing' ? 'Making video…' : video === 'failed' ? 'Video didn’t work' : 'Share video…',
+          icon: <VideoIcon />,
+          onClick: () => send(videoRef.current, 'video/mp4', 'replay_video'),
+          disabled: video !== 'ready',
+        }]
+      : []),
+    { label: 'Save video', icon: <DownloadIcon />, onClick: () => save(videoRef.current, 'mp4', 'replay_video'), disabled: video !== 'ready' },
+  ];
 
   return {
     title: !isOpen ? null
-      : state === 'failed' ? "Couldn't render this poster"
-      : state === 'preparing' ? 'Preparing image…'
+      : image === 'failed' ? "Couldn't render this poster"
+      : image === 'preparing' ? 'Preparing image…'
       : 'Share this poster',
     open,
     close: () => setIsOpen(false),
     items: [
       ...(isNativeShareSupported()
-        ? [{ label: 'Share image…', icon: <ShareIcon />, onClick: shareToApps, disabled: state !== 'ready' }]
+        ? [{ label: 'Share image…', icon: <ShareIcon />, onClick: () => send(imageRef.current, 'image/png', 'workout'), disabled: image !== 'ready' }]
         : []),
-      { label: 'Save image', icon: <DownloadIcon />, onClick: saveImage, disabled: state !== 'ready' },
+      { label: 'Save image', icon: <DownloadIcon />, onClick: () => save(imageRef.current, 'png', 'workout'), disabled: image !== 'ready' },
+      ...videoItems,
     ],
   };
 }
@@ -76,6 +117,15 @@ export function ShareIcon(): React.JSX.Element {
       <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
       <polyline points="16 6 12 2 8 6" />
       <line x1="12" y1="2" x2="12" y2="15" />
+    </svg>
+  );
+}
+
+function VideoIcon(): React.JSX.Element {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="6" width="14" height="12" rx="2" />
+      <path d="M16 10l6-3v10l-6-3z" />
     </svg>
   );
 }

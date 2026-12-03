@@ -37,7 +37,8 @@ const set = (el: SVGElement, attrs: Attrs): void => {
 const show = (el: SVGElement, on: boolean): void => { el.style.display = on ? '' : 'none'; };
 const segment = (el: SVGElement, a: Point, b: Point): void => set(el, { x1: a[0], y1: a[1], x2: b[0], y2: b[1] });
 
-export interface FigurePainter { paint: (frame: Frame, implement: MovementImplement, hands: Hands) => void }
+/** `t` is the replay's own clock in seconds — the screen's frames, or a video's, never the wall clock. */
+export interface FigurePainter { paint: (frame: Frame, implement: MovementImplement, hands: Hands, t: number) => void }
 
 export function createFigurePainter(root: SVGGElement, face: ReplayFace | null = null): FigurePainter {
   root.replaceChildren();
@@ -118,9 +119,9 @@ export function createFigurePainter(root: SVGGElement, face: ReplayFace | null =
   const ball = make(root, 'circle', { r: 12, 'stroke-width': 3 }, { fill: 'var(--wodi-bg)', stroke: KIT });
   const effects = createEffects(make(root, 'g', {}) as SVGGElement);
 
-  function paint({ pose, props }: Frame, implement: MovementImplement, hands: Hands): void {
+  function paint({ pose, props }: Frame, implement: MovementImplement, hands: Hands, t: number): void {
     const posed = skeleton(pose);
-    const m = motion.update(posed, performance.now() / 1000);
+    const m = motion.update(posed, t);
     // Hanging, sitting or swimming, the kit holds the body: it doesn't squash against the floor.
     const heldByKit = props.pullBar || props.rings || props.climbRope !== undefined || props.dipBars !== undefined
       || props.rower || props.bike || props.bench !== undefined || props.water;
