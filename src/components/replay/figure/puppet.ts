@@ -163,7 +163,8 @@ export function createAthlete(root: SVGGElement, face: ReplayFace | null): Athle
 function putOnFace(root: SVGGElement, face: ReplayFace, head: SVGGElement): (at: Point) => void {
   const box = faceBox(HEAD_RADIUS);
   const image = make(root, 'image', { width: box.width, height: box.width, preserveAspectRatio: 'xMidYMid meet' });
-  show(image, false);
+  if (face.loaded) show(head, false);
+  else show(image, false);
   image.addEventListener('load', () => { show(image, true); show(head, false); }, { once: true });
   image.addEventListener('error', () => { show(image, false); show(head, true); }, { once: true });
   image.setAttribute('href', face.url);

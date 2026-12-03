@@ -112,13 +112,19 @@ function onStoryFrame(poster: HTMLCanvasElement): HTMLCanvasElement {
   return frame;
 }
 
+/** What can be shared: a PNG poster or an MP4 replay video. */
+export type SharedFileType = 'image/png' | 'video/mp4';
+const EXTENSION: Record<SharedFileType, string> = { 'image/png': 'png', 'video/mp4': 'mp4' };
+
 /**
- * Uses the Web Share API to share an image (mobile-friendly)
+ * Hands a file to the phone's share sheet (Web Share API). False when the browser can't, or
+ * the athlete cancelled.
  */
 export async function shareImage(
   blob: Blob,
   title: string,
-  text?: string
+  text?: string,
+  type: SharedFileType = 'image/png'
 ): Promise<boolean> {
   try {
     // Check if Web Share API is supported
@@ -126,7 +132,7 @@ export async function shareImage(
       return false;
     }
 
-    const file = new File([blob], `${title}.png`, { type: 'image/png' });
+    const file = new File([blob], `${title}.${EXTENSION[type]}`, { type });
     const shareData = {
       title,
       text: text || 'Check out my workout!',
@@ -149,7 +155,7 @@ export async function shareImage(
  * Chrome iOS supports navigator.share but NOT file sharing,
  * so we probe canShare() with a tiny test file.
  */
-export function isNativeShareSupported(): boolean {
+export function isNativeShareSupported(type: SharedFileType = 'image/png'): boolean {
   try {
     if (
       typeof navigator === 'undefined' ||
@@ -158,7 +164,7 @@ export function isNativeShareSupported(): boolean {
     ) {
       return false;
     }
-    const testFile = new File([new Uint8Array(1)], 'test.png', { type: 'image/png' });
+    const testFile = new File([new Uint8Array(1)], `test.${EXTENSION[type]}`, { type });
     return navigator.canShare({ files: [testFile] });
   } catch {
     return false;

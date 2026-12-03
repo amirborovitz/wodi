@@ -390,7 +390,7 @@ export function HandwrittenFace({
   };
 
   const share = usePosterShare(shareTitle);
-  const openShare = (): void => share.open(shareCardRef.current);
+  const openShare = (): void => share.open(shareCardRef.current, replay.script);
 
   // ── Bottom bar panel ───────────────────────────────────────────────────
 
