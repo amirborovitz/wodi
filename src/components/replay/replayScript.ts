@@ -63,7 +63,10 @@ export interface ReplayScript {
 
 export const REPLAY_TIMING = {
   intro: 0.8,
-  /** Total time all the lines share; a long chipper gets shorter beats, never a longer replay. */
+  /**
+   * Total time all the lines share; a long chipper gets shorter beats, never a longer replay —
+   * except that a move read as a rhythm (`Move.minReps`) keeps the time it needs.
+   */
   beatsBudget: 6.4,
   minBeat: 1.05,
   maxBeat: 2.0,
@@ -221,26 +224,32 @@ export function replayMomentAt(script: ReplayScript, t: number): ReplayMoment {
 export function buildReplayScript(wod: PosterWod): ReplayScript {
   const T = REPLAY_TIMING;
   const movements = distinctMovements(wod).slice(0, T.maxBeats);
-  const duration = movements.length
+  const shared = movements.length
     ? Math.min(T.maxBeat, Math.max(T.minBeat, T.beatsBudget / movements.length))
     : 0;
 
-  const beats: ReplayBeat[] = movements.map(({ text, movement, line }, i) => {
+  let at = T.intro;
+  const beats: ReplayBeat[] = movements.map(({ text, movement, line }) => {
     // The printed weights say a pair ("2×16kg") even when the name doesn't.
     const { move, implement, hands } = moveForMovement(movement, `${line.mine} ${line.load}`);
-    return {
+    const { cycle, minReps = 1 } = MOVES[move];
+    // A movement that reads only as a rhythm keeps the screen long enough to show it.
+    const duration = Math.max(shared, minReps * cycle);
+    const beat: ReplayBeat = {
       text: text.trim(),
       detail: (line.mine || line.load || '').trim(),
       move,
       implement,
       hands,
-      at: T.intro + i * duration,
+      at,
       duration,
-      reps: Math.max(1, Math.round(duration / MOVES[move].cycle)),
+      reps: Math.max(1, Math.round(duration / cycle)),
     };
+    at += duration;
+    return beat;
   });
 
-  const finishAt = T.intro + beats.length * duration;
+  const finishAt = at;
   const scores = wod.result.scores;
   const value = scores?.length ? scores.map((s) => s.value).join(' · ') : wod.result.value.trim();
   const hero: ReplayHero | null = value

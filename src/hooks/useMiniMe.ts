@@ -24,12 +24,13 @@ export interface MiniMeView {
   cartoonUrl: string | undefined;
   status: CartoonStatus;
   error: string | null;
-  chooseCharacter: (id: CharacterId) => void;
+  /** Each choice resolves once it is saved and on the athlete's posters: true when it changed. */
+  chooseCharacter: (id: CharacterId) => Promise<boolean>;
   /** Their own cartoon — drawn from their profile photo the first time. */
-  chooseMyFace: () => void;
-  chooseFinish: (id: FinishId) => void;
+  chooseMyFace: () => Promise<boolean>;
+  chooseFinish: (id: FinishId) => Promise<boolean>;
   /** Draw a new cartoon from the current profile photo. */
-  redraw: () => void;
+  redraw: () => Promise<boolean>;
 }
 
 function cartoonError(error: unknown): string {
@@ -41,7 +42,7 @@ function cartoonError(error: unknown): string {
 }
 
 /**
- * Profile → Your Mini-me: which drawn athlete does their workouts (the first of their sex until
+ * The poster's Mini-me panel: which drawn athlete does their workouts (the first of their sex until
  * they pick), or their own cartoon on it; and how it ends.
  */
 export function useMiniMe(): MiniMeView {
@@ -54,8 +55,8 @@ export function useMiniMe(): MiniMeView {
   const finish = readFinish(user?.replayFinish);
   const cartoonUrl = user?.cartoon?.url;
 
-  async function draw(): Promise<void> {
-    if (!user?.photoUrl) { setError('Add a profile photo first. Wodi draws you from it.'); return; }
+  async function draw(): Promise<boolean> {
+    if (!user?.photoUrl) { setError('Add a profile photo first. Wodi draws you from it.'); return false; }
     setError(null);
     setStatus('drawing');
     try {
@@ -63,29 +64,30 @@ export function useMiniMe(): MiniMeView {
       const call = httpsCallable<typeof CARTOON_REQUEST, { url: string; model: string }>(functions, 'wodiCartoon', { timeout: 300_000 });
       const { data } = await call(CARTOON_REQUEST);
       await updateUserProfile({ cartoon: { url: data.url, model: data.model, createdAt: new Date().toISOString() }, replayFace: 'mine' });
+      return true;
     } catch (e) {
       console.error('Drawing the cartoon failed:', e);
       setError(cartoonError(e));
+      return false;
     } finally {
       setStatus('idle');
     }
   }
 
-  const save = (update: Parameters<typeof updateUserProfile>[0]): void => {
+  const save = (update: Parameters<typeof updateUserProfile>[0]): Promise<boolean> => {
     setError(null);
-    updateUserProfile(update).catch(() => setError('Couldn’t save that. Try again.'));
+    return updateUserProfile(update).then(() => true, () => { setError('Couldn’t save that. Try again.'); return false; });
   };
 
-  function chooseCharacter(id: CharacterId): void {
-    if (status === 'drawing' || (choice === 'drawn' && id === character)) return;
-    save({ replayCharacter: id, replayFace: 'drawn' });
+  function chooseCharacter(id: CharacterId): Promise<boolean> {
+    if (status === 'drawing' || (choice === 'drawn' && id === character)) return Promise.resolve(false);
+    return save({ replayCharacter: id, replayFace: 'drawn' });
   }
 
-  function chooseMyFace(): void {
-    if (status === 'drawing' || choice === 'mine') return;
+  function chooseMyFace(): Promise<boolean> {
+    if (status === 'drawing' || choice === 'mine') return Promise.resolve(false);
     setError(null);
-    if (!cartoonUrl) { void draw(); return; }
-    save({ replayFace: 'mine' });
+    return cartoonUrl ? save({ replayFace: 'mine' }) : draw();
   }
 
   return {
@@ -99,7 +101,7 @@ export function useMiniMe(): MiniMeView {
     error,
     chooseCharacter,
     chooseMyFace,
-    chooseFinish: (id) => { if (id !== finish) save({ replayFinish: id }); },
-    redraw: () => { if (status !== 'drawing') void draw(); },
+    chooseFinish: (id) => (id === finish ? Promise.resolve(false) : save({ replayFinish: id })),
+    redraw: () => (status === 'drawing' ? Promise.resolve(false) : draw()),
   };
 }

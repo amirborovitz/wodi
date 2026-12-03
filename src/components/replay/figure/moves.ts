@@ -68,6 +68,8 @@ export interface Move {
   frame: (u: number) => Frame;
   /** How it gets into a pose it then holds, played once before `frame` starts looping. */
   settle?: { duration: number; frame: (u: number) => Frame };
+  /** The fewest reps its beat shows, for a movement that only reads as a rhythm (skipping). */
+  minReps?: number;
   /**
    * Each hand can hold a load of its own. Drawn with a dumbbell or kettlebell, the movement then
    * works one arm unless the poster says a pair. Without it the hands share one load — a bar, a
@@ -435,15 +437,17 @@ const boxJump: Move = {
 /**
  * Skipping, seen from the side: the hands turn small circles low by the hips and the rope sweeps
  * one big loop around the body — over the head, down in front, under the feet, up behind. It
- * passes under while the feet are off the floor; between hops the knees give a little.
+ * passes under at the top of a short, quick hop; between hops the knees soak the landing.
  * A single under is one turn a hop; a double under is two turns on a higher hop.
  */
-function skipping(turns: number, cycle: number, hop: number): Move {
-  const AIR_FROM = 0.12, AIR_TO = 0.88;
-  const grounded: Angles = { torso: 180, thF: 10, shF: -10, thB: 6, shB: -14, uaF: 10, faF: 46, uaB: 2, faB: 36 };
-  const airborne: Angles = { torso: 180, thF: 3, shF: -5, thB: -1, shB: -9, uaF: 10, faF: 46, uaB: 2, faB: 36 };
+function skipping(turns: number, cycle: number, hop: number, airtime: number): Move {
+  const AIR_FROM = 0.5 - airtime / 2, AIR_TO = 0.5 + airtime / 2;
+  const grounded: Angles = { torso: 178, thF: 16, shF: -22, thB: 12, shB: -26, uaF: 10, faF: 46, uaB: 2, faB: 36 };
+  const airborne: Angles = { torso: 180, thF: 2, shF: -14, thB: -2, shB: -18, uaF: 10, faF: 46, uaB: 2, faB: 36 };
   return {
     cycle,
+    // A rhythm only reads after a few of them in a row.
+    minReps: 5,
     frame: (u) => {
       const inAir = Math.max(0, Math.sin(Math.PI * (u - AIR_FROM) / (AIR_TO - AIR_FROM)));
       const air = u > AIR_FROM && u < AIR_TO ? inAir : 0;
@@ -459,8 +463,8 @@ function skipping(turns: number, cycle: number, hop: number): Move {
   };
 }
 
-const singleUnder = skipping(1, 0.5, 9);
-const doubleUnder = skipping(2, 0.62, 20);
+const singleUnder = skipping(1, 0.6, 15, 0.5);
+const doubleUnder = skipping(2, 0.72, 26, 0.7);
 
 // ── monostructural ─────────────────────────────────────────────────────────
 

@@ -12,6 +12,8 @@ export interface PosterReplay {
   /** Null when this poster has no lines to perform — then there's no Replay button either. */
   script: ReplayScript | null;
   replaying: boolean;
+  /** Counts the plays, so a play while one runs starts it over (key the replay on it). */
+  run: number;
   play: () => void;
   finish: (outcome: ReplayOutcome) => void;
 }
@@ -68,12 +70,17 @@ export function usePosterReplay({ workoutId, wod, surface, autoPlay }: Options):
     if (trigger === 'auto' && workoutId) markPlayed(workoutId);
   }, [trigger, workoutId]);
 
-  const play = useCallback(() => { if (script) setTrigger('tap'); }, [script]);
+  const [run, setRun] = useState(0);
+  const play = useCallback(() => {
+    if (!script) return;
+    setTrigger('tap');
+    setRun((n) => n + 1);
+  }, [script]);
 
   const finish = useCallback((outcome: ReplayOutcome) => {
     if (trigger) track('poster_replayed', { surface, trigger, outcome });
     setTrigger(null);
   }, [surface, trigger]);
 
-  return { script, replaying: trigger !== null && script !== null, play, finish };
+  return { script, replaying: trigger !== null && script !== null, run, play, finish };
 }
