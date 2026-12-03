@@ -41,6 +41,9 @@ export interface PosterWod {
   athleteSex?: 'male' | 'female';
   /** The face the replay's athlete wears (their cartoon, else photo) — only on their own workout. */
   athleteFace?: ReplayFace;
+  /** Their Mini-me's drawn athlete and how it ends — only on their own workout. */
+  athleteCharacter?: string;
+  athleteFinish?: string;
   type: string;         // 'FOR TIME', 'AMRAP', 'STRENGTH', …
   title: string | null; // Named WOD title (CINDY, FRAN…) or null
   date: string;         // 'MAY 14 26'
@@ -1490,6 +1493,8 @@ export function buildPosterWodFromPage(
   return {
     athleteSex: data.athleteSex,
     athleteFace: data.athleteFace,
+    athleteCharacter: data.athleteCharacter,
+    athleteFinish: data.athleteFinish,
     type, title, date: formatSourceDate(data.sourceDate, date), format: dedupedFormat, sub, repsScheme,
     blocks: [],
     result: { label: resultLabel, value: resultValue, meta: resultMeta, narrative: heroResult?.amrapNarrative, scores: heroScores },
@@ -1628,6 +1633,8 @@ export function buildPosterWod(
   const wod: PosterWodInternal = {
     athleteSex: data.athleteSex,
     athleteFace: data.athleteFace,
+    athleteCharacter: data.athleteCharacter,
+    athleteFinish: data.athleteFinish,
     type,
     title,
     date: dateStr,

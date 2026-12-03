@@ -11,8 +11,12 @@ export interface User {
    * function (docs/plans/2026-11-30-cartoon-you.md). Worn only when `replayFace` is 'mine'.
    */
   cartoon?: { url: string; model: string; createdAt: string };
-  /** Profile → Replay athlete. Unset or 'drawn' = the drawn cartoon head; 'mine' = their cartoon. */
+  /** Profile → Mini-me athlete. Unset or 'drawn' = the drawn character; 'mine' = their cartoon. */
   replayFace?: 'drawn' | 'mine';
+  /** Profile → which drawn athlete is their Mini-me (a CharacterId); unset = the first of their sex. */
+  replayCharacter?: string;
+  /** Profile → how their Mini-me ends (a FinishId); unset = celebrate. */
+  replayFinish?: string;
   createdAt: Date;
   /**
    * Start of the athlete's most recent session — stamped by AuthContext every

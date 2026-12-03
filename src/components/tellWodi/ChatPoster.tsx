@@ -68,7 +68,7 @@ export function ChatPoster({ workout, onOpen }: ChatPosterProps): React.ReactEle
       </div>
       <div className={styles.actions}>
         {replay.script && (
-          <button type="button" className={styles.replay} onClick={replay.play} disabled={replay.replaying} aria-label="Replay the workout">
+          <button type="button" className={styles.replay} onClick={replay.play} disabled={replay.replaying} aria-label="Play your Mini-me">
             <ReplayIcon />
           </button>
         )}

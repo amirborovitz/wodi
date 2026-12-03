@@ -33,7 +33,7 @@ export function useMoveReplay(script: ReplayScript, onDone: (outcome: ReplayOutc
   const [heroText, setHeroText] = useState<string | null>(null);
 
   const stageRef = useCallback((group: SVGGElement | null) => {
-    painter.current = group ? createFigurePainter(group, script.face) : null;
+    painter.current = group ? createFigurePainter(group, script.face, script.character) : null;
     const first = replayMomentAt(script, 0);
     painter.current?.paint(first.frame, first.implement, first.hands, 0);
   }, [script]);

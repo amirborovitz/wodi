@@ -16,6 +16,7 @@ import {
   BONES, STAGE, add, angleOf, keyframes, lerpRecord, plant, reachArm, reachLeg, skeleton, vec,
 } from './skeleton';
 import type { Angles, Bend, Point, Pose } from './skeleton';
+import type { Mood } from './motion';
 
 export type MoveId =
   | 'thruster' | 'squat' | 'frontSquat' | 'backSquat' | 'overheadSquat' | 'gobletSquat' | 'wallBall' | 'deadlift' | 'clean' | 'snatch' | 'jerk' | 'swing'
@@ -23,11 +24,11 @@ export type MoveId =
   | 'benchPress' | 'floorPress' | 'bentOverRow' | 'renegadeRow' | 'curl' | 'hamstringCurl' | 'hipThrust' | 'gluteBridge'
   | 'farmerCarry' | 'rackCarry' | 'overheadCarry' | 'yokeCarry'
   | 'stepUp' | 'pistol' | 'cossackSquat' | 'bandPull' | 'jeffersonCurl'
-  | 'pullUp' | 'toesToBar' | 'pushUp' | 'burpee' | 'boxJump' | 'jumpRope' | 'lunge' | 'sitUp'
+  | 'pullUp' | 'toesToBar' | 'pushUp' | 'burpee' | 'boxJump' | 'singleUnder' | 'doubleUnder' | 'lunge' | 'sitUp'
   | 'dip' | 'ringRow' | 'ropeClimb' | 'handstandPushUp' | 'handstandWalk' | 'wallWalk'
   | 'plank' | 'hollowHold' | 'hollowRock' | 'vUp' | 'legRaise' | 'flutterKick' | 'russianTwist' | 'bicycleCrunch'
   | 'run' | 'row' | 'bike' | 'ski' | 'swim'
-  | 'work' | 'idle' | 'celebrate';
+  | 'work' | 'idle' | 'celebrate' | 'floorFlop' | 'handsOnKnees' | 'flex';
 
 /** The kit a movement is done with. Only what the current movement uses is drawn. */
 export interface Props {
@@ -36,7 +37,8 @@ export interface Props {
   ball?: Point;
   pullBar?: true;
   box?: true;
-  rope?: Point;
+  /** A skipping rope: the loop it sweeps (centre, radii) and where on it the rope is now (0 = overhead, π = under the feet). */
+  rope?: { center: Point; radii: Point; angle: number };
   rower?: { handle: Point };
   bike?: { crank: number };
   skiErg?: true;
@@ -54,6 +56,8 @@ export interface Props {
   climbRope?: number;
   /** The water's surface, and how far its ripples have moved. */
   water?: { y: number; phase: number };
+  /** The face this pose wears whatever the body is doing — panting on the floor, a flexing grin. */
+  mood?: Mood;
 }
 
 export interface Frame { pose: Pose; props: Props }
@@ -62,6 +66,8 @@ export interface Move {
   /** Seconds one rep takes at a natural tempo. A beat fits whole reps into its time. */
   cycle: number;
   frame: (u: number) => Frame;
+  /** How it gets into a pose it then holds, played once before `frame` starts looping. */
+  settle?: { duration: number; frame: (u: number) => Frame };
   /**
    * Each hand can hold a load of its own. Drawn with a dumbbell or kettlebell, the movement then
    * works one arm unless the poster says a pair. Without it the hands share one load — a bar, a
@@ -426,17 +432,35 @@ const boxJump: Move = {
   })(),
 };
 
-const jumpRope: Move = {
-  cycle: 0.6,
-  frame: (u) => {
-    const p = pose({ torso: 180, thF: 6, shF: -6, thB: 2, shB: -10, uaF: 20, faF: 70, uaB: 14, faB: 64 });
-    const lifted: Pose = { ...p, hipY: p.hipY - 13 * Math.sin(Math.PI * u) };
-    // Two turns of the rope per jump, passing under the feet while they're in the air.
-    const phi = 4 * Math.PI * (u - 0.375) + Math.PI;
-    const center: Point = [lifted.hipX + 4, lifted.hipY - 8];
-    return { pose: lifted, props: { rope: [center[0] + 42 * Math.sin(phi), center[1] - 96 * Math.cos(phi)] } };
-  },
-};
+/**
+ * Skipping, seen from the side: the hands turn small circles low by the hips and the rope sweeps
+ * one big loop around the body — over the head, down in front, under the feet, up behind. It
+ * passes under while the feet are off the floor; between hops the knees give a little.
+ * A single under is one turn a hop; a double under is two turns on a higher hop.
+ */
+function skipping(turns: number, cycle: number, hop: number): Move {
+  const AIR_FROM = 0.12, AIR_TO = 0.88;
+  const grounded: Angles = { torso: 180, thF: 10, shF: -10, thB: 6, shB: -14, uaF: 10, faF: 46, uaB: 2, faB: 36 };
+  const airborne: Angles = { torso: 180, thF: 3, shF: -5, thB: -1, shB: -9, uaF: 10, faF: 46, uaB: 2, faB: 36 };
+  return {
+    cycle,
+    frame: (u) => {
+      const inAir = Math.max(0, Math.sin(Math.PI * (u - AIR_FROM) / (AIR_TO - AIR_FROM)));
+      const air = u > AIR_FROM && u < AIR_TO ? inAir : 0;
+      // The rope is under the feet (angle π) at the middle of the hop — twice, for a double.
+      const phi = Math.PI + 2 * Math.PI * turns * (u - 0.5 / turns);
+      const wrist = 5 * Math.sin(phi);
+      const p = pose(mix(grounded, airborne, air));
+      const lifted: Pose = { ...p, faF: p.faF + wrist, faB: p.faB + wrist, hipY: p.hipY - hop * air };
+      // The loop is centred on the body and reaches from above the head to just under the feet.
+      const cx = lifted.hipX + 6, top = lifted.hipY - 112, bottom = lifted.hipY + 86;
+      return { pose: lifted, props: { rope: { center: [cx, (top + bottom) / 2], radii: [52, (bottom - top) / 2], angle: phi } } };
+    },
+  };
+}
+
+const singleUnder = skipping(1, 0.5, 9);
+const doubleUnder = skipping(2, 0.62, 20);
 
 // ── monostructural ─────────────────────────────────────────────────────────
 
@@ -1065,18 +1089,76 @@ const celebrate: Move = {
   },
 };
 
+// ── how the Mini-me ends: the athlete's own choice (FINISHES) ──────────────────
+
+/** Down to the knees, back onto the floor, and flat out — chest heaving. */
+const floorFlop: Move = (() => {
+  const kneel: Pose = { hipX: CX, hipY: G - 44, torso: 170, thF: 10, shF: -92, thB: 6, shB: -94, uaF: 10, faF: 20, uaB: 4, faB: 14 };
+  const sit: Pose = { hipX: CX + 10, hipY: G - 12, torso: 230, thF: 100, shF: 60, thB: 96, shB: 64, uaF: 215, faF: 200, uaB: 222, faB: 206 };
+  const flat: Pose = { hipX: CX + 24, hipY: G - 13, torso: 268, thF: 120, shF: 40, thB: 105, shB: 58, uaF: 150, faF: 70, uaB: 280, faB: 268 };
+  return {
+    cycle: 0.9,
+    settle: {
+      duration: 0.9,
+      frame: (u) => ({ pose: keyframes([[0, pose(STAND)], [0.35, kneel], [0.7, sit], [1, flat]], u, lerpRecord<Pose>), props: { mood: 'oh' } }),
+    },
+    frame: (u) => {
+      const breath = Math.sin(2 * Math.PI * u);
+      return { pose: { ...flat, torso: flat.torso + 2 * breath, uaF: flat.uaF + 3 * breath }, props: { mood: 'oh' } };
+    },
+  };
+})();
+
+/** Bent over, hands on the knees, catching their breath. */
+const handsOnKnees: Move = {
+  cycle: 0.9,
+  frame: (u) => {
+    const breath = Math.sin(2 * Math.PI * u);
+    const p = pose({ torso: 138 + 3 * breath, thF: 28, shF: -6, thB: 22, shB: -12, uaF: 30, faF: 30, uaB: 26, faB: 26 });
+    const s = skeleton(p);
+    const onKnees = armTo(armTo(p, 'F', add(s.kneeF, [3, -3]), 'back'), 'B', add(s.kneeB, [3, -3]), 'back');
+    return { pose: onKnees, props: { mood: 'oh' } };
+  },
+};
+
+/** Chest up, one arm curled into a biceps flex — squeezed on the beat — the other hand on the hip. */
+const flex: Move = {
+  cycle: 1,
+  frame: (u) => {
+    const squeeze = Math.max(0, Math.sin(2 * Math.PI * u)) * 10;
+    return {
+      pose: pose({ torso: 186, thF: 14, shF: 6, thB: -12, shB: -6, uaF: 86 + squeeze / 4, faF: 176 + squeeze * 1.5, uaB: -34, faB: 48 }),
+      props: { mood: 'smile' },
+    };
+  },
+};
+
 export const MOVES: Record<MoveId, Move> = {
   thruster, squat, frontSquat, backSquat, overheadSquat, gobletSquat, wallBall, deadlift, clean, snatch, jerk, swing,
   kbSnatch, dbSnatch, devilPress, manMaker, turkishGetUp,
   benchPress, floorPress, bentOverRow, renegadeRow, curl, hamstringCurl, hipThrust, gluteBridge,
   farmerCarry, rackCarry, overheadCarry, yokeCarry,
   stepUp, pistol, cossackSquat, bandPull, jeffersonCurl,
-  pullUp, toesToBar, pushUp, burpee, boxJump, jumpRope, lunge, sitUp,
+  pullUp, toesToBar, pushUp, burpee, boxJump, singleUnder, doubleUnder, lunge, sitUp,
   dip, ringRow, ropeClimb, handstandPushUp, handstandWalk, wallWalk,
   plank: forearmPlank, hollowHold, hollowRock, vUp, legRaise, flutterKick, russianTwist, bicycleCrunch,
   run, row, bike, ski, swim,
-  work, idle, celebrate,
+  work, idle, celebrate, floorFlop, handsOnKnees, flex,
 };
+
+/** How a Mini-me can end, in the order the athlete is offered them; the first is the default. */
+export const FINISHES = [
+  { id: 'celebrate', label: 'Celebrate' },
+  { id: 'floorFlop', label: 'Flat on the floor' },
+  { id: 'handsOnKnees', label: 'Hands on knees' },
+  { id: 'flex', label: 'Flex' },
+] as const satisfies readonly { id: MoveId; label: string }[];
+
+export type FinishId = typeof FINISHES[number]['id'];
+
+export function readFinish(raw: unknown): FinishId {
+  return FINISHES.find((f) => f.id === raw)?.id ?? 'celebrate';
+}
 
 /** Which drawn movement a family is. A family not listed is drawn as `work`. */
 const FAMILY_MOVES: Partial<Record<MovementFamilyId, MoveId>> = {
@@ -1096,8 +1178,8 @@ const FAMILY_MOVES: Partial<Record<MovementFamilyId, MoveId>> = {
   push_up: 'pushUp',
   burpee: 'burpee',
   box_jump: 'boxJump',
-  double_under: 'jumpRope',
-  single_under: 'jumpRope',
+  double_under: 'doubleUnder',
+  single_under: 'singleUnder',
   sit_up: 'sitUp',
   run: 'run',
   row_erg: 'row',

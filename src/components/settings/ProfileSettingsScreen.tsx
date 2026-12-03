@@ -11,7 +11,8 @@ import {
 } from '../../hooks/useProfileFields';
 import type { ProfileFieldKey } from '../../hooks/useProfileFields';
 import { useProfilePhoto } from '../../hooks/useProfilePhoto';
-import { useReplayFace } from '../../hooks/useReplayFace';
+import { useMiniMe } from '../../hooks/useMiniMe';
+import { AthleteHead } from '../replay/AthleteHead';
 import { INSTAGRAM_MAX_LENGTH, instagramUrl, normalizeInstagram } from '../../utils/instagram';
 import styles from './ProfileSettingsScreen.module.css';
 
@@ -36,7 +37,7 @@ export function ProfileSettingsScreen({
   const { user } = useAuth();
   const { fields, setField, commit, savedKey, errors, saving } = useProfileFields();
   const photo = useProfilePhoto();
-  const replayFace = useReplayFace();
+  const miniMe = useMiniMe();
 
   // Built from what would be stored, not from what is typed, so a pasted URL or
   // an "@name" still opens the right profile before the field has been left.
@@ -211,39 +212,75 @@ export function ProfileSettingsScreen({
           else is optional.
         </p>
 
-        {/* Who performs the replay on your own posters: the drawn athlete, or a cartoon of you. */}
-        <h2 className={styles.sectionTitle}>Your replay</h2>
+        {/* Who does your workouts in the Mini-me on your own posters, and how it ends. */}
+        <h2 className={styles.sectionTitle}>Your Mini-me</h2>
         <section className={styles.card}>
-          <div className={styles.row}>
-            <span className={styles.label}>Replay athlete</span>
-            <div className={styles.choices} role="group" aria-label="Replay athlete">
-              {([['drawn', 'Drawn'], ['mine', 'My face']] as const).map(([value, label]) => (
+          <div className={`${styles.row} ${styles.rowStack}`}>
+            <span className={styles.label}>Athlete</span>
+            <div className={styles.athletes} role="radiogroup" aria-label="Your Mini-me athlete">
+              {miniMe.characters.map((c) => {
+                const on = miniMe.face === 'drawn' && miniMe.character === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    className={`${styles.athlete} ${on ? styles.athleteOn : ''}`}
+                    onClick={() => miniMe.chooseCharacter(c.id)}
+                    disabled={miniMe.status === 'drawing'}
+                  >
+                    <AthleteHead character={c} />
+                    <span>{c.label}</span>
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                role="radio"
+                aria-checked={miniMe.face === 'mine'}
+                className={`${styles.athlete} ${miniMe.face === 'mine' ? styles.athleteOn : ''}`}
+                onClick={miniMe.chooseMyFace}
+                disabled={miniMe.status === 'drawing'}
+              >
+                {miniMe.status === 'drawing'
+                  ? <span className={styles.athleteSlot}><span className={styles.spinner} /></span>
+                  : miniMe.cartoonUrl
+                    ? <img src={miniMe.cartoonUrl} alt="" className={styles.athleteSlot} />
+                    : <span className={`${styles.athleteSlot} ${styles.athleteNew}`} aria-hidden="true">+</span>}
+                <span>My face</span>
+              </button>
+            </div>
+          </div>
+          {miniMe.status === 'drawing' && (
+            <div className={styles.row}>
+              <span className={styles.drawing}><span className={styles.spinner} /> Wodi is drawing you. This takes about a minute.</span>
+            </div>
+          )}
+          {miniMe.face === 'mine' && miniMe.status !== 'drawing' && (
+            <div className={styles.row}>
+              <span className={styles.drawing}>Your cartoon, on the drawn body.</span>
+              <button type="button" className={`${styles.choice} ${styles.pushRight}`} onClick={miniMe.redraw}>Draw me again</button>
+            </div>
+          )}
+          <div className={`${styles.row} ${styles.rowStack}`}>
+            <span className={styles.label}>The finish</span>
+            <div className={styles.finishes} role="radiogroup" aria-label="How your Mini-me ends">
+              {miniMe.finishes.map(({ id, label }) => (
                 <button
-                  key={value}
+                  key={id}
                   type="button"
-                  className={`${styles.choice} ${replayFace.choice === value ? styles.choiceOn : ''}`}
-                  onClick={() => replayFace.choose(value)}
-                  aria-pressed={replayFace.choice === value}
-                  disabled={replayFace.status === 'drawing'}
+                  role="radio"
+                  aria-checked={miniMe.finish === id}
+                  className={`${styles.choice} ${miniMe.finish === id ? styles.choiceOn : ''}`}
+                  onClick={() => miniMe.chooseFinish(id)}
                 >
                   {label}
                 </button>
               ))}
             </div>
           </div>
-          {(replayFace.status === 'drawing' || replayFace.cartoonUrl) && (
-            <div className={styles.row}>
-              {replayFace.status === 'drawing' ? (
-                <span className={styles.drawing}><span className={styles.spinner} /> Wodi is drawing you. This takes about a minute.</span>
-              ) : (
-                <>
-                  <img src={replayFace.cartoonUrl} alt="Your cartoon" className={styles.cartoon} />
-                  <button type="button" className={styles.choice} onClick={replayFace.redraw}>Draw me again</button>
-                </>
-              )}
-            </div>
-          )}
-          <FieldNote id="profile-error-replay" message={replayFace.error ?? undefined} />
+          <FieldNote id="profile-error-minime" message={miniMe.error ?? undefined} />
         </section>
         <p className={styles.sectionNote}>
           My face turns your profile photo into a cartoon. Your photo is sent to OpenAI to draw it.

@@ -23,7 +23,7 @@ export function MoveReplay({ script, onDone }: MoveReplayProps): React.ReactElem
       className={styles.replay}
       role="button"
       tabIndex={0}
-      aria-label="Replay of the workout. Tap to skip to the poster"
+      aria-label="Your Mini-me doing the workout. Tap to skip to the poster"
       onClick={(e) => { e.stopPropagation(); skip(); }}
       // A touch on the replay is the replay's — it must not also swipe the deck behind it.
       onTouchStart={(e) => e.stopPropagation()}

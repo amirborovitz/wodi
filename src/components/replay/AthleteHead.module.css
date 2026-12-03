@@ -1,0 +1,12 @@
+.head {
+  display: block;
+  width: 100%;
+  aspect-ratio: 60 / 52;
+}
+
+/* A portrait smiles: the effort faces are only for the Mini-me in motion. */
+.head [data-mood='grit'],
+.head [data-mood='oh'],
+.head [data-eye='squint'] {
+  display: none;
+}

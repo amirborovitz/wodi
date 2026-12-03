@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { VIDEO, videoFrames, videoMomentAt } from './videoTimeline';
 import type { ReplayScript } from '../replayScript';
+import { CHARACTERS } from '../figure/characters';
 
-const script = { end: 9, beats: [], eyebrow: '', title: null, lineSize: 10, hero: null, finishAt: 7, face: null } as ReplayScript;
+const script = { end: 9, beats: [], eyebrow: '', title: null, lineSize: 10, hero: null, finishAt: 7, face: null, character: CHARACTERS[4], finish: 'celebrate' } as ReplayScript;
 
 describe('the replay video', () => {
   it('plays the whole replay, then the poster fades in and holds', () => {
