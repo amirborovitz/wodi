@@ -340,7 +340,7 @@ export function normalizeMovementKey(name: string): string {
   return name
     .replace(SECTION_PREFIX, '')
     .toLowerCase()
-    .replace(/[-_/+&.,():·]/g, ' ')
+    .replace(/[-_/+&.,():·"“”]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .split(' ')
@@ -423,6 +423,22 @@ function compile(entries: readonly MovementRegistryEntry[]): CompiledRegistry {
     .sort((a, b) => b.words.length - a.words.length || a.phrase.localeCompare(b.phrase));
 
   return { exact, phraseMatched };
+}
+
+/**
+ * A name with everything that never changes the movement taken out — quantities, how-it-was-done
+ * words (unless the word is part of a movement's own name: Single Under, Strict Pull-up, Side
+ * Plank), word order, plurals, the spelling of the implement. Two names with the same key are one
+ * movement and must resolve to one identity; the name tests hold every known name to that.
+ */
+export function spellingKey(rawName: string): string {
+  const naming = new Set(compiled.phraseMatched.flatMap(c => c.words));
+  for (const word of compiled.exact.keys()) for (const w of word.split(' ')) naming.add(w);
+  return stripNonMovementWords(normalizeMovementKey(rawName).split(' '))
+    .filter(w => !MODIFIER_WORDS.has(w) || naming.has(w))
+    .map(w => (w === 'goblet' ? w : IMPLEMENT_TOKENS.find(([, tokens]) => tokens.has(w))?.[0] ?? w))
+    .sort()
+    .join(' ');
 }
 
 function isImplementToken(word: string): boolean {
@@ -576,6 +592,23 @@ function resolveSingle(rawName: string): ResolvedMovement {
     if (viaBare) return describe(viaBare, words, statedImplement, 'exact');
   }
 
+  // A whole movement name with only how-it-was-done words around it is that movement: "Max
+  // Single Under", "Front Rack Alternating Lunge". Matched with the modifiers kept, because some
+  // of them are also part of names ("single" and "double" say how many arms or bells, and they
+  // name the jump rope too) — stripping them first left "Max Single Under" as just "under".
+  const kept = words.filter(w => !isImplementToken(w));
+  // A name that is only a how-word ("Singles" is single-unders) names the movement on its own,
+  // never inside a longer name: "Heavy Single" is a lift, not a jump rope.
+  const naming = compiled.phraseMatched.filter(c => !c.words.every(w => MODIFIER_WORDS.has(w)));
+  for (const candidate of naming) {
+    const at = indexOfPhrase(kept, candidate.words);
+    if (at < 0) continue;
+    const around = [...kept.slice(0, at), ...kept.slice(at + candidate.words.length)];
+    if (around.length > 0 && around.every(w => MODIFIER_WORDS.has(w))) {
+      return describe(candidate.entry, words, statedImplement, 'exact');
+    }
+  }
+
   // Implement tokens are dropped here too, to match how the phrase index was
   // built — the implement was already read off the raw name above.
   const base = stripped.length > 0 ? stripped : words;
@@ -594,6 +627,16 @@ function resolveSingle(rawName: string): ResolvedMovement {
   if (withoutImplement.length !== base.length) {
     for (const candidate of compiled.phraseMatched) {
       if (containsPhrase(base, candidate.words)) {
+        return describe(candidate.entry, words, statedImplement, 'phrase');
+      }
+    }
+  }
+
+  // A modifier word that is part of the name ("Double Under Focus") was stripped above. Only
+  // when nothing else matched, look again with them kept.
+  if (stripped.length !== words.length) {
+    for (const candidate of naming) {
+      if (containsPhrase(kept, candidate.words)) {
         return describe(candidate.entry, words, statedImplement, 'phrase');
       }
     }
@@ -654,14 +697,19 @@ export function contributionsOf(resolved: ResolvedMovement): FamilyContribution[
 
 /** True when `phrase` appears as a consecutive run of whole words in `words`. */
 function containsPhrase(words: readonly string[], phrase: readonly string[]): boolean {
-  if (phrase.length === 0 || phrase.length > words.length) return false;
+  return indexOfPhrase(words, phrase) >= 0;
+}
+
+/** Where `phrase` starts inside `words`, word for word; -1 when it isn't there. */
+function indexOfPhrase(words: readonly string[], phrase: readonly string[]): number {
+  if (phrase.length === 0 || phrase.length > words.length) return -1;
   outer: for (let i = 0; i <= words.length - phrase.length; i++) {
     for (let j = 0; j < phrase.length; j++) {
       if (words[i + j] !== phrase[j]) continue outer;
     }
-    return true;
+    return i;
   }
-  return false;
+  return -1;
 }
 
 function describe(

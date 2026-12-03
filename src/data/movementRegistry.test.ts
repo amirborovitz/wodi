@@ -156,6 +156,14 @@ describe('plural and prefix collapsing', () => {
     expect(family('Banded Shoulder External Rotations')).toBe('shoulder_prehab');
     expect(family('Seated Shoulder External Rotation')).toBe('shoulder_prehab');
   });
+
+  it('keeps a modifier word that is part of the movement’s own name', () => {
+    // "single" and "double" say how many arms or bells — and also name the jump rope.
+    expect(family('Max Single Under')).toBe('single_under');
+    expect(family('Max Single Unders')).toBe('single_under');
+    expect(family('Max Double Unders')).toBe('double_under');
+    expect(family('Unbroken Double Unders')).toBe('double_under');
+  });
 });
 
 describe('slashed names', () => {

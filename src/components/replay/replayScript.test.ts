@@ -314,3 +314,10 @@ describe('a line naming several movements', () => {
     expect(script.beats.map((b) => b.text)).toEqual(['10 Push Presses']);
   });
 });
+
+describe('jump rope names', () => {
+  it('skips for every way a board writes it', () => {
+    for (const name of ['Single Unders', 'Max Single Under', 'SU', 'Unbroken Single Unders']) expect(moveForMovement(name).move).toBe('singleUnder');
+    for (const name of ['Double Unders', 'Max Double Unders', 'DU']) expect(moveForMovement(name).move).toBe('doubleUnder');
+  });
+});
