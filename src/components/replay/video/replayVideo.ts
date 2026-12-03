@@ -196,16 +196,20 @@ async function drawFrames(script: ReplayScript, poster: ImageBitmap | null, onFr
   if (!ctx) throw new ReplayVideoUnsupported('no 2d canvas');
 
   // The figure is painted into a real (hidden) SVG — the painter is the screen's own — and each
-  // frame is read back as a picture.
+  // frame is read back as a picture. A holder hides it, never the SVG's own style: the picture
+  // is the SVG's markup, so an off-screen position on the SVG moves the athlete off the picture
+  // too — the video showed the words over an empty stage.
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('xmlns', NS);
   svg.setAttribute('viewBox', `0 0 ${STAGE.width} ${STAGE.height}`);
   svg.setAttribute('width', String(STAGE_BOX.width));
   svg.setAttribute('height', String(STAGE_BOX.height));
-  svg.style.cssText = 'position:fixed;left:-10000px;top:0;pointer-events:none';
   const group = document.createElementNS(NS, 'g');
   svg.appendChild(group);
-  document.body.appendChild(svg);
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-10000px;top:0;pointer-events:none';
+  holder.appendChild(svg);
+  document.body.appendChild(holder);
   try {
     const painter = createFigurePainter(group, await inlineFace(script.face), script.character);
     const resolve = tokenResolver();
@@ -228,7 +232,7 @@ async function drawFrames(script: ReplayScript, poster: ImageBitmap | null, onFr
       await onFrame(canvas, i);
     }
   } finally {
-    svg.remove();
+    holder.remove();
   }
 }
 
