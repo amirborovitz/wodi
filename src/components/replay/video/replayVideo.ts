@@ -207,7 +207,7 @@ async function drawFrames(script: ReplayScript, poster: ImageBitmap | null, onFr
   svg.appendChild(group);
   document.body.appendChild(svg);
   try {
-    const painter = createFigurePainter(group, await inlineFace(script.face));
+    const painter = createFigurePainter(group, await inlineFace(script.face), script.character);
     const resolve = tokenResolver();
     const serializer = new XMLSerializer();
     const total = videoFrames(script);

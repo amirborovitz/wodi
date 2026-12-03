@@ -610,9 +610,9 @@ export function HandwrittenFace({
           <span className={styles.tabLabel}>Photo</span>
         </button>
         {replay.script && (
-          <button className={styles.tabBtn} onClick={replay.play} disabled={replay.replaying} aria-label="Replay the workout">
+          <button className={styles.tabBtn} onClick={replay.play} disabled={replay.replaying} aria-label="Play your Mini-me">
             <ReplayIcon />
-            <span className={styles.tabLabel}>Replay</span>
+            <span className={styles.tabLabel}>Mini-me</span>
           </button>
         )}
         <button className={styles.shareBtn}

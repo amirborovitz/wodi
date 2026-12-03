@@ -63,9 +63,11 @@ export interface UserProfileUpdate {
   skinOrder?: string[];
   /** The unit the athlete lifts in — see User.weightUnit. */
   weightUnit?: 'kg' | 'lb';
-  /** See User.cartoon and User.replayFace — written by useReplayFace. */
+  /** See User.cartoon, replayFace, replayCharacter, replayFinish — written by useMiniMe. */
   cartoon?: { url: string; model: string; createdAt: string };
   replayFace?: 'drawn' | 'mine';
+  replayCharacter?: string;
+  replayFinish?: string;
 }
 
 interface AuthContextValue {
@@ -259,6 +261,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       photoUpdatedAt: cachedPhotoNewer ? cached?.photoUpdatedAt : data.photoUpdatedAt || undefined,
       cartoon: readCartoon(data.cartoon),
       replayFace: readReplayFaceChoice(data.replayFace),
+      replayCharacter: typeof data.replayCharacter === 'string' ? data.replayCharacter : undefined,
+      replayFinish: typeof data.replayFinish === 'string' ? data.replayFinish : undefined,
       createdAt: data.createdAt?.toDate() || new Date('2026-01-01'),
       // The value we just wrote, not the one we read: the doc and this object
       // must agree on when the current session started.

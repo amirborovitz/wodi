@@ -242,6 +242,9 @@ export interface CelebrationData {
   athleteSex: 'male' | 'female' | undefined;
   /** The face the replay's athlete wears — the athlete's own, so only on their own workout. */
   athleteFace: ReplayFace | undefined;
+  /** Their Mini-me's drawn athlete and ending (User.replayCharacter / replayFinish) — own workout only. */
+  athleteCharacter: string | undefined;
+  athleteFinish: string | undefined;
   posterSkin: PosterSkinId | undefined;
   posterVibe: PosterVibeKey | undefined;
   posterSticker: PosterSticker | undefined;
@@ -430,6 +433,8 @@ export function useCelebrationData(
   const isOwnWorkout = isReward || (!!user && workout?.userId === user.id);
   const athleteSex = isOwnWorkout && (user?.sex === 'male' || user?.sex === 'female') ? user.sex : undefined;
   const athleteFace = isOwnWorkout ? replayFace(user?.replayFace, user?.cartoon?.url) : undefined;
+  const athleteCharacter = isOwnWorkout ? user?.replayCharacter : undefined;
+  const athleteFinish = isOwnWorkout ? user?.replayFinish : undefined;
   // The poster straight after logging has no workout doc in hand — it carries the skin it was saved in.
   // Without it that poster fell back to Slab, so a favourite never seemed to stick.
   const posterSkin: PosterSkinId | undefined = isReward ? rewardData?.posterSkin : workout?.posterSkin;
@@ -1231,6 +1236,8 @@ export function useCelebrationData(
     workoutId,
     athleteSex,
     athleteFace,
+    athleteCharacter,
+    athleteFinish,
     posterSkin,
     posterVibe,
     posterSticker,

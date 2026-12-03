@@ -13,6 +13,8 @@ import type { MovementImplement } from '../../../data/movementRegistry';
 import type { ReplayFace } from './face';
 import { createMotionTracker, floorContact, squashSkeleton } from './motion';
 import { createAthlete } from './puppet';
+import { CHARACTERS } from './characters';
+import type { Character } from './characters';
 import { createEffects } from './effects';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -40,7 +42,7 @@ const segment = (el: SVGElement, a: Point, b: Point): void => set(el, { x1: a[0]
 /** `t` is the replay's own clock in seconds — the screen's frames, or a video's, never the wall clock. */
 export interface FigurePainter { paint: (frame: Frame, implement: MovementImplement, hands: Hands, t: number) => void }
 
-export function createFigurePainter(root: SVGGElement, face: ReplayFace | null = null): FigurePainter {
+export function createFigurePainter(root: SVGGElement, face: ReplayFace | null = null, character: Character = CHARACTERS[4]): FigurePainter {
   root.replaceChildren();
   const line = (stroke: string, width: number, parent: SVGElement = root): SVGElement =>
     make(parent, 'line', { 'stroke-width': width, 'stroke-linecap': 'round' }, { stroke });
@@ -95,7 +97,11 @@ export function createFigurePainter(root: SVGGElement, face: ReplayFace | null =
 
   const water = make(root, 'path', { 'stroke-width': 2, fill: 'none' }, { stroke: 'var(--wodi-dim)' });
 
-  const rope = make(root, 'path', { 'stroke-width': 2, fill: 'none' }, { stroke: KIT });
+  const ropeSwish = make(root, 'path', { 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round', opacity: 0.35 }, { stroke: KIT });
+  // Both strands run beside the body, so they pass behind it; only the near handle is in front.
+  const ropeB = make(root, 'path', { 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round' }, { stroke: FAR_KIT });
+  const handleB = line(FAR_KIT, 5);
+  const ropeF = make(root, 'path', { 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round' }, { stroke: KIT });
   const shadow = make(root, 'ellipse', { cy: STAGE.ground + 1, rx: 26, ry: 4 }, { fill: 'var(--wodi-bg)' });
 
   // The far hand's bell of a pair, behind the body like the arm that holds it.
@@ -106,7 +112,7 @@ export function createFigurePainter(root: SVGGElement, face: ReplayFace | null =
   const farPlate = make(root, 'circle', { r: 17, 'stroke-width': 4 }, { fill: 'var(--wodi-bg)', stroke: FAR_KIT });
 
   // ── the athlete (puppet.ts), drawn over the skeleton ──
-  const athlete = createAthlete(root, face);
+  const athlete = createAthlete(root, face, character);
   const bar = make(athlete.barSlot, 'line', { 'stroke-width': 3.5, 'stroke-linecap': 'round' }, { stroke: KIT });
   const motion = createMotionTracker();
 
@@ -117,6 +123,7 @@ export function createFigurePainter(root: SVGGElement, face: ReplayFace | null =
   const dumbbell = make(root, 'circle', { r: 8, 'stroke-width': 3 }, { fill: 'var(--wodi-bg)', stroke: KIT });
   const kettlebell = make(root, 'circle', { r: 9 }, { fill: KIT });
   const ball = make(root, 'circle', { r: 12, 'stroke-width': 3 }, { fill: 'var(--wodi-bg)', stroke: KIT });
+  const handleF = line(KIT, 5);
   const effects = createEffects(make(root, 'g', {}) as SVGGElement);
 
   function paint({ pose, props }: Frame, implement: MovementImplement, hands: Hands, t: number): void {
@@ -126,7 +133,7 @@ export function createFigurePainter(root: SVGGElement, face: ReplayFace | null =
     const heldByKit = props.pullBar || props.rings || props.climbRope !== undefined || props.dipBars !== undefined
       || props.rower || props.bike || props.bench !== undefined || props.water;
     const s = heldByKit ? posed : squashSkeleton(posed, m.squash, floorContact(posed));
-    athlete.paint(s, pose, m.mood, m.airborne);
+    athlete.paint(s, pose, props.mood ?? m.mood, m.airborne);
     // Feet swinging under a bar or on pedals land on nothing: no dust there.
     effects.update(heldByKit ? { ...m, landed: null } : m, s.head);
 
@@ -206,17 +213,31 @@ export function createFigurePainter(root: SVGGElement, face: ReplayFace | null =
       set(water, { d });
     }
 
-    show(rope, !!props.rope);
+    for (const el of [ropeB, handleB, ropeF, handleF, ropeSwish]) show(el, !!props.rope);
     if (props.rope) {
-      // A loop, not a stick: the two strands bow apart on their way out to the far end.
-      const tip = props.rope;
-      const strand = (hand: Point, side: number): Point => {
+      const { center, radii, angle } = props.rope;
+      const onLoop = (a: number): Point => [center[0] + radii[0] * Math.sin(a), Math.min(STAGE.ground, center[1] - radii[1] * Math.cos(a))];
+      const tip = onLoop(angle);
+      // A handle in each fist, and from each a strand out to the far end of the loop — bowed back
+      // against the way it turns (over the top, then forward), the way a rope trails.
+      const strand = (hand: Point, path: SVGElement, handle: SVGElement): void => {
         const v: Point = [tip[0] - hand[0], tip[1] - hand[1]];
-        return [hand[0] + v[0] * 0.5 - v[1] * 0.28 * side, hand[1] + v[1] * 0.5 + v[0] * 0.28 * side];
+        const bow: Point = [hand[0] + v[0] * 0.55 + v[1] * 0.3, hand[1] + v[1] * 0.55 - v[0] * 0.3];
+        const len = Math.hypot(bow[0] - hand[0], bow[1] - hand[1]) || 1;
+        const dir: Point = [(bow[0] - hand[0]) / len, (bow[1] - hand[1]) / len];
+        const end: Point = [hand[0] + dir[0] * 7, hand[1] + dir[1] * 7];
+        segment(handle, [hand[0] - dir[0] * 5, hand[1] - dir[1] * 5], end);
+        set(path, { d: `M${end[0]},${end[1]} Q${bow[0]},${bow[1]} ${tip[0]},${tip[1]}` });
       };
-      const out = strand(s.handF, 1);
-      const back = strand(s.handB, -1);
-      set(rope, { d: `M${s.handF[0]},${s.handF[1]} Q${out[0]},${out[1]} ${tip[0]},${tip[1]} Q${back[0]},${back[1]} ${s.handB[0]},${s.handB[1]}` });
+      strand(s.handB, ropeB, handleB);
+      strand(s.handF, ropeF, handleF);
+      // The blur it leaves: a fading sweep along the loop just behind it.
+      let swish = '';
+      for (let i = 0; i <= 8; i++) {
+        const [x, y] = onLoop(angle - 1.1 * i / 8);
+        swish += `${i ? 'L' : 'M'}${x},${y}`;
+      }
+      set(ropeSwish, { d: swish });
     }
 
     show(rower, !!props.rower);

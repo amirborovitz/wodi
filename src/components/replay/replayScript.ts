@@ -8,12 +8,14 @@
 
 import { rowsOf } from '../celebration/faces/HandwrittenFace/posterData';
 import type { PosterLine, PosterWod } from '../celebration/faces/HandwrittenFace/posterData';
-import { MOVES, freeFarArm, moveForMovement } from './figure/moves';
-import type { Frame, Hands, MoveId } from './figure/moves';
+import { MOVES, freeFarArm, moveForMovement, readFinish } from './figure/moves';
+import type { FinishId, Frame, Hands, MoveId } from './figure/moves';
 import { resolveMovement } from '../../data/movementRegistry';
 import type { MovementImplement } from '../../data/movementRegistry';
 import { blendPose, smooth } from './figure/skeleton';
 import type { ReplayFace } from './figure/face';
+import { characterFor } from './figure/characters';
+import type { Character } from './figure/characters';
 
 export interface ReplayBeat {
   /** The poster's own line: "15 Thruster". */
@@ -53,6 +55,10 @@ export interface ReplayScript {
   end: number;
   /** The athlete's face on the figure; none → the plain head. */
   face: ReplayFace | null;
+  /** Who is drawn (characters.ts). */
+  character: Character;
+  /** How it ends, as the athlete chose. */
+  finish: FinishId;
 }
 
 export const REPLAY_TIMING = {
@@ -166,16 +172,20 @@ function segments(script: ReplayScript): Segment[] {
   return [
     { at: 0, move: 'idle', implement: 'bodyweight', hands: 'shared' },
     ...script.beats,
-    { at: script.finishAt, move: 'celebrate', implement: 'bodyweight', hands: 'shared' },
+    { at: script.finishAt, move: script.finish, implement: 'bodyweight', hands: 'shared' },
   ];
 }
 
 function frameIn(seg: Segment, local: number): Frame {
   const move = MOVES[seg.move];
+  // A pose it settles into plays once; then the stance loops from there.
+  const settle = move.settle && !seg.duration ? move.settle : undefined;
+  if (settle && local < settle.duration) return settle.frame(local / settle.duration);
+  const looped = settle ? local - settle.duration : local;
   // A line's beat plays whole reps; the stances around them just loop at their own pace.
   const u = seg.duration && seg.reps
     ? ((Math.min(local, seg.duration - 1e-6) / seg.duration) * seg.reps) % 1
-    : (local / move.cycle) % 1;
+    : (looped / move.cycle) % 1;
   const frame = move.frame(u);
   return seg.hands === 'one' ? { ...frame, pose: freeFarArm(frame.pose) } : frame;
 }
@@ -246,5 +256,7 @@ export function buildReplayScript(wod: PosterWod): ReplayScript {
     finishAt,
     end: finishAt + T.count + T.hold,
     face: wod.athleteFace ?? null,
+    character: characterFor(wod.athleteCharacter, wod.athleteSex),
+    finish: readFinish(wod.athleteFinish),
   };
 }
