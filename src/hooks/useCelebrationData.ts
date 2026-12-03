@@ -242,6 +242,8 @@ export interface CelebrationData {
   athleteSex: 'male' | 'female' | undefined;
   /** The face the replay's athlete wears — the athlete's own, so only on their own workout. */
   athleteFace: ReplayFace | undefined;
+  /** The viewer's own workout: only there can they change their Mini-me. */
+  isOwnWorkout: boolean;
   /** Their Mini-me's drawn athlete and ending (User.replayCharacter / replayFinish) — own workout only. */
   athleteCharacter: string | undefined;
   athleteFinish: string | undefined;
@@ -1236,6 +1238,7 @@ export function useCelebrationData(
     workoutId,
     athleteSex,
     athleteFace,
+    isOwnWorkout,
     athleteCharacter,
     athleteFinish,
     posterSkin,

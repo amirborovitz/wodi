@@ -36,6 +36,7 @@ import { lockGestureAxis, type GestureAxis } from '../../../../utils/gestureAxis
 import { MoveReplay } from '../../../replay/MoveReplay';
 import { ReplayIcon } from '../../../replay/ReplayIcon';
 import { usePosterReplay } from '../../../replay/usePosterReplay';
+import { MiniMePanel } from '../../../replay/MiniMePanel';
 import styles from './index.module.css';
 
 // ─── Bottom bar icons ───────────────────────────────────────────────────────
@@ -146,7 +147,7 @@ export function HandwrittenFace({
   const [pulse, setPulse]             = useState<number>(0);
   const [showHint, setShowHint]       = useState<boolean>(true);
   const [carouselPage, setCarouselPage] = useState<number>(0);
-  const [activePanel, setActivePanel] = useState<'style' | 'felt' | 'sticker' | 'photo' | null>(null);
+  const [activePanel, setActivePanel] = useState<'style' | 'felt' | 'sticker' | 'photo' | 'miniMe' | null>(null);
   const [skinScroll, setSkinScroll]   = useState<{ thumbPct: number; offsetPct: number }>({ thumbPct: 100, offsetPct: 0 });
   const [showCorrection, setShowCorrection] = useState<boolean>(false);
   const [showMenu, setShowMenu]       = useState<boolean>(false);
@@ -197,7 +198,7 @@ export function HandwrittenFace({
   });
   const replayOverlay = (
     <AnimatePresence>
-      {replay.replaying && replay.script && <MoveReplay key="replay" script={replay.script} onDone={replay.finish} />}
+      {replay.replaying && replay.script && <MoveReplay key={`replay-${replay.run}`} script={replay.script} onDone={replay.finish} />}
     </AnimatePresence>
   );
   // Just logged: after the replay, the poster comes out of a slot like a print.
@@ -421,6 +422,11 @@ export function HandwrittenFace({
   const toggleFeltPanel = (): void => setActivePanel((p) => (p === 'felt' ? null : 'felt'));
   const toggleStickerPanel = (): void => setActivePanel((p) => (p === 'sticker' ? null : 'sticker'));
   const togglePhotoPanel = (): void => setActivePanel((p) => (p === 'photo' ? null : 'photo'));
+  // Mini-me plays; on their own poster it also opens who does it and how it ends.
+  const openMiniMe = (): void => {
+    if (data.isOwnWorkout) setActivePanel((p) => (p === 'miniMe' ? null : 'miniMe'));
+    if (activePanel !== 'miniMe') replay.play();
+  };
   const toggleVibe = (nextVibe: VibeKey): void => {
     if (vibeConfirmed && nextVibe === vibe) {
       setVibeConfirmed(false);
@@ -552,6 +558,13 @@ export function HandwrittenFace({
             </div>
           </motion.div>
         )}
+        {activePanel === 'miniMe' && (
+          <motion.div key="mini-me-panel" className={styles.panel}
+            initial={{ opacity: 0, y: 10, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }}
+            exit={{ opacity: 0, y: 10, height: 0 }} transition={{ duration: 0.2, ease: [0.2, 0.7, 0.3, 1] }}>
+            <MiniMePanel onPlay={replay.play} />
+          </motion.div>
+        )}
         {activePanel === 'photo' && (
           <motion.div key="photo-panel" className={styles.panel}
             initial={{ opacity: 0, y: 10, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }}
@@ -610,7 +623,9 @@ export function HandwrittenFace({
           <span className={styles.tabLabel}>Photo</span>
         </button>
         {replay.script && (
-          <button className={styles.tabBtn} onClick={replay.play} disabled={replay.replaying} aria-label="Play your Mini-me">
+          <button className={`${styles.tabBtn} ${activePanel === 'miniMe' ? styles.tabBtnActive : ''}`}
+            onClick={openMiniMe} aria-pressed={data.isOwnWorkout ? activePanel === 'miniMe' : undefined}
+            aria-label={data.isOwnWorkout ? 'Your Mini-me: play it, pick who and how it ends' : 'Play the Mini-me'}>
             <ReplayIcon />
             <span className={styles.tabLabel}>Mini-me</span>
           </button>

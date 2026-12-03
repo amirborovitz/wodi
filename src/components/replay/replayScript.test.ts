@@ -55,6 +55,16 @@ describe('buildReplayScript', () => {
     expect(script.end).toBeCloseTo(T.intro + T.maxBeats * T.minBeat + T.count + T.hold, 6);
   });
 
+  it('keeps a skipping beat on screen long enough to read as a rhythm, and the next line after it', () => {
+    const many = Array.from({ length: 7 }, (_, i) => line(`${i + 1} Movement ${i}`));
+    const script = buildReplayScript(wod([line('50 Single Unders'), ...many]));
+    const [rope, next] = script.beats;
+    expect(rope.move).toBe('singleUnder');
+    expect(rope.reps).toBeGreaterThanOrEqual(MOVES.singleUnder.minReps ?? 1);
+    expect(rope.duration).toBeGreaterThan(next.duration);
+    expect(next.at).toBeCloseTo(rope.at + rope.duration, 9);
+  });
+
   it('fits whole reps into every beat', () => {
     for (const beat of buildReplayScript(wod([line('15 Thruster'), line('400m Run')])).beats) {
       expect(Number.isInteger(beat.reps)).toBe(true);

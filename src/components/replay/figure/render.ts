@@ -98,10 +98,10 @@ export function createFigurePainter(root: SVGGElement, face: ReplayFace | null =
   const water = make(root, 'path', { 'stroke-width': 2, fill: 'none' }, { stroke: 'var(--wodi-dim)' });
 
   const ropeSwish = make(root, 'path', { 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round', opacity: 0.35 }, { stroke: KIT });
-  // Both strands run beside the body, so they pass behind it; only the near handle is in front.
+  // The far strand runs down the far side of the body, so it passes behind it; the near one (made
+  // below, with the near handle) runs down this side, in front, so the rope reads all the way round.
   const ropeB = make(root, 'path', { 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round' }, { stroke: FAR_KIT });
   const handleB = line(FAR_KIT, 5);
-  const ropeF = make(root, 'path', { 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round' }, { stroke: KIT });
   const shadow = make(root, 'ellipse', { cy: STAGE.ground + 1, rx: 26, ry: 4 }, { fill: 'var(--wodi-bg)' });
 
   // The far hand's bell of a pair, behind the body like the arm that holds it.
@@ -123,6 +123,7 @@ export function createFigurePainter(root: SVGGElement, face: ReplayFace | null =
   const dumbbell = make(root, 'circle', { r: 8, 'stroke-width': 3 }, { fill: 'var(--wodi-bg)', stroke: KIT });
   const kettlebell = make(root, 'circle', { r: 9 }, { fill: KIT });
   const ball = make(root, 'circle', { r: 12, 'stroke-width': 3 }, { fill: 'var(--wodi-bg)', stroke: KIT });
+  const ropeF = make(root, 'path', { 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round' }, { stroke: KIT });
   const handleF = line(KIT, 5);
   const effects = createEffects(make(root, 'g', {}) as SVGGElement);
 
