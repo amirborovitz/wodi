@@ -6,7 +6,14 @@ import type { TrainingContext } from './trainingFacts';
 
 // The loop is tested against a scripted model — never the network.
 vi.mock('../openai', () => ({ PARSE_MODEL: 'test', PARSE_REASONING_EFFORT: 'none' }));
-vi.mock('../modelClient', () => ({ modelClient: {} }));
+// The real request, recorded: what the app actually sends the model when no script stands in.
+const sent = vi.hoisted(() => [] as Record<string, unknown>[]);
+vi.mock('../modelClient', () => ({
+  modelClient: { chat: { completions: { create: async (body: Record<string, unknown>) => {
+    sent.push(body);
+    return { choices: [{ message: { role: 'assistant', content: 'Start at 100 kg.', refusal: null } }] };
+  } } } },
+}));
 
 const DAY = new Date(2026, 8, 24);
 const DEADLIFT_DAY: Workout = {
@@ -273,5 +280,23 @@ describe('askWodi', () => {
   it('without a workout ahead, a logged workout is still handed to logging', () => {
     // The plan section is only in the prompt when there's a board to plan.
     expect(TOOLS.map((t) => (t.type === 'function' ? t.function.name : ''))).toContain('log_workout');
+  });
+});
+
+describe('the request Ask Wodi sends', () => {
+  // gpt-5.5 refuses tools with reasoning on ("Function tools with reasoning_effort are not supported"):
+  // every game plan failed that way from 16 Nov to 3 Dec, and the chat covered it with a parking line.
+  it('never asks for reasoning alongside its tools — before a workout or between them', async () => {
+    sent.length = 0;
+    const upcoming = { kind: 'upcoming' as const, workout: { board: '5 RFT: 10 Deadlift', reading: '', loads: '', sex: 'male' as const } };
+    for (const situation of [upcoming, { kind: 'between' as const }]) {
+      const reply = await askWodi({ message: 'Which weight?', recent: [], loadContext: async () => CTX, notes: [], situation, now: DAY });
+      expect(reply).toMatchObject({ kind: 'answer', text: 'Start at 100 kg.' });
+    }
+    expect(sent).toHaveLength(2);
+    for (const body of sent) {
+      expect(body.tools).toBeDefined();
+      expect(body.reasoning_effort).toBe('none');
+    }
   });
 });

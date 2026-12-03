@@ -290,18 +290,18 @@ function readArg(rawArgs: string, key: string): string | null {
 }
 
 /**
- * One model turn. A coach's call before a workout — weights against a board's totals, a target from
- * their log — is worth thinking about, so `upcoming` reasons; everything else answers at once.
- * With reasoning on the model takes no temperature, and its thinking counts against the output cap.
+ * One model turn. Never with reasoning on: gpt-5.5 refuses tools and reasoning together on this API
+ * ("Function tools with reasoning_effort are not supported") — every game plan failed that way from
+ * 16 Nov to 3 Dec. A game plan (`upcoming`) runs to 12 lines, so it gets the room for them.
  */
 function completeFor(situation: AskSituation): CompleteFn {
-  const thinks = situation.kind === 'upcoming';
+  const maxTokens = situation.kind === 'upcoming' ? 1500 : 600;
   return async (messages, tools, mustAnswer) => {
     const response = await modelClient.chat.completions.create({
       model: PARSE_MODEL,
-      ...(thinks
-        ? { reasoning_effort: 'low' as const, max_completion_tokens: 4000 }
-        : { reasoning_effort: PARSE_REASONING_EFFORT, temperature: 0.3, max_completion_tokens: 600 }),
+      reasoning_effort: PARSE_REASONING_EFFORT,
+      temperature: 0.3,
+      max_completion_tokens: maxTokens,
       messages,
       tools,
       tool_choice: mustAnswer ? 'none' : 'auto',

@@ -41,7 +41,9 @@ export function buildLoadSuggestions(
       const exact = lastLoadKey(name);
       const family = liftFamilyKey(name);
       const last = lastLoads.get(exact);
-      const related = history
+      // Their own number on the lift says it; a cousin lift beside it only muddies it (an American
+      // swing next to the Russian one they've done).
+      const related = last ? [] : history
         .filter((h) => liftFamilyKey(h.movement) === family && lastLoadKey(h.movement) !== exact)
         .slice(0, 2);
       return { movement: name, ...(rx ? { rx } : {}), ...(last ? { last } : {}), related };

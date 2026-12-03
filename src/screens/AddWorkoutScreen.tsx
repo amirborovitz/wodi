@@ -425,7 +425,7 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
   const { user, isAdmin, updateUserProfile } = useAuth();
   const { calculateRewardData } = useRewardData();
   // The whole log — useWorkouts reads every doc and slices after, so this costs no extra read.
-  // Ask Wodi answers from all of it; the recent-workout helpers below keep their 50.
+  // Ask Wodi and the weights they last used read all of it; the other recent-workout helpers keep their 50.
   const { workouts: allWorkouts, loading: workoutsLoading, refresh: refreshWorkouts } = useWorkouts(Number.MAX_SAFE_INTEGER);
   const recentWorkouts = useMemo(() => allWorkouts.slice(0, 50), [allWorkouts]);
   const ask = useAskWodi(allWorkouts);
@@ -1379,8 +1379,9 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
     leftChatRef.current = true;
     track('standard_screen_from_chat', { how, board: board ? 'yes' : 'no' });
   };
-  const lastLoads = useMemo(() => buildLastLoadMap(recentWorkouts), [recentWorkouts]);
-  const loadHistory = useMemo(() => recentLoads(recentWorkouts), [recentWorkouts]);
+  // "Last time" is the last time, however far back: an RDL done in September is still their RDL.
+  const lastLoads = useMemo(() => buildLastLoadMap(allWorkouts), [allWorkouts]);
+  const loadHistory = useMemo(() => recentLoads(allWorkouts), [allWorkouts]);
 
   // The save in flight was the chat's own finish — it ends in the chat, not on the poster screen.
   const savingFromChatRef = useRef(false);

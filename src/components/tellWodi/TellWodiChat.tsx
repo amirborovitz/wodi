@@ -141,9 +141,6 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
                             {r.movement}: {r.load} ({r.date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })})
                           </span>
                         ))}
-                        {!s.last && s.related.length === 0 && (
-                          <span className={styles.suggestionLine}>Not logged yet</span>
-                        )}
                         {s.rx && <span className={styles.suggestionLine}>Board says: {s.rx}</span>}
                       </li>
                     ))}

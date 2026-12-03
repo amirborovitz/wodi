@@ -201,7 +201,7 @@ export interface TellWodiChat {
 
 
 /** The way into logging a board — on its first question, and wherever a parked chat waits. */
-const DONE_CHIP: ChatChipView = { label: 'Done — log it', action: 'done' };
+const DONE_CHIP: ChatChipView = { label: "I'm done", action: 'done' };
 /** The standard logging screen, offered by name beside the chat's own way in. */
 const STANDARD_SCREEN_CHIP: ChatChipView = { label: 'Fill it in myself', action: 'forms', handoff: 'chip' };
 // A saved board reopened can be one they never got to — one tap clears it, no poster made.
@@ -518,7 +518,8 @@ export function useTellWodiChat({
    * past results on similar work, a weight per loaded movement — then the chat parks on Today until
    * they're back. Asked again before the workout ("how should I pace it?"), it plans again for that
    * question; the load card and the parking line are said once. Whatever Wodi says last carries
-   * "Done — log it": back from class with this chat still open, logging is one tap from here.
+   * "I'm done": back from class with this chat still open, logging is one tap from here. A plan that
+   * doesn't come back is said out loud — never covered by a line that reads like an answer.
    */
   const parkBeforeWorkout = async (question: string): Promise<void> => {
     const { lastLoads: last, history: logged, athleteSex: sex } = callbacks.current;
@@ -555,6 +556,13 @@ export function useTellWodiChat({
       setBusy(null);
     }
     waitingRef.current = true;
+    if (!planned) {
+      push({
+        from: 'wodi',
+        text: "I couldn't put a plan together just now — ask me again in a moment.",
+        ...(firstTime ? {} : { chips: [DONE_CHIP] }),
+      });
+    }
     if (firstTime) {
       // Once per phone, Wodi offers to nudge them if the board is still waiting tomorrow.
       const offer = callbacks.current.nudges.takeOffer();
@@ -566,8 +574,6 @@ export function useTellWodiChat({
       if (offer === 'install-first') {
         push({ from: 'wodi', text: "Add Wodi to your Home Screen (Share → Add to Home Screen) and I can nudge you if it's still waiting tomorrow." });
       }
-    } else if (!planned) {
-      push({ from: 'wodi', text: "Back here when you're done.", chips: [DONE_CHIP] });
     }
   };
 

@@ -89,5 +89,21 @@ describe('suggestions before a workout', () => {
     expect(clean.last).toBeUndefined();
     expect(clean.related.map((r) => `${r.movement} ${r.load}`)).toEqual(['Hang Power Clean 40kg']);
   });
+
+  it('a lift they have done shows their own number, not a related lift beside it', () => {
+    const swingBoard = {
+      name: 'Intervals', type: 'wod', loggingMode: 'amrap_intervals', prescription: '16 Russian kettlebell swings @24/32kg',
+      asks: [{ type: 'weight', covers: ['Russian Kettlebell Swing'], optional: false, question: '' }],
+      movements: [{ name: 'Russian Kettlebell Swing', reps: 16, rxWeights: { male: 32, female: 24, unit: 'kg' }, inputType: 'weight', equipment: 'kettlebell' }],
+    } as unknown as ParsedExercise;
+    const history = [
+      workout('2026-11-29', [{ name: 'American Kettlebell Swing', totalReps: 60, weight: 16, unit: 'kg' }]),
+      workout('2026-10-15', [{ name: 'Russian Kettlebell Swing', totalReps: 144, weight: 20, unit: 'kg' }]),
+    ];
+    const results = [createBlankResult(swingBoard, 0, 'amrap_intervals', 'male', undefined, true, { blankAnswers: true })];
+    const [swing] = buildLoadSuggestions(results, buildLastLoadMap(history), recentLoads(history));
+    expect(swing.last?.load).toBe('20kg');
+    expect(swing.related).toEqual([]);
+  });
 });
 
