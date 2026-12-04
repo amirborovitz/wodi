@@ -45,14 +45,23 @@ describe('buildReplayScript', () => {
     expect(script.beats).toHaveLength(1);
   });
 
-  it('keeps a long chipper inside the same time, never past it', () => {
+  it('plays every line at least twice through', () => {
+    const script = buildReplayScript(wod([line('21 Thruster'), line('21 Pull-up'), line('10 Burpee')]));
+    for (const beat of script.beats) {
+      expect(beat.reps).toBeGreaterThanOrEqual(REPLAY_TIMING.repsPerBeat);
+      expect(beat.duration).toBeCloseTo(beat.reps * MOVES[beat.move].cycle, 9);
+    }
+  });
+
+  it('plays a long chipper’s first movements in full and stops inside the same time', () => {
     const many = Array.from({ length: 12 }, (_, i) => line(`${i + 1} Movement ${i}`));
     const script = buildReplayScript(wod(many));
-    expect(script.beats).toHaveLength(REPLAY_TIMING.maxBeats);
-    const beatsTime = script.beats.reduce((sum, b) => sum + b.duration, 0);
-    expect(beatsTime).toBeLessThanOrEqual(REPLAY_TIMING.maxBeats * REPLAY_TIMING.minBeat + 1e-9);
+    expect(script.beats.length).toBeGreaterThan(1);
+    expect(script.beats.length).toBeLessThan(12);
+    expect(script.beats.map((b) => b.text)).toEqual(many.slice(0, script.beats.length).map((l) => l.rx));
     const T = REPLAY_TIMING;
-    expect(script.end).toBeCloseTo(T.intro + T.maxBeats * T.minBeat + T.count + T.hold, 6);
+    expect(script.finishAt - T.intro).toBeLessThanOrEqual(T.beatsBudget + 1e-9);
+    expect(script.end).toBeCloseTo(script.finishAt + T.count + T.hold, 9);
   });
 
   it('keeps a skipping beat on screen long enough to read as a rhythm, and the next line after it', () => {
@@ -295,7 +304,7 @@ describe('a line naming several movements', () => {
       block([['600m Echo Bike', 'Echo Bike'], ['6 Single DB Thrusters', 'Single Dumbbell Thruster'], ['8 T2B', 'Toes to Bar']], { roundLabel: '×6' }),
       block([['36 Pull-ups', 'Pull-up'], ['72 Alt DB Snatches', 'Alt Dumbbell Snatch'], ['48 T2B', 'Toes to Bar']], { roundLabel: 'TOTAL', mine: '17.5kg' }),
     ]));
-    expect(script.beats.map((b) => [b.text, b.move])).toEqual([
+    const board = [
       ['6 Pull-ups', 'pullUp'],
       ['12 Alt DB Snatches', 'dbSnatch'],
       ['16 Alt Lunges', 'lunge'],
@@ -303,7 +312,12 @@ describe('a line naming several movements', () => {
       ['600m Echo Bike', 'bike'],
       ['6 Single DB Thrusters', 'thruster'],
       ['8 T2B', 'toesToBar'],
-    ]);
+    ];
+    // Seven movements run past the replay's time, so it plays the board's first ones in order;
+    // the totals line never plays, wherever the replay stops.
+    const played = script.beats.map((b) => [b.text, b.move]);
+    expect(played.length).toBeGreaterThanOrEqual(5);
+    expect(played).toEqual(board.slice(0, played.length));
   });
 
   it('an RX weight line is not a movement', () => {

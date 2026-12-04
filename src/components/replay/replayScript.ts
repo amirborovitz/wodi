@@ -29,7 +29,7 @@ export interface ReplayBeat {
   hands: Hands;
   at: number;
   duration: number;
-  /** Whole reps of the movement that fit the beat. */
+  /** Whole reps the beat plays. */
   reps: number;
 }
 
@@ -64,13 +64,15 @@ export interface ReplayScript {
 export const REPLAY_TIMING = {
   intro: 0.8,
   /**
-   * Total time all the lines share; a long chipper gets shorter beats, never a longer replay —
-   * except that a move read as a rhythm (`Move.minReps`) keeps the time it needs.
+   * Whole reps each line plays: a movement only reads as itself once you see it repeat. A move
+   * that reads only as a rhythm (`Move.minReps`) plays more.
    */
-  beatsBudget: 6.4,
-  minBeat: 1.05,
-  maxBeat: 2.0,
-  maxBeats: 8,
+  repsPerBeat: 2,
+  /**
+   * The most time the lines may take together. A long chipper plays its first movements in full
+   * and leaves the rest to the poster it ends on — never a rushed rep, never a longer replay.
+   */
+  beatsBudget: 18,
   count: 1.4,
   hold: 1.1,
 } as const;
@@ -223,19 +225,17 @@ export function replayMomentAt(script: ReplayScript, t: number): ReplayMoment {
 
 export function buildReplayScript(wod: PosterWod): ReplayScript {
   const T = REPLAY_TIMING;
-  const movements = distinctMovements(wod).slice(0, T.maxBeats);
-  const shared = movements.length
-    ? Math.min(T.maxBeat, Math.max(T.minBeat, T.beatsBudget / movements.length))
-    : 0;
-
   let at = T.intro;
-  const beats: ReplayBeat[] = movements.map(({ text, movement, line }) => {
+  const beats: ReplayBeat[] = [];
+  for (const { text, movement, line } of distinctMovements(wod)) {
     // The printed weights say a pair ("2×16kg") even when the name doesn't.
     const { move, implement, hands } = moveForMovement(movement, `${line.mine} ${line.load}`);
     const { cycle, minReps = 1 } = MOVES[move];
-    // A movement that reads only as a rhythm keeps the screen long enough to show it.
-    const duration = Math.max(shared, minReps * cycle);
-    const beat: ReplayBeat = {
+    const reps = Math.max(T.repsPerBeat, minReps);
+    const duration = reps * cycle;
+    // The first line always plays; a later one only if it still fits whole.
+    if (beats.length && at - T.intro + duration > T.beatsBudget) break;
+    beats.push({
       text: text.trim(),
       detail: (line.mine || line.load || '').trim(),
       move,
@@ -243,11 +243,10 @@ export function buildReplayScript(wod: PosterWod): ReplayScript {
       hands,
       at,
       duration,
-      reps: Math.max(1, Math.round(duration / cycle)),
-    };
+      reps,
+    });
     at += duration;
-    return beat;
-  });
+  }
 
   const finishAt = at;
   const scores = wod.result.scores;
