@@ -20,6 +20,16 @@ export async function elementToCanvas(
     // Editing chrome (the poster date's dotted underline, its hidden calendar input) belongs to
     // the screen, never to the image the athlete shares.
     ignoreElements: (el) => el.hasAttribute('data-editor-only'),
+    // The picture is the thing itself, never the screen's show around it: while Mini-me plays,
+    // the poster waits at opacity 0 (and prints in, clipped, right after logging) — captured as
+    // it stood, the shared video ended on an empty frame.
+    onclone: (_doc, clone) => {
+      clone.style.transition = 'none';
+      clone.style.animation = 'none';
+      clone.style.opacity = '1';
+      clone.style.transform = 'none';
+      clone.style.clipPath = 'none';
+    },
   });
 
   return canvas;
