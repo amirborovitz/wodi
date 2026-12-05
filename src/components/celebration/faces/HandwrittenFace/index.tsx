@@ -91,6 +91,14 @@ function ChatIcon(): React.JSX.Element {
   );
 }
 
+function TrashIcon(): React.JSX.Element {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+    </svg>
+  );
+}
+
 function MoreIcon(): React.JSX.Element {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -130,7 +138,7 @@ const STICKER_DEFAULT_POS = { x: 50, y: 46 };
 // ─── Component ─────────────────────────────────────────────────────────────
 
 export function HandwrittenFace({
-  data, performOnOpen, onBack, onDone, onEdit, onPosterCustomizationChange, onCorrection, onViewConversation,
+  data, performOnOpen, onBack, onDone, onEdit, onPosterCustomizationChange, onCorrection, onViewConversation, onDelete,
 }: CelebrationFaceProps): React.JSX.Element {
   const favoriteSkin = useFavoriteSkin();
   // The row's order: last chosen first, taken fresh each time the Style row opens — so the skin
@@ -698,6 +706,8 @@ export function HandwrittenFace({
     ...(onCorrection && data.workoutId
       ? [{ label: 'AI got it wrong?', icon: <FlagIcon />, quiet: true, onClick: () => setShowCorrection(true) }]
       : []),
+    // Last, so the most-tapped rows stay away from it; it opens a confirm, never deletes straight away.
+    ...(onDelete ? [{ label: 'Delete workout', icon: <TrashIcon />, onClick: onDelete }] : []),
   ];
 
   const navRight = menuItems.length > 0 ? (
