@@ -2,7 +2,7 @@ alternating-stations-amrap
   part 1 · [02:00 min AMRAP / 01:00 min REST] x 6 · score_open_reps
     asks: How many at each one, each round?
     asks: What dumbbell weight did you use for the devil presses?
-    asks: Double Under or Single Under?
+    asks: Did you do double unders or singles?
 
 bare-movement-station-emom
   part 1 · Core & Stability 3 Sets · load
@@ -21,17 +21,17 @@ board-amrap-cal-row-gendered
 
 board-ascending-ladder-amrap
   part 1 · 10 min AMRAP · score_rounds
-    asks: Which rung did you finish?
-    asks: And into the 12s — which moves did you finish?
+    asks: Which level did you finish?
+    asks: And into the next level (12) — which moves did you finish?
     asks: What weight did you use for the thrusters?
 
 board-bodyweight-rounds
   part 1 · 5 Rounds · score_time
-    asks: What was your time?
+    asks: What was your finish time?
 
 board-buyin-cashout-mile
   part 1 · 3 RFT · score_time
-    asks: What was your time?
+    asks: What was your finish time?
     asks: What weight did you use for the deadlifts?
 
 board-carries-and-holds
@@ -41,7 +41,7 @@ board-carries-and-holds
 
 board-chipper-descending
   part 1 · For Time (25 min cap) · score_time
-    asks: What was your time?
+    asks: What was your finish time, or did you hit the 25 min cap?
     asks: What weights did you use?
 
 board-dead-heat-nested-intervals
@@ -52,8 +52,8 @@ board-dead-heat-nested-intervals
 
 board-death-by-burpees
   part 1 · Death by Burpees · score_rounds
-    asks: Which rung did you finish?
-    asks: And into the 4s — which moves did you finish?
+    asks: Which level did you finish?
+    asks: And into the next level (4) — which moves did you finish?
 
 board-e2mom-complex
   part 1 · E2MOM x 6 Sets · load
@@ -95,7 +95,7 @@ board-grace
 
 board-hyrox-sim
   part 1 · 4 Rounds · score_time
-    asks: What was your time?
+    asks: What was your finish time?
     asks: What weights did you use?
 
 board-intervals-for-time-each-set
@@ -114,7 +114,7 @@ board-max-cj-window
 
 board-murph-partitioned
   part 1 · MURPH · score_time
-    asks: What was your time?
+    asks: What was your finish time?
     asks: What vest weight did you use?
 
 board-named-benchmark-only
@@ -131,17 +131,17 @@ board-partner-amrap-igug
 
 board-partner-synchro
   part 1 · 5 Rounds For Time · score_time
-    asks: What was your time?
+    asks: What was your finish time?
 
 board-partner-ygig-chipper
   part 1 · Partner WOD For Time, 35 min cap · score_time
-    asks: What was your time?
+    asks: What was your finish time, or did you hit the 35 min cap?
     asks: How much of the work was yours?
     asks: What dumbbell weight did you use for the snatches?
 
 board-skill-hs-walk
   part 1 · EMOM 10 · intervals
-    asks: Handstand Walk or Wall Walk?
+    asks: Did you do Handstand Walks or Wall Walks?
 
 board-sled-push-intervals
   part 1 · Sled Push 6 x 25m · load
@@ -167,7 +167,7 @@ board-tabata-squats
 
 board-team-of-3-relay
   part 1 · Teams of 3 Relay 6 Rounds Each Athlete · score_time
-    asks: What was your time?
+    asks: What was your team's finish time?
     asks: What weight did you use for the front squats?
 
 board-team-of-5-30rft-6-each
@@ -176,7 +176,7 @@ board-team-of-5-30rft-6-each
   part 3 · 30 Rounds For Time · score_time
     asks: How many banded scapular push-ups each set?
     asks: What weight did you use for the Strict Press?
-    asks: What was your time on 30 Rounds For Time?
+    asks: What was your finish time, or did you hit the 22 minute cap?
     asks: What weight did you use for the touch-and-go clean and jerks?
 
 board-tempo-strength
@@ -185,7 +185,7 @@ board-tempo-strength
 
 board-two-pieces-rest-between
   part 1 · 2 Rounds, Rest 3 min, then 2 Rounds · score_time
-    asks: What was your time?
+    asks: What was your finish time?
     asks: What weights did you use?
 
 board-two-scored-metcons
@@ -211,20 +211,20 @@ into-connected-emom-complex
   part 2 · For Time, 20 min cap · score_time
     asks: What weight did you use for the Push Press sets, from start to finish?
     asks: What weight did you use for the Push Jerk sets, from start to finish?
-    asks: What was your time on For Time, 20 min cap?
+    asks: What was your time, or did you hit the 20 minute cap?
     asks: What kettlebell weight did you use?
 
 ladder-321-tiered-rounds
   part 1 · 3-2-1 Rounds For Time · score_time
     asks: What was your time?
     asks: What dumbbell weight did you use for the snatches and step-ups?
-    asks: Cash-out: Double Under or Single Under?
+    asks: Did you do double unders or singles?
 
 lettered-blocks-one-score
   part 1 · 30 Rounds For Time · score_time
-    asks: What was your time?
+    asks: What was your finish time, or did you hit the 40 minute cap?
     asks: What kettlebell weight did you use for the American Kettlebell Swings?
-    asks: Double Under or Single Under?
+    asks: Did you do Double Unders or Single Unders?
 
 multipart-emom-amrap
   part 1 · Every 1:30 x 8 · load
@@ -244,22 +244,22 @@ pair-paced-amrap
     asks: And into round 6 — which moves did you finish?
     asks: How much of the work was yours on 12 Minutes AMRAP?
     asks: What weight did you use for the thrusters?
-    asks: How long did you hold Single Arm Plank Hold?
+    asks: How long did you hold the single arm plank each side per set?
     asks: How many tibialis raises each set?
 
 palindrome-partner-chipper
   part 1 · Core 3 Sets · load
   part 2 · For Time, In Pairs · score_time
     asks: What kettlebell weights did you use for the carries?
-    asks: What was your time on For Time, In Pairs?
+    asks: What was your finish time, or did you hit the 30 minute cap?
     asks: How much of the work was yours on For Time, In Pairs?
     asks: What kettlebell weight did you use?
-    asks: Bar Muscle-up or Chest to Bar Pull-up / Pull-up?
+    asks: Which pulling option did you do?
 
 partner-bike-goal-side-job
   part 1 · Team of 2 For Time · score_time
-    asks: What was your time?
-    asks: How many times did you do the 10 Wall Ball + 10 Burpee?
+    asks: What was your finish time, or did you hit the 40 minute cap?
+    asks: How many sets of 10 wall balls and 10 burpees did you do?
     asks: How much of the work was yours?
     asks: What wall ball weight did you use?
 
@@ -271,7 +271,7 @@ partner-runner-amrap
 
 partner-synchro-together
   part 1 · 5 Rounds In Pairs · score_time
-    asks: What was your time?
+    asks: What was your finish time?
 
 partner-technical-heats
   part 1 · 3 Rounds For Time · score_time
@@ -280,31 +280,32 @@ partner-technical-heats
 
 partner-work-while-hold
   part 1 · 21-15-9 For Time · score_time
-    asks: What was your time?
+    asks: What was your team's finish time?
     asks: How much of the work was yours?
     asks: What weight did you use for the thrusters?
 
 partner-ygig-split-chipper
   part 1 · 30 min cap Partner Chipper · score_time
-    asks: What was your time?
+    asks: What was your team's finish time, or did you hit the 30 min cap?
     asks: How much of the work was yours?
     asks: What weights did you use?
 
 per-movement-ladder-flat-collapse
   part 1 · For Time 12 min cap · score_time
-    asks: What was your time?
+    asks: What was your finish time, or did you hit the 12 minute cap?
     asks: What weight did you use for the push press?
+    asks: Did you use twin dumbbells or kettlebells for the push press?
 
 plain-for-time-control
   part 1 · 4 Rounds For Time · score_time
-    asks: What was your time?
+    asks: What was your finish time, or did you hit the 35 min cap?
     asks: What barbell weight did you use?
 
 rx-alternative-ring-row
   part 1 · 5 RFT · score_time
-    asks: What was your time?
+    asks: What was your finish time?
     asks: What weight did you use for the Front Squats and Shoulder to Overhead?
-    asks: Pull-up or Ring Row?
+    asks: Did you do Pull-ups or Ring Rows?
 
 station-emom-cycles-encoding
   part 1 · EMOM 15 · intervals
@@ -330,3 +331,4 @@ thrust-interval-amrap-run-buyin
     asks: What weight did you start and finish at for the back squats?
     asks: How many rounds did you get on 3:00 AMRAP / 1:00 Rest x 5?
     asks: What weight did you use for the thrusters?
+    asks: Did you do dumbbell thrusters or kettlebell thrusters?

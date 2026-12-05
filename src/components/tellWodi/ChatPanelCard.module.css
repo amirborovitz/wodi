@@ -22,12 +22,11 @@
   margin-bottom: var(--sp-1);
 }
 
+/* Wraps, never "…": nothing on the card can be tapped to read the rest (owner, 2026-12-05). */
 .heading {
   margin: 0;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-family: var(--font-display);
   font-size: 21px;
   font-weight: 800;
@@ -94,11 +93,11 @@
   background: var(--wodi-yellow);
 }
 
+/* Wraps rather than cuts off: one load can cover several moves ("Snatch + Lunges"), and the
+   athlete has to see every move the weight is for. */
 .rowTitle {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-family: var(--font-body);
   font-size: 16px;
   font-weight: 700;

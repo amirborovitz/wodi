@@ -30,17 +30,20 @@ export function ChatPickCard({ pick, disabled, onAnswer }: ChatPickCardProps): R
             <motion.button
               key={option.value}
               type="button"
-              className={on ? styles.chipOn : styles.chip}
+              className={`${styles.pickChip} ${on ? styles.chipOn : styles.chip}`}
               aria-pressed={on}
               whileTap={{ scale: 0.97 }}
               disabled={disabled}
               onClick={() => toggle(option.value)}
             >
-              {on && (
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path d="M2.5 7.5l3 3 6-7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              )}
+              {/* Always the same size, ticked or not: a tick that appeared on tap widened the chip
+                  and re-flowed the row under the athlete's finger. The empty box also says "tap
+                  as many as you did". */}
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                {on
+                  ? <path d="M2.5 7.5l3 3 6-7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  : <rect x="1.5" y="1.5" width="11" height="11" rx="3" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.6" />}
+              </svg>
               {option.label}
             </motion.button>
           );

@@ -966,7 +966,7 @@ export function useTellWodiChat({
     sessionRef.current = reopenSlots(sessionRef.current, message.slotIds);
     settleQuestions();
     commit(messagesRef.current.map((m) => (m.id === messageId ? { ...m, slotIds: undefined } : m)));
-    askNext('No problem —');
+    askNext('No problem.');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [commit]);
 

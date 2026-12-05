@@ -191,29 +191,46 @@ export interface SlotAnswer {
    * — people start a round on different moves. [] = none of it.
    */
   moves: string[] | null;
+  /** A load card that covers several movements: "not one weight — a weight for each". */
+  split: boolean;
 }
 
 export const EMPTY_ANSWER: Omit<SlotAnswer, 'id'> = {
   skipped: false, seconds: null, count: null, extraReps: null, weight: null, weightEnd: null, weights: null,
-  choice: null, swapTo: null, swapAmount: null, swapUnit: null, perInterval: false, unit: null, noLoad: false, moves: null,
+  choice: null, swapTo: null, swapAmount: null, swapUnit: null, perInterval: false, unit: null, noLoad: false, moves: null, split: false,
 };
 
 const isScoredKind = (r: StoryExerciseResult): boolean =>
   r.kind === 'score_time' || r.kind === 'score_rounds' || r.kind === 'score_open_reps';
 
-/** Rungs offered past the board's last one — for the athlete who climbed further than it wrote. */
-const LADDER_EXTRA_RUNGS = 3;
+/**
+ * Rungs offered past the board's last written one. An open ladder ("4-6-8-…" on a clock) has no
+ * last rung, so the buttons reach well beyond it — and any rung further still can be typed
+ * (`ladderIndex`), since the climb goes on as far as the athlete did.
+ */
+const LADDER_EXTRA_RUNGS = 8;
+
+/** Which rung (0-based) of the climb a number is — any rung, written on the board or past it. */
+function ladderIndex(ladder: readonly number[], value: number): number {
+  if (ladder.length === 0) return -1;
+  // Far past any board: an 18-min ladder of +2 tops out in the 30s, a +1 ladder well under 200.
+  for (let n = 0; n < 200; n++) if (getLadderRungValue(ladder, n) === value) return n;
+  return -1;
+}
 
 /**
  * The moves of the rung or round they didn't finish, in board order, each with what finishing it
- * adds: a ladder's next rung, or an AMRAP round's own reps — the form's checklist rows. Moves are
- * done in order, so "how far did you get" is the last one finished.
+ * adds: a ladder's next rung, or an AMRAP round's own reps — the form's checklist rows.
+ *
+ * Every move of the level is offered, the fixed add-on too ("200 m run" each level): people start
+ * a round on any move, so the run can be the first thing done in a level they didn't finish (owner,
+ * 2026-12-05). It climbs no reps — the save counts its own distance from the name.
  */
 function partialMoves(r: StoryExerciseResult): { name: string; reps: number }[] {
   const ladder = r.exercise.ladderReps ?? [];
   if (ladder.length === 0) return buildPartialRows(r.movementResults);
   const next = getLadderRungValue(ladder, r.ladderStep ?? 0);
-  return (r.exercise.movements ?? []).filter((m) => m.perRound !== false).map((m) => ({ name: m.name, reps: next }));
+  return (r.exercise.movements ?? []).map((m) => ({ name: m.name, reps: m.perRound === false ? 0 : next }));
 }
 
 /** `total` over `parts` whole numbers that add back up to it: 22 over 5 is 5, 5, 4, 4, 4. */
@@ -319,10 +336,11 @@ function distinctMovements(result: StoryExerciseResult): MovementResult[] {
 }
 
 /**
- * The board's either/or is the same movement done without the load — "dumbbell box step-up or
- * bodyweight", "weighted pull-up / pull-up". That isn't a choice between two movements, it's the
- * weight question with "no weight" as an answer: one question, never "which one?" after the weight
- * was already given. Same movement = the registry's one identity (resolveMovement), never a name match.
+ * The board's either/or may be the same movement done without the load — "dumbbell box step-up or
+ * bodyweight", "weighted pull-up / pull-up". Where the AI didn't ask "which one?" about it, the
+ * weight card offers "no weight" as an answer. It only ever adds that button: a "which one?" the AI
+ * asked is always asked (dumbbell vs kettlebell push press share a family and are both loaded).
+ * Same movement = the registry's one identity (resolveMovement), never a name match.
  */
 function isLoadOrBodyweight(mr: MovementResult): boolean {
   const alternative = mr.movement.alternative?.name;
@@ -525,6 +543,8 @@ export function openSlots(
     // becomes the chat's card for it — the board's numbers on it, and where its answer is written.
     // Never a question the AI didn't ask, never one of its questions dropped for a rule of ours.
     const rowsOf = (ask: Ask): MovementResult[] => distinctMovements(r).filter((mr) => ask.covers.some((name) => coversRow(name, mr)));
+    // A movement whose either/or the AI asks about on its own: the weight card doesn't answer it too.
+    const choiceAsked = (mr: MovementResult): boolean => asks.some((ask) => ask.type === 'choice' && ask.covers.some((name) => coversRow(name, mr)));
     for (const ask of asks) {
       const list = (fallback: ChatSlot[]): ChatSlot[] => (ask.optional ? optional : fallback);
       const said = (slot: ChatSlot): ChatSlot => ({ ...slot, ...(ask.question ? { prompt: ask.question } : {}), ...(ask.optional ? { asked: false } : {}) });
@@ -533,13 +553,17 @@ export function openSlots(
         case 'time': {
           if (!toAsk(`${key}.time`, (r.timeSeconds ?? 0) > 0)) break;
           const cap = r.exercise.recipe?.logging.timeCapSeconds ?? parseTimeCapSeconds(r.exercise.prescription);
-          push(list(scores), said({ id: `${key}.time`, kind: 'time', exerciseIndex: i, subject: part, asked: true, ...(cap ? { cap } : {}) }));
+          const slot = said({ id: `${key}.time`, kind: 'time', exerciseIndex: i, subject: part, asked: true, ...(cap ? { cap } : {}) });
+          // OPEN: the card holds one time. A time for each set (per: 'set') is what the AI asked,
+          // and the card can't take it yet — so it never says it can.
+          push(list(scores), ask.per === 'set' ? { ...slot, prompt: undefined } : slot);
           break;
         }
         case 'rounds_reps':
         case 'ladder_rung': {
           // Rounds (or the last rung finished), then how far into the next — the moves done, in
-          // order. A part on several windows has no single unfinished round.
+          // order. A part on several windows has no single unfinished round. Which of the two is
+          // the AI's answer: `ladder` holds rungs only when it said ladder_rung (recipeToExercise).
           const step = r.ladderStep ?? 0;
           const intervals = personalIntervalCount(r, teamSize);
           const moves = partialMoves(r);
@@ -614,19 +638,31 @@ export function openSlots(
           // One answer for every movement the ask covers: lifts on one bar share its weight.
           const group = rows.filter((mr) => mr.kind === 'load');
           if (group.length === 0) break;
-          const [mr] = group;
-          const id = `${key}.weight.${group.map((g) => g.movement.name.toLowerCase()).join(' + ')}`;
-          if (!toAsk(id, group.every(loadAnswered))) break;
-          const sameAs = earlierLoad(earlierParts, r, mr.movement);
-          push(list(loads), said({
-            id, kind: 'weight', exerciseIndex: i,
-            subject: group.map((g) => stripMovementRolePrefix(g.movement.name)).join(' + '),
-            movementNames: group.map((g) => g.movement.name),
-            rxWeights: rxPair(mr), unit: knownLoadUnit(mr.movement), equipment: mr.movement.equipment, asked: true,
-            ...(isPair(mr.movement) ? { pair: true } : {}),
-            ...(isLoadOrBodyweight(mr) ? { orBodyweight: true } : {}),
-            ...(sameAs ? { sameAs } : {}),
-          }));
+          const weightSlot = (lifts: MovementResult[]): ChatSlot => {
+            const [mr] = lifts;
+            const sameAs = earlierLoad(earlierParts, r, mr.movement);
+            return {
+              id: `${key}.weight.${lifts.map((g) => g.movement.name.toLowerCase()).join(' + ')}`, kind: 'weight', exerciseIndex: i,
+              subject: lifts.map((g) => stripMovementRolePrefix(g.movement.name)).join(' + '),
+              movementNames: lifts.map((g) => g.movement.name),
+              rxWeights: rxPair(mr), unit: knownLoadUnit(mr.movement), equipment: mr.movement.equipment, asked: true,
+              ...(isPair(mr.movement) ? { pair: true } : {}),
+              ...(isLoadOrBodyweight(mr) && !choiceAsked(mr) ? { orBodyweight: true } : {}),
+              ...(sameAs ? { sameAs } : {}),
+            };
+          };
+          const together = weightSlot(group);
+          // The athlete said these weren't one weight ("Different weight for each"): a weight per
+          // movement, on one card. The AI's one question was asked; their answer is that it's several.
+          if (group.length > 1 && r.splitLoads?.includes(together.id)) {
+            for (const lift of group) {
+              const own = weightSlot([lift]);
+              if (toAsk(own.id, loadAnswered(lift))) push(list(loads), own);
+            }
+            break;
+          }
+          if (!toAsk(together.id, group.every(loadAnswered))) break;
+          push(list(loads), said(together));
           break;
         }
         case 'max_set': {
@@ -661,9 +697,9 @@ export function openSlots(
           break;
         }
         case 'choice': {
+          // The AI asked which one: it is asked. Folding it into the weight card because the two
+          // names share a family dropped "twin dumbbells or kettlebells?" on push presses.
           for (const mr of rows.filter((row) => row.movement.alternative?.name)) {
-            // With or without the load is answered on the weight card (isLoadOrBodyweight).
-            if (isLoadOrBodyweight(mr)) continue;
             const id = `${key}.choice.${mr.movement.name.toLowerCase()}`;
             if (!toAsk(id, Boolean(mr.substitution))) continue;
             const alternative = mr.movement.alternative!.name;
@@ -964,9 +1000,9 @@ export function applyAnswer(
 
     case 'ladder': {
       // Their answer is the rung's own number ("the 12s"); the result keeps how many rungs that is.
+      // Any rung of the climb counts, not just the buttons: someone who reached the 26s types 26.
       const rung = answer.count;
-      const rungs = slot.rungs ?? [];
-      const at = rung != null ? rungs.indexOf(Math.round(rung)) : -1;
+      const at = rung != null ? ladderIndex(slot.rungs ?? [], Math.round(rung)) : -1;
       if (at < 0) return { results, closed: false };
       return {
         results: patchResult(results, i, () => ({ ladderStep: at + 1, partialMovements: undefined, partialReps: undefined })),
@@ -1023,6 +1059,10 @@ export function applyAnswer(
     }
 
     case 'weight': {
+      // "Different weight for each": this card closes and a weight per movement is asked instead.
+      if (answer.split) {
+        return { results: patchResult(results, i, (r) => ({ splitLoads: [...(r.splitLoads ?? []), slot.id] })), closed: true };
+      }
       const load = loadPatch(answer);
       if (!load) return { results, closed: false };
       // On a "with or without the load" movement the answer also says which side was done: no
@@ -1658,7 +1698,7 @@ export function nextQuestion(
       const cap = first.cap;
       const meta = result ? partMeta(result) : null;
       return {
-        text: `What was your time${onPart}?`,
+        text: first.prompt ?? `What was your time${onPart}?`,
         placeholder: 'Or type it — e.g. 17:24',
         slotIds: [first.id],
         // Skip is on the card itself.
@@ -1715,7 +1755,7 @@ export function nextQuestion(
       return {
         // Several timed windows: a round's count is the number an athlete carries out of the
         // workout, so that is what's asked — the app multiplies (applyAnswer). A total is typed.
-        text: windows > 1 ? `Roughly how many ${what} each round${onPart}?` : `How many ${what} did you get${onPart}?`,
+        text: windows > 1 ? `Roughly how many ${what} each round${onPart}?` : first.prompt ?? `How many ${what} did you get${onPart}?`,
         ...(windows > 1 ? { placeholder: 'Or your total — e.g. 40 in total' } : {}),
         slotIds: [first.id],
         chips: [skipChip([first.id])],
@@ -1764,11 +1804,13 @@ export function nextQuestion(
     case 'ladder': {
       const rungs = first.rungs ?? [];
       return {
-        text: `Which rung did you finish${onPart}?`,
-        hint: 'The last one you got all the way through.',
+        // "Level" and the board's own number: "rung" and "the 4s" read as jargon (owner, 2026-12-05).
+        text: `Which level did you finish${onPart}?`,
+        hint: 'The board’s numbers — tap the last level you got all the way through.',
+        placeholder: `Went further? Type it — e.g. ${getLadderRungValue(rungs, rungs.length)}`,
         slotIds: [first.id],
         chips: [
-          ...rungs.map((rung) => ({ label: `${rung}s`, answers: [{ id: first.id, ...EMPTY_ANSWER, count: rung }] })),
+          ...rungs.map((rung) => ({ label: String(rung), answers: [{ id: first.id, ...EMPTY_ANSWER, count: rung }] })),
           skipChip([first.id]),
         ],
       };
@@ -1779,11 +1821,11 @@ export function nextQuestion(
       const ladder = result?.exercise.ladderReps ?? [];
       const rounds = result?.rounds ?? 0;
       const rung = ladder.length > 0 ? getLadderRungValue(ladder, result?.ladderStep ?? 0) : null;
-      const into = !result ? 'the next one' : rung != null ? `the ${rung}s` : `round ${rounds + 1}`;
+      const into = !result ? 'the next one' : rung != null ? `the next level (${rung})` : `round ${rounds + 1}`;
       // The confirm says what it saves, in the score's own words (the "wodi Poster Carousel"
       // canvas, ConfirmStates).
       const ends = rung != null || !result
-        ? { none: 'None of it', all: rung != null ? `Finished the ${rung}s` : 'The whole round' }
+        ? { none: 'None of it', all: rung != null ? `Finished level ${rung}` : 'The whole round' }
         : { none: `Just ${rounds} ${rounds === 1 ? 'round' : 'rounds'}`, all: `That's ${rounds + 1} full rounds` };
       return {
         text: `And into ${into} — which moves did you finish?`,
@@ -1797,11 +1839,11 @@ export function nextQuestion(
       };
     }
     case 'score':
-      return { text: `What was your score${onPart}?`, slotIds: [first.id], chips: [skipChip([first.id])] };
+      return { text: first.prompt ?? `What was your score${onPart}?`, slotIds: [first.id], chips: [skipChip([first.id])] };
     case 'distance':
-      return { text: `How far did you go on ${first.subject}?`, slotIds: [first.id], chips: [skipChip([first.id])] };
+      return { text: first.prompt ?? `How far did you go on ${first.subject}?`, slotIds: [first.id], chips: [skipChip([first.id])] };
     case 'duration':
-      return { text: `How long did you hold ${first.subject}?`, slotIds: [first.id], chips: [skipChip([first.id])] };
+      return { text: first.prompt ?? `How long did you hold ${first.subject}?`, slotIds: [first.id], chips: [skipChip([first.id])] };
     case 'weight': {
       // Every lift the load is for — lifts on one bar share it, so the card names them all.
       const nameOf = (slot: ChatSlot): string => (slot.movementNames?.length ? slot.movementNames.map(stripMovementRolePrefix).join(' + ') : stripMovementRolePrefix(slot.subject));
@@ -1817,15 +1859,20 @@ export function nextQuestion(
       return {
         text: one ? first.prompt ?? `What weight did you use for ${nameOf(first)}?` : `What weights did you use${onPart}?`,
         slotIds: loads.map((s) => s.id),
-        // Skip is on the card itself.
-        chips: [],
-        panel: { title: one ? nameOf(first) : results.length > 1 && result ? result.exercise.name : 'Weights', groups },
+        // Skip is on the card itself. One weight for several moves is the AI's reading (one bar,
+        // one dumbbell); a different weight for each is one tap away when that's what they did.
+        chips: one && (first.movementNames?.length ?? 0) > 1
+          ? [{ label: 'Different weight for each', answers: [{ id: first.id, ...EMPTY_ANSWER, split: true }] }]
+          : [],
+        // The card is titled by its part, like every other card; the row below names the moves —
+        // saying them twice cut both off when one weight covered several.
+        panel: { title: result ? result.exercise.name : one ? nameOf(first) : 'Weights', groups },
       };
     }
     case 'times':
       return {
         // The subject is the loop, so the part is named by its own title.
-        text: `How many times did you do the ${first.subject}${results.length > 1 && result ? ` on ${result.exercise.name}` : ''}?`,
+        text: first.prompt ?? `How many times did you do the ${first.subject}${results.length > 1 && result ? ` on ${result.exercise.name}` : ''}?`,
         hint: 'Just yours — the team’s score is already in.',
         placeholder: 'Type a number — e.g. 4',
         slotIds: [first.id],
@@ -1865,7 +1912,7 @@ export function nextQuestion(
             chips: [sides[1], sides[0], skipChip([first.id])],
           }
         : {
-            text: `${prefix}${writtenLabel} or ${alternativeLabel}?`,
+            text: first.prompt ?? `${prefix}${writtenLabel} or ${alternativeLabel}?`,
             slotIds: [first.id],
             chips: [...sides, skipChip([first.id])],
           };
@@ -1977,7 +2024,7 @@ export function describeAnswer(slot: ChatSlot, answer: SlotAnswer): string | nul
       return `${answer.count} ${unit} ${slot.total ? 'in total' : `each ${slot.per ?? 'round'}`}`;
     }
     case 'ladder':
-      return answer.count ? `through the ${answer.count}s` : null;
+      return answer.count ? `through level ${answer.count}` : null;
     case 'times':
       return answer.count != null ? `${answer.count} time${answer.count === 1 ? '' : 's'}` : null;
     case 'share':

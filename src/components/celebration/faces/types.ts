@@ -13,6 +13,8 @@ export interface CelebrationFaceProps {
   onCorrection?: (reason: string, note: string) => void;
   /** Present when this workout was logged in a Tell Wodi chat — opens that conversation. */
   onViewConversation?: () => void;
+  /** Present for a saved workout — asks to delete it (the screen owns the confirm). */
+  onDelete?: () => void;
 }
 
 export interface CelebrationFace {

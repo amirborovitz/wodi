@@ -88,7 +88,10 @@ describe('what is saved for a part read as a recipe', () => {
     const ladder = part([block(undefined, [
       { movement: { name: 'Thruster', kind: 'reps', amount: climb, equipment: 'barbell' } },
       { movement: { name: 'Chest to Bar Pull-up', kind: 'reps', amount: climb, equipment: 'none' } },
-    ])], { mode: 'amrap', workSeconds: 600 });
+    ])], { mode: 'amrap', workSeconds: 600 }, {
+      // A ladder is the AI's answer (ladder_rung), never read off the climbing numbers.
+      asks: [{ type: 'ladder_rung', covers: [], optional: false, question: 'Which rung did you finish?' }],
+    });
     const exercise = recipeToExercise(ladder, 'text');
     expect(exercise.ladderReps).toEqual([3, 6, 9, 12, 15, 18]);
     // Through the 12s (four rungs), then the thrusters of the 15s.

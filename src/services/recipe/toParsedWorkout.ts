@@ -16,7 +16,7 @@ import type {
   WorkoutFormat, WorkoutType,
 } from '../../types';
 import type { Amount, PartRecipe, RecipeBlock, RecipeMovement, QuantityKind } from './types';
-import type { RecipePath } from './totals';
+import { recipeIndex, type RecipePath } from './totals';
 
 const childPath = (path: RecipePath, index: number): RecipePath => (path === '' ? String(index) : `${path}.${index}`);
 
@@ -161,17 +161,42 @@ function setScheme(blocks: { block: RecipeBlock; path: RecipePath }[]): { moveme
 }
 
 /**
- * The rungs of a climbing AMRAP ("3-6-9-12…"), when every movement of it climbs together — what
- * the screens ask "which rung did you finish?" from. Six rungs; the chat offers more past them.
+ * A ladder: the part the AI says is scored by the rung reached (`ladder_rung`). Whether it IS a
+ * ladder is the AI's answer, never a test of the recipe's shape — the shape test ("every movement
+ * climbs") turned "4-6-8… + 200m run after each round" into rounds on 5 Dec 2026, because the run
+ * doesn't climb.
+ *
+ * The rungs are the numbers the AI read on the board's climbing amount (start, +step) — what the
+ * screens ask "which rung did you finish?" from. Six rungs; the chat offers more past them. Work in
+ * the round that doesn't climb rides along every rung. A ladder with no climbing number has no
+ * rungs to offer, and is asked as rounds.
  */
-function ladderRungs(part: PartRecipe): number[] | undefined {
-  const { block } = unwrap(part.recipe, '');
-  if (block.repeatBy !== 'athlete') return undefined;
-  const climbs = block.items.map((item) => ('movement' in item ? item.movement.amount : undefined));
-  const [first] = climbs;
-  if (first?.start == null || first.step == null || first.step <= 0) return undefined;
-  if (!climbs.every((a) => a?.start === first.start && a?.step === first.step)) return undefined;
-  return Array.from({ length: 6 }, (_, k) => first.start! + k * first.step!);
+function ladderOf(part: PartRecipe): { rungs: number[]; riding: Set<RecipePath> } | undefined {
+  if (!part.asks?.some((ask) => ask.type === 'ladder_rung')) return undefined;
+  const { movements } = recipeIndex(part);
+  const climbs = [...movements].filter(([, m]) => m.amount.start != null && (m.amount.step ?? 0) > 0);
+  if (climbs.length === 0) return undefined;
+  const [, { amount }] = climbs[0];
+  return {
+    rungs: Array.from({ length: 6 }, (_, k) => amount.start! + k * amount.step!),
+    riding: new Set([...movements.keys()].filter((path) => !climbs.some(([climbing]) => climbing === path))),
+  };
+}
+
+/**
+ * Marks the work that rides along a ladder's rungs: the screens' word for it is `perRound: false`
+ * — the ladder's add-on, never one of the climbing movements (13 Sep's "200m run after each set").
+ */
+function rideAlong(shape: Shape, riding: Set<RecipePath> | undefined): Shape {
+  if (!riding || riding.size === 0) return shape;
+  const mark = (movements: ParsedMovement[]): ParsedMovement[] => movements.map((m) => (
+    m.recipePath != null && riding.has(m.recipePath) ? { ...m, perRound: false } : m
+  ));
+  return {
+    ...shape,
+    movements: mark(shape.movements),
+    ...(shape.sections ? { sections: shape.sections.map((s) => ({ ...s, movements: mark(s.movements) })) } : {}),
+  };
 }
 
 interface Shape {
@@ -293,8 +318,9 @@ function partnerFields(part: PartRecipe, shape: Shape): Partial<ParsedExercise> 
 const isMainKind = (part: PartRecipe): boolean => part.kind === 'strength' || part.kind === 'metcon';
 
 export function recipeToExercise(part: PartRecipe, partText: string): ParsedExercise {
-  const shape = shapeOf(part);
-  const rungs = ladderRungs(part);
+  const ladder = ladderOf(part);
+  const shape = rideAlong(shapeOf(part), ladder?.riding);
+  const rungs = ladder?.rungs;
   const { logging } = part;
   const only = shape.movements.length === 1 ? shape.movements[0] : undefined;
   return {

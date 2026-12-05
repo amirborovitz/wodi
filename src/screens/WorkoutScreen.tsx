@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { AnimatePresence, motion, useMotionValue, animate as fmAnimate } from 'framer-motion';
 import { ChatTranscriptSheet } from '../components/tellWodi/ChatTranscriptSheet';
 import styles from './WorkoutScreen.module.css';
@@ -12,7 +12,10 @@ import {
   fetchCelebrationStickerConfig,
   type CelebrationStickerConfig,
 } from '../services/celebrationStickerConfig';
-import type { WorkoutWithStats } from '../hooks/useWorkouts';
+import { removeWorkout, type WorkoutWithStats } from '../hooks/useWorkouts';
+import { useDeleteSheet } from '../hooks/useDeleteSheet';
+import { useAuth } from '../context/AuthContext';
+import { DeleteActionSheet } from '../components/ui/DeleteActionSheet';
 import { lockGestureAxis, type GestureAxis } from '../utils/gestureAxis';
 
 // ============================================
@@ -166,6 +169,10 @@ export function WorkoutScreen({
   const [faceId] = useState(DEFAULT_FACE_ID);
   const [showConversation, setShowConversation] = useState(false);
   const { savePosterCustomization } = usePosterCustomization(celebrationData.workoutId);
+  const { user } = useAuth();
+  const deleteSheet = useDeleteSheet(
+    useCallback((id: string) => (user ? removeWorkout(user.id, id) : Promise.resolve(false)), [user]),
+  );
 
   if (!isReward && !workout) return null;
 
@@ -255,8 +262,16 @@ export function WorkoutScreen({
           onPosterCustomizationChange={savePosterCustomization}
           onCorrection={submitCorrection}
           onViewConversation={isDetail && workout?.chat ? () => setShowConversation(true) : undefined}
+          onDelete={isDetail && workout ? () => deleteSheet.open(workout.id) : undefined}
         />
       </motion.div>
+      <DeleteActionSheet
+        title={deleteSheet.targetId ? `Delete ${workout?.title ?? 'this workout'}?` : null}
+        onDelete={async () => { if (await deleteSheet.confirm()) onBack?.(); }}
+        onCancel={deleteSheet.close}
+        busy={deleteSheet.busy}
+        error={deleteSheet.error}
+      />
       <AnimatePresence>
         {showConversation && workout?.chat && (
           <ChatTranscriptSheet

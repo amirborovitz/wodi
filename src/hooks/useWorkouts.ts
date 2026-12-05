@@ -101,6 +101,26 @@ interface UseWorkoutsOptions {
   includeTests?: boolean;
 }
 
+/**
+ * THE way a saved workout is deleted — the lists (through `useWorkouts`) and the poster's own menu
+ * both come here, so a delete always takes its records with it. Resolves false if the write failed.
+ */
+export async function removeWorkout(userId: string, workoutId: string): Promise<boolean> {
+  try {
+    await deleteDoc(doc(db, 'workouts', workoutId));
+    track('workout_deleted', {});
+    // The records this session set have to go with it, or the Records screen keeps showing a
+    // best that no longer has a workout behind it. Deliberately not awaited into the result:
+    // the workout IS gone, and reporting the delete as failed over a leftover record row would
+    // send the athlete back to re-delete something that no longer exists.
+    void dropRecordsForWorkout(userId, workoutId);
+    return true;
+  } catch (err) {
+    console.error('Error deleting workout:', err);
+    return false;
+  }
+}
+
 export function useWorkouts(maxCount = 50, options: UseWorkoutsOptions = {}): UseWorkoutsResult {
   const { includeTests = false } = options;
   const { user } = useAuth();
@@ -267,22 +287,10 @@ export function useWorkouts(maxCount = 50, options: UseWorkoutsOptions = {}): Us
 
   const deleteWorkout = async (workoutId: string): Promise<boolean> => {
     if (!user) return false;
-
-    try {
-      await deleteDoc(doc(db, 'workouts', workoutId));
-      track('workout_deleted', {});
-      // The records this session set have to go with it, or the Records screen keeps showing a
-      // best that no longer has a workout behind it. Deliberately not awaited into the result:
-      // the workout IS gone, and reporting the delete as failed over a leftover record row would
-      // send the athlete back to re-delete something that no longer exists.
-      void dropRecordsForWorkout(user.id, workoutId);
-      // Remove from local state immediately for instant feedback
-      setWorkouts(prev => prev.filter(w => w.id !== workoutId));
-      return true;
-    } catch (err) {
-      console.error('Error deleting workout:', err);
-      return false;
-    }
+    const deleted = await removeWorkout(user.id, workoutId);
+    // Remove from local state immediately for instant feedback
+    if (deleted) setWorkouts(prev => prev.filter(w => w.id !== workoutId));
+    return deleted;
   };
 
   const setWorkoutTest = async (workoutId: string, isTest: boolean): Promise<boolean> => {
