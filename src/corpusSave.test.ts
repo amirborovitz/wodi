@@ -136,6 +136,33 @@ describe('what the athlete ends up seeing — every corpus board, logged and sav
     await expect(lines.join('\n')).toMatchFileSnapshot('../fixtures/board-to-poster.txt');
   });
 
+  // EVERY QUESTION THE AI ASKS REACHES THE ATHLETE, as its own kind of card. The chat's rules once
+  // re-decided them: a ladder_rung asked as "how many rounds?" because a run after each round
+  // didn't climb (5 Dec 2026), "twin dumbbells or kettlebells?" dropped because the two names
+  // share a family. What the AI asks is never overruled by a rule of ours.
+  it('asks every question the AI asked, as the card for that kind of answer', () => {
+    const CARDS: Record<string, string[]> = {
+      time: ['time'], rounds_reps: ['rounds'], ladder_rung: ['ladder'], count: ['reps', 'count', 'maxset'],
+      weight: ['weight'], max_set: ['maxset'], distance: ['distance', 'count'], hold: ['duration'],
+      choice: ['choice'], times: ['times'], free: ['score'],
+    };
+    const dropped: string[] = [];
+    for (const { name, parsed } of boards) {
+      const seen: ChatSlot[] = [];
+      const results = logAsWritten(parsed, undefined, (slot) => { seen.push(slot); return asWritten(slot); });
+      for (const r of results) {
+        for (const ask of r.exercise.asks ?? []) {
+          if (ask.optional) continue;
+          const cards = seen.filter((s) => s.exerciseIndex === r.exerciseIndex && CARDS[ask.type].includes(s.kind));
+          const named = ask.covers.length === 0 || cards.some((s) => !s.movementNames
+            || s.movementNames.some((n) => ask.covers.some((c) => c.toLowerCase() === n.toLowerCase())));
+          if (cards.length === 0 || !named) dropped.push(`${name} · part ${r.exerciseIndex + 1} · ${ask.type}: "${ask.question}"`);
+        }
+      }
+    }
+    expect(dropped).toEqual([]);
+  });
+
   it('an edit reopens exactly what was logged, and saving it untouched changes nothing', () => {
     // Every board, every kind — AMRAPs and max tests too: the round trip isn't about the totals
     // being right, it's about an edit never turning one log into a different one.
