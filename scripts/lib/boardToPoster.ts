@@ -1,4 +1,5 @@
 import type { Exercise, MovementTotal, ParsedWorkout, WorkoutFormat } from '../../src/types';
+import type { StoryExerciseResult } from '../../src/components/logging/story/types';
 import type { PosterRow } from '../../src/components/celebration/faces/HandwrittenFace/posterData';
 import { buildSavedWorkoutTotals, buildWorkoutDocument, sessionPartnerScope } from '../../src/services/savedWorkout';
 import { ATHLETE, logAsWritten } from './asWritten';
@@ -68,8 +69,7 @@ function posterLine(row: PosterRow): string {
   return `    ${join([row.rx, row.load, row.mine && `mine ${row.mine}`, row.team && `team ${row.team}`, row.total])}`;
 }
 
-export function describeBoardToPoster(parsed: ParsedWorkout): string[] {
-  const results = logAsWritten(parsed);
+export function describeBoardToPoster(parsed: ParsedWorkout, results: StoryExerciseResult[] = logAsWritten(parsed)): string[] {
   const scope = sessionPartnerScope(parsed);
   const totals = buildSavedWorkoutTotals(parsed, results, scope.partnerFactor, ATHLETE.sex);
   const doc = buildWorkoutDocument(parsed, totals, scope, { userId: 'corpus', date: new Date('2026-11-26') });

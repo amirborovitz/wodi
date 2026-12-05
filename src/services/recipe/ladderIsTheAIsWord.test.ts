@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { recipeToExercise, recipeToParsedWorkout } from './toParsedWorkout';
 import type { Ask, PartRecipe, RecipeItem, RecipeMovement } from './types';
-import { logAsWritten } from '../../../scripts/lib/asWritten';
+import { asWritten, logAsWritten } from '../../../scripts/lib/asWritten';
 import { describeBoardToPoster } from '../../../scripts/lib/boardToPoster';
+import { readAnswerLocally } from '../../components/tellWodi/chatQuestions';
 
 /**
  * WHETHER A PART IS A LADDER IS THE AI'S ANSWER — never the app's reading of the recipe's shape.
@@ -62,16 +63,16 @@ describe('a ladder is the AI\'s word', () => {
 
   it('asks which rung they reached on that board, never how many rounds', () => {
     const cards = cardsFor(dec5);
-    expect(cards[0]).toBe('Which rung did you finish?');
+    expect(cards[0]).toBe('Which level did you finish?');
     expect(cards.some((c) => /how many rounds/i.test(c))).toBe(false);
     // How far into the next rung offers the moves that climb — the run comes after the round.
-    expect(cards[1]).toMatch(/^And into the 10s/);
+    expect(cards[1]).toMatch(/^And into the next level \(10\)/);
   });
 
   it('keeps a ladder where every movement climbs (pins today\'s behaviour)', () => {
     const allClimb = amrap([climbing('Thruster', { equipment: 'barbell' }), climbing('Chest to Bar Pull-up')], [LADDER_ASK]);
     expect(recipeToExercise(allClimb, 'text').ladderReps).toEqual([4, 6, 8, 10, 12, 14]);
-    expect(cardsFor(allClimb)[0]).toBe('Which rung did you finish?');
+    expect(cardsFor(allClimb)[0]).toBe('Which level did you finish?');
   });
 
   it('asks rounds when the AI says the score is rounds, even on climbing numbers', () => {
@@ -90,6 +91,29 @@ describe('a ladder is the AI\'s word', () => {
   });
 });
 
+describe('a ladder climbs as far as the athlete did', () => {
+  // 5 Dec: the buttons stopped at 20, and an athlete who reached further had no way to say it.
+  const reachedThe = (said: string): number | undefined => {
+    let rungsOffered: number[] = [];
+    const results = logAsWritten(recipeToParsedWorkout(dec5, 'text'), undefined, (slot) => {
+      if (slot.kind !== 'ladder') return null;
+      rungsOffered = slot.rungs ?? [];
+      return readAnswerLocally(slot, said);
+    });
+    expect(rungsOffered.at(-1)).toBeGreaterThanOrEqual(30);
+    return results[0]?.ladderStep;
+  };
+
+  it('offers levels well past the board, and takes a typed one past every button', () => {
+    expect(reachedThe('10')).toBe(4); // 4, 6, 8, 10
+    expect(reachedThe('40')).toBe(19); // 4 … 40, typed
+  });
+
+  it('turns down a number that is not a level of this climb', () => {
+    expect(reachedThe('11')).toBe(0); // not saved — the question stays open
+  });
+});
+
 describe('the 5 Dec ladder, saved and postered', () => {
   it('climbs every rung for the moves that climb, runs once a rung, and posters the climb', () => {
     // The as-written athlete finishes through the 8s: 4 + 6 + 8 of each climbing move, three runs.
@@ -100,5 +124,55 @@ describe('the 5 Dec ladder, saved and postered', () => {
     // One climbing track for the three moves, the run on its own row — never "6 rounds".
     expect(lines).toContain('    Alternating DB Snatches + Single DB Overhead Lunges + Pull-ups · mine 50kg');
     expect(lines).toContain('    200m Run · every round · 600 m total');
+  });
+});
+
+describe('the level they didn\'t finish can start on any move', () => {
+  // 5 Dec: the run comes "after each round" on the board, but people start a round on any move —
+  // so the run was missing from "which moves did you finish?" and couldn't be counted.
+  it('offers the run too, and counts it once more when ticked', () => {
+    const parsed = recipeToParsedWorkout(dec5, 'text');
+    let offered: string[] = [];
+    const results = logAsWritten(parsed, undefined, (slot) => {
+      if (slot.kind === 'ladder') return readAnswerLocally(slot, '14'); // through the 14s: 6 levels
+      if (slot.kind === 'partial') {
+        offered = slot.options ?? [];
+        return { ...asWritten(slot)!, moves: ['Run', 'Alternating Dumbbell Snatch'] };
+      }
+      return asWritten(slot);
+    });
+    expect(offered).toContain('Run');
+    const lines = describeBoardToPoster(parsed, results);
+    // 4+6+…+14 = 54 a move, and 16 more snatches; six runs and the seventh.
+    expect(lines).toContain('    total: Alternating Dumbbell Snatch · 70 reps · @ 50 kg');
+    expect(lines).toContain('    total: Pull-up · 54 reps');
+    expect(lines).toContain('    total: Run · 1400 m');
+  });
+});
+
+describe('one weight for several moves, or a weight for each', () => {
+  // 5 Dec: the AI asked one dumbbell weight for the snatches and the lunges. Often true — but not
+  // a complex, so the athlete may have used a different dumbbell for each, as the old screen allowed.
+  const parsed = recipeToParsedWorkout(dec5, 'text');
+
+  it('asks one weight, and saves it on every move it covers', () => {
+    const lines = describeBoardToPoster(parsed);
+    expect(lines).toContain('    total: Alternating Dumbbell Snatch · 18 reps · @ 50 kg');
+    expect(lines).toContain('    total: Single Dumbbell Overhead Lunge · 18 reps · @ 50 kg');
+  });
+
+  it('asks a weight per move after "Different weight for each", and saves each', () => {
+    const cards: string[] = [];
+    const results = logAsWritten(parsed, (text) => cards.push(text), (slot) => {
+      if (slot.kind !== 'weight') return asWritten(slot);
+      const names = slot.movementNames ?? [];
+      if (names.length > 1) return { ...asWritten(slot)!, weight: null, split: true };
+      return { ...asWritten(slot)!, weight: /snatch/i.test(names[0]) ? 15 : 22.5 };
+    });
+    expect(cards).toContain('What dumbbell weight did you use?');
+    expect(cards.at(-1)).toMatch(/^What weights did you use/);
+    const lines = describeBoardToPoster(parsed, results);
+    expect(lines).toContain('    total: Alternating Dumbbell Snatch · 18 reps · @ 15 kg');
+    expect(lines).toContain('    total: Single Dumbbell Overhead Lunge · 18 reps · @ 22.5 kg');
   });
 });

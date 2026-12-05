@@ -397,7 +397,10 @@ function buildLadderRows(exercise: Exercise, movements: MovementTotal[]): Artifa
   const step = exercise.ladderStep ?? 0;
   // Partial climb into the next rung: new docs list which movements were finished
   // (a truthful "done/total" ghost label); legacy docs kept a per-movement rep count.
-  const partialDone = exercise.partialMovements?.length ?? 0;
+  // Only the climbing moves count toward the track's "done/total" — a finished add-on (the run)
+  // is on its own row, never "4/3".
+  const finished = new Set((exercise.partialMovements ?? []).map((name) => name.toLowerCase()));
+  const partialDone = scalingMovements.filter((m) => finished.has(m.name.toLowerCase())).length;
   const legacyPartial = exercise.ladderPartial ?? 0;
 
   // Per-round increment — stated explicitly so the climb rule is read, not guessed.

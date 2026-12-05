@@ -21,8 +21,8 @@ board-amrap-cal-row-gendered
 
 board-ascending-ladder-amrap
   part 1 · 10 min AMRAP · score_rounds
-    asks: Which rung did you finish?
-    asks: And into the 12s — which moves did you finish?
+    asks: Which level did you finish?
+    asks: And into the next level (12) — which moves did you finish?
     asks: What weight did you use for the thrusters?
 
 board-bodyweight-rounds
@@ -52,8 +52,8 @@ board-dead-heat-nested-intervals
 
 board-death-by-burpees
   part 1 · Death by Burpees · score_rounds
-    asks: Which rung did you finish?
-    asks: And into the 4s — which moves did you finish?
+    asks: Which level did you finish?
+    asks: And into the next level (4) — which moves did you finish?
 
 board-e2mom-complex
   part 1 · E2MOM x 6 Sets · load

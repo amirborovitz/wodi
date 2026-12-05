@@ -191,29 +191,46 @@ export interface SlotAnswer {
    * — people start a round on different moves. [] = none of it.
    */
   moves: string[] | null;
+  /** A load card that covers several movements: "not one weight — a weight for each". */
+  split: boolean;
 }
 
 export const EMPTY_ANSWER: Omit<SlotAnswer, 'id'> = {
   skipped: false, seconds: null, count: null, extraReps: null, weight: null, weightEnd: null, weights: null,
-  choice: null, swapTo: null, swapAmount: null, swapUnit: null, perInterval: false, unit: null, noLoad: false, moves: null,
+  choice: null, swapTo: null, swapAmount: null, swapUnit: null, perInterval: false, unit: null, noLoad: false, moves: null, split: false,
 };
 
 const isScoredKind = (r: StoryExerciseResult): boolean =>
   r.kind === 'score_time' || r.kind === 'score_rounds' || r.kind === 'score_open_reps';
 
-/** Rungs offered past the board's last one — for the athlete who climbed further than it wrote. */
-const LADDER_EXTRA_RUNGS = 3;
+/**
+ * Rungs offered past the board's last written one. An open ladder ("4-6-8-…" on a clock) has no
+ * last rung, so the buttons reach well beyond it — and any rung further still can be typed
+ * (`ladderIndex`), since the climb goes on as far as the athlete did.
+ */
+const LADDER_EXTRA_RUNGS = 8;
+
+/** Which rung (0-based) of the climb a number is — any rung, written on the board or past it. */
+function ladderIndex(ladder: readonly number[], value: number): number {
+  if (ladder.length === 0) return -1;
+  // Far past any board: an 18-min ladder of +2 tops out in the 30s, a +1 ladder well under 200.
+  for (let n = 0; n < 200; n++) if (getLadderRungValue(ladder, n) === value) return n;
+  return -1;
+}
 
 /**
  * The moves of the rung or round they didn't finish, in board order, each with what finishing it
- * adds: a ladder's next rung, or an AMRAP round's own reps — the form's checklist rows. Moves are
- * done in order, so "how far did you get" is the last one finished.
+ * adds: a ladder's next rung, or an AMRAP round's own reps — the form's checklist rows.
+ *
+ * Every move of the level is offered, the fixed add-on too ("200 m run" each level): people start
+ * a round on any move, so the run can be the first thing done in a level they didn't finish (owner,
+ * 2026-12-05). It climbs no reps — the save counts its own distance from the name.
  */
 function partialMoves(r: StoryExerciseResult): { name: string; reps: number }[] {
   const ladder = r.exercise.ladderReps ?? [];
   if (ladder.length === 0) return buildPartialRows(r.movementResults);
   const next = getLadderRungValue(ladder, r.ladderStep ?? 0);
-  return (r.exercise.movements ?? []).filter((m) => m.perRound !== false).map((m) => ({ name: m.name, reps: next }));
+  return (r.exercise.movements ?? []).map((m) => ({ name: m.name, reps: m.perRound === false ? 0 : next }));
 }
 
 /** `total` over `parts` whole numbers that add back up to it: 22 over 5 is 5, 5, 4, 4, 4. */
@@ -621,19 +638,31 @@ export function openSlots(
           // One answer for every movement the ask covers: lifts on one bar share its weight.
           const group = rows.filter((mr) => mr.kind === 'load');
           if (group.length === 0) break;
-          const [mr] = group;
-          const id = `${key}.weight.${group.map((g) => g.movement.name.toLowerCase()).join(' + ')}`;
-          if (!toAsk(id, group.every(loadAnswered))) break;
-          const sameAs = earlierLoad(earlierParts, r, mr.movement);
-          push(list(loads), said({
-            id, kind: 'weight', exerciseIndex: i,
-            subject: group.map((g) => stripMovementRolePrefix(g.movement.name)).join(' + '),
-            movementNames: group.map((g) => g.movement.name),
-            rxWeights: rxPair(mr), unit: knownLoadUnit(mr.movement), equipment: mr.movement.equipment, asked: true,
-            ...(isPair(mr.movement) ? { pair: true } : {}),
-            ...(isLoadOrBodyweight(mr) && !choiceAsked(mr) ? { orBodyweight: true } : {}),
-            ...(sameAs ? { sameAs } : {}),
-          }));
+          const weightSlot = (lifts: MovementResult[]): ChatSlot => {
+            const [mr] = lifts;
+            const sameAs = earlierLoad(earlierParts, r, mr.movement);
+            return {
+              id: `${key}.weight.${lifts.map((g) => g.movement.name.toLowerCase()).join(' + ')}`, kind: 'weight', exerciseIndex: i,
+              subject: lifts.map((g) => stripMovementRolePrefix(g.movement.name)).join(' + '),
+              movementNames: lifts.map((g) => g.movement.name),
+              rxWeights: rxPair(mr), unit: knownLoadUnit(mr.movement), equipment: mr.movement.equipment, asked: true,
+              ...(isPair(mr.movement) ? { pair: true } : {}),
+              ...(isLoadOrBodyweight(mr) && !choiceAsked(mr) ? { orBodyweight: true } : {}),
+              ...(sameAs ? { sameAs } : {}),
+            };
+          };
+          const together = weightSlot(group);
+          // The athlete said these weren't one weight ("Different weight for each"): a weight per
+          // movement, on one card. The AI's one question was asked; their answer is that it's several.
+          if (group.length > 1 && r.splitLoads?.includes(together.id)) {
+            for (const lift of group) {
+              const own = weightSlot([lift]);
+              if (toAsk(own.id, loadAnswered(lift))) push(list(loads), own);
+            }
+            break;
+          }
+          if (!toAsk(together.id, group.every(loadAnswered))) break;
+          push(list(loads), said(together));
           break;
         }
         case 'max_set': {
@@ -971,9 +1000,9 @@ export function applyAnswer(
 
     case 'ladder': {
       // Their answer is the rung's own number ("the 12s"); the result keeps how many rungs that is.
+      // Any rung of the climb counts, not just the buttons: someone who reached the 26s types 26.
       const rung = answer.count;
-      const rungs = slot.rungs ?? [];
-      const at = rung != null ? rungs.indexOf(Math.round(rung)) : -1;
+      const at = rung != null ? ladderIndex(slot.rungs ?? [], Math.round(rung)) : -1;
       if (at < 0) return { results, closed: false };
       return {
         results: patchResult(results, i, () => ({ ladderStep: at + 1, partialMovements: undefined, partialReps: undefined })),
@@ -1030,6 +1059,10 @@ export function applyAnswer(
     }
 
     case 'weight': {
+      // "Different weight for each": this card closes and a weight per movement is asked instead.
+      if (answer.split) {
+        return { results: patchResult(results, i, (r) => ({ splitLoads: [...(r.splitLoads ?? []), slot.id] })), closed: true };
+      }
       const load = loadPatch(answer);
       if (!load) return { results, closed: false };
       // On a "with or without the load" movement the answer also says which side was done: no
@@ -1771,11 +1804,13 @@ export function nextQuestion(
     case 'ladder': {
       const rungs = first.rungs ?? [];
       return {
-        text: `Which rung did you finish${onPart}?`,
-        hint: 'The last one you got all the way through.',
+        // "Level" and the board's own number: "rung" and "the 4s" read as jargon (owner, 2026-12-05).
+        text: `Which level did you finish${onPart}?`,
+        hint: 'The board’s numbers — tap the last level you got all the way through.',
+        placeholder: `Went further? Type it — e.g. ${getLadderRungValue(rungs, rungs.length)}`,
         slotIds: [first.id],
         chips: [
-          ...rungs.map((rung) => ({ label: `${rung}s`, answers: [{ id: first.id, ...EMPTY_ANSWER, count: rung }] })),
+          ...rungs.map((rung) => ({ label: String(rung), answers: [{ id: first.id, ...EMPTY_ANSWER, count: rung }] })),
           skipChip([first.id]),
         ],
       };
@@ -1786,11 +1821,11 @@ export function nextQuestion(
       const ladder = result?.exercise.ladderReps ?? [];
       const rounds = result?.rounds ?? 0;
       const rung = ladder.length > 0 ? getLadderRungValue(ladder, result?.ladderStep ?? 0) : null;
-      const into = !result ? 'the next one' : rung != null ? `the ${rung}s` : `round ${rounds + 1}`;
+      const into = !result ? 'the next one' : rung != null ? `the next level (${rung})` : `round ${rounds + 1}`;
       // The confirm says what it saves, in the score's own words (the "wodi Poster Carousel"
       // canvas, ConfirmStates).
       const ends = rung != null || !result
-        ? { none: 'None of it', all: rung != null ? `Finished the ${rung}s` : 'The whole round' }
+        ? { none: 'None of it', all: rung != null ? `Finished level ${rung}` : 'The whole round' }
         : { none: `Just ${rounds} ${rounds === 1 ? 'round' : 'rounds'}`, all: `That's ${rounds + 1} full rounds` };
       return {
         text: `And into ${into} — which moves did you finish?`,
@@ -1824,9 +1859,14 @@ export function nextQuestion(
       return {
         text: one ? first.prompt ?? `What weight did you use for ${nameOf(first)}?` : `What weights did you use${onPart}?`,
         slotIds: loads.map((s) => s.id),
-        // Skip is on the card itself.
-        chips: [],
-        panel: { title: one ? nameOf(first) : results.length > 1 && result ? result.exercise.name : 'Weights', groups },
+        // Skip is on the card itself. One weight for several moves is the AI's reading (one bar,
+        // one dumbbell); a different weight for each is one tap away when that's what they did.
+        chips: one && (first.movementNames?.length ?? 0) > 1
+          ? [{ label: 'Different weight for each', answers: [{ id: first.id, ...EMPTY_ANSWER, split: true }] }]
+          : [],
+        // The card is titled by its part, like every other card; the row below names the moves —
+        // saying them twice cut both off when one weight covered several.
+        panel: { title: result ? result.exercise.name : one ? nameOf(first) : 'Weights', groups },
       };
     }
     case 'times':
@@ -1984,7 +2024,7 @@ export function describeAnswer(slot: ChatSlot, answer: SlotAnswer): string | nul
       return `${answer.count} ${unit} ${slot.total ? 'in total' : `each ${slot.per ?? 'round'}`}`;
     }
     case 'ladder':
-      return answer.count ? `through the ${answer.count}s` : null;
+      return answer.count ? `through level ${answer.count}` : null;
     case 'times':
       return answer.count != null ? `${answer.count} time${answer.count === 1 ? '' : 's'}` : null;
     case 'share':

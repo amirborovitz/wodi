@@ -334,7 +334,7 @@ describe('what the athlete ends up seeing — every corpus board, logged and sav
       ladder: (slot) => ({ count: slot.rungs![3] }),
       partial: (slot) => ({ moves: [slot.options![0]] }),
     });
-    expect(cards[0]).toBe('Which rung did you finish?');
+    expect(cards[0]).toBe('Which level did you finish?');
     expect(results[0].ladderStep).toBe(4);
     expect(results[0].partialMovements).toHaveLength(1);
   });
