@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
-import type { DockLadderStep } from './usePanelDock';
+import type { DockWeightChip } from './usePanelDock';
 
 /** Each weight chip carries its place in the ladder here, so the row can bring one to the middle. */
 export const LADDER_RUNG_ATTR = 'data-ladder-rung';
 
 /** The chip the row opens on: the weight picked, else last time's, else the middle of the ladder. */
-export function ladderFocus(ladder: readonly DockLadderStep[]): number {
+export function ladderFocus(ladder: readonly DockWeightChip[]): number {
   const on = ladder.findIndex((rung) => rung.on);
   if (on >= 0) return on;
   const last = ladder.findIndex((rung) => rung.last);
@@ -17,7 +17,7 @@ export function ladderFocus(ladder: readonly DockLadderStep[]): number {
  * lighter and a heavier day are a short swipe away. Only when a new ladder opens (the next weight
  * asked) — a tap on a chip never moves the row under your finger.
  */
-export function useLadderScroll(ladder: readonly DockLadderStep[]): RefObject<HTMLDivElement | null> {
+export function useLadderScroll(ladder: readonly DockWeightChip[]): RefObject<HTMLDivElement | null> {
   const rowRef = useRef<HTMLDivElement | null>(null);
   const ladderKey = ladder.map((rung) => rung.label).join('|');
   const focus = ladderFocus(ladder);

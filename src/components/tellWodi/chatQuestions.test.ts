@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { ParsedExercise, ParsedMovement } from '../../types';
 import { createBlankResult, initStoryResults, type StoryExerciseResult } from '../logging/story/types';
 import { toLegacyResult } from '../logging/story/legacyResult';
-import { EMPTY_ANSWER, applyAnswer, carriedLoads, describeAnswer, nextQuestion, openSlots, panelAnswer, pickAnswer, readAnswerLocally, weightChoices, type SlotAnswer } from './chatQuestions';
+import { EMPTY_ANSWER, applyAnswer, carriedLoads, describeAnswer, nextQuestion, openSlots, panelAnswer, pickAnswer, readAnswerLocally, type SlotAnswer } from './chatQuestions';
+import { weightRow } from '../../utils/stepGrid';
 import { buildWorkloadBreakdownFromResults, type ExerciseResult } from '../../services/workloadFromResults';
 import { buildSavedExercises } from '../../services/buildSavedExercises';
 import type { ParsedWorkout, Workout } from '../../types';
@@ -85,16 +86,17 @@ describe('Tell Wodi — what the chat asks', () => {
     expect(panelAnswer(first.panel!, { '0.time:minutes': 18 }).label).toBe('18:00');
     expect(panelAnswer(first.panel!, {}).answers[0].skipped).toBe(true);
 
-    // Both loads on one card, each with the board's dumbbells one tap away; nothing assumed.
+    // Both loads on one card, each with the board's dumbbells on its weight row; nothing assumed.
     const afterTime = openSlots(results, new Set(['0.time']));
     const weights = nextQuestion(afterTime, results)!;
     expect(weights.text).toBe('What weights did you use?');
     expect(weights.slotIds).toEqual(['0.weight.alt dumbbell snatch', '0.weight.weighted alt box step-up']);
     expect(weights.panel?.groups.map((g) => g.title)).toEqual(['Alt Dumbbell Snatch', 'Weighted Alt Box Step-up']);
-    expect(weights.panel?.groups.map((g) => g.quick.map((c) => c.label))).toEqual([
-      ['15 kg', '17.5 kg', '20 kg', '22.5 kg'],
-      ['15 kg', '17.5 kg', '20 kg', '22.5 kg'],
+    expect(weights.panel?.groups.map((g) => weightRow(g.stepper!.base!, g.stepper!.row.kg.step))).toEqual([
+      [7.5, 10, 12.5, 15, 17.5, 20, 22.5],
+      [7.5, 10, 12.5, 15, 17.5, 20, 22.5],
     ]);
+    expect(weights.panel?.groups.map((g) => g.start)).toEqual([{}, {}]);
     // One answer for both — the reply names each weight it saves.
     const filled = panelAnswer(weights.panel!, { '0.weight.alt dumbbell snatch:weight': 17.5, '0.weight.weighted alt box step-up:weight': 15 });
     expect(filled.label).toBe('Alt Dumbbell Snatch 17.5 kg · Weighted Alt Box Step-up 15 kg');
@@ -413,29 +415,15 @@ describe('Tell Wodi — THRUST (AMRAP intervals)', () => {
     expect(applyAnswer(results(), slot, answer(slot.id, { count: 20 })).results[0].rounds).toBe(20);
   });
 
-  it('offers every dumbbell between the two Rx weights', () => {
+  it('offers every dumbbell between the two Rx weights — on the weight row, in 2.5 kg', () => {
     const slots = openSlots(results(), new Set(['0.rounds']));
-    const question = nextQuestion(slots, results())!;
-    expect([...(question.panel?.groups.flatMap((g) => g.quick) ?? []), ...question.chips].map((c) => c.label)).toEqual(['12.5 kg', '15 kg', '17.5 kg', '20 kg']);
-  });
-});
-
-describe('weight chips — the kit a gym has between the Rx ends', () => {
-  it('kettlebells in their standard sizes', () => {
-    expect(weightChoices([16, 24], 'kg', 'kettlebell')).toEqual([16, 20, 24]);
-  });
-  it('a barbell in 5 kg / 10 lb plates', () => {
-    expect(weightChoices([40, 60], 'kg', 'barbell')).toEqual([40, 45, 50, 55, 60]);
-    expect(weightChoices([95, 135], 'lb', 'barbell')).toEqual([95, 105, 115, 125, 135]);
-  });
-  it('a wide range is thinned but keeps both Rx ends', () => {
-    const choices = weightChoices([60, 100], 'kg', 'barbell');
-    expect(choices.length).toBeLessThanOrEqual(6);
-    expect(choices[0]).toBe(60);
-    expect(choices[choices.length - 1]).toBe(100);
-  });
-  it('one Rx weight is one chip', () => {
-    expect(weightChoices([20], 'kg', 'dumbbell')).toEqual([20]);
+    const group = nextQuestion(slots, results())!.panel!.groups[0];
+    expect(group.rx).toEqual({ weights: [12.5, 20], unit: 'kg' });
+    expect(group.stepper?.row.kg).toEqual({ step: 2.5, home: 15 });
+    // The row the dock draws, centred on the lighter Rx: both Rx weights and every dumbbell between.
+    expect(weightRow(group.stepper!.base!, group.stepper!.row.kg.step)).toEqual([5, 7.5, 10, 12.5, 15, 17.5, 20]);
+    // No second row of the same weights.
+    expect(group.quick).toEqual([]);
   });
 });
 
@@ -620,8 +608,8 @@ describe('a lift already weighed in an earlier part is one tap', () => {
     const q = nextQuestion(slots, rs)!;
     expect(q.text).toBe('What weight did you use for Kettlebell Snatch?');
     expect(q.slotIds).toEqual([metconId]);
-    // The bell row sits around the practice's 16 kg — one tap, never picked for them.
-    expect(q.panel?.groups[0]).toMatchObject({ control: 'bells', sizes: [8, 12, 16, 20, 24], pair: true, kit: 'per bell', start: {} });
+    // The bell row: seven sizes around the practice's 16 kg — one tap, never picked for them.
+    expect(q.panel?.groups[0]).toMatchObject({ control: 'bells', sizes: [6, 8, 12, 16, 20, 24, 28], pair: true, kit: 'per bell', start: {} });
     // Said the way the board writes a pair.
     expect(panelAnswer(q.panel!, { [`${metconId}:weight`]: 16 }).label).toBe('2 × 16 kg');
   });
@@ -765,7 +753,6 @@ describe('Tell Wodi — the order it asks in', () => {
     const rs = fresh();
     const q = nextQuestion(openSlots(rs, new Set()), rs, lastLoads)!;
     expect(q.panel?.title).toBe('Bench Press');
-    expect(q.panel?.groups[0].last).toBe('Last · 60 → 65 kg');
     expect(q.panel?.groups[0].start).toEqual({ '0.weight:weight': 60, '0.weight:weightEnd': 65 });
     // With last time to start on, the Rx isn't offered too — the card is the one likely answer.
     expect(q.panel?.groups[0].quick).toEqual([]);
@@ -796,7 +783,6 @@ describe('Tell Wodi — the order it asks in', () => {
     const q = nextQuestion(slots, rs, lastLoads)!;
     expect(q.text).toBe('What weight did you use for Power Clean?');
     expect(q.panel?.groups.map((g) => [g.control, g.fields.map((f) => f.field)])).toEqual([['weight', ['weight']]]);
-    expect(q.panel?.groups[0].last).toBe('Last · 50 kg');
     expect(q.panel?.groups[0].start).toEqual({ '1.weight.power clean:weight': 50 });
     expect(q.chips).toEqual([]);
     // Every weight gets −/+: last time is close, so one or two taps beat typing (owner, 2026-11-08).
@@ -1003,7 +989,7 @@ describe('"No weight" — a load the board never weighed', () => {
 
     const last = buildLastLoadMap([{ id: 'w', userId: 'u', date: new Date('2026-10-18'), title: 'SNATCH RUN', type: 'strength', exercises: builtExercises, workloadBreakdown: { movements: [] } } as unknown as Workout]);
     const next = askFor(bendId, last).q;
-    expect(next.panel?.groups[0]).toMatchObject({ last: 'Last · no weight', noLoad: { start: true }, start: {} });
+    expect(next.panel?.groups[0]).toMatchObject({ noLoad: { start: true }, start: {} });
   });
 });
 

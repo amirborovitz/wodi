@@ -43,19 +43,23 @@ export function initialDraft(panel: ChatPanel): PanelDraftState {
 
 /**
  * One number set. On an empty card, setting the start suggests the peak until the peak is touched
- * — the standard screen's rule (utils/peakSuggestion). A weight given is a load after all.
+ * — the standard screen's rule (utils/peakSuggestion). A start set above the peak lifts the peak
+ * to it: the heaviest set is never lighter than the first. A weight given is a load after all.
  */
 export function withField(state: PanelDraftState, group: ChatPanelGroup, field: ChatPanelField['field'], value: number | undefined): PanelDraftState {
   const box = group.fields.find((f) => f.field === field);
   if (!box) return state;
   const peak = group.fields.find((f) => f.field === 'weightEnd');
   const suggest = field === 'weight' && peak && !state.peakTouched;
+  const peakNow = peak ? state.values[panelFieldKey(peak)] : undefined;
+  const lifted = field === 'weight' && peak && !suggest && value != null && peakNow != null && peakNow < value;
   return {
     ...state,
     values: {
       ...state.values,
       [panelFieldKey(box)]: value,
       ...(suggest ? { [panelFieldKey(peak)]: value != null ? suggestPeak(value) : undefined } : {}),
+      ...(lifted ? { [panelFieldKey(peak)]: value } : {}),
     },
     unloaded: value != null ? without(state.unloaded, slotOf(group)) : state.unloaded,
     peakTouched: state.peakTouched || field === 'weightEnd',
@@ -111,19 +115,6 @@ export function withUnit(state: PanelDraftState, group: ChatPanelGroup, unit: Lo
 export function unitOf(state: PanelDraftState, group: ChatPanelGroup, field: ChatPanelField): string {
   const isWeight = field.field === 'weight' || field.field === 'weightEnd';
   return (isWeight ? state.units[slotOf(group)] : undefined) ?? field.unit;
-}
-
-/**
- * The chips around a weight ("… 35 · 37.5 · 40 LAST · 42.5 · 45 …"): eight steps either side of
- * where the box started (last time, else the board's Rx) — a row you swipe, so a lighter or heavier
- * day than last time is still one tap, not a trip to the pad. Never below zero.
- */
-export const WEIGHT_LADDER_REACH = 8;
-
-export function weightLadder(center: number, step: number): number[] {
-  const round = (n: number): number => Math.round(n * 100) / 100;
-  return Array.from({ length: WEIGHT_LADDER_REACH * 2 + 1 }, (_, i) => round(center + (i - WEIGHT_LADDER_REACH) * step))
-    .filter((n) => n > 0);
 }
 
 export function withPick(state: PanelDraftState, group: ChatPanelGroup, option: string): PanelDraftState {

@@ -18,3 +18,28 @@ export function stepOnGrid(value: number, steps: number, step: number): number {
   const landed = (first + (steps - direction)) * step;
   return Math.round(landed * 100) / 100;
 }
+
+/** How many weights a weight answer offers, one tap each. */
+export const WEIGHT_ROW = 7;
+
+/**
+ * The weights offered for one answer: seven, centred on the likeliest one (`anchor` — last time,
+ * else the board's Rx, else where the kit usually sits), on the weights the kit comes in: a step
+ * (dumbbells every 2.5 kg, plates every 5) or a list of sizes (kettlebells). The anchor is always
+ * one of them, on the grid or not, so last time's 17.5 is never missing. Nothing below `floor` (a
+ * peak is never under its start; the row starts at the start) and nothing at or below zero — near
+ * either edge the row runs heavier instead of getting shorter.
+ */
+export function weightRow(anchor: number, steps: number | readonly number[], floor = 0): number[] {
+  const round = (n: number): number => Math.round(n * 100) / 100;
+  const centre = round(Math.max(anchor, floor));
+  const grid = typeof steps === 'number'
+    ? Array.from({ length: WEIGHT_ROW * 2 + 1 }, (_, i) => round((Math.round(centre / steps) + i - WEIGHT_ROW) * steps))
+    : [...steps];
+  const all = [...new Set([...grid, centre, ...(floor > 0 ? [round(floor)] : [])])]
+    .filter((w) => w > 0 && w >= floor)
+    .sort((a, b) => a - b);
+  const at = all.indexOf(centre);
+  const from = Math.max(0, Math.min(at - Math.floor(WEIGHT_ROW / 2), all.length - WEIGHT_ROW));
+  return all.slice(from, from + WEIGHT_ROW);
+}

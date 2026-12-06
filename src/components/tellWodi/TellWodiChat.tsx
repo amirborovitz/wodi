@@ -35,6 +35,7 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
   const [draft, setDraft] = useState('');
   const photoInputRef = useRef<HTMLInputElement>(null);
   const libraryInputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const { messages, busy, send, tapChip, changeAnswer, finished, placeholder, hasBoard, openPanelId } = chat;
   // A picked or shot board goes straight to Wodi, the same as picking one on Today — with
   // whatever was already typed in the box riding along.
@@ -200,6 +201,7 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
                   disabled={busy != null}
                   dockHost={dockHost}
                   dockHidden={typingFor === message.id}
+                  onTypeInstead={() => inputRef.current?.focus()}
                   onSubmit={(label, answers) => { tapChip(message.id, { label, answers }); }}
                   secondaries={(message.cardChips ?? []).map((chip) => ({ label: chip.label, onClick: () => { tapChip(message.id, chip); } }))}
                 />
@@ -257,7 +259,9 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
             <span className={styles.pinnedAction}>{pinned.add}</span>
           </button>
         )}
-        <div className={styles.composerRow}>
+        {/* While a card is open the message box steps away — "Type instead" on the dock brings it back.
+            Kept mounted (only out of sight) so that tap can focus it and the keyboard comes up. */}
+        <div className={`${styles.composerRow} ${docked ? styles.composerRowAway : ''}`}>
           {docked ? null : openPanelId ? (
             // Typing instead of a card's pad — one tap back to it.
             <button type="button" className={styles.iconButton} onClick={() => setTypingFor(null)} aria-label="Back to the number pad">
@@ -291,9 +295,10 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
           <input ref={libraryInputRef} type="file" accept="image/*" className={styles.hiddenInput} onChange={sendPicked} />
           <span className={styles.inputWrap}>
           <textarea
+            ref={inputRef}
             className={styles.input}
             rows={1}
-            placeholder={docked ? 'Tell Wodi something…' : placeholder}
+            placeholder={placeholder}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             // Tapping the box is typing: the keyboard comes up, the pad steps aside — and comes back

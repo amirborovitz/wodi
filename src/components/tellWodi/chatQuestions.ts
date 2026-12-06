@@ -8,7 +8,8 @@ import { loggedAsTotal } from '../../services/workloadFromResults';
 import { getLadderRungValue } from '../../utils/ladderRungs';
 import { pluralizeMovementLabel } from '../../utils/movementPlural';
 import { parseTimeCapSeconds } from '../../utils/timeCap';
-import { knownLoadUnit, type LoadUnit } from '../../utils/loadUnits';
+import { knownLoadUnit, rxLoadUnit, type LoadUnit } from '../../utils/loadUnits';
+import { weightRow } from '../../utils/stepGrid';
 import { setLoadUnit } from '../logging/story/athleteLoadUnit';
 import { habitKey, type SwapHabit, type SwapUnit } from '../../services/wodiAgent/athleteHabits';
 import { personalIntervalCount } from '../logging/story/intervalRounds';
@@ -93,8 +94,10 @@ export interface ChatSlot {
   movementNames?: string[];
   /** A choice slot's two sides, board-first: [as written, the alternative]. */
   options?: string[];
-  /** The board's Rx loads for a weight slot — the ends of the one-tap answers (weightChoices). */
+  /** The board's Rx loads for a weight slot, in the board's own unit (`rxUnit`). */
   rxWeights?: number[];
+  /** The unit the board wrote its Rx in — the athlete may lift in the other. */
+  rxUnit?: LoadUnit;
   /** A weight slot's unit when something says it (board, profile, or the athlete); else unknown. */
   unit?: LoadUnit;
   /** The implement a weight slot is for — sets the step between the one-tap answers. */
@@ -453,40 +456,6 @@ const KETTLEBELLS: Record<string, number[]> = {
   kg: [4, 6, 8, 12, 16, 20, 24, 28, 32, 36, 40, 48],
   lb: [18, 26, 35, 44, 53, 62, 70, 80, 88, 97, 106],
 };
-const MAX_WEIGHT_CHOICES = 6;
-
-/**
- * The one-tap weights for a weight question: the board's Rx loads and every weight a gym actually
- * has between them — "12.5 / 15 / 17.5 / 20 kg" for a dumbbell, not just the two Rx ends. The
- * steps are how the kit comes (dumbbells in 2.5 kg, kettlebells in their standard sizes, plates in
- * 5 kg / 10 lb), counted up from the lighter Rx — "95/135 lb" is 105, 115, 125 between. A wide
- * range is thinned to stay tappable; the Rx ends are always kept.
- */
-export function weightChoices(rx: number[], unit: string, equipment?: MovementEquipment): number[] {
-  const lo = Math.min(...rx);
-  const hi = Math.max(...rx);
-  if (!(lo > 0) || lo === hi) return [...new Set(rx)];
-  const lb = unit === 'lb';
-  const between = (values: number[]): number[] => values.filter((w) => w > lo && w < hi);
-  let middle: number[];
-  if (equipment === 'kettlebell') {
-    middle = between(KETTLEBELLS[lb ? 'lb' : 'kg']);
-  } else {
-    const step = equipment === 'barbell' ? (lb ? 10 : 5)
-      : equipment === 'dumbbell' ? (lb ? 5 : 2.5)
-      : hi - lo <= (lb ? 10 : 5) ? (lb ? 2 : 1)
-      : (lb ? 5 : 2.5);
-    middle = [];
-    for (let w = lo + step; w < hi - 1e-9; w += step) middle.push(Math.round(w * 10) / 10);
-  }
-  let choices = [lo, ...middle, hi];
-  while (choices.length > MAX_WEIGHT_CHOICES) {
-    const inner = choices.slice(1, -1).filter((_, index) => index % 2 === 1);
-    choices = [lo, ...inner, hi];
-  }
-  return choices;
-}
-
 /**
  * Every slot the chat could still fill, in the order it asks: part by part down the board — each
  * part's score first (it IS that part's result), then its loads, then its either/or choices —
@@ -625,7 +594,8 @@ export function openSlots(
             push(list(loads), said({
               id: `${key}.weight`, kind: 'weight', exerciseIndex: i, subject: r.exercise.name,
               movementNames: [mr?.movement.name ?? r.exercise.name],
-              rxWeights: rxPair(mr), unit: knownLoadUnit(mr?.movement), equipment: mr?.movement.equipment, asked: true,
+              rxWeights: rxPair(mr), ...(rxPair(mr) ? { rxUnit: rxLoadUnit(mr?.movement) } : {}),
+              unit: knownLoadUnit(mr?.movement), equipment: mr?.movement.equipment, asked: true,
               ...(isPair(mr?.movement) ? { pair: true } : {}),
               ...(sameAs ? { sameAs } : {}),
             }));
@@ -641,7 +611,8 @@ export function openSlots(
               id: `${key}.weight.${lifts.map((g) => g.movement.name.toLowerCase()).join(' + ')}`, kind: 'weight', exerciseIndex: i,
               subject: lifts.map((g) => stripMovementRolePrefix(g.movement.name)).join(' + '),
               movementNames: lifts.map((g) => g.movement.name),
-              rxWeights: rxPair(mr), unit: knownLoadUnit(mr.movement), equipment: mr.movement.equipment, asked: true,
+              rxWeights: rxPair(mr), ...(rxPair(mr) ? { rxUnit: rxLoadUnit(mr.movement) } : {}),
+              unit: knownLoadUnit(mr.movement), equipment: mr.movement.equipment, asked: true,
               ...(isPair(mr.movement) ? { pair: true } : {}),
               ...(isLoadOrBodyweight(mr) && !choiceAsked(mr) ? { orBodyweight: true } : {}),
               ...(sameAs ? { sameAs } : {}),
@@ -1273,7 +1244,7 @@ export interface ChatPanelGroup {
    * "1724" for 17:24. All answered on the dock's pad (usePanelDock).
    */
   control: 'weight' | 'bells' | 'boxes' | 'clock';
-  /** A `bells` load's sizes, lightest first — five around the one it starts on or the board's Rx. */
+  /** A `bells` load's sizes, lightest first — seven around the likeliest bell (utils/stepGrid weightRow). */
   sizes?: number[];
   /** What it's lifted on, beside its name: "barbell", "per bell" for a pair. */
   kit?: string;
@@ -1284,15 +1255,15 @@ export interface ChatPanelGroup {
    * screen's step for this implement and unit; reps move by one), and where + starts on an empty
    * weight (the board's lightest Rx — never shown as a value). Every weight has it; a bell picks.
    */
-  stepper?: { step: number; altStep: number; base?: number };
+  stepper?: { step: number; altStep: number; base?: number; row: Record<LoadUnit, KitRow> };
+  /** The board's Rx in the board's own unit — said beside the weight when the athlete lifts in the other. */
+  rx?: { weights: number[]; unit: LoadUnit };
   /** The unit the answer carries when nothing else said it — last time's, shown on the card. */
   answerUnit?: LoadUnit;
   joiner: '→' | '@' | ':';
   /** How the athlete's reply starts ("max 20 reps @ 50 kg"). */
   prefix: string;
   fields: ChatPanelField[];
-  /** "Last · 60 → 65 kg" beside the load — what it starts on, said where it shows. */
-  last?: string;
   /**
    * Where the boxes start, by field (panelFieldKey): the athlete's own last load for this lift,
    * never a guess. The commit button names it ("Log 60 → 65 kg"), so one tap saves exactly what
@@ -1461,9 +1432,30 @@ function liftPanelQuestion(
 }
 
 /** A weight's −/+: the standard screen's step for this implement and unit; + on an empty box starts at the board's lightest Rx. */
-function weightStepper(name: string, equipment: ChatSlot['equipment'], unit: string, rx: number[] | undefined): { step: number; altStep: number; base?: number } {
+/** How a weight's one-tap row runs in one unit: its step, and where it sits with nothing else to go on. */
+export interface KitRow {
+  step: number;
+  home?: number;
+}
+
+/**
+ * How kit comes, for the row of one-tap weights: plates every 5 kg / 10 lb, dumbbells every
+ * 2.5 kg / 5 lb, and a usual weight to start from. Other kit steps by its −/+ step and has no usual
+ * weight — with no last time and no Rx, its pad opens instead.
+ */
+const KIT_ROWS: Partial<Record<MovementEquipment, Record<LoadUnit, Required<KitRow>>>> = {
+  barbell: { kg: { step: 5, home: 40 }, lb: { step: 10, home: 95 } },
+  dumbbell: { kg: { step: 2.5, home: 15 }, lb: { step: 5, home: 35 } },
+};
+
+function weightStepper(name: string, equipment: ChatSlot['equipment'], unit: string, rx: number[] | undefined): NonNullable<ChatPanelGroup['stepper']> {
   const lb = unit === 'lb';
+  const kit = equipment ? KIT_ROWS[equipment] : undefined;
   return {
+    row: {
+      kg: kit?.kg ?? { step: getWeightStep(name, equipment, 'kg') },
+      lb: kit?.lb ?? { step: getWeightStep(name, equipment, 'lb') },
+    },
     step: getWeightStep(name, equipment, lb ? 'lb' : 'kg'),
     // The step after kg ↔ lb is switched on the pad.
     altStep: getWeightStep(name, equipment, lb ? 'kg' : 'lb'),
@@ -1477,15 +1469,13 @@ function weightStepper(name: string, equipment: ChatSlot['equipment'], unit: str
  */
 interface LikelyLoads {
   last: LastLoad | undefined;
-  rx: number[];
   same?: EarlierLoad;
 }
-const NO_LIKELY: LikelyLoads = { last: undefined, rx: [] };
+const NO_LIKELY: LikelyLoads = { last: undefined };
 
 function likelyFor(slot: ChatSlot, lastLoads: ReadonlyMap<string, LastLoad>): LikelyLoads {
   return {
     last: lastLoadFor(slot, lastLoads),
-    rx: slot.rxWeights ? weightChoices(slot.rxWeights, slot.unit ?? 'kg', slot.equipment) : [],
     ...(slot.sameAs ? { same: slot.sameAs } : {}),
   };
 }
@@ -1523,17 +1513,22 @@ function weightGroup(slot: ChatSlot, name: string, unit: string, title: string, 
     control: bells ? 'bells' : 'weight',
     // Centered on the likeliest bell — last time's, the one an earlier part used, the board's —
     // so it is one tap; never picked for them.
-    ...(bells ? { sizes: bellSizes(shown, weighed?.start ?? (sameFits ? same?.weight : undefined) ?? (slot.rxWeights?.length ? Math.min(...slot.rxWeights) : undefined)) } : {}),
+    ...(bells ? {
+      sizes: weightRow(
+        weighed?.start ?? (sameFits ? same?.weight : undefined) ?? (slot.rxWeights?.length ? Math.min(...slot.rxWeights) : undefined) ?? (shown === 'lb' ? 35 : 16),
+        KETTLEBELLS[shown === 'lb' ? 'lb' : 'kg'],
+      ),
+    } : {}),
     ...(kit ? { kit: slot.pair ? kit.pair : kit.one } : {}),
     ...(slot.pair ? { pair: true } : {}),
     // Every weight gets −/+: it starts on last time, which is close, so one or two taps beat typing
     // (owner, 2026-11-08). A bell is picked from its sizes instead.
     ...(bells ? {} : { stepper: weightStepper(name, slot.equipment, shown, slot.rxWeights) }),
     ...(answerUnit ? { answerUnit } : {}),
+    ...(slot.rxWeights?.length && slot.rxUnit ? { rx: { weights: slot.rxWeights, unit: slot.rxUnit } } : {}),
     joiner: '→',
     prefix: slot.pair ? '2 × ' : '',
     fields,
-    ...(last ? { last: last.noLoad ? 'Last · no weight' : `Last · ${last.start}${last.peak ? ` → ${last.peak}` : ''} ${shown}` } : {}),
     start: weighed
       ? {
           [panelFieldKey(startField)]: weighed.start,
@@ -1541,14 +1536,11 @@ function weightGroup(slot: ChatSlot, name: string, unit: string, title: string, 
         }
       : {},
     ...(mayBeUnloaded ? { noLoad: { start: Boolean(last?.noLoad) } } : {}),
-    // The bell row already holds every likely size.
-    quick: bells ? [] : [
-      ...(sameFits && same ? [{
-        label: `Same · ${describeLoad(same, shown)}`,
-        answers: [{ id: slot.id, ...EMPTY_ANSWER, weight: same.weight, weightEnd: same.weightEnd }],
-      }] : []),
-      ...(last ? [] : likely.rx.map((w) => ({ label: `${w} ${shown}`, answers: [{ id: slot.id, ...EMPTY_ANSWER, weight: w }] }))),
-    ],
+    // The board's Rx and last time are on the weight row; the bell row holds every likely size.
+    quick: !bells && sameFits && same ? [{
+      label: `Same · ${describeLoad(same, shown)}`,
+      answers: [{ id: slot.id, ...EMPTY_ANSWER, weight: same.weight, weightEnd: same.weightEnd }],
+    }] : [],
   };
 }
 
@@ -1573,22 +1565,6 @@ const KIT_LABEL: Record<string, { one: string; pair: string }> = {
   dumbbell: { one: 'dumbbell', pair: 'per dumbbell' },
   kettlebell: { one: 'kettlebell', pair: 'per bell' },
 };
-
-const BELL_ROW = 5;
-
-/**
- * Five kettlebell sizes around the likeliest one (last time, an earlier part's, the board's lightest
- * Rx, else a common middle bell) — a size the gym doesn't stock still shows, so the card never
- * starts on a bell it can't point at.
- */
-function bellSizes(unit: string, around: number | undefined): number[] {
-  const kit = KETTLEBELLS[unit === 'lb' ? 'lb' : 'kg'];
-  const anchor = around ?? (unit === 'lb' ? 35 : 16);
-  const all = [...new Set([...kit, anchor])].sort((a, b) => a - b);
-  const at = all.indexOf(anchor);
-  const from = Math.max(0, Math.min(at - Math.floor(BELL_ROW / 2), all.length - BELL_ROW));
-  return all.slice(from, from + BELL_ROW);
-}
 
 const skipChip = (ids: string[]): ChatChip => ({
   label: 'Skip',

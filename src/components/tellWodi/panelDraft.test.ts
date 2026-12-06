@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_ANSWER, type ChatPanel, type ChatPanelGroup } from './chatQuestions';
-import { initialDraft, replyOf, weightLadder, withChip, withField, withNoLoad, withoutGroup, withPick, withUnit } from './panelDraft';
+import { initialDraft, replyOf, withChip, withField, withNoLoad, withoutGroup, withPick, withUnit } from './panelDraft';
 import { ladderFocus } from './useLadderScroll';
 
 // The dock changed how a card's numbers are entered — never what the card sends. These pin the
@@ -83,25 +83,14 @@ describe('the dock sends what the card always sent', () => {
   });
 });
 
-describe('weights on the pad (design C)', () => {
+describe('weights on the dock', () => {
   const snatch: ChatPanelGroup = {
     title: 'Alt Dumbbell Snatch', control: 'weight', joiner: '→', prefix: '', quick: [],
-    stepper: { step: 2.5, altStep: 5 },
+    stepper: { step: 2.5, altStep: 5, row: { kg: { step: 2.5, home: 15 }, lb: { step: 5, home: 35 } } },
     start: { 'snatch:weight': 40 },
     fields: [{ slotId: 'snatch', field: 'weight', label: 'weight', unit: 'kg' }],
   };
   const panel: ChatPanel = { title: 'Alt Dumbbell Snatch', groups: [snatch] };
-
-  it('the chips run eight steps either side of last time — a row you swipe', () => {
-    const row = weightLadder(42.5, 2.5);
-    expect(row[0]).toBe(22.5);
-    expect(row[row.length - 1]).toBe(62.5);
-    expect(row).toHaveLength(17);
-    // Last time 42.5, a lighter day at 35: still a chip (it was missing when the row stopped at 37.5).
-    expect(row).toContain(35);
-    // Never a weight below zero.
-    expect(weightLadder(5, 2.5)).toEqual([2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25]);
-  });
 
   it('last time as it started is one tap: Next sends 40 kg', () => {
     expect(replyOf(panel, initialDraft(panel))).toMatchObject({ label: '40 kg', answers: [{ id: 'snatch', weight: 40 }] });
@@ -111,6 +100,29 @@ describe('weights on the pad (design C)', () => {
     const reply = replyOf(panel, withUnit(initialDraft(panel), snatch, 'lb'));
     expect(reply.label).toBe('40 lb');
     expect(reply.answers[0]).toMatchObject({ weight: 40, unit: 'lb' });
+  });
+});
+
+describe('a start → peak build', () => {
+  const bench: ChatPanelGroup = {
+    title: 'Bench Press', control: 'weight', joiner: '→', prefix: '', quick: [],
+    stepper: { step: 2.5, altStep: 5, row: { kg: { step: 5, home: 40 }, lb: { step: 10, home: 95 } } },
+    start: { 'bench:weight': 60, 'bench:weightEnd': 65 },
+    fields: [
+      { slotId: 'bench', field: 'weight', label: 'start', unit: 'kg' },
+      { slotId: 'bench', field: 'weightEnd', label: 'peak', unit: 'kg' },
+    ],
+  };
+  const panel: ChatPanel = { title: 'Bench Press', groups: [bench] };
+
+  it('a start set above the peak lifts the peak to it — the heaviest set is never lighter than the first', () => {
+    const s = withField(initialDraft(panel), bench, 'weight', 70);
+    expect(replyOf(panel, s).label).toBe('70 kg');
+  });
+
+  it('a start under the peak leaves the peak alone', () => {
+    const s = withField(initialDraft(panel), bench, 'weight', 62.5);
+    expect(replyOf(panel, s).label).toBe('62.5 → 65 kg');
   });
 });
 

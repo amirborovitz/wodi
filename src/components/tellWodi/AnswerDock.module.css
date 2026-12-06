@@ -1,100 +1,44 @@
-/* The dock (design: "wodi Dock"): in the keyboard's place while a card is open, under the message
-   box that tops it (TellWodiChat's .composerDocked draws the surface). One answer at a time — a
-   big number, its likely answers one tap each, and Next where the thumb already is. Yellow only
-   on progress and Next. */
+/* The dock (Claude Design, "Weight input", 2026-12-06): in the keyboard's place while a card is
+   open. The card above shows the workout; the dock says only what the number is for, the number,
+   the weights the kit comes in, and the pad — always there (owner, 2026-12-06). Yellow only on Next. */
 .dock {
   margin: 0 calc(-1 * var(--sp-4));
-  padding: 10px var(--sp-4) calc(env(safe-area-inset-bottom, 0px) + var(--sp-3));
-}
-
-.ticks {
-  display: flex;
-  gap: 6px;
-  margin: 0 -2px 6px;
-}
-
-/* A tall target around a thin line. */
-.tickHit {
-  flex: 1 1 0;
-  height: 16px;
-  padding: 6px 2px;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-
-.tick {
-  display: block;
-  height: 4px;
-  border-radius: 2px;
-  background: #2a2c31;
-  transition: background 0.2s;
-}
-
-/* Grey, never yellow: yellow is the win colour, and Next is the one yellow thing on the dock. */
-.tickOn {
-  background: rgba(242, 240, 235, 0.4);
-}
-
-.tickActive {
-  background: var(--wodi-white);
+  padding: 12px var(--sp-4) calc(env(safe-area-inset-bottom, 0px) + var(--sp-2));
 }
 
 .head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--sp-3);
-  min-height: 40px;
+  min-height: 28px;
 }
 
-.back {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-radius: 50%;
-  background: #1f2125;
-  border: 0;
-  color: var(--wodi-white);
-  cursor: pointer;
-}
-
-.back:disabled {
-  color: var(--wodi-dim2);
-  cursor: default;
-}
-
-/* Wraps, never "…": the athlete has to see every move this number is for (owner, 2026-12-05). */
-.name {
+/* "DUMBBELL · SNATCH" — what the number is for. Wraps, never "…": the athlete has to see every
+   move a weight covers (owner, 2026-12-05). */
+.label {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  line-height: 1.2;
   overflow-wrap: anywhere;
-  font-family: var(--font-body);
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--wodi-white);
-}
-
-/* Which part of the workout this is — above the moves the number is for. */
-.part {
-  margin: 0 0 2px;
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--wodi-yellow);
-  overflow-wrap: anywhere;
+  color: var(--wodi-dim);
 }
 
+/* "1 OF 2" — only when one question has several answers. */
 .position {
   flex: none;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(242, 240, 235, 0.2);
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--wodi-dim);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--wodi-white);
 }
 
 /* Double Under / Single Under — a segmented switch in the header, beside the number it changes. */
@@ -125,197 +69,7 @@
   color: #0c0d0f;
 }
 
-.readout {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 6px;
-  height: 66px;
-}
-
-/* ── One lift, start → peak: two weights side by side ── */
-.pair {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.pairArrow {
-  flex: none;
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--wodi-dim);
-}
-
-/* Each weight: its number (tap = the pad types here) over its own −/+. */
-.weight {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px;
-  border-radius: 16px;
-  border: 1px solid rgba(242, 240, 235, 0.12);
-}
-
-.weightOn {
-  border-color: var(--wodi-yellow);
-}
-
-.weightPick {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.weightLabel {
-  font-family: var(--font-mono, 'DM Mono', monospace);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--wodi-dim);
-}
-
-.weightNumber,
-.weightEmpty {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  font-family: var(--font-display);
-  font-size: 40px;
-  font-weight: 800;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.weightNumber {
-  color: var(--wodi-white);
-}
-
-.weightEmpty {
-  color: rgba(242, 240, 235, 0.22);
-}
-
-.weightUnit {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--wodi-dim);
-}
-
-.weightSteps {
-  display: flex;
-  gap: 6px;
-}
-
-/* A plain click, never pointer-down: scrolling past can't change a weight. */
-.step {
-  flex: 1;
-  height: 36px;
-  border-radius: var(--r-pill);
-  border: 1px solid rgba(242, 240, 235, 0.28);
-  background: transparent;
-  color: var(--wodi-white);
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.step:disabled {
-  opacity: 0.4;
-}
-
-.number,
-.numberEmpty {
-  font-family: var(--font-display);
-  font-size: 60px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.01em;
-}
-
-.number {
-  color: var(--wodi-white);
-}
-
-.numberEmpty {
-  color: rgba(242, 240, 235, 0.22);
-}
-
-.unit {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--wodi-dim);
-}
-
-/* Likely answers, one tap each — scrolls sideways rather than wrapping, so the pad never moves. */
-.chips {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-height: 40px;
-  margin: 0 calc(-1 * var(--sp-4)) 10px;
-  padding: 0 var(--sp-4);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.chips::-webkit-scrollbar {
-  display: none;
-}
-
-.chip {
-  flex: none;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: var(--r-pill);
-  background: transparent;
-  border: 1px solid rgba(242, 240, 235, 0.28);
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--wodi-white);
-  white-space: nowrap;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.chipOn {
-  background: var(--wodi-white);
-  border-color: var(--wodi-white);
-  color: #0c0d0f;
-}
-
-/* The weights around last time's: the one it started on is marked LAST. */
-.rung {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  padding: 0 14px;
-}
-
-.rungLast {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-
-/* ── One weight (design C): −/+ beside the number, kg | lb beside it ── */
+/* ── One weight: −/+ beside the number ── */
 .single {
   display: flex;
   align-items: center;
@@ -326,8 +80,8 @@
 
 .stepRound {
   flex: none;
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -336,7 +90,7 @@
   background: #222428;
   color: var(--wodi-white);
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
@@ -353,7 +107,7 @@
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
   gap: 6px;
 }
@@ -376,9 +130,10 @@
   color: rgba(242, 240, 235, 0.22);
 }
 
-/* Where the pad types. */
+/* Where the pad types — only while it's open. */
 .caret {
   flex: none;
+  align-self: center;
   width: 3px;
   height: 52px;
   border-radius: 2px;
@@ -394,99 +149,209 @@
   .caret { animation: none; }
 }
 
-/* kg | lb: the unit they lifted in — the number stays as typed. */
-.units {
-  flex: none;
+/* ── Two boxes of one answer (start → peak, reps @ weight): the one being filled is outlined ── */
+.pair {
   display: flex;
-  align-self: flex-end;
-  margin-bottom: 8px;
-  padding: 2px;
-  border-radius: var(--r-pill);
-  background: #1f2125;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 4px;
 }
 
-.unitOption {
-  height: 24px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: transparent;
+.pairArrow {
+  flex: none;
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 20px;
   font-weight: 700;
-  color: rgba(242, 240, 235, 0.5);
-  cursor: pointer;
+  color: var(--wodi-dim);
 }
 
-.unitOn {
-  background: #2e3035;
+.box {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  border: 1px solid rgba(242, 240, 235, 0.12);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.boxOn {
+  border: 2px solid var(--wodi-white);
+  padding: 9px 7px;
+  background: #1c1e22;
+}
+
+.boxLabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--wodi-dim);
+}
+
+.boxNumber,
+.boxEmpty {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.boxNumber {
   color: var(--wodi-white);
 }
 
-/* In the header (two boxes side by side), it sits level with the name. */
-.head .units {
-  align-self: center;
-  margin-bottom: 0;
+.boxEmpty {
+  color: rgba(242, 240, 235, 0.22);
 }
 
-/* The card's other answers — "Different weight for each", "Didn't do it" — on a row of their own
-   that wraps, so none can hide past the edge. */
-.others {
+.boxUnit {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--wodi-dim);
+}
+
+/* ── Anything else: one big number ── */
+.readout {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-  margin-bottom: 10px;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  height: 66px;
 }
 
-/* "Same weight for all · 17.5 kg" — the likely answer, so it reads as one: a yellow outline and
-   an equals sign, filled once it's what the boxes hold. */
+.number,
+.numberEmpty {
+  font-family: var(--font-display);
+  font-size: 60px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.number {
+  color: var(--wodi-white);
+}
+
+.numberEmpty {
+  color: rgba(242, 240, 235, 0.22);
+}
+
+.unit {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--wodi-dim);
+}
+
+/* "Board: 35 lb ≈ 15.9 kg" — only when the board wrote the other unit. */
+.boardSays {
+  margin: 0 0 8px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--wodi-dim);
+}
+
+/* "Same as Snatch · 17.5 kg" — the usual answer, on by default, full width over the weights. */
 .same {
-  flex: none;
-  max-width: 100%;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px 14px;
-  border-radius: var(--r-pill);
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(242, 240, 235, 0.28);
   background: none;
-  border: 1.5px solid var(--wodi-yellow);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
-  text-align: left;
-  color: var(--wodi-yellow);
+  color: var(--wodi-white);
   cursor: pointer;
-}
-
-.same svg {
-  flex: none;
+  touch-action: manipulation;
 }
 
 .sameOn {
-  background: var(--wodi-yellow);
-  color: var(--wodi-bg);
+  background: var(--wodi-white);
+  border-color: var(--wodi-white);
+  color: #0c0d0f;
 }
 
-/* A different act from a number or Skip, so it looks different: an outlined pill. */
-.secondary {
+/* Seven weights on one row that slides sideways, opening on the one in the box (useLadderScroll) —
+   one row, so the pad keeps its room. */
+.weights {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--sp-4)) 10px;
+  padding: 0 var(--sp-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.weights::-webkit-scrollbar {
+  display: none;
+}
+
+/* The step's other one-tap answers ("Same · 16 kg", a count's usual numbers, "No weight"). */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.chip {
   flex: none;
-  height: 36px;
+  min-width: 56px;
+  height: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   padding: 0 14px;
-  border-radius: var(--r-pill);
-  background: none;
-  border: 1px solid rgba(242, 240, 235, 0.28);
-  font-family: var(--font-body);
-  font-size: 14px;
+  border-radius: 12px;
+  background: transparent;
+  border: 1px solid rgba(242, 240, 235, 0.22);
+  font-family: var(--font-display);
+  font-size: 18px;
   font-weight: 700;
+  line-height: 1;
   color: var(--wodi-white);
   white-space: nowrap;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
-/* 1 2 3 ⌫ / 4 5 6 Next / 7 8 9 Next / . 0 0 Skip — the digits auto-fill the free cells. Skip
-   sits under Next, in the pad, where the thumb already is. */
+.chipOn {
+  background: var(--wodi-white);
+  border-color: var(--wodi-white);
+  color: #0c0d0f;
+}
+
+/* LAST under last time's weight. */
+.chipLast {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* 1 2 3 ⌫ / 4 5 6 Next / 7 8 9 Next / . 0 0 Skip — the digits fill the free cells. On a weight,
+   "kg ⇄ lb" takes half the 0: the unit lives in settings, this is for the day it's the other one. */
 .pad {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -495,12 +360,19 @@
     '. . . next'
     '. . . next'
     'dot zero zero skip';
-  grid-auto-rows: 48px;
+  grid-auto-rows: 46px;
   gap: 8px;
 }
 
+.padFlip {
+  grid-template-areas:
+    '. . . del'
+    '. . . next'
+    '. . . next'
+    'dot zero flip skip';
+}
+
 .key {
-  height: 48px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -508,7 +380,7 @@
   border-radius: 14px;
   background: #222428;
   font-family: var(--font-display);
-  font-size: 27px;
+  font-size: 26px;
   font-weight: 700;
   color: var(--wodi-white);
   cursor: pointer;
@@ -530,6 +402,14 @@
 .keyDot { grid-area: dot; }
 .keyZero { grid-area: zero; }
 .keyDel { grid-area: del; }
+
+.keyFlip {
+  grid-area: flip;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
 .keySkip {
   grid-area: skip;
   font-family: var(--font-body);
@@ -556,4 +436,18 @@
 
 .next:disabled {
   opacity: 0.5;
+}
+
+/* "Type instead" in the header, small: the message box steps back while a number is asked. */
+.link {
+  flex: none;
+  min-height: 32px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wodi-dim);
+  cursor: pointer;
 }

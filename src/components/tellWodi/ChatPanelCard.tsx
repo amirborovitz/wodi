@@ -22,6 +22,8 @@ interface ChatPanelCardProps {
   dockHost: HTMLElement | null;
   /** The athlete is typing in the message box: the keyboard is up, the dock steps aside. */
   dockHidden: boolean;
+  /** "Type instead" on the dock: bring the message box up. */
+  onTypeInstead: () => void;
 }
 
 /**
@@ -30,19 +32,23 @@ interface ChatPanelCardProps {
  * being answered marked. At the bottom: the dock, asking one answer at a time on its own number
  * pad. Every state lives in usePanelDock; this renders it.
  */
-export function ChatPanelCard({ panel, disabled, onSubmit, secondaries = [], locked = false, dockHost, dockHidden }: ChatPanelCardProps) {
+export function ChatPanelCard({ panel, disabled, onSubmit, secondaries = [], locked = false, dockHost, dockHidden, onTypeInstead }: ChatPanelCardProps) {
   const dock = usePanelDock(panel, (reply) => onSubmit(reply.label, reply.answers));
   const open = !locked;
-  // The row being answered stays on screen as the dock moves down the card — scrolled only as far
-  // as it takes, so the question above stays put while it fits.
+  // The card stays in sight while the dock is open — it is the workout, and each line is an answer
+  // and its Edit. Scrolled only as far as it takes; on a card taller than the screen, the line being
+  // answered wins.
+  const cardRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
   const activeIndex = dock.rows.findIndex((row) => row.active);
   useEffect(() => {
-    if (open) activeRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (!open) return;
+    cardRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    activeRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [activeIndex, open]);
   return (
     <>
-      <div className={`${styles.card} ${locked ? styles.cardLocked : ''}`} inert={locked}>
+      <div ref={cardRef} className={`${styles.card} ${locked ? styles.cardLocked : ''}`} inert={locked}>
         <div className={styles.head}>
           <p className={styles.heading}>{panel.title}</p>
           {panel.meta && <span className={styles.meta}>{panel.meta}</span>}
@@ -74,7 +80,7 @@ export function ChatPanelCard({ panel, disabled, onSubmit, secondaries = [], loc
         </ul>
       </div>
       {open && !dockHidden && dockHost && createPortal(
-        <AnswerDock dock={dock} disabled={disabled} secondaries={secondaries} />,
+        <AnswerDock dock={dock} disabled={disabled} secondaries={secondaries} onTypeInstead={onTypeInstead} />,
         dockHost,
       )}
     </>
