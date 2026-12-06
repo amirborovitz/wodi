@@ -15,6 +15,7 @@ import {
   readAnswerLocally,
   type ChatPanel,
   type ChatPick,
+  type ChatLadder,
   type ChatQuestion,
   type ChatSlot,
   type SlotAnswer,
@@ -65,8 +66,13 @@ export interface ChatMessage {
   panel?: ChatPanel;
   /** Moves to tick, then one confirm (see ChatQuestion.pick). */
   pick?: ChatPick;
-  /** The card's quiet button in Skip's place — "Didn't do it" when a saved board's chat reopens on a card. */
-  cardChip?: ChatChipView;
+  /** A ladder level on the form's picker, then one confirm (see ChatQuestion.ladder). */
+  ladder?: ChatLadder;
+  /**
+   * A card's other answers, on the dock beside its numbers — "Different weight for each", "Didn't
+   * do it". Under the card in the thread they sat behind the number pad, out of sight.
+   */
+  cardChips?: ChatChipView[];
   /** A question whose chips were used, or which a later message answered — drawn dimmed. */
   answered?: boolean;
   /** A question about the board. A reopened chat asks again whatever is open, so one left open isn't kept. */
@@ -467,12 +473,13 @@ export function useTellWodiChat({
   };
 
   const askQuestion = (question: ChatQuestion, prefix?: string, extra: ChatChipView[] = []): void => {
-    // A question on a card offers its extra on the card itself, where Skip would be.
-    const [cardChip, ...beside] = question.panel ? extra : [];
-    const chips: ChatChipView[] = [
+    const all: ChatChipView[] = [
       ...question.chips.map((c) => ({ label: c.label, answers: c.answers, ...(c.then ? { then: c.then } : {}) })),
-      ...(question.panel ? beside : extra),
+      ...extra,
     ];
+    // A question on a card offers every other answer on the dock, where the thumb is.
+    const cardChips = question.panel ? all : [];
+    const chips = question.panel ? [] : all;
     push({
       from: 'wodi',
       asks: true,
@@ -481,7 +488,8 @@ export function useTellWodiChat({
       ...(question.placeholder ? { placeholder: question.placeholder } : {}),
       ...(question.panel ? { panel: question.panel } : {}),
       ...(question.pick ? { pick: question.pick } : {}),
-      ...(cardChip ? { cardChip } : {}),
+      ...(question.ladder ? { ladder: question.ladder } : {}),
+      ...(cardChips.length > 0 ? { cardChips } : {}),
       ...(chips.length > 0 ? { chips } : {}),
     });
   };
@@ -928,20 +936,15 @@ export function useTellWodiChat({
   const resume = useCallback((workout: ParsedWorkout, chat: SavedChat): void => {
     openBoard(workout);
     waitingRef.current = chat.waitingForWorkout;
-    // The kept conversation is drawn below and saved from there — nothing goes ahead of it.
-    priorRef.current = [];
-    const kept: ChatMessage[] = chat.messages.map((m) => ({
-      id: nextId(),
-      from: m.from,
-      ...(m.text ? { text: m.text } : {}),
-      ...(m.hadPhoto ? { hadPhoto: true } : {}),
-      ...(m.imageUrl ? { imageUrl: m.imageUrl, savedImageUrl: m.imageUrl } : {}),
-      answered: true,
-      at: m.at,
-    }));
+    // The old talk is not drawn again. Its answers aren't kept (see SavedChat), so redrawn it read
+    // as a live conversation — questions already answered, which would all be asked again, with
+    // the real question somewhere below (2026-12-06: "as a user i couldnt understand what i see").
+    // The board photo is what it had worth keeping: it stays in the saved chat, and the board is
+    // drawn in full under the greeting.
+    priorRef.current = chat.messages.filter((m) => m.imageUrl || m.hadPhoto);
     boardStartRef.current = 0;
-    messagesRef.current = kept;
-    setMessages(kept);
+    messagesRef.current = [];
+    setMessages([]);
     // The board first, in full — then they say what happened. Nothing is asked until "Done":
     // answers aren't kept on a waiting board (see SavedChat), so the questions start from there.
     // `asks` keeps this line out of the saved transcript until it's answered, so reopening again

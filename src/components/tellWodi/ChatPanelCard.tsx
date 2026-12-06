@@ -11,8 +11,8 @@ interface ChatPanelCardProps {
   disabled: boolean;
   /** The card as an answer: the words of the athlete's reply, and what it fills in. */
   onSubmit: (label: string, answers: SlotAnswer[]) => void;
-  /** A quiet answer beside the chips — "Didn't do it" on a saved board's first question. */
-  secondary?: { label: string; onClick: () => void };
+  /** The card's other answers, quiet buttons beside the chips — "Different weight for each", "Didn't do it". */
+  secondaries?: { label: string; onClick: () => void }[];
   /**
    * Answered: the card stays where it was, exactly as it was sent — every number, the side picked
    * on an either/or — dimmed and out of reach. Nothing the athlete was shown disappears.
@@ -30,7 +30,7 @@ interface ChatPanelCardProps {
  * being answered marked. At the bottom: the dock, asking one answer at a time on its own number
  * pad. Every state lives in usePanelDock; this renders it.
  */
-export function ChatPanelCard({ panel, disabled, onSubmit, secondary, locked = false, dockHost, dockHidden }: ChatPanelCardProps) {
+export function ChatPanelCard({ panel, disabled, onSubmit, secondaries = [], locked = false, dockHost, dockHidden }: ChatPanelCardProps) {
   const dock = usePanelDock(panel, (reply) => onSubmit(reply.label, reply.answers));
   const open = !locked;
   // The row being answered stays on screen as the dock moves down the card — scrolled only as far
@@ -74,7 +74,7 @@ export function ChatPanelCard({ panel, disabled, onSubmit, secondary, locked = f
         </ul>
       </div>
       {open && !dockHidden && dockHost && createPortal(
-        <AnswerDock dock={dock} disabled={disabled} secondary={secondary} />,
+        <AnswerDock dock={dock} disabled={disabled} secondaries={secondaries} />,
         dockHost,
       )}
     </>

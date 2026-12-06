@@ -1,4 +1,5 @@
-import type { MovementResult } from './types';
+import type { MovementResult, StoryExerciseResult } from './types';
+import { getLadderRungValue } from '../../../utils/ladderRungs';
 import type { PartialRow } from './PartialRoundChecklist';
 
 /**
@@ -34,4 +35,20 @@ export function buildPartialRows(movementResults: readonly MovementResult[] | un
     }
   }
   return rows;
+}
+
+/**
+ * The moves of a ladder's next rung, for "which moves did you finish?" — the form's LadderInput
+ * and the chat ask from this one list. Every move of the rung is offered, the fixed add-on too
+ * ("200 m run" each rung): people start a rung on any move, so the run can be done in a rung they
+ * didn't finish (owner, 2026-12-05). Climbing moves add the rung's reps; the add-on adds none —
+ * the save counts its own amount from the name.
+ */
+export function ladderPartialRows(result: StoryExerciseResult): PartialRow[] {
+  const next = getLadderRungValue(result.exercise.ladderReps ?? [], result.ladderStep ?? 0);
+  return (result.exercise.movements ?? []).map((m): PartialRow => {
+    if (m.perRound !== false) return { name: m.name, quantityLabel: `${next} reps`, reps: next };
+    const quantityLabel = m.distance ? `${m.distance}m` : m.calories ? `${m.calories} cal` : m.reps ? `${m.reps} reps` : '';
+    return { name: m.name, quantityLabel, reps: 0 };
+  });
 }

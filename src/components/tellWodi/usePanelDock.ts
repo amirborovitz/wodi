@@ -70,8 +70,10 @@ export interface PanelDock {
   ticks: DockTick[];
   /** "Echo Bike", "Back Squat · peak". */
   stepName: string;
-  /** "2/5". */
+  /** "2/5" — empty when there is one answer. */
   position: string;
+  /** The part of the workout the card is on ("18 Minutes AMRAP") — empty when the step names it already. */
+  part: string;
   /** The number as it reads in the dock — empty when nothing is entered. */
   display: string;
   /** What an empty display shows, dim: "0", "0:00". */
@@ -80,6 +82,11 @@ export interface PanelDock {
   /** The board's either/or for this movement, in the dock's header. */
   choice: { labels: string[]; on: number; pick: (index: number) => void } | null;
   chips: DockChip[];
+  /**
+   * On a card of several weights: "Same weight for all · 17.5 kg" once the first is in, and
+   * "Same as Snatch · 17.5 kg" on each one after — the likely answer, one tap, never prefilled.
+   */
+  same: DockChip[];
   /**
    * A stepped answer (every weight, and the max set): its boxes side by side, each with −/+ — null
    * on every other answer (one big number, the next on the next step).
@@ -166,7 +173,6 @@ export function usePanelDock(panel: ChatPanel, onSubmit: (reply: PanelReply) => 
 
   const steps = stepsOf(panel);
   const step = steps[Math.min(active, steps.length - 1)];
-  const several = panel.groups.length > 1;
 
   const send = (next: PanelDraftState): void => {
     if (sentRef.current) return;
@@ -276,6 +282,48 @@ export function usePanelDock(panel: ChatPanel, onSubmit: (reply: PanelReply) => 
     return out;
   })();
 
+  // Several weights on one card. The next is often the one before; sometimes it's all of them.
+  const same = ((): DockChip[] => {
+    if (!step?.field || step.field.field !== 'weight') return [];
+    const isWeight = (g: ChatPanelGroup): boolean => g.fields.length === 1 && g.fields[0].field === 'weight';
+    const weights = panel.groups.map((g, index) => ({ g, index })).filter(({ g }) => isWeight(g));
+    const at = weights.findIndex(({ index }) => index === step.groupIndex);
+    if (weights.length < 2 || at < 0) return [];
+    const valueOf = (g: ChatPanelGroup): number | undefined => {
+      const v = g === step.group && entry ? Number(entry) : state.values[panelFieldKey(g.fields[0])];
+      return v != null && Number.isFinite(v) && v > 0 ? v : undefined;
+    };
+    const unitOfGroup = (g: ChatPanelGroup): string => unitOf(state, g, g.fields[0]);
+    /** Every listed group set to this weight, in this unit. */
+    const fill = (groups: ChatPanelGroup[], value: number, unit: string): PanelDraftState => groups.reduce<PanelDraftState>(
+      (s, g) => {
+        const set = withField(s, g, 'weight', value);
+        return unit === 'kg' || unit === 'lb' ? withUnit(set, g, unit) : set;
+      },
+      state,
+    );
+    if (at === 0) {
+      const value = valueOf(step.group);
+      if (value == null) return [];
+      const unit = unitOfGroup(step.group);
+      const afterAll = steps.findIndex((s) => s.groupIndex > weights[weights.length - 1].index);
+      return [{
+        label: `Same weight for all · ${value} ${unit}`,
+        on: weights.every(({ g }) => valueOf(g) === value),
+        tap: () => go(fill(weights.map(({ g }) => g), value, unit), afterAll),
+      }];
+    }
+    const before = weights[at - 1].g;
+    const value = valueOf(before);
+    if (value == null) return [];
+    const unit = unitOfGroup(before);
+    return [{
+      label: `Same as ${before.title} · ${value} ${unit}`,
+      on: valueOf(step.group) === value,
+      tap: () => go(fill([step.group], value, unit), nextGroupStep()),
+    }];
+  })();
+
   // A stepped answer is ONE screen: its boxes side by side (start → peak, reps @ weight, or one
   // weight), each with −/+ — a weight on the grid it comes in (stepOnGrid), reps by one; the pad types
   // into the one tapped. An empty weight's + starts at the board's lightest Rx; an empty box's − does
@@ -344,7 +392,9 @@ export function usePanelDock(panel: ChatPanel, onSubmit: (reply: PanelReply) => 
     .filter(({ s }) => !(s.group.stepper && s.field !== s.group.fields[0]));
   const shownAt = shownSteps.findIndex(({ s }) => s.groupIndex === step?.groupIndex);
 
-  const name = step ? (several ? groupTitle(step.group, state) : panel.title) : '';
+  // The step names what the number is FOR (the moves a weight covers, "Time", "Rounds"); the part
+  // it belongs to sits above it. Naming only the part left "17.5 kg" about nothing (2026-12-06).
+  const name = step ? groupTitle(step.group, state) : '';
 
   return {
     rows: panel.groups.map((group, index) => ({
@@ -361,7 +411,8 @@ export function usePanelDock(panel: ChatPanel, onSubmit: (reply: PanelReply) => 
       open: () => go(state, index),
     })),
     stepName: step?.field && step.group.fields.length > 1 && !pair ? `${name} · ${step.field.label}` : name,
-    position: `${shownAt + 1}/${shownSteps.length}`,
+    position: shownSteps.length > 1 ? `${shownAt + 1}/${shownSteps.length}` : '',
+    part: panel.title && panel.title !== name ? panel.title : '',
     display,
     placeholder: step && !step.field ? '0:00' : '0',
     unit: step?.field?.unit ?? '',
@@ -371,6 +422,7 @@ export function usePanelDock(panel: ChatPanel, onSubmit: (reply: PanelReply) => 
       pick: (index) => setState(withPick(state, step.group, step.group.choice!.options[index])),
     } : null,
     chips,
+    same,
     pair,
     pairJoiner: step?.group.joiner ?? '→',
     ladder,

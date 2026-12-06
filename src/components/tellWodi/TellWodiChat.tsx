@@ -7,6 +7,7 @@ import { ChatPanelCard } from './ChatPanelCard';
 import { ChatPoster } from './ChatPoster';
 import { ChatBoardPreview } from './ChatBoardPreview';
 import { ChatPickCard } from './ChatPickCard';
+import { ChatLadderCard } from './ChatLadderCard';
 import { useCelebrationTakeover } from './useCelebrationTakeover';
 import { WodiText } from './WodiText';
 import { UnfinishedPosterTile } from '../home/UnfinishedPosterTile';
@@ -186,6 +187,9 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
                 </div>
               )}
               {message.preview && <ChatBoardPreview preview={message.preview} />}
+              {message.ladder && !message.answered && (
+                <ChatLadderCard ladder={message.ladder} disabled={busy != null} onAnswer={(chip) => { tapChip(message.id, chip); }} />
+              )}
               {message.pick && !message.answered && (
                 <ChatPickCard pick={message.pick} disabled={busy != null} onAnswer={(chip) => { tapChip(message.id, chip); }} />
               )}
@@ -197,7 +201,7 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
                   dockHost={dockHost}
                   dockHidden={typingFor === message.id}
                   onSubmit={(label, answers) => { tapChip(message.id, { label, answers }); }}
-                  {...(message.cardChip ? { secondary: { label: message.cardChip.label, onClick: () => { tapChip(message.id, message.cardChip!); } } } : {})}
+                  secondaries={(message.cardChips ?? []).map((chip) => ({ label: chip.label, onClick: () => { tapChip(message.id, chip); } }))}
                 />
               )}
               {message.chips && !message.answered && (

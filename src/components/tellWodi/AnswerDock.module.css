@@ -79,6 +79,17 @@
   color: var(--wodi-white);
 }
 
+/* Which part of the workout this is — above the moves the number is for. */
+.part {
+  margin: 0 0 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wodi-yellow);
+  overflow-wrap: anywhere;
+}
+
 .position {
   flex: none;
   font-family: var(--font-mono);
@@ -418,12 +429,50 @@
   margin-bottom: 0;
 }
 
-/* "Didn't do it" clears the whole board — a different act from Skip (this answer only), so it
-   looks different: an outlined pill, first in the row. */
+/* The card's other answers — "Different weight for each", "Didn't do it" — on a row of their own
+   that wraps, so none can hide past the edge. */
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: 10px;
+}
+
+/* "Same weight for all · 17.5 kg" — the likely answer, so it reads as one: a yellow outline and
+   an equals sign, filled once it's what the boxes hold. */
+.same {
+  flex: none;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  background: none;
+  border: 1.5px solid var(--wodi-yellow);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  color: var(--wodi-yellow);
+  cursor: pointer;
+}
+
+.same svg {
+  flex: none;
+}
+
+.sameOn {
+  background: var(--wodi-yellow);
+  color: var(--wodi-bg);
+}
+
+/* A different act from a number or Skip, so it looks different: an outlined pill. */
 .secondary {
   flex: none;
   height: 36px;
-  margin-left: auto;
   padding: 0 14px;
   border-radius: var(--r-pill);
   background: none;

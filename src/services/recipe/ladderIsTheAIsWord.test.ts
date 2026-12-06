@@ -150,29 +150,57 @@ describe('the level they didn\'t finish can start on any move', () => {
   });
 });
 
-describe('one weight for several moves, or a weight for each', () => {
-  // 5 Dec: the AI asked one dumbbell weight for the snatches and the lunges. Often true — but not
-  // a complex, so the athlete may have used a different dumbbell for each, as the old screen allowed.
+describe('a weight for each move, unless they are one bar', () => {
+  // 6 Dec, owner: "lets ask separately unless the user select same weight for all". The AI asked one
+  // dumbbell weight for the snatches and the lunges; they are not a complex, so each is asked — on
+  // one card, "Same weight for all" one tap on the pad.
   const parsed = recipeToParsedWorkout(dec5, 'text');
 
-  it('asks one weight, and saves it on every move it covers', () => {
-    const lines = describeBoardToPoster(parsed);
-    expect(lines).toContain('    total: Alternating Dumbbell Snatch · 18 reps · @ 50 kg');
-    expect(lines).toContain('    total: Single Dumbbell Overhead Lunge · 18 reps · @ 50 kg');
-  });
-
-  it('asks a weight per move after "Different weight for each", and saves each', () => {
+  it('asks every move its own weight, on one card, and saves each', () => {
     const cards: string[] = [];
+    const weights: string[][] = [];
     const results = logAsWritten(parsed, (text) => cards.push(text), (slot) => {
       if (slot.kind !== 'weight') return asWritten(slot);
       const names = slot.movementNames ?? [];
-      if (names.length > 1) return { ...asWritten(slot)!, weight: null, split: true };
+      weights.push(names);
       return { ...asWritten(slot)!, weight: /snatch/i.test(names[0]) ? 15 : 22.5 };
     });
-    expect(cards).toContain('What dumbbell weight did you use?');
-    expect(cards.at(-1)).toMatch(/^What weights did you use/);
+    expect(weights).toEqual([['Alternating Dumbbell Snatch'], ['Single Dumbbell Overhead Lunge']]);
+    expect(cards.filter((c) => /weights? did you use/.test(c))).toEqual(['What weights did you use?']);
     const lines = describeBoardToPoster(parsed, results);
     expect(lines).toContain('    total: Alternating Dumbbell Snatch · 18 reps · @ 15 kg');
     expect(lines).toContain('    total: Single Dumbbell Overhead Lunge · 18 reps · @ 22.5 kg');
+  });
+});
+
+describe('the level card: the level and the next level\'s moves in one answer', () => {
+  // 6 Dec: "the same design we had" — the form's level picker on one card in the chat.
+  const parsed = recipeToParsedWorkout(dec5, 'text');
+  const withCard = (moves: string[]) => {
+    const cards: string[] = [];
+    const results = logAsWritten(parsed, (text) => cards.push(text), (slot) => (
+      slot.kind === 'ladder' ? { ...asWritten(slot)!, count: 14, moves } : asWritten(slot)
+    ));
+    return { cards, lines: describeBoardToPoster(parsed, results), results };
+  };
+
+  it('saves the level and the moves, and never asks the moves again', () => {
+    const { cards, lines } = withCard(['Run', 'Alternating Dumbbell Snatch']);
+    expect(cards.some((c) => /which moves did you finish/.test(c))).toBe(false);
+    expect(lines).toContain('    total: Alternating Dumbbell Snatch · 70 reps · @ 50 kg');
+    expect(lines).toContain('    total: Pull-up · 54 reps');
+    expect(lines).toContain('    total: Run · 1400 m');
+  });
+
+  it('"none of it" is an answer too', () => {
+    const { cards, lines } = withCard([]);
+    expect(cards.some((c) => /which moves did you finish/.test(c))).toBe(false);
+    expect(lines).toContain('    total: Pull-up · 54 reps');
+    expect(lines).toContain('    total: Run · 1200 m');
+  });
+
+  it('every move of the next level is that level finished', () => {
+    const { results } = withCard(['Alternating Dumbbell Snatch', 'Single Dumbbell Overhead Lunge', 'Pull-up', 'Run']);
+    expect(results[0].ladderStep).toBe(7);
   });
 });

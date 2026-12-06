@@ -122,8 +122,6 @@ export interface StoryExerciseResult {
   rounds?: number;                    // full rounds completed
   partialReps?: number;               // extra reps in incomplete round (legacy / derived)
   partialMovements?: string[];        // movement names completed in partial round (social-ready)
-  /** Chat: load questions the athlete split — "a different weight for each" movement it covered. */
-  splitLoads?: string[];
 
   // ladder AMRAP (score_rounds + ladderReps on exercise)
   // Single continuous ladder — you pick up where you left off across intervals.

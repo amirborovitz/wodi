@@ -12,7 +12,7 @@ import { knownLoadUnit, type LoadUnit } from '../../utils/loadUnits';
 import { setLoadUnit } from '../logging/story/athleteLoadUnit';
 import { habitKey, type SwapHabit, type SwapUnit } from '../../services/wodiAgent/athleteHabits';
 import { personalIntervalCount } from '../logging/story/intervalRounds';
-import { buildPartialRows } from '../logging/story/partialRoundRows';
+import { buildPartialRows, ladderPartialRows } from '../logging/story/partialRoundRows';
 import { stripMovementRolePrefix } from '../../utils/movementNameMatch';
 import type { MovementEquipment, ParsedMovement, ParsedWorkout, ParseUncertainty } from '../../types';
 import { askableUncertainty } from '../../services/parseUncertainty';
@@ -191,13 +191,11 @@ export interface SlotAnswer {
    * — people start a round on different moves. [] = none of it.
    */
   moves: string[] | null;
-  /** A load card that covers several movements: "not one weight — a weight for each". */
-  split: boolean;
 }
 
 export const EMPTY_ANSWER: Omit<SlotAnswer, 'id'> = {
   skipped: false, seconds: null, count: null, extraReps: null, weight: null, weightEnd: null, weights: null,
-  choice: null, swapTo: null, swapAmount: null, swapUnit: null, perInterval: false, unit: null, noLoad: false, moves: null, split: false,
+  choice: null, swapTo: null, swapAmount: null, swapUnit: null, perInterval: false, unit: null, noLoad: false, moves: null,
 };
 
 const isScoredKind = (r: StoryExerciseResult): boolean =>
@@ -227,10 +225,7 @@ function ladderIndex(ladder: readonly number[], value: number): number {
  * 2026-12-05). It climbs no reps — the save counts its own distance from the name.
  */
 function partialMoves(r: StoryExerciseResult): { name: string; reps: number }[] {
-  const ladder = r.exercise.ladderReps ?? [];
-  if (ladder.length === 0) return buildPartialRows(r.movementResults);
-  const next = getLadderRungValue(ladder, r.ladderStep ?? 0);
-  return (r.exercise.movements ?? []).map((m) => ({ name: m.name, reps: m.perRound === false ? 0 : next }));
+  return (r.exercise.ladderReps ?? []).length > 0 ? ladderPartialRows(r) : buildPartialRows(r.movementResults);
 }
 
 /** `total` over `parts` whole numbers that add back up to it: 22 over 5 is 5, 5, 4, 4, 4. */
@@ -567,7 +562,8 @@ export function openSlots(
           const step = r.ladderStep ?? 0;
           const intervals = personalIntervalCount(r, teamSize);
           const moves = partialMoves(r);
-          const partialAsked = (r.partialMovements?.length ?? 0) > 0 || (r.partialReps ?? 0) > 0;
+          // A list, even an empty one, is an answer: the level card says "none of it" as [].
+          const partialAsked = r.partialMovements != null || (r.partialReps ?? 0) > 0;
           if (ladder.length > 0 && toAsk(`${key}.ladder`, step > 0)) {
             push(list(scores), said({
               id: `${key}.ladder`, kind: 'ladder', exerciseIndex: i, subject: part, asked: true,
@@ -651,16 +647,17 @@ export function openSlots(
               ...(sameAs ? { sameAs } : {}),
             };
           };
-          const together = weightSlot(group);
-          // The athlete said these weren't one weight ("Different weight for each"): a weight per
-          // movement, on one card. The AI's one question was asked; their answer is that it's several.
-          if (group.length > 1 && r.splitLoads?.includes(together.id)) {
+          // Several movements are asked a weight each, on one card — people often go heavier on one
+          // than the other, and "Same weight for all" on the pad is one tap when they didn't (owner,
+          // 2026-12-06). A complex is one bar for every movement, so it has one weight.
+          if (group.length > 1 && !r.exercise.complex) {
             for (const lift of group) {
               const own = weightSlot([lift]);
               if (toAsk(own.id, loadAnswered(lift))) push(list(loads), own);
             }
             break;
           }
+          const together = weightSlot(group);
           if (!toAsk(together.id, group.every(loadAnswered))) break;
           push(list(loads), said(together));
           break;
@@ -1004,8 +1001,20 @@ export function applyAnswer(
       const rung = answer.count;
       const at = rung != null ? ladderIndex(slot.rungs ?? [], Math.round(rung)) : -1;
       if (at < 0) return { results, closed: false };
+      const climbed = patchResult(results, i, () => ({ ladderStep: at + 1, partialMovements: undefined, partialReps: undefined }));
+      // The level card says the moves of the next level too ([] = none of it), so that isn't asked
+      // again; a typed level leaves them to their own question.
+      if (answer.moves == null) return { results: climbed, closed: true };
+      const said = new Set(answer.moves.map((m) => m.trim().toLowerCase()));
       return {
-        results: patchResult(results, i, () => ({ ladderStep: at + 1, partialMovements: undefined, partialReps: undefined })),
+        results: patchResult(climbed, i, (r) => {
+          const rows = ladderPartialRows(r);
+          const done = rows.filter((row) => said.has(row.name.toLowerCase()));
+          // Every move of the next level is that level finished.
+          if (rows.length > 0 && done.length === rows.length) return { ladderStep: (r.ladderStep ?? 0) + 1, partialMovements: [] };
+          const reps = done.reduce((sum, row) => sum + row.reps, 0);
+          return { partialMovements: done.map((row) => row.name), partialReps: reps > 0 ? reps : undefined };
+        }),
         closed: true,
       };
     }
@@ -1059,10 +1068,6 @@ export function applyAnswer(
     }
 
     case 'weight': {
-      // "Different weight for each": this card closes and a weight per movement is asked instead.
-      if (answer.split) {
-        return { results: patchResult(results, i, (r) => ({ splitLoads: [...(r.splitLoads ?? []), slot.id] })), closed: true };
-      }
       const load = loadPatch(answer);
       if (!load) return { results, closed: false };
       // On a "with or without the load" movement the answer also says which side was done: no
@@ -1195,6 +1200,26 @@ export interface ChatQuestion {
   panel?: ChatPanel;
   /** Moves to tick, any number in any order, then one confirm (pickAnswer) — the partial round. */
   pick?: ChatPick;
+  /** A ladder's level and the moves of the next one, on the form's own picker (ChatLadderCard). */
+  ladder?: ChatLadder;
+}
+
+export interface ChatLadder {
+  slotId: string;
+  /** The part as it stands — the picker reads its levels and moves from it. */
+  result: StoryExerciseResult;
+  /** Levels offered past the board's — the same reach as the typed answer's suggestion. */
+  extraRungs: number;
+}
+
+/** The level card's answer: the last level finished and the moves done of the next ([] = none). */
+export function ladderAnswer(card: ChatLadder, ladderStep: number, moves: readonly string[]): ChatChip {
+  const ladder = card.result.exercise.ladderReps ?? [];
+  const level = getLadderRungValue(ladder, ladderStep - 1);
+  const label = moves.length > 0
+    ? `Level ${level} + ${moves.map(stripMovementRolePrefix).join(', ')}`
+    : `Level ${level}`;
+  return { label, answers: [{ id: card.slotId, ...EMPTY_ANSWER, count: level, moves: [...moves] }] };
 }
 
 export interface ChatPick {
@@ -1809,10 +1834,10 @@ export function nextQuestion(
         hint: 'The board’s numbers — tap the last level you got all the way through.',
         placeholder: `Went further? Type it — e.g. ${getLadderRungValue(rungs, rungs.length)}`,
         slotIds: [first.id],
-        chips: [
-          ...rungs.map((rung) => ({ label: String(rung), answers: [{ id: first.id, ...EMPTY_ANSWER, count: rung }] })),
-          skipChip([first.id]),
-        ],
+        chips: [skipChip([first.id])],
+        // The form's own level picker, on a card: tap the level, tick the moves of the next one,
+        // confirm — one answer for both (owner, 2026-12-06: "the same design we had").
+        ...(result ? { ladder: { slotId: first.id, result, extraRungs: rungs.length - (result.exercise.ladderReps?.length ?? 0) } } : {}),
       };
     }
     case 'partial': {
@@ -1859,11 +1884,8 @@ export function nextQuestion(
       return {
         text: one ? first.prompt ?? `What weight did you use for ${nameOf(first)}?` : `What weights did you use${onPart}?`,
         slotIds: loads.map((s) => s.id),
-        // Skip is on the card itself. One weight for several moves is the AI's reading (one bar,
-        // one dumbbell); a different weight for each is one tap away when that's what they did.
-        chips: one && (first.movementNames?.length ?? 0) > 1
-          ? [{ label: 'Different weight for each', answers: [{ id: first.id, ...EMPTY_ANSWER, split: true }] }]
-          : [],
+        // Skip is on the card itself; "Same weight for all" is on the pad (usePanelDock).
+        chips: [],
         // The card is titled by its part, like every other card; the row below names the moves —
         // saying them twice cut both off when one weight covered several.
         panel: { title: result ? result.exercise.name : one ? nameOf(first) : 'Weights', groups },

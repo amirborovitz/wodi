@@ -106,7 +106,7 @@ board-intervals-for-time-each-set
 board-kb-circuit-per-side
   part 1 · 5 Rounds · score_time
     asks: What was your time?
-    asks: What kettlebell weight did you use?
+    asks: What weights did you use?
 
 board-max-cj-window
   part 1 · 15 min 1RM Clean and Jerk · load
@@ -115,7 +115,7 @@ board-max-cj-window
 board-murph-partitioned
   part 1 · MURPH · score_time
     asks: What was your finish time?
-    asks: What vest weight did you use?
+    asks: What weights did you use?
 
 board-named-benchmark-only
   part 1 · 20 min AMRAP · score_rounds
@@ -212,12 +212,12 @@ into-connected-emom-complex
     asks: What weight did you use for the Push Press sets, from start to finish?
     asks: What weight did you use for the Push Jerk sets, from start to finish?
     asks: What was your time, or did you hit the 20 minute cap?
-    asks: What kettlebell weight did you use?
+    asks: What weights did you use on Russian Kettlebell Swing?
 
 ladder-321-tiered-rounds
   part 1 · 3-2-1 Rounds For Time · score_time
     asks: What was your time?
-    asks: What dumbbell weight did you use for the snatches and step-ups?
+    asks: What weights did you use?
     asks: Did you do double unders or singles?
 
 lettered-blocks-one-score
@@ -230,7 +230,8 @@ multipart-emom-amrap
   part 1 · Every 1:30 x 8 · load
   part 2 · 16 min AMRAP · score_rounds
     asks: How many at each one, each set?
-    asks: What weight did you use for the cleans?
+    asks: What did you lift on the Power Clean?
+    asks: What did you lift on the Squat Clean?
     asks: How many rounds did you get on 16 min AMRAP?
     asks: And into round 6 — which moves did you finish?
     asks: What weight did you use for the deadlifts?
@@ -299,12 +300,12 @@ per-movement-ladder-flat-collapse
 plain-for-time-control
   part 1 · 4 Rounds For Time · score_time
     asks: What was your finish time, or did you hit the 35 min cap?
-    asks: What barbell weight did you use?
+    asks: What weights did you use?
 
 rx-alternative-ring-row
   part 1 · 5 RFT · score_time
     asks: What was your finish time?
-    asks: What weight did you use for the Front Squats and Shoulder to Overhead?
+    asks: What weights did you use?
     asks: Did you do Pull-ups or Ring Rows?
 
 station-emom-cycles-encoding

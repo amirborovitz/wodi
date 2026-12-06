@@ -2,59 +2,53 @@ import { useCallback, useMemo } from 'react';
 import { getLadderRungValue } from '../../../utils/ladderRungs';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { StoryExerciseResult } from './types';
-import { PartialRoundChecklist, type PartialRow } from './PartialRoundChecklist';
+import { PartialRoundChecklist } from './PartialRoundChecklist';
+import { ladderPartialRows } from './partialRoundRows';
 import styles from './LadderInput.module.css';
 
 interface LadderInputProps {
   result: StoryExerciseResult;
   onChange: (patch: Partial<StoryExerciseResult>) => void;
+  /** Levels offered past the board's last written one — an open ladder has no last level. */
+  extraRungs?: number;
 }
 
 /**
- * LadderInput — single continuous ladder.
+ * LadderInput — single continuous ladder. The one level picker: the form shows it, and the chat
+ * shows it on a card (ChatLadderCard).
  * Athlete taps the last rung they *fully* completed. The ladder extends beyond
  * the prescribed values for athletes who go further. A partial climb into the
  * next rung is captured with the shared "which moves did you finish?" checklist
- * (each per-round movement did that rung's rep count) — never a raw rep number
+ * (each climbing movement did that rung's rep count) — never a raw rep number
  * assumed uniform across every movement.
  */
-export function LadderInput({ result, onChange }: LadderInputProps) {
+export function LadderInput({ result, onChange, extraRungs = 3 }: LadderInputProps) {
   const ladderReps = result.exercise.ladderReps!;
   const step = result.ladderStep ?? 0;
 
-  // Only the laddered (per-round) movements climb; fixed "after each round"
-  // work (e.g. burpees, double-unders marked perRound: false) is counted by
-  // round elsewhere and isn't part of the ladder total or the partial checklist.
-  const laddered = useMemo(
-    () => (result.exercise.movements ?? []).filter(m => m.perRound !== false),
+  // Only the climbing movements count toward the level's reps; fixed "after each round" work
+  // (perRound: false) is offered in the checklist but adds no climbing reps.
+  const movementCount = useMemo(
+    () => (result.exercise.movements ?? []).filter(m => m.perRound !== false).length || 1,
     [result.exercise.movements],
   );
-  const movementCount = laddered.length || 1;
 
   // The rung the athlete is currently climbing into (next incomplete one).
   const nextRungVal = getLadderRungValue(ladderReps, step);
 
   // Show extra rungs beyond prescribed if athlete is fast.
-  const EXTRA_RUNGS = 3;
-  const visibleRungs = Math.max(ladderReps.length, step + 1) + EXTRA_RUNGS;
+  const visibleRungs = Math.max(ladderReps.length, step + 1) + extraRungs;
 
-  // One row per laddered movement; finishing it adds this rung's rep count.
-  const partialRows = useMemo<PartialRow[]>(
-    () => laddered.map(m => ({
-      name: m.name,
-      quantityLabel: `${nextRungVal} reps`,
-      reps: nextRungVal,
-    })),
-    [laddered, nextRungVal],
-  );
+  const partialRows = useMemo(() => ladderPartialRows(result), [result]);
 
   const checkedNames = result.partialMovements ?? [];
-  const checkedCount = partialRows.filter(r => checkedNames.includes(r.name)).length;
-  // Live partial total: each checked movement did the next rung's reps. Restored
-  // legacy docs carry partialReps without names — fall back to that.
-  const partialTotal = checkedCount > 0 ? checkedCount * nextRungVal : (result.partialReps ?? 0);
+  const checkedRows = partialRows.filter(r => checkedNames.includes(r.name));
+  const checkedCount = checkedRows.length;
+  // Live partial total: what each checked move adds. Restored legacy docs carry partialReps
+  // without names — fall back to that.
+  const partialTotal = checkedCount > 0 ? checkedRows.reduce((sum, r) => sum + r.reps, 0) : (result.partialReps ?? 0);
 
-  // Full rungs completed, summed per movement then across the laddered movements.
+  // Full rungs completed, summed per movement then across the climbing movements.
   const fullPerMovement = useMemo(() => {
     let sum = 0;
     for (let j = 0; j < step; j++) sum += getLadderRungValue(ladderReps, j);
@@ -73,12 +67,13 @@ export function LadderInput({ result, onChange }: LadderInputProps) {
     const next = new Set(result.partialMovements ?? []);
     if (next.has(name)) next.delete(name);
     else next.add(name);
-    const names = laddered.filter(m => next.has(m.name)).map(m => m.name);
+    const done = partialRows.filter(r => next.has(r.name));
+    const reps = done.reduce((sum, r) => sum + r.reps, 0);
     onChange({
-      partialMovements: names.length > 0 ? names : undefined,
-      partialReps: names.length > 0 ? names.length * nextRungVal : undefined,
+      partialMovements: done.length > 0 ? done.map(r => r.name) : undefined,
+      partialReps: reps > 0 ? reps : undefined,
     });
-  }, [result.partialMovements, laddered, nextRungVal, onChange]);
+  }, [result.partialMovements, partialRows, onChange]);
 
   const legacyReps = checkedCount === 0 ? (result.partialReps ?? 0) : 0;
 

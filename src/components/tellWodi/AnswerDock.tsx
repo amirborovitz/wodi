@@ -8,7 +8,7 @@ import styles from './AnswerDock.module.css';
 interface AnswerDockProps {
   dock: PanelDock;
   disabled: boolean;
-  secondary?: { label: string; onClick: () => void };
+  secondaries: { label: string; onClick: () => void }[];
 }
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
@@ -58,7 +58,7 @@ function UnitSwitch({ dock, disabled }: { dock: PanelDock; disabled: boolean }) 
  * answer being asked (its either/or beside it), a big number, its likely answers one tap each,
  * and a pad with Next where the thumb already is. Renders usePanelDock; decides nothing.
  */
-export function AnswerDock({ dock, disabled, secondary }: AnswerDockProps) {
+export function AnswerDock({ dock, disabled, secondaries }: AnswerDockProps) {
   const empty = dock.display === '';
   const ladderRow = useLadderScroll(dock.ladder);
   return (
@@ -85,6 +85,7 @@ export function AnswerDock({ dock, disabled, secondary }: AnswerDockProps) {
         ))}
       </div>}
 
+      {dock.part && <p className={styles.part}>{dock.part}</p>}
       <div className={styles.head}>
         {dock.canGoBack && <button type="button" className={styles.back} onClick={dock.goBack} disabled={disabled} aria-label="Previous answer">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -121,7 +122,7 @@ export function AnswerDock({ dock, disabled, secondary }: AnswerDockProps) {
         ) : dock.pair && dock.pair.length > 1 && dock.unitSwitch ? (
           <UnitSwitch dock={dock} disabled={disabled} />
         ) : (
-          <span className={styles.position}>{dock.position}</span>
+          dock.position && <span className={styles.position}>{dock.position}</span>
         )}
       </div>
 
@@ -202,10 +203,33 @@ export function AnswerDock({ dock, disabled, secondary }: AnswerDockProps) {
             {chip.label}
           </motion.button>
         ))}
-        {secondary && (
-          <button type="button" className={styles.secondary} disabled={disabled} onClick={secondary.onClick}>{secondary.label}</button>
-        )}
       </div>
+
+      {/* The card's other answers on their own row: at the end of the quick weights they sat past
+          the edge of a row that scrolls, never seen (2026-12-06). */}
+      {(dock.same.length > 0 || secondaries.length > 0) && (
+        <div className={styles.others}>
+          {dock.same.map((chip) => (
+            <motion.button
+              key={chip.label}
+              type="button"
+              className={`${styles.same} ${chip.on ? styles.sameOn : ''}`}
+              aria-pressed={chip.on}
+              disabled={disabled}
+              whileTap={{ scale: 0.96 }}
+              onClick={chip.tap}
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M2 4.5h10M2 9.5h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+              {chip.label}
+            </motion.button>
+          ))}
+          {secondaries.map((s) => (
+            <button key={s.label} type="button" className={styles.secondary} disabled={disabled} onClick={s.onClick}>{s.label}</button>
+          ))}
+        </div>
+      )}
 
       <div className={styles.pad}>
         {KEYS.map((key) => (
