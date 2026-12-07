@@ -6,6 +6,7 @@ import type { ParsedWorkout, PosterSkinId, PersonalRecord, Workout } from '../..
 import { extractNewPRs } from '../../src/services/achievementDetection';
 import { swapHabits } from '../../src/services/wodiAgent/athleteHabits';
 import { buildLastLoadMap } from '../../src/utils/lastLoadHistory';
+import { byNewestTrained, parseSourceDate } from '../../src/utils/workoutDate';
 import type { ChatSlot, SlotAnswer } from '../../src/components/tellWodi/chatQuestions';
 import type { PosterRenderer } from './renderer';
 import {
@@ -97,15 +98,15 @@ export class WodiService {
   }
 
   /**
-   * Saves the finished board — the app's own totals and document (finishBoard). Dated when it is
-   * saved unless the athlete named the day. Idempotent per request_id: a retry after a lost reply
+   * Saves the finished board — the app's own totals and document (finishBoard). Trained on the
+   * board's date (the app's reader keeps it as sourceDate), or the day the athlete named, else today. Idempotent per request_id: a retry after a lost reply
    * returns the workout already saved.
    */
-  async saveBoard(uid: string, input: { board_id: string; request_id: string; trained_at?: string; is_test?: boolean }): Promise<{ workout_id: string }> {
+  async saveBoard(uid: string, input: { board_id: string; request_id: string; trained_at?: string; is_test?: boolean }): Promise<{ workout_id: string; trained_on: string | null }> {
     const key = createHash('sha256').update(`${uid}:${id(input.request_id)}`).digest('hex');
     const ref = this.db.collection('workouts').doc(key);
     const prior = await ref.get();
-    if (prior.exists && prior.get('userId') === uid) return { workout_id: key };
+    if (prior.exists && prior.get('userId') === uid) return { workout_id: key, trained_on: (prior.get('sourceDate') as string | undefined) ?? null };
     let date = new Date();
     if (input.trained_at != null) {
       date = new Date(input.trained_at);
@@ -122,7 +123,9 @@ export class WodiService {
       if (error instanceof BoardNotFinished) throw new ToolError(error.message);
       throw error;
     }
-    const { document, totals } = finished;
+    // A day the athlete named outranks the board's date; its ISO day part is their local day.
+    const document = input.trained_at != null ? { ...finished.document, sourceDate: input.trained_at.slice(0, 10) } : finished.document;
+    const { totals } = finished;
     await this.db.runTransaction(async tx => {
       const again = await tx.get(ref);
       if (again.exists) return;
@@ -150,7 +153,7 @@ export class WodiService {
         }
       }
     });
-    return { workout_id: key };
+    return { workout_id: key, trained_on: document.sourceDate ?? null };
   }
 
   async workout(uid: string, workoutId: string): Promise<WorkoutWithStats> {
@@ -190,7 +193,11 @@ export class WodiService {
 
   async history(uid: string, limit: number): Promise<unknown[]> {
     const docs = await this.db.collection('workouts').where('userId', '==', uid).orderBy('date', 'desc').limit(limit).get();
-    return docs.docs.map(doc => ({ workout_id: doc.id, title: doc.get('title'), date: doc.get('date').toDate().toISOString(), exercises: doc.get('exercises') }));
+    // The day trained (the board's date, as the app shows it), newest trained first.
+    return docs.docs
+      .map(doc => ({ doc, date: doc.get('date').toDate() as Date, sourceDate: doc.get('sourceDate') as string | undefined }))
+      .sort(byNewestTrained)
+      .map(({ doc, date, sourceDate }) => ({ workout_id: doc.id, title: doc.get('title'), date: parseSourceDate(sourceDate) ? sourceDate : date.toISOString(), exercises: doc.get('exercises') }));
   }
   async movementHistory(uid: string, movement: string, limit: number): Promise<unknown[]> {
     const docs = await this.db.collection('workouts').where('userId', '==', uid).orderBy('date', 'desc').get();
@@ -198,7 +205,7 @@ export class WodiService {
     for (const doc of docs.docs) {
       const workout = await this.workout(uid, doc.id);
       for (const exercise of workout.exercises) if (exercise.name.toLowerCase() === movement.toLowerCase()) {
-        for (const set of exercise.sets) if (set.completed) sets.push({ workout_id: doc.id, date: workout.date.toISOString(), movement: exercise.name, ...set });
+        for (const set of exercise.sets) if (set.completed) sets.push({ workout_id: doc.id, date: parseSourceDate(workout.sourceDate) ? workout.sourceDate : workout.date.toISOString(), movement: exercise.name, ...set });
       }
       if (sets.length >= limit) break;
     }

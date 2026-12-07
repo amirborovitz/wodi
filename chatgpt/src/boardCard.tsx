@@ -67,6 +67,8 @@ function BoardCard(): React.ReactElement {
   const [saved, setSaved] = useState<Saved | null>(null);
   const [followUp, setFollowUp] = useState<ChatQuestion | null>(null);
   const [dockHost, setDockHost] = useState<HTMLDivElement | null>(null);
+  // "Type instead": the pad steps aside for this question so ChatGPT's own message box is free.
+  const [typingAt, setTypingAt] = useState<string | null>(null);
   const requestId = useRef(crypto.randomUUID());
 
   useEffect(() => {
@@ -80,6 +82,7 @@ function BoardCard(): React.ReactElement {
   if (!turn) return <div className={styles.card}><p className={styles.dim}>Wodi is reading the board…</p></div>;
 
   const question = followUp ?? turn.questions[active] ?? null;
+  const askKey = `${answered.length}:${active}:${followUp ? 'f' : ''}`;
 
   const send = async (asked: ChatQuestion, said: string, answers: SlotAnswer[]): Promise<void> => {
     setBusy(true);
@@ -159,7 +162,7 @@ function BoardCard(): React.ReactElement {
       )}
 
       {!turn.done && question && (
-        <section className={styles.ask} key={`${answered.length}:${active}:${followUp ? 'f' : ''}`}>
+        <section className={styles.ask} key={askKey}>
           <p className={styles.question}>{question.text}</p>
           {question.hint && <p className={styles.dim}>{question.hint}</p>}
           {question.pick && <ChatPickCard pick={question.pick} disabled={busy} onAnswer={(chip) => { tapChip(question, chip); }} />}
@@ -168,7 +171,8 @@ function BoardCard(): React.ReactElement {
               panel={question.panel}
               disabled={busy}
               dockHost={dockHost}
-              dockHidden={false}
+              dockHidden={typingAt === askKey}
+              onTypeInstead={() => setTypingAt(askKey)}
               onSubmit={(label, answers) => { void send(question, label, answers); }}
             />
           )}
