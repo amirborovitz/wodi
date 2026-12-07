@@ -10,6 +10,8 @@ import { describeBoardToPoster } from '../scripts/lib/boardToPoster';
 import { buildSavedWorkoutTotals, sessionPartnerScope } from './services/savedWorkout';
 import { reopenLogged } from './services/loggedRecord';
 import { removeUndefined } from './utils/firestoreUtils';
+import { recipeIndex } from './services/recipe/totals';
+import { toMetres } from './utils/distanceUnits';
 
 /**
  * WHAT THE ATHLETE ENDS UP SEEING — every corpus board, logged through the chat and saved.
@@ -43,6 +45,33 @@ function savedAsWritten(parsed: ParsedWorkout): Record<string, number> {
   });
   return out;
 }
+
+/** Numbers the AI read that the poster drops today — see the poster check below. Only shrinks. */
+const POSTER_DROPS_KNOWN = [
+  'board-amrap-cal-row-gendered — part 1 Row: 12 not on its line',
+  'board-e2mom-complex — part 1 Power Clean: 1 not on its line',
+  'board-e2mom-complex — part 1 Front Squat: 1 not on its line',
+  'board-e2mom-complex — part 1 Split Jerk: 1 not on its line',
+  'board-emom-odd-even-max — part 1 Bike: 9 not on its line',
+  'board-emom-odd-even-max — part 1 Bike: 12 not on its line',
+  'board-five-three-one-and-metcon — part 1 Front Squat: 5 not on its line',
+  'board-five-three-one-and-metcon — part 1 Front Squat: 3 not on its line',
+  'board-five-three-one-and-metcon — part 1 Front Squat: 1 not on its line',
+  'board-strength-build-heavy-single — part 1 Back Squat: 1 not on its line',
+  'board-team-of-5-30rft-6-each — part 3 Echo Bike: 8 not on its line',
+  'board-team-of-5-30rft-6-each — part 3 Echo Bike: 10 not on its line',
+  'board-tempo-strength — part 1 Strict Press: 6 not on its line',
+  'board-two-pieces-rest-between — part 1 Rest: 180 not on its line',
+  'board-wendler-531-plus — part 1 Deadlift: 5 not on its line',
+  'board-wendler-531-plus — part 1 Deadlift: 3 not on its line',
+  'board-wendler-531-plus — part 1 Deadlift: 1 not on its line',
+  'pair-paced-amrap — part 1 Front Squat: 3 not on its line',
+  'partner-work-while-hold — part 1 Thruster: 15 not on its line',
+  'partner-work-while-hold — part 1 Bar Facing Burpee: 15 not on its line',
+  'partner-work-while-hold — part 1 Thruster: 9 not on its line',
+  'partner-work-while-hold — part 1 Bar Facing Burpee: 9 not on its line',
+  'thrust-interval-amrap-run-buyin — part 1 Back Squat: 3 not on its line',
+];
 
 interface CorpusBoard {
   name: string;
@@ -102,6 +131,75 @@ describe('what the athlete ends up seeing — every corpus board, logged and sav
       }
     }
     expect(wrong).toEqual([]);
+  });
+
+  // THE AI'S OWN ARITHMETIC IS THE CHECK ON THE APP'S. The AI states every total of every board
+  // when it reads it ("Echo Bike: 36+29+24+19 men = 108"); an athlete who did the board as written
+  // must end up saved with exactly those. No number here is written by hand, so a new board is
+  // checked the day it joins the corpus. 6 Dec 2026: the AI said 108, the app saved 144 — nothing
+  // compared the two.
+  it('saves, for an athlete who did it as written, exactly the totals the AI stated', () => {
+    const FIELD = { reps: 'totalReps', calories: 'totalCalories', distance: 'totalDistance' } as const;
+    const wrong: string[] = [];
+    for (const { name, parsed } of boards) {
+      const results = logAsWritten(parsed);
+      const saved = savedAsWrittenTotals(parsed, results);
+      results.forEach((result, part) => {
+        const recipe = parsed.exercises[part]?.recipe;
+        if (!recipe || !FIXED_WORK_KINDS.has(result.kind)) return;
+        const rows = saved.movements.filter((m) => m.exerciseIndex === part);
+        for (const total of recipe.totals) {
+          if (total.dependsOnAthlete || !(total.kind in FIELD)) continue;
+          const stated = total.value ?? (ATHLETE.sex === 'male' ? total.men ?? total.women : total.women ?? total.men);
+          if (stated == null) continue;
+          const row = rows.find((m) => m.name.toLowerCase() === total.movement.toLowerCase());
+          // The board's other option (Toes to Bar / V-up): only the side done is saved.
+          if (!row) continue;
+          const got = Math.round(row[FIELD[total.kind as keyof typeof FIELD]] ?? 0);
+          // The AI states a distance in the board's own unit ("2 miles"); the save keeps metres.
+          const unit = [...recipeIndex(recipe).movements.values()].find((m) => m.name.toLowerCase() === total.movement.toLowerCase())?.distanceUnit ?? 'm';
+          const want = Math.round(total.kind === 'distance' ? toMetres(stated, unit) : stated);
+          if (got !== want) wrong.push(`${name} — part ${part + 1} ${total.movement}: AI said ${stated} ${total.kind} (${total.how}), saved ${got}`);
+        }
+      });
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  // EVERY NUMBER THE AI READ OFF THE BOARD IS ON THE POSTER. The poster's lines are built from the
+  // app's own copy of the workout, not from the AI's reading; a number that copy has no place for
+  // (a women/men calorie pair that changes round to round) was dropped without a word — 6 Dec 2026,
+  // the bike's 36-29-24-19 never reached the poster. Every movement's own number, on its own line.
+  it('puts every amount the AI read on the poster, on that movement\'s line', () => {
+    const missing: string[] = [];
+    const stems = (name: string): string[] => name.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 3).map((w) => w.slice(0, 4));
+    for (const { name, parsed } of boards) {
+      const lines = describeBoardToPoster(parsed);
+      const poster = lines.slice(lines.indexOf('  POSTER') + 1);
+      const pageStarts = poster.map((l, i) => (l.startsWith('  page ') ? i : -1)).filter((i) => i >= 0);
+      const pageOf = (part: number): string[] => (pageStarts.length === 1
+        ? poster
+        : poster.slice(pageStarts[part] ?? poster.length, pageStarts[part + 1] ?? poster.length));
+      parsed.exercises.forEach((exercise, part) => {
+        if (!exercise.recipe) return;
+        const page = pageOf(part).map((l) => l.toLowerCase());
+        for (const movement of recipeIndex(exercise.recipe).movements.values()) {
+          const numbers = [movement.amount.value, movement.amount.women, movement.amount.men]
+            .filter((n): n is number => n != null && n > 0);
+          if (numbers.length === 0) continue;
+          const words = stems(movement.name);
+          const own = page.filter((l) => words.some((w) => l.includes(w)));
+          for (const n of numbers) {
+            const token = new RegExp(`(^|[^0-9.])${String(n).replace('.', '\\.')}([^0-9.]|$)`);
+            if (!own.some((l) => token.test(l))) missing.push(`${name} — part ${part + 1} ${movement.name}: ${n} not on its line`);
+          }
+        }
+      });
+    }
+    // Known today (6 Dec 2026) — the poster's builders read the app's copy, not the AI's reading
+    // (open: one amount function read from the recipe). A NEW drop fails; a fixed one must leave
+    // this list, so it can only shrink.
+    expect([...new Set(missing)].sort()).toEqual([...POSTER_DROPS_KNOWN].sort());
   });
 
   // WHAT THE CHAT ASKS, board by board, frozen in a file a person can read. A rule change that

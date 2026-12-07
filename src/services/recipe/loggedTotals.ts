@@ -166,9 +166,20 @@ export function athleteChoicesFromResult(result: ExerciseResult, profileSide?: S
     if (earnedIsTheCount && onBoard.amount.max) continue;
     const metric = METRIC_OF[movement.kind];
     if (!metric) continue;
-    const logged = resolveLoggedQuantity(result[ENTRIES[metric]], key, row, row, result.movementSubstitutions, metric);
+    const entries = result[ENTRIES[metric]];
+    const logged = resolveLoggedQuantity(entries, key, row, row, result.movementSubstitutions, metric);
     if (logged == null) continue;
     const value = inRecipeUnit(metric, logged, row, movement);
+    // A number kept under the movement's plain name is its FIRST place's. A later place of the same
+    // movement reads it only when it is the athlete's own: the first place's board number is "as
+    // written", and every place keeps its own (6 Dec: "36-29-24-19 cal" — the first round's 36,
+    // the men's Rx, was counted in all four rounds, 144 for 108).
+    if (entries?.[key] == null && key !== row.name && !swaps.has(path) && !alternatives.has(path)) {
+      const firstPath = rows.find((r) => r.row.name === row.name)?.path;
+      const first = firstPath != null ? movements.get(firstPath) : undefined;
+      const said = first?.amount;
+      if (said && [said.value, said.women, said.men].some((n) => n != null && close(value, n))) continue;
+    }
     // Read exactly as the chat asked it: a total for the whole part, or one round's number.
     if (loggedAsTotal(row, metric)) {
       totals[path] = value;

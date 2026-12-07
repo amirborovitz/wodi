@@ -1855,10 +1855,17 @@ function buildPerMovementLadderRows(
     const resolved = tiers.map((tier) => resolveSubstitution(tier[j], 1));
     const perRound = resolved.map((r) => r.movement);
     const m0 = perRound[0];
-    const isCal = (m?: ParsedMovement) => m?.reps == null && (m?.calories ?? 0) > 0;
-    const isDist = (m?: ParsedMovement) => m?.reps == null && (m?.calories ?? 0) === 0 && (m?.distance ?? 0) > 0;
+    // A women/men calorie pair ("36-29-24-19 men, 30-24-20-16 women") is the pass's number when
+    // no single one is written — the line kept the coach's pair, and the poster doesn't pick a side.
+    const calPair = (m?: ParsedMovement) => (m?.reps == null && !m?.calories && ((m?.rxCalories?.female ?? 0) > 0 || (m?.rxCalories?.male ?? 0) > 0)
+      ? m!.rxCalories
+      : undefined);
+    const isCal = (m?: ParsedMovement) => m?.reps == null && ((m?.calories ?? 0) > 0 || calPair(m) != null);
+    const isDist = (m?: ParsedMovement) => m?.reps == null && !isCal(m) && (m?.distance ?? 0) > 0;
     const isHold = (m?: ParsedMovement) => m?.reps == null && !isCal(m) && !isDist(m) && (m?.time ?? 0) > 0;
-    const qtyOf = (m?: ParsedMovement) => m?.reps ?? m?.calories ?? m?.distance ?? m?.time ?? 0;
+    const qtyOf = (m?: ParsedMovement) => m?.reps ?? (m?.calories || undefined)
+      ?? (calPair(m) ? Math.max(calPair(m)!.female ?? 0, calPair(m)!.male ?? 0) : undefined)
+      ?? m?.distance ?? m?.time ?? 0;
     // Each pass in the coach's own notation: a range stays "20-25" (its midpoint only feeds
     // totals), a hold reads "25s".
     const passText = (m: ParsedMovement): string => (
@@ -1875,7 +1882,17 @@ function buildPerMovementLadderRows(
     // prescription ("max V-ups in the time remaining"), and its total is the athlete's own count,
     // never a sum of prescribed reps. Printed as a blank row with no number before this.
     const isOpen = statesMaxEffort(m0);
+    // Every pass a pair: both columns as the board wrote them — "30-24-20-16 / 36-29-24-19 cal".
+    const pairs = perRound.map(calPair);
+    const column = (side: 'female' | 'male'): string => {
+      const values = pairs.map((p) => p?.[side] ?? 0);
+      return values.every((v) => v === values[0]) ? `${values[0]}` : values.join('-');
+    };
+    const pairScheme = pairs.every((p) => p != null && (p.female ?? 0) > 0 && (p.male ?? 0) > 0)
+      ? (column('female') === column('male') ? column('female') : `${column('female')} / ${column('male')}`)
+      : undefined;
     const schemeStr = isOpen ? 'Max'
+      : pairScheme ? `${pairScheme}${suffix}`
       : seq.every(value => value > 0) ? (allSame ? `${texts[0]}${suffix}` : `${texts.join('-')}${suffix}`)
       : '';
     const bd = breakdown.find((b) => b.name.toLowerCase() === m0.name.toLowerCase());
