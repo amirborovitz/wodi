@@ -17,7 +17,7 @@ const firebase = initializeApp(config.firebase), auth = getAuth(firebase), funct
 await setPersistence(auth, browserSessionPersistence);
 const sendCode = httpsCallable<{ email: string }, { sent: true }>(functions, 'sendLoginCode');
 const verifyCode = httpsCallable<{ email: string; code: string }, { token: string }>(functions, 'verifyLoginCode');
-const labels: Record<string, string> = { openid: 'Identify your Wodi account', email: 'Share your Wodi account email with ChatGPT', profile: 'Share your Wodi display name', offline_access: 'Keep this connection active between chats', 'workouts:read': 'Read your workout history and personal records', 'workouts:write': 'Save workouts you ask to log', 'posters:write': 'Generate your Wodi workout posters', 'posters:read': 'Display your posters in ChatGPT' };
+const labels: Record<string, string> = { openid: 'Identify your Wodi account', email: 'Share your Wodi account email with ChatGPT', profile: 'Share your Wodi display name', offline_access: 'Keep this connection active between chats', 'workouts:read': 'Read your workout history and personal records', 'workouts:write': 'Save the workouts you ask Wodi to keep', 'posters:write': 'Generate your Wodi workout posters', 'posters:read': 'Display your posters in ChatGPT' };
 let signedEmail = '';
 async function busy(action: () => Promise<void>): Promise<void> {
   const buttons = Array.from(document.querySelectorAll('button'));
