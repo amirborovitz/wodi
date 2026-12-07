@@ -1,5 +1,45 @@
 # Changelog
 
+## v0.4.0 — Wodi asks what matters, and lives in ChatGPT too
+
+### The AI decides what Wodi asks
+
+Wodi used to ask questions from a fixed list for each kind of workout. Now the AI that reads your
+board also decides what's worth asking — and only that. A ladder asks how far you got, an unfinished
+round lets you tick the moves you did, partner work asks how much of it was yours, and max reps in
+timed rounds is one rough number a round.
+
+- **Answers on a number pad.** The likely answer is one tap: *"Last time · 60 → 65 kg"*, a weight for
+  each move, and a weight panel with seven weights around yours.
+- **Each round keeps its own number.** *"Echo Bike 36-29-24-19"* is 108 calories, not 36 four times.
+- **One movement per CrossFit move**, whatever the spelling.
+
+### Move Replay and your Mini-me
+
+Your poster performs the workout. Pick a cartoon athlete — your own face only if you choose — and
+share the replay as a video that ends on your poster. Every movement plays at least two full reps.
+
+### Posters
+
+- A board in parts is drawn part by part, says each thing once and leads with your score.
+- Distances print in the board's own unit — *"1 mile Run"*, *"20 km Echo Bike"*.
+- A shared poster is story-shaped, so Instagram shows all of it, and every poster signs off **wodi.fit**.
+- Delete a workout from the poster's menu.
+- Your week is one 9:16 recap: the work and the body.
+
+### Wodi in ChatGPT
+
+Share your board in ChatGPT and Wodi takes it from there: its own questions, once each, then your
+poster right in the chat — filed under the date on the board.
+
+### Smaller things
+
+- Game plans before a workout work again, and the weights card shows your own lift.
+- Wodi's cheers say something real about the workout.
+- Your own kg or lb, asked once and followed everywhere.
+- Sign in with a 6-digit code by email.
+- Wodi lives at **wodi.fit**, with public pages for the benchmark WODs.
+
 ## v0.3.1 — A dumbbell is not a barbell
 
 Your records had a blind spot: a dumbbell push press counted toward your **barbell** push press
