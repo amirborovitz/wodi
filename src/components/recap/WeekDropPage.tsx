@@ -92,9 +92,9 @@ export function WeekDropPage({ data, onClose }: WeekDropPageProps): React.JSX.El
       });
       const blob = await canvasToBlob(canvas, 'png');
       const body = pages[page] === 'body';
-      const shared = await shareImage(blob, `wodi ${data.period.toLowerCase()}${body ? ' worked' : ''}`);
-      if (!shared) downloadBlob(blob, `wodi-${data.id}${body ? '-worked' : ''}.png`);
-      track('poster_shared', { poster: body ? 'week_body' : 'week', method: shared ? 'share_sheet' : 'download' });
+      const outcome = await shareImage(blob, `wodi ${data.period.toLowerCase()}${body ? ' worked' : ''}`);
+      if (outcome === 'unavailable') downloadBlob(blob, `wodi-${data.id}${body ? '-worked' : ''}.png`);
+      if (outcome !== 'dismissed') track('poster_shared', { poster: body ? 'week_body' : 'week', method: outcome === 'shared' ? 'share_sheet' : 'download' });
     } catch (err) {
       console.error('[WeekDrop] share failed:', err);
     } finally {

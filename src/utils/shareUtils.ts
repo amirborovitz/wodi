@@ -69,7 +69,9 @@ export function downloadBlob(blob: Blob, filename: string): void {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  // Not straight away: iOS opens the file from this link after the click returns, and a
+  // link already thrown away comes back as an empty page.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 /**
@@ -127,36 +129,42 @@ export type SharedFileType = 'image/png' | 'video/mp4';
 const EXTENSION: Record<SharedFileType, string> = { 'image/png': 'png', 'video/mp4': 'mp4' };
 
 /**
- * Hands a file to the phone's share sheet (Web Share API). False when the browser can't, or
- * the athlete cancelled.
+ * How a share ended:
+ * - `shared` — the share sheet finished.
+ * - `dismissed` — the sheet opened and closed without "done": the athlete cancelled, or the
+ *   phone gave up on the promise once the target app (Instagram) took over. Never a reason
+ *   to download — the athlete already had the sheet in hand.
+ * - `unavailable` — no sheet could open at all (no file sharing, or the tap's permission ran
+ *   out). Only then does the caller fall back to saving the file.
+ */
+export type ShareOutcome = 'shared' | 'dismissed' | 'unavailable';
+
+/**
+ * Hands a file to the phone's share sheet (Web Share API).
+ *
+ * A download after the sheet was shown is what sent a home-screen app on iPhone to a full-screen
+ * image and then an empty page after sharing to Instagram (owner, 2026-12-07): iOS opens a
+ * downloaded blob in the app's own window, with no way back, and the link is gone by return.
  */
 export async function shareImage(
   blob: Blob,
   title: string,
   text?: string,
   type: SharedFileType = 'image/png'
-): Promise<boolean> {
+): Promise<ShareOutcome> {
+  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return 'unavailable';
+  const file = new File([blob], `${title}.${EXTENSION[type]}`, { type });
+  const shareData = { title, text: text || 'Check out my workout!', files: [file] };
+  if (typeof navigator.canShare === 'function' && !navigator.canShare(shareData)) return 'unavailable';
   try {
-    // Check if Web Share API is supported
-    if (!navigator.share) {
-      return false;
-    }
-
-    const file = new File([blob], `${title}.${EXTENSION[type]}`, { type });
-    const shareData = {
-      title,
-      text: text || 'Check out my workout!',
-      files: [file],
-    };
-
     await navigator.share(shareData);
-    return true;
+    return 'shared';
   } catch (error) {
-    // User cancelled or share failed
-    if ((error as Error).name !== 'AbortError') {
-      console.error('Share failed:', error);
-    }
-    return false;
+    const name = error instanceof Error ? error.name : 'unknown';
+    // The sheet never opened: the tap's permission expired, or the browser refuses this file.
+    if (name === 'NotAllowedError' || name === 'TypeError') return 'unavailable';
+    if (name !== 'AbortError') console.error('Share failed:', error);
+    return 'dismissed';
   }
 }
 

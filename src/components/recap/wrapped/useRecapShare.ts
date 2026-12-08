@@ -27,11 +27,11 @@ export function useRecapShare(): RecapShare {
     try {
       const canvas = await elementToCanvas(node, { scale: 3 });
       const blob = await canvasToBlob(canvas, 'png');
-      const shared = await shareImage(blob, `wodi ${data.period} wrapped`);
-      if (!shared) {
+      const outcome = await shareImage(blob, `wodi ${data.period} wrapped`);
+      if (outcome === 'unavailable') {
         downloadBlob(blob, `wodi-wrapped-${data.period.toLowerCase()}-${data.periodSub}.png`);
       }
-      track('poster_shared', { poster: 'wrapped', method: shared ? 'share_sheet' : 'download' });
+      if (outcome !== 'dismissed') track('poster_shared', { poster: 'wrapped', method: outcome === 'shared' ? 'share_sheet' : 'download' });
     } catch (err) {
       console.error('[Wrapped] share failed:', err);
     } finally {

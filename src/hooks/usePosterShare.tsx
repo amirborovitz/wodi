@@ -68,11 +68,11 @@ export function usePosterShare(name: () => string): PosterShare {
   const send = (blob: Blob | null, type: SharedFileType, poster: 'workout' | 'replay_video'): void => {
     if (!blob) return;
     const ext = type === 'video/mp4' ? 'mp4' : 'png';
-    void shareImage(blob, name(), undefined, type).then((shared) => {
-      // Every non-iOS desktop browser and Chrome on iOS refuse file shares, so a
-      // decline that isn't a cancel still has to leave the athlete with the file.
-      if (!shared) downloadBlob(blob, `${name()}.${ext}`);
-      track('poster_shared', { poster, method: shared ? 'share_sheet' : 'download' });
+    void shareImage(blob, name(), undefined, type).then((outcome) => {
+      // Only a sheet that could never open falls back to the file; one the athlete already
+      // had in hand never turns into a download (see ShareOutcome).
+      if (outcome === 'unavailable') downloadBlob(blob, `${name()}.${ext}`);
+      if (outcome !== 'dismissed') track('poster_shared', { poster, method: outcome === 'shared' ? 'share_sheet' : 'download' });
     });
   };
 
