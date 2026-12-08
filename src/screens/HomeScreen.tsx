@@ -5,7 +5,8 @@ import { useWorkouts, type WorkoutWithStats } from '../hooks/useWorkouts';
 import { useLongPress } from '../hooks/useLongPress';
 import { useDeleteSheet } from '../hooks/useDeleteSheet';
 import { usePlannedWorkouts } from '../hooks/usePlannedWorkouts';
-import { isRecapViewed, useRecapData } from '../hooks/useRecapData';
+import { useRecapData } from '../hooks/useRecapData';
+import { useRecapDrops } from '../hooks/useRecapDrops';
 import { useWeekSoFarStrip } from '../hooks/useWeekSoFarStrip';
 import { WeekSoFarStrip } from '../components/home/WeekSoFarStrip';
 import { useProfileCompleteness } from '../hooks/useProfileCompleteness';
@@ -69,48 +70,8 @@ export function HomeScreen({
   const homeScreenInstall = useHomeScreenInstall(!loading && workouts.length > 0);
   const [savedSheetOpen, setSavedSheetOpen] = useState(false);
 
-  // One drop card at a time, widest scope first. The month / season drop owns the
-  // first seven days of a new period because it's the rarer, bigger artifact.
-  // Outside that window the week drop holds the slot for its whole life: it is
-  // always LAST week's recap, so `weekRecap` rolls to a new id every Monday and the
-  // card is replaced by the next drop rather than expiring into an empty slot.
-  const recapForToday = useMemo(() => {
-    const now = new Date();
-    if (now.getDate() <= 7) {
-      if (now.getMonth() % 3 === 0 && seasonRecap) return seasonRecap;
-      if (monthRecap) return monthRecap;
-    }
-    return weekRecap;
-  }, [weekRecap, monthRecap, seasonRecap]);
-
-  // Only an explicit swipe writes this. The `_handled_` prefix it replaces was also
-  // written on open, so a fresh prefix retires those flags instead of leaving drops
-  // the athlete merely read hidden for the rest of their period.
-  const recapDismissedKey = recapForToday
-    ? `wodi_recap_dismissed_${recapForToday.id}`
-    : null;
-  // Ids dismissed in THIS session, so the card collapses the moment it's swiped.
-  const [dismissedIds, setDismissedIds] = useState<readonly string[]>([]);
-  // Re-read whenever the key changes rather than once at mount: workouts arrive
-  // after the first render, so an initializer would have run while the key was
-  // still null and resurrected a drop the athlete already dismissed.
-  const recapDismissed = useMemo(() => {
-    if (!recapForToday || !recapDismissedKey) return false;
-    return dismissedIds.includes(recapForToday.id)
-      || localStorage.getItem(recapDismissedKey) === '1';
-  }, [recapForToday, recapDismissedKey, dismissedIds]);
-  const showRecapCard = Boolean(recapForToday) && !recapDismissed;
-  const markRecapDismissed = () => {
-    if (!recapForToday || !recapDismissedKey) return;
-    localStorage.setItem(recapDismissedKey, '1');
-    setDismissedIds(prev => (prev.includes(recapForToday.id) ? prev : [...prev, recapForToday.id]));
-  };
-  // Opening is not dismissing. The drop keeps its slot until the athlete swipes it
-  // away or the next period replaces it, so a recap read on Monday is still there
-  // on Thursday to open again.
-  const handleOpenRecap = () => {
-    if (recapForToday) onOpenRecap?.(recapForToday);
-  };
+  // Last week's recap, plus last month's (or season's) beside it in a new month's first week.
+  const recapDrops = useRecapDrops(weekRecap, monthRecap, seasonRecap);
   const deleteSheet = useDeleteSheet(deleteWorkout);
   const savedDeleteSheet = useDeleteSheet(deleteSavedWod);
   const { handlers: longPressHandlers, consumeLongPress } = useLongPress<string>(deleteSheet.open);
@@ -286,11 +247,21 @@ export function HomeScreen({
           </div>
         </motion.header>
 
-        {/* Week / month / season drop: a slim banner ABOVE the posters, so it's seen on the first
-            glance. Holds its slot until dismissed (×) or replaced by the next drop. */}
-        {showRecapCard && recapForToday && (
-          <div className={styles.recapSlot}>
-            <RecapReadyCard data={recapForToday} fresh={!isRecapViewed(recapForToday)} onOpen={handleOpenRecap} onDismiss={markRecapDismissed} />
+        {/* Recap drops ABOVE the posters, so they're seen on the first glance. In a new
+            month's first week last month and last week sit side by side, one tap each.
+            Each holds its slot until dismissed (×) or replaced by the next drop. */}
+        {recapDrops.drops.length > 0 && (
+          <div className={recapDrops.drops.length > 1 ? styles.recapPair : styles.recapSlot}>
+            {recapDrops.drops.map(({ data, fresh }) => (
+              <RecapReadyCard
+                key={data.id}
+                data={data}
+                fresh={fresh}
+                compact={recapDrops.drops.length > 1}
+                onOpen={() => onOpenRecap?.(data)}
+                onDismiss={() => recapDrops.dismiss(data.id)}
+              />
+            ))}
           </div>
         )}
 

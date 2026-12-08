@@ -12,6 +12,8 @@ interface RecapReadyCardProps {
   fresh: boolean;
   onOpen: () => void;
   onDismiss?: () => void;
+  /** Half-width card, stacked: used when two drops sit side by side. */
+  compact?: boolean;
 }
 
 /** Per-scope pill. A week says "week", not "WEEK 33" — that's a filing reference. */
@@ -33,11 +35,14 @@ const SEEN_PILL: Record<RecapData['scope'], string> = {
  * so it lands in the first glance without pushing the athlete's own poster below the fold. A small
  * tilted "wrapped." keepsake, the drop pill, one line, and × to put it away.
  */
-export function RecapReadyCard({ data, fresh, onOpen, onDismiss }: RecapReadyCardProps): React.JSX.Element {
+export function RecapReadyCard({ data, fresh, onOpen, onDismiss, compact = false }: RecapReadyCardProps): React.JSX.Element {
   const [closing, setClosing] = useState(false);
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
   const period = data.scope === 'week' ? 'week' : cap(data.period);
   const headline = fresh ? `Your ${period} is ready` : `Your ${period}, wrapped`;
+  // Half width has no room for "Your …": the period's own name, then what it is.
+  const name = data.scope === 'week' ? cap(data.period) : period;
+  const status = fresh ? 'is ready' : 'wrapped';
 
   const handleDismissClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -57,7 +62,7 @@ export function RecapReadyCard({ data, fresh, onOpen, onDismiss }: RecapReadyCar
       onTransitionEnd={handleTransitionEnd}
     >
       <div className={styles.collapseInner}>
-        <div className={styles.card} onClick={onOpen} role="button" aria-label={`Open ${data.period} recap`}>
+        <div className={compact ? styles.cardCompact : styles.card} onClick={onOpen} role="button" aria-label={`Open ${data.period} recap`}>
           <div className={styles.tile} aria-hidden="true">
             <span className={styles.tilePeriod} style={{ fontFamily: fD }}>{data.period}</span>
             <span className={styles.tileWrapped} style={{ fontFamily: fH }}>wrapped.</span>
@@ -68,7 +73,14 @@ export function RecapReadyCard({ data, fresh, onOpen, onDismiss }: RecapReadyCar
               {fresh && <span className={styles.dot} />}
               {fresh ? DROP_PILL[data.scope] : SEEN_PILL[data.scope]}
             </span>
-            <span className={styles.headline} style={{ fontFamily: fD }}>{headline}</span>
+            {compact ? (
+              <span className={styles.headlineCompact} style={{ fontFamily: fD }}>
+                {name}
+                <span className={styles.status}>{status}</span>
+              </span>
+            ) : (
+              <span className={styles.headline} style={{ fontFamily: fD }}>{headline}</span>
+            )}
           </div>
           {onDismiss && (
             <button
