@@ -7,12 +7,16 @@
  */
 
 import { useMemo } from 'react';
-import { bodyWorked, type BodyWorked } from '../data/bodyAreas';
+import { BODY_AREAS, bodyWorked, type BodyWorked } from '../data/bodyAreas';
 import { formatMoveTime } from './useWeekPosterData';
 import type { WeekSoFar } from './useRecapData';
 
-/** Rows in the strip's body list — as tall as the small figure beside it. */
-const MAX_BODY_ROWS = 4;
+/**
+ * Every part trained is named. The list flows beside the figure instead of stacking, so
+ * it never has to cut one: a capped list split ties head-to-toe, and a week of
+ * deadlifts and lunges read as shoulders, chest, arms and back.
+ */
+const ALL_PARTS = BODY_AREAS.length;
 
 export interface WeekSoFarStrip {
   /** "2:35" — or the session count, when no workout this week logged a time. */
@@ -33,7 +37,7 @@ function sessionsUnit(n: number): string {
 }
 
 export function buildWeekSoFarStrip(week: WeekSoFar): WeekSoFarStrip {
-  const body = bodyWorked(week.bodyAreas, MAX_BODY_ROWS);
+  const body = bodyWorked(week.bodyAreas, ALL_PARTS);
   if (week.moveMinutes > 0) {
     const time = formatMoveTime(week.moveMinutes);
     return { hero: time.value, heroUnit: time.unit.toLowerCase(), sessions: { count: String(week.sessions), unit: sessionsUnit(week.sessions) }, body };

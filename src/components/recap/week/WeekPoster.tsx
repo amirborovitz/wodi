@@ -226,7 +226,7 @@ function BodyPage({ week }: { week: WeekPosterData }): React.JSX.Element | null 
   return (
     <>
       <div style={{ marginTop: 42, borderTop: `6px solid ${INK}`, paddingTop: 36, display: 'flex', alignItems: 'flex-start', gap: 42 }}>
-        <BodyFigure sessions={body.sessions} height={450} ramp={BODY_RAMP} labelFont={MONO} labelWeight={700} labelSize={24} labelColor={GREY} />
+        <BodyFigure sessions={body.sessions} height={450} ramp={BODY_RAMP} labels={{ font: MONO, weight: 700, size: 24, color: GREY }} />
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 30, paddingTop: 18 }}>
           <div>
             <div style={{ fontFamily: ANTON, fontSize: 156, lineHeight: 1, textShadow: `12px 12px 0 ${BRAND.yellow}` }}>{week.partsWorked}</div>

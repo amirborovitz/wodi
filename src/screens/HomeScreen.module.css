@@ -165,7 +165,7 @@
 
 /* "This week", under the posters. */
 .weekSlot {
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 /* `overflow: hidden` so the collapse on dismiss clips the card instead of spilling it. */

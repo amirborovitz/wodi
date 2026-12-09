@@ -7,12 +7,18 @@ interface WeekSoFarStripProps {
   week: WeekSoFarStripData;
 }
 
-/** Dark amber to full yellow on the card surface. */
-const RAMP: BodyRamp = ['rgba(243, 241, 234, 0.10)', '#8C700C', '#C9A107', '#F5C200'];
+/**
+ * Quiet base to full yellow on the card surface. One session is most weeks' answer for
+ * most parts, so its step is a clear amber — never so dark it reads as untouched.
+ */
+const RAMP: BodyRamp = ['rgba(243, 241, 234, 0.09)', '#A88A0C', '#D4AB06', '#F5C200'];
 
 /**
- * "This week" on Today: time moving and sessions, then the body lit by what you trained
- * beside the list of those parts with a bar per session.
+ * "This week" on Today: the body lit by what you trained, and beside it the time moving,
+ * the sessions and every part trained, with a bar per session.
+ *
+ * Short on purpose: it sits under the posters, and a phone shows only the top of
+ * anything below them — the figure, the numbers and the parts all live in one band.
  *
  * Grow-only — it appears with the week's first workout and only ever gains. Nothing on
  * it counts what's missing: an untouched part is simply quiet, and the list names only
@@ -21,36 +27,40 @@ const RAMP: BodyRamp = ['rgba(243, 241, 234, 0.10)', '#8C700C', '#C9A107', '#F5C
 export function WeekSoFarStrip({ week }: WeekSoFarStripProps): React.JSX.Element {
   return (
     <section className={styles.strip} aria-label="This week so far">
-      <div className={styles.top}>
-        <div className={styles.numbers}>
-          <span className={styles.eyebrow}>This week</span>
-          <div className={styles.heroRow}>
-            <span className={styles.hero}>{week.hero}</span>
-            <span className={styles.heroUnit}>{week.heroUnit}</span>
-          </div>
-        </div>
-        {week.sessions && (
-          <div className={styles.heroRow}>
-            <span className={styles.count}>{week.sessions.count}</span>
-            <span className={styles.heroUnit}>{week.sessions.unit}</span>
-          </div>
-        )}
-      </div>
       {week.body && (
-        <div className={styles.body}>
-          <BodyFigure sessions={week.body.sessions} height={96} ramp={RAMP} labelFont="'DM Mono', monospace" labelSize={8} labelColor="rgba(243, 241, 234, 0.38)" />
+        <div className={styles.figure}>
+          <BodyFigure sessions={week.body.sessions} height={84} ramp={RAMP} />
+        </div>
+      )}
+      <div className={styles.main}>
+        <span className={styles.eyebrow}>This week</span>
+        <div className={styles.numbers}>
+          <span className={styles.stat}>
+            <span className={styles.hero}>{week.hero}</span>
+            <span className={styles.unit}>{week.heroUnit}</span>
+          </span>
+          {week.sessions && (
+            <span className={styles.stat}>
+              <span className={styles.count}>{week.sessions.count}</span>
+              <span className={styles.unit}>{week.sessions.unit}</span>
+            </span>
+          )}
+        </div>
+        {week.body && (
           <BodyTally
             rows={week.body.tally}
             nameFont="'Barlow Condensed', sans-serif"
-            nameSize={15}
+            nameWeight={700}
+            nameSize={12}
             nameColor="#f3f1ea"
-            pipWidth={16}
-            pipHeight={7}
+            pipWidth={6}
+            pipHeight={6}
             ramp={RAMP}
-            gap={9}
+            gap={6}
+            flow
           />
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }

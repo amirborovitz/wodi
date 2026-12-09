@@ -11,6 +11,12 @@ describe('buildWeekSoFarStrip — "This week" on Home', () => {
     expect(strip.body?.tally.map((r) => r.label)).toEqual(['Quads']);
   });
 
+  it('names every part trained — a week where all tie still shows the legs (Dec 8: RDL, goblet lunge, bike, burpee, DB C&J)', () => {
+    const one = { shoulders: 1, chest: 1, arms: 1, back: 1, core: 1, glutes: 1, quads: 1, hamstrings: 1, calves: 0 };
+    const strip = buildWeekSoFarStrip({ sessions: 1, moveMinutes: 23, bodyAreas: one });
+    expect(strip.body?.tally.map((r) => r.label)).toEqual(['Shoulders', 'Chest', 'Arms', 'Back', 'Core', 'Glutes', 'Quads', 'Hamstrings']);
+  });
+
   it('leads with sessions when no workout logged a time, and draws no body when nothing resolved', () => {
     const strip = buildWeekSoFarStrip({ sessions: 1, moveMinutes: 0, bodyAreas: none });
     expect([strip.hero, strip.heroUnit, strip.sessions, strip.body]).toEqual(['1', 'session', null, null]);
