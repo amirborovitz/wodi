@@ -61,8 +61,8 @@ export function LoginScreen() {
             <span className={styles.brandName}>wodi<span className={styles.dot}>.</span></span>
           </div>
 
-          <h1 className={styles.headline}>Frame<br />the win<span className={styles.dot}>.</span></h1>
-          <p className={styles.pitch}>Snap the whiteboard. Wodi reads it and turns your workout into a poster.</p>
+          <h1 className={styles.headline}>Your<br />training<br />buddy<span className={styles.dot}>.</span></h1>
+          <p className={styles.pitch}>Chat with Wodi about your CrossFit. It reads your box's board, remembers every workout and knows your numbers.</p>
 
           <motion.div
             className={styles.actions}
@@ -152,14 +152,16 @@ interface Pitch {
 
 const STEPS: readonly Pitch[] = [
   { title: 'Snap the board', body: "Take a photo of the whiteboard at your box. Wodi reads the whole workout — rounds, reps, weights, the women's and men's columns." },
-  { title: 'Tell Wodi what you did', body: 'Your time, your rounds, your weights. Wodi asks only what it needs, and the likely answer is one tap.' },
+  { title: 'Chat about how it went', body: 'Your time, your rounds, your weights — in your own words. Wodi asks only what it needs, and the likely answer is one tap.' },
   { title: 'Get your poster', body: 'Every session becomes a poster worth sharing — your result up front, the workout written out so anyone can follow it.' },
 ];
 
 const BUDDY: readonly Pitch[] = [
-  { title: 'Remembers your weights', body: 'Before class, see what you lifted last time on the same movement.' },
-  { title: 'Knows your PRs', body: 'Lifts and benchmark WODs like Fran and Cindy. A new best gets celebrated.' },
-  { title: 'Answers questions', body: 'Ask about your own training — when you last did something, how it went, what to load today.' },
+  { title: 'Remembers everything', body: 'Every workout, weight and time stays with Wodi. Nothing is lost when the chat ends.' },
+  { title: 'Advice from your own numbers', body: 'Ask what to load today, when you last did a movement, or how you are trending — Wodi answers from your training, not from a guess.' },
+  { title: "Reads your box's board", body: 'One photo of the whiteboard and Wodi has the whole workout — no typing it out.' },
+  { title: 'Spots your PRs', body: 'Lifts and benchmark WODs like Fran and Cindy. A new best gets noticed and celebrated.' },
+  { title: 'Sees your week', body: 'Weekly and monthly recaps show what you trained and which parts of your body worked.' },
   { title: 'Gets partner WODs', body: 'Split the work with a partner and Wodi saves what you did, not the team total.' },
 ];
 
@@ -183,8 +185,8 @@ function AboutWodi() {
       </section>
 
       <section className={styles.block} aria-labelledby="about-buddy">
-        <h2 id="about-buddy" className={styles.eyebrow}>Your training buddy</h2>
-        <p className={styles.blockLead}>Wodi keeps an eye on your training, cheers the wins and helps you show them off.</p>
+        <h2 id="about-buddy" className={styles.eyebrow}>More than an AI chat</h2>
+        <p className={styles.blockLead}>Any chatbot can talk about CrossFit. Wodi knows your CrossFit — it keeps your training, so every answer starts from what you've actually done.</p>
         <ul className={styles.cards}>
           {BUDDY.map(item => (
             <li key={item.title} className={styles.card}>
