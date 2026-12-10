@@ -158,39 +158,21 @@ interface BodyTallyProps {
   outOf?: number;
   /** A divider under every row but the last, as a CSS border. */
   rule?: string;
-  /**
-   * Parts set side by side and wrapped, like words in a line, instead of one per row —
-   * every trained part fits in a short card. `gap` then spaces the lines.
-   */
-  flow?: boolean;
 }
 
 /** The trained parts, most sessions first, each with a bar per session. */
 export function BodyTally({
-  rows, nameFont, nameWeight = 800, nameSize, nameColor, pipWidth, pipHeight, ramp, gap, spread = false, outOf, rule, flow = false,
+  rows, nameFont, nameWeight = 800, nameSize, nameColor, pipWidth, pipHeight, ramp, gap, spread = false, outOf, rule,
 }: BodyTallyProps): React.JSX.Element {
   const pipGap = Math.max(2, Math.round(pipWidth / 5));
   const bars = Array.from({ length: outOf ?? 3 }, (_, i) => i + 1);
   const nameStyle: React.CSSProperties = { fontFamily: nameFont, fontWeight: nameWeight, fontSize: nameSize, lineHeight: 1, textTransform: 'uppercase', color: nameColor, whiteSpace: 'nowrap' };
-  // Wrapped, a part shows only its lit bars: empty ones would cost a line and say nothing.
   const pips = (r: BodyTallyRow): React.JSX.Element[] => {
     const filled = outOf != null ? r.sessions : r.level;
-    return bars.filter((n) => !flow || n <= filled).map((n) => (
+    return bars.map((n) => (
       <span key={n} style={{ width: pipWidth, height: pipHeight, borderRadius: Math.max(2, pipHeight / 3.5), background: ramp[n <= filled ? r.level : 0] }} />
     ));
   };
-  if (flow) {
-    return (
-      <div style={{ display: 'flex', flexWrap: 'wrap', rowGap: gap, columnGap: nameSize * 0.75 }}>
-        {rows.map((r) => (
-          <span key={r.area} style={{ display: 'inline-flex', alignItems: 'center', gap: pipWidth * 0.5 }}>
-            <span style={nameStyle}>{r.label}</span>
-            <span style={{ display: 'flex', gap: pipGap }}>{pips(r)}</span>
-          </span>
-        ))}
-      </div>
-    );
-  }
   // A ruled list puts its spacing inside the cells, so the rule runs unbroken under both columns.
   const cell = (last: boolean): React.CSSProperties => (rule
     ? { paddingBlock: gap / 2, borderBottom: last ? 'none' : rule, alignSelf: 'stretch', display: 'flex', alignItems: 'center' }

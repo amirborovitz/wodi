@@ -1,82 +1,138 @@
 /*
- * A quiet card under the posters: the posters stay the stage, this is the week growing.
- * One short band — figure left, words right — so a phone shows all of it under the rail.
+ * "This week" — a quiet card between the recaps and the posters. The posters stay the stage;
+ * the one yellow here is the kind of work that led the week.
  */
 .strip {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 16px 12px 12px;
-  border-radius: 16px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 18px;
   background: #16181c;
   box-shadow: inset 0 0 0 1px rgba(243, 241, 234, 0.12);
 }
 
-/* The figure sits on its own darker plate, so the lit parts glow against it. */
-.figure {
-  flex-shrink: 0;
-  padding: 6px 8px;
-  border-radius: 12px;
-  background: #0b0c0e;
-}
-
-.main {
-  min-width: 0;
-  flex: 1;
+.labelRow {
   display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.eyebrow {
-  font-family: 'Barlow', sans-serif;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
   font-size: 10px;
-  font-weight: 800;
-  line-height: 1;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(243, 241, 234, 0.38);
+  color: #a8a49a;
+  white-space: nowrap;
 }
 
-.numbers {
+.headRow {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
 }
 
-.stat {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
+.mostly,
+.metcon {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: #a8a49a;
+  white-space: nowrap;
 }
 
-.hero {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 34px;
-  font-weight: 900;
-  line-height: 0.85;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+.group {
+  font-family: var(--font-poster);
+  font-size: 24px;
+  line-height: 1;
+  text-transform: uppercase;
   color: #f5c200;
 }
 
-/* The session count, set like the time beside it — off-white, because yellow is the clock's. */
-.count {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 34px;
-  font-weight: 900;
-  line-height: 0.85;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+.metconValue {
+  font-family: var(--font-poster);
+  font-size: 18px;
+  line-height: 1;
   color: #f3f1ea;
 }
 
-.unit {
-  font-family: 'Barlow', sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  color: rgba(243, 241, 234, 0.6);
+/* One bar, the strength work split by kind. The colours differ in lightness, not just hue. */
+.bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+}
+
+.segment {
+  flex-basis: 0;
+  min-width: 6px;
+  border-radius: 2px;
+}
+
+.segment:first-child {
+  border-radius: 999px 2px 2px 999px;
+}
+
+.segment:last-child {
+  border-radius: 2px 999px 999px 2px;
+}
+
+.segment:only-child {
+  border-radius: 999px;
+}
+
+.lower {
+  background: #f5c200;
+}
+
+.upper {
+  background: #e8e4da;
+}
+
+.core {
+  background: #7d796f;
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #a8a49a;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.topRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(243, 241, 234, 0.1);
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+.topLabel {
+  color: #a8a49a;
+  font-weight: 600;
   white-space: nowrap;
+}
+
+.topValue {
+  color: #f3f1ea;
+  font-weight: 700;
+  text-align: right;
 }

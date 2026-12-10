@@ -163,9 +163,9 @@
   margin-bottom: 14px;
 }
 
-/* "This week", under the posters. */
+/* "This week", between the recaps and the posters. */
 .weekSlot {
-  margin-top: 12px;
+  margin-bottom: 18px;
 }
 
 /* `overflow: hidden` so the collapse on dismiss clips the card instead of spilling it. */

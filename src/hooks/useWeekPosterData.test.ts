@@ -135,14 +135,14 @@ describe('useWeekPosterData — the board says why it is in that order', () => {
 });
 
 describe('weekSoFar — the week in progress, for Home', () => {
-  it('counts this week only, with its time and body', () => {
+  it('counts this week only, with its time and kind of work', () => {
     const lastWeek = workout('old', [{ name: 'Deadlift', totalReps: 15 }]);
     const today = { ...workout('new', [{ name: 'Pull-up', totalReps: 60 }]), date: NOW } as WorkoutWithStats;
     const { weekSoFar } = buildRecaps([lastWeek, today], NOW);
     expect(weekSoFar?.sessions).toBe(1);
     expect(weekSoFar?.moveMinutes).toBe(40);
-    expect(weekSoFar?.bodyAreas.back).toBe(1);
-    expect(weekSoFar?.bodyAreas.hamstrings).toBe(0);
+    expect(weekSoFar?.work.minutes.upper).toBeGreaterThan(0);
+    expect(weekSoFar?.work.minutes.lower).toBe(0);
   });
 
   it('is absent before the week has a workout', () => {

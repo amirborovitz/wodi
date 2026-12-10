@@ -265,6 +265,14 @@ export function HomeScreen({
           </div>
         )}
 
+        {/* The week in progress: what kind of work it has been. Under the recaps, above the
+            posters it is made of; hidden until the week has a workout. */}
+        {weekStrip && (
+          <div className={styles.weekSlot}>
+            <WeekSoFarStrip week={weekStrip} />
+          </div>
+        )}
+
         {/* ── Poster gallery ── */}
         {/* No `layout` here: this section contains the horizontal poster rail, and layout
             projection re-measures/transforms it on every re-render (the pull-to-refresh
@@ -322,14 +330,6 @@ export function HomeScreen({
             </div>
           )}
         </motion.section>
-
-        {/* The week in progress, under the posters it's made of. Appears with the week's first
-            workout; Monday's recap drop takes over from it. */}
-        {weekStrip && (
-          <div className={styles.weekSlot}>
-            <WeekSoFarStrip week={weekStrip} />
-          </div>
-        )}
 
         {/* Home-screen nudge. Below the athlete's own work — it is the one thing on Today that
             isn't about their training. */}

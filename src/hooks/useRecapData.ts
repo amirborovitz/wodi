@@ -15,6 +15,7 @@ import {
   type ResolvedMovement,
 } from '../data/movementRegistry';
 import { bodyAreaSessions, type BodyAreaSessions } from '../data/bodyAreas';
+import { weekWork, type WeekWork } from '../data/weekWork';
 import { flagMovement } from '../services/movementRegistryService';
 import { getEffectiveWorkoutDate } from '../utils/workoutDate';
 import { toKg } from '../utils/loadUnits';
@@ -381,7 +382,8 @@ export interface UseRecapDataResult {
 export interface WeekSoFar {
   sessions: number;
   moveMinutes: number;
-  bodyAreas: BodyAreaSessions;
+  /** What kind of work it was: Metcon minutes, the Lower / Upper / Core split and the top move. */
+  work: WeekWork;
 }
 
 const MONTH_NAMES = [
@@ -1452,7 +1454,7 @@ export function buildRecaps(
     sessions: thisWeek.length,
     // Same rule as the finished week's `moveMinutes`: round the sum once.
     moveMinutes: Math.round(thisWeek.reduce((s, w) => s + (w.duration ?? 0), 0)),
-    bodyAreas: bodyAreaSessions(thisWeek),
+    work: weekWork(thisWeek),
   };
 
   return { recaps, weekRecap, monthRecap, seasonRecap, newRecapIds, unknownMovements, weekSoFar };
