@@ -9,10 +9,22 @@ import { buildLastLoadMap } from '../../src/utils/lastLoadHistory';
 import { byNewestTrained, parseSourceDate } from '../../src/utils/workoutDate';
 import type { ChatSlot, SlotAnswer } from '../../src/components/tellWodi/chatQuestions';
 import type { PosterRenderer } from './renderer';
+import { reopenLogged } from '../../src/services/loggedRecord';
+import type { ChatSessionState } from '../../src/components/tellWodi/chatSession';
 import {
-  answerBoard, boardTurn, deserializeBoard, wordsForReader, finishBoard, serializeBoard, startBoard, BoardNotFinished,
+  answerBoard, boardTurn, changeableSlots, deserializeBoard, wordsForReader, finishBoard, reopenBoard, serializeBoard, startBoard, BoardNotFinished,
   type AnswerInput, type CardAnswer, type BoardAthlete, type BoardTurn, type FinishedBoard,
 } from './boardFlow';
+
+/** One answer of a saved workout that can change: answer_board takes a new one by its slot_id. */
+interface ChangeableAnswer {
+  slot_id: string;
+  about: string;
+  kind: ChatSlot['kind'];
+  /** What the athlete said, when this conversation heard it. */
+  answered?: string;
+  choices?: string[];
+}
 
 export class ToolError extends Error {}
 const id = (value: string): string => {
@@ -47,12 +59,26 @@ export class WodiService {
     return { sex: profile.get('sex'), weightUnit: profile.get('weightUnit'), habits: swapHabits(workouts), lastLoads: buildLastLoadMap(workouts) };
   }
 
-  private async draft(uid: string, boardId: string): Promise<{ ref: DocumentReference; json: string }> {
+  /** A board between tool calls. `workoutId`: the saved workout it is changing (editWorkout), absent for a new one. */
+  private async draft(uid: string, boardId: string): Promise<{ ref: DocumentReference; json: string; workoutId?: string }> {
     const ref = this.db.collection('chatgptDrafts').doc(id(boardId));
     const doc = await ref.get();
     if (!doc.exists || doc.get('userId') !== uid) throw new ToolError('Board not found — read it again with read_board');
     if ((doc.get('expiresAt') as Timestamp).toMillis() < Date.now()) throw new ToolError('This board expired — read it again with read_board');
-    return { ref, json: doc.get('sessionJson') as string };
+    return { ref, json: doc.get('sessionJson') as string, workoutId: doc.get('workoutId') as string | undefined };
+  }
+
+  private async keepDraft(uid: string, state: ChatSessionState, workoutId?: string): Promise<string> {
+    const boardId = randomUUID();
+    const now = Date.now();
+    await this.db.collection('chatgptDrafts').doc(boardId).set({
+      userId: uid,
+      sessionJson: serializeBoard(state),
+      ...(workoutId ? { workoutId } : {}),
+      createdAt: Timestamp.fromMillis(now),
+      expiresAt: Timestamp.fromMillis(now + DRAFT_HOURS * 3_600_000),
+    });
+    return boardId;
   }
 
   /** Wodi reads the board's words with the app's own reader and asks its first question. */
@@ -68,15 +94,33 @@ export class WodiService {
     }
     if (!workout.exercises?.length) throw new ToolError('Wodi found no workout in that text');
     const state = startBoard(workout, athlete);
-    const boardId = randomUUID();
-    const now = Date.now();
-    await this.db.collection('chatgptDrafts').doc(boardId).set({
-      userId: uid,
-      sessionJson: serializeBoard(state),
-      createdAt: Timestamp.fromMillis(now),
-      expiresAt: Timestamp.fromMillis(now + DRAFT_HOURS * 3_600_000),
-    });
+    const boardId = await this.keepDraft(uid, state);
     return { board_id: boardId, ...boardTurn(state, athlete) };
+  }
+
+  /**
+   * A saved workout, opened to change it — the app's "Edit workout": the board and the answers
+   * exactly as saved (reopenLogged). Returns every answer that can change; answer_board changes
+   * them, save_board writes the workout again in place.
+   */
+  async editWorkout(uid: string, workoutId: string): Promise<{ board_id: string; workout_id: string; title: string; trained_on: string; board: BoardTurn['board']; saved: unknown[]; changeable: ChangeableAnswer[] }> {
+    const saved = await this.workout(uid, workoutId);
+    const athlete = await this.athlete(uid);
+    const state = reopenBoard(reopenLogged(saved, athlete.sex), athlete);
+    const boardId = await this.keepDraft(uid, state, saved.id);
+    return {
+      board_id: boardId,
+      workout_id: saved.id,
+      title: saved.title,
+      trained_on: parseSourceDate(saved.sourceDate) ? saved.sourceDate! : saved.date.toISOString().slice(0, 10),
+      board: boardTurn(state, athlete).board,
+      saved: saved.exercises,
+      changeable: changeableSlots(state, athlete).map((s) => ({
+        slot_id: s.id, about: s.subject, kind: s.kind,
+        ...(s.answered ? { answered: s.answered } : {}),
+        ...(s.options?.length ? { choices: s.options } : {}),
+      })),
+    };
   }
 
   /** The athlete's answers, laid on the board by the app's engine; Wodi's next question back. */
@@ -101,24 +145,33 @@ export class WodiService {
    * Saves the finished board — the app's own totals and document (finishBoard). Trained on the
    * board's date (the app's reader keeps it as sourceDate), or the day the athlete named, else today. Idempotent per request_id: a retry after a lost reply
    * returns the workout already saved.
+   *
+   * A board opened from a saved workout (editWorkout) writes THAT workout again, as the app's Edit
+   * does: same doc, same day (unless the athlete names another), its poster skin and test flag
+   * kept; the volume stat moves by the difference only; its records are worked out afresh against
+   * every other workout's. Saving it twice writes the same thing twice.
    */
-  async saveBoard(uid: string, input: { board_id: string; request_id: string; trained_at?: string; is_test?: boolean }): Promise<{ workout_id: string; trained_on: string | null }> {
-    const key = createHash('sha256').update(`${uid}:${id(input.request_id)}`).digest('hex');
+  async saveBoard(uid: string, input: { board_id: string; request_id: string; trained_at?: string; is_test?: boolean }): Promise<{ workout_id: string; trained_on: string | null; edited?: true }> {
+    const draft = await this.draft(uid, input.board_id);
+    const editing = draft.workoutId ? await this.workout(uid, draft.workoutId) : null;
+    const key = editing?.id ?? createHash('sha256').update(`${uid}:${id(input.request_id)}`).digest('hex');
     const ref = this.db.collection('workouts').doc(key);
-    const prior = await ref.get();
-    if (prior.exists && prior.get('userId') === uid) return { workout_id: key, trained_on: (prior.get('sourceDate') as string | undefined) ?? null };
-    let date = new Date();
+    if (!editing) {
+      const prior = await ref.get();
+      if (prior.exists && prior.get('userId') === uid) return { workout_id: key, trained_on: (prior.get('sourceDate') as string | undefined) ?? null };
+    }
+    let date = editing?.date ?? new Date();
     if (input.trained_at != null) {
       date = new Date(input.trained_at);
       if (!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(input.trained_at) || !Number.isFinite(date.getTime())) {
         throw new ToolError('trained_at must be an ISO timestamp with timezone');
       }
     }
+    const isTest = editing ? editing.isTest === true : input.is_test;
     const athlete = await this.athlete(uid);
-    const draft = await this.draft(uid, input.board_id);
     let finished: FinishedBoard;
     try {
-      finished = finishBoard(deserializeBoard(draft.json), athlete, { userId: uid, date, isTest: input.is_test });
+      finished = finishBoard(deserializeBoard(draft.json), athlete, { userId: uid, date, isTest });
     } catch (error) {
       if (error instanceof BoardNotFinished) throw new ToolError(error.message);
       throw error;
@@ -128,32 +181,38 @@ export class WodiService {
     const { totals } = finished;
     await this.db.runTransaction(async tx => {
       const again = await tx.get(ref);
-      if (again.exists) return;
+      if (!editing && again.exists) return;
+      if (editing && (!again.exists || again.get('userId') !== uid)) throw new ToolError('Workout not found');
       const profile = await tx.get(this.db.doc(`users/${uid}`));
       if (!profile.exists) throw new ToolError('Finish Wodi account setup first');
-      const recordDocs = input.is_test ? null : await tx.get(this.db.collection('personalRecords').where('userId', '==', uid));
+      const recordDocs = isTest ? null : await tx.get(this.db.collection('personalRecords').where('userId', '==', uid));
       const now = Timestamp.now();
-      tx.create(ref, {
-        ...clean({ ...document, date: date.toISOString() }),
-        date: Timestamp.fromDate(date),
+      const written = { ...clean({ ...document, date: date.toISOString() }), date: Timestamp.fromDate(date), updatedAt: now };
+      if (editing) {
+        tx.set(ref, written, { merge: true });
+      } else {
         // Same as a new poster in the app before the athlete picks a favourite.
-        posterSkin: 'sun',
-        integrationSource: 'chatgpt',
-        createdAt: now,
-        updatedAt: now,
-      });
-      tx.delete(draft.ref);
-      if (!input.is_test) {
-        tx.set(profile.ref, { stats: { totalWorkouts: FieldValue.increment(1), totalVolume: FieldValue.increment(totals.totalVolume) } }, { merge: true });
-        const previous = recordDocs!.docs.map(doc => ({ ...doc.data(), date: doc.get('date').toDate() }) as PersonalRecord);
+        tx.create(ref, { ...written, posterSkin: 'sun', integrationSource: 'chatgpt', createdAt: now });
+        tx.delete(draft.ref);
+      }
+      if (recordDocs) {
+        const before = (again.get('workloadBreakdown.grandTotalVolume') as number | undefined) ?? 0;
+        const volume = editing ? totals.totalVolume - before : totals.totalVolume;
+        tx.set(profile.ref, { stats: { ...(editing ? {} : { totalWorkouts: FieldValue.increment(1) }), totalVolume: FieldValue.increment(volume) } }, { merge: true });
+        // This workout's own records are measured afresh — never against what it held before the change.
+        const previous = recordDocs.docs.filter(doc => doc.get('workoutId') !== key).map(doc => ({ ...doc.data(), date: doc.get('date').toDate() }) as PersonalRecord);
         const records = extractNewPRs({ id: key, title: document.title, exercises: totals.exercises, date }, previous);
+        const held = new Set<string>();
         for (const record of records) {
           const eventId = `${uid}_${record.movement.toLowerCase().replace(/\s+/g, '_').replace(/\//g, '_')}_${key}`;
+          held.add(eventId);
           tx.set(this.db.collection('personalRecords').doc(eventId), { userId: uid, movement: record.movement, weight: record.weight, date: Timestamp.fromDate(date), workoutId: key });
         }
+        // A record this workout no longer holds (the weight was corrected down) is let go.
+        for (const doc of recordDocs.docs) if (doc.get('workoutId') === key && !held.has(doc.id)) tx.delete(doc.ref);
       }
     });
-    return { workout_id: key, trained_on: document.sourceDate ?? null };
+    return { workout_id: key, trained_on: document.sourceDate ?? null, ...(editing ? { edited: true as const } : {}) };
   }
 
   async workout(uid: string, workoutId: string): Promise<WorkoutWithStats> {

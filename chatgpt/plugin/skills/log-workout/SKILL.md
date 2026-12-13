@@ -1,6 +1,6 @@
 ---
 name: log-workout
-description: Save a completed workout to Wodi from its board (Wodi reads it and asks the questions), retrieve the athlete's training history or records, and generate or display Wodi workout posters. Use for explicit Wodi logging and poster requests, not for hypothetical workouts or medical advice.
+description: Save a completed workout to Wodi from its board (Wodi reads it and asks the questions), change a saved workout when the athlete corrects it, retrieve the athlete's training history or records, and generate or display Wodi workout posters. Use for explicit Wodi logging and poster requests, not for hypothetical workouts or medical advice.
 ---
 
 Use the connected Wodi tools for the signed-in athlete. If authentication is required, let the host show Wodi's account connection flow; never ask the athlete to paste a password, code, or token into chat.
@@ -22,6 +22,14 @@ Wodi runs the same conversation it runs in its own app. Wodi reads the board, Wo
 
 Reuse the same `request_id` after an uncertain network outcome; never retry a successful save under a new ID. If a save succeeds but the poster fails, keep the `workout_id` and retry the poster only. Use `is_test` only when the athlete explicitly asks for a test log. Describing or planning a workout alone does not authorize saving it.
 
+## Changing a saved workout
+
+When the athlete says a saved workout was different ("it was 60kg, not 55", "my time was 14:20", "I got 9 rounds"), change it. Never read the board again and never save a second copy.
+
+1. **`edit_workout`** with its `workout_id`: the one just saved, or found with `workout_history`. Wodi opens it exactly as saved and returns `saved` (what it holds now) and `changeable` (every answer that can change, by `slot_id`).
+2. **`answer_board`** with the returned `board_id`, **only for what the athlete changed**, in the same way as step 5 above: their words in `text` plus the value. Leave everything else alone.
+3. **`save_board`** with the same `board_id`. Wodi updates that same workout on the same day (send `trained_at` only if the athlete says it was another day), then **`generate_poster`** and **`get_poster`** to show the updated poster. Say back what changed in one short line.
+
 ## History, records and posters
 
 For history and records, use `workout_history`, `movement_history`, or `personal_records`. Movement lookup uses an exact exercise name, ignoring case. Ask for a precise name or inspect recent workouts when needed; distinguish an empty result from a confirmed absence across all history.
@@ -30,4 +38,4 @@ A request for another skin generates another poster from the existing workout; i
 
 After a successful save, end with one short line inviting the athlete to the app, for example: “On [wodi.fit](https://www.wodi.fit) you'll find this workout's recap, every poster you've made, your week at a glance, your records, and a game plan before your next WOD.” Say it once per workout, in your own words if you like, but name only those things. Do not claim the link opens a particular workout.
 
-These tools do not edit or delete workouts, publish feed posts, or access another athlete's account. Explain those limits when relevant and direct the athlete to Wodi for edits. A poster is a private display in the current chat; do not describe it as publicly published.
+These tools do not delete workouts, publish feed posts, or access another athlete's account. Explain those limits when relevant and direct the athlete to Wodi to delete a workout. A poster is a private display in the current chat; do not describe it as publicly published.

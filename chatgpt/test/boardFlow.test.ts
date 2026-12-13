@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { ParsedWorkout } from '../../src/types/index';
-import { answerBoard, boardTurn, deserializeBoard, finishBoard, serializeBoard, startBoard, wordsForReader, BoardNotFinished, type AnswerInput, type BoardAthlete } from '../src/boardFlow';
+import { fromLoggedJson } from '../../src/services/loggedRecord';
+import { answerBoard, boardTurn, changeableSlots, deserializeBoard, finishBoard, reopenBoard, serializeBoard, startBoard, wordsForReader, BoardNotFinished, type AnswerInput, type BoardAthlete } from '../src/boardFlow';
 
 // The real board of 2026-11-19 exactly as the app's recipe reader produced it (the `parsed` half
 // of workout 2FbfBeuiVLiEGSw15JUp's loggedJson, byte-exact): A. deadlift 4×3 + LU raises between
@@ -69,6 +70,66 @@ test("Wodi's answer card: every question at once, answered in ONE call, saves wh
   // A card answer for a question Wodi isn't asking is refused, never guessed onto another.
   const stray = answerBoard(state, [], athlete, [{ id: 'made-up', weight: 45 }] as never);
   assert.equal(stray.not_understood.length, 1);
+});
+
+// A board as today's reader writes it — the AI says what to ask about each part (`asks`): a
+// deadlift strength piece, and the Nov 19 intervals (200m run, into 2 × 5 T&G power cleans + 5 burpees).
+const askedBoard = {
+  title: 'Deadlift + Intervals', type: 'emom', format: 'emom',
+  exercises: [
+    {
+      name: 'Deadlift', type: 'strength', loggingMode: 'strength', partKind: 'strength', prescription: 'Deadlift 4 x 3',
+      suggestedSets: 4, suggestedReps: 3,
+      asks: [{ type: 'weight', covers: ['Deadlift'], optional: false, question: '' }],
+      movements: [{ name: 'Deadlift', equipment: 'barbell', implementCount: 1, reps: 3, inputType: 'weight' }],
+    },
+    {
+      name: 'Every 03:00 x 4 Rounds', type: 'wod', loggingMode: 'emom', partKind: 'metcon',
+      prescription: 'Every 03:00 min x 4 rounds:\n200m run\nInto, 2 rounds:\n5 Touch-and-Go Power Clean\n5 Burpee',
+      intervalCount: 4, intervalSeconds: 180, workDuration: 720, suggestedSets: 4,
+      asks: [{ type: 'weight', covers: ['Touch-and-Go Power Clean'], optional: false, question: '' }],
+      movements: [
+        { name: 'Run', equipment: 'none', implementCount: 1, recipePath: '0', scoreEntryMode: 'per_round', distance: 200, unit: 'm', inputType: 'distance' },
+        { name: 'Touch-and-Go Power Clean', equipment: 'barbell', implementCount: 1, recipePath: '1.0', recipeFold: 2, scoreEntryMode: 'per_round', reps: 10, rxWeights: { male: 60, female: 40, unit: 'kg' }, inputType: 'weight' },
+        { name: 'Burpee', equipment: 'none', implementCount: 1, recipePath: '1.1', recipeFold: 2, scoreEntryMode: 'per_round', reps: 10, inputType: 'none' },
+      ],
+    },
+  ],
+} as unknown as ParsedWorkout;
+
+test('a saved workout reopens exactly as saved, and a change touches only what the athlete changed', () => {
+  // Saved first: deadlift 100, cleans 45 — every question answered as ChatGPT relays it.
+  let state = startBoard(askedBoard, athlete);
+  for (let turn = boardTurn(state, athlete), n = 0; !turn.done; turn = boardTurn(state, athlete), n++) {
+    assert.ok(turn.question && n < 10, `Wodi keeps asking: ${turn.question?.text}`);
+    state = answerBoard(state, turn.question.slots.map((s): AnswerInput => (s.kind === 'weight'
+      ? { slot_id: s.slot_id, text: s.about.toLowerCase().includes('deadlift') ? '100' : '45', weight: s.about.toLowerCase().includes('deadlift') ? 100 : 45 }
+      : { slot_id: s.slot_id, skipped: true })), athlete).state;
+  }
+  const saved = finishBoard(state, athlete, { userId: 'u1', date: new Date() });
+  const logged = fromLoggedJson(saved.document.loggedJson);
+  assert.ok(logged, 'the saved workout keeps its board and answers');
+
+  // Reopened: nothing left to ask, and saving it untouched writes the same workout.
+  const reopened = deserializeBoard(serializeBoard(reopenBoard(logged, athlete)));
+  const turn = boardTurn(reopened, athlete);
+  assert.ok(turn.done, `a saved workout asks again: ${turn.question?.text}`);
+  assert.equal(finishBoard(reopened, athlete, { userId: 'u1', date: new Date() }).document.loggedJson, saved.document.loggedJson);
+
+  // Every saved weight can change; the cleans were 50, not 45.
+  const changeable = changeableSlots(reopened, athlete);
+  const clean = changeable.find((s) => s.kind === 'weight' && s.subject.toLowerCase().includes('clean'));
+  assert.ok(clean, `no clean weight to change: ${changeable.map((s) => `${s.kind} ${s.subject}`).join(' | ')}`);
+  const out = answerBoard(reopened, [{ slot_id: clean.id, text: '50', weight: 50 }], athlete);
+  assert.deepEqual(out.not_understood, []);
+  assert.ok(boardTurn(out.state, athlete).done, 'a change asks nothing else');
+  const moved = (totals: typeof saved.totals, name: string) => totals.breakdownFromResults.movements.find((m) => m.name.toLowerCase().includes(name));
+  const edited = finishBoard(out.state, athlete, { userId: 'u1', date: new Date() }).totals;
+  assert.deepEqual([moved(saved.totals, 'deadlift')?.weight, moved(saved.totals, 'power clean')?.weight], [100, 45]);
+  assert.equal(moved(edited, 'power clean')?.weight, 50, 'the cleans were 50');
+  assert.deepEqual(moved(edited, 'deadlift'), moved(saved.totals, 'deadlift'), 'the deadlift is untouched');
+  assert.deepEqual(moved(edited, 'power clean')?.totalReps, moved(saved.totals, 'power clean')?.totalReps, 'the reps are untouched');
+  assert.ok(edited.totalVolume > saved.totals.totalVolume, 'more weight moved');
 });
 
 // The metcon of 2026-11-24: 24 min AMRAP — 200m run, 10 hang power cleans, 10 burpees, 20 sit-ups.

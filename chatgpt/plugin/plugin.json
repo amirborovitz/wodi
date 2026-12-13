@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "wodi",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Your CrossFit training buddy: reads your board, remembers your training, makes your poster. Full app at https://www.wodi.fit.",
   "author": {
     "name": "Wodi",
@@ -25,6 +25,7 @@
         "developerName": "Wodi",
         "capabilities": [
           "Read your workout board and ask what you did",
+          "Change a saved workout when something was different",
           "Revisit your workout history and records",
           "Generate and display workout posters"
         ],
@@ -102,7 +103,7 @@
         }
       },
       "publication": {
-        "release_notes": "Share your board and Wodi takes it straight away: its answer card asks each question once, then saves and shows your poster. After each workout, a pointer to what waits in the Wodi app: your recap, posters, week, records and a game plan for the next WOD."
+        "release_notes": "Change a saved workout right from the chat: tell Wodi it was 60kg, not 55, or your time was 14:20, and Wodi updates that workout, your records and your poster. No second copy."
       }
     }
   }

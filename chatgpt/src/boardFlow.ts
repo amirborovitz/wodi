@@ -4,8 +4,9 @@ import type { SwapHabit } from '../../src/services/wodiAgent/athleteHabits';
 import { boardResults } from '../../src/components/tellWodi/boardResults';
 import { buildBoardPreview, type BoardPreview } from '../../src/components/tellWodi/boardPreview';
 import type { LastLoad } from '../../src/utils/lastLoadHistory';
-import { EMPTY_ANSWER, pickAnswer, readAnswerLocally, describeAnswer, type ChatChip, type ChatQuestion, type ChatSlot, type SlotAnswer } from '../../src/components/tellWodi/chatQuestions';
-import { answeredSlots, applySessionAnswers, sessionQuestions, sessionSlots, startSession, type ChatSessionContext, type ChatSessionState } from '../../src/components/tellWodi/chatSession';
+import type { LoggedWorkout } from '../../src/services/loggedRecord';
+import { EMPTY_ANSWER, openSlots, pickAnswer, readAnswerLocally, describeAnswer, type ChatChip, type ChatQuestion, type ChatSlot, type SlotAnswer } from '../../src/components/tellWodi/chatQuestions';
+import { CHANGEABLE, answeredSlots, applySessionAnswers, sessionQuestions, sessionSlots, startSession, type ChatSessionContext, type ChatSessionState } from '../../src/components/tellWodi/chatSession';
 import { buildSavedWorkoutTotals, buildWorkoutDocument, sessionPartnerScope, type SavedWorkoutTotals, type WorkoutDocument } from '../../src/services/savedWorkout';
 
 /**
@@ -83,6 +84,29 @@ export function startBoard(workout: ParsedWorkout, athlete: BoardAthlete): ChatS
   return startSession(workout, context(athlete));
 }
 
+/**
+ * A saved workout, opened to change what was saved — the app's "Edit workout": the board as Wodi
+ * read it and the answers exactly as saved (reopenLogged). Every question counts as answered; a
+ * change lands on the one it touches, as a correction does in the app chat (answerBoard).
+ */
+export function reopenBoard(logged: LoggedWorkout, athlete: BoardAthlete): ChatSessionState {
+  const ctx = context(athlete);
+  const blank = startSession(logged.parsed, ctx);
+  return { ...blank, results: logged.results, closed: new Set(sessionSlots(blank, ctx).map((s) => s.id)) };
+}
+
+/**
+ * Every answered question an athlete can change, with what they said when this conversation
+ * heard it — the questions a correction ("oops, 45 not 40") or an edit of a saved workout lands on.
+ */
+export function changeableSlots(state: ChatSessionState, athlete: BoardAthlete): ChatSlot[] {
+  const ctx = context(athlete);
+  const heard = new Map(answeredSlots(state, ctx).map((s) => [s.id, s]));
+  return openSlots(state.results, new Set(), ctx.habits, state.workout?.teamSize, state.closed)
+    .filter((s) => state.closed.has(s.id) && CHANGEABLE.has(s.kind))
+    .map((s) => heard.get(s.id) ?? { ...s, asked: false });
+}
+
 /** Where the conversation stands: the board as Wodi read it, and the next thing Wodi asks. */
 export function boardTurn(state: ChatSessionState, athlete: BoardAthlete): BoardTurn {
   if (!state.workout) throw new Error('No board');
@@ -125,14 +149,14 @@ function offeredChips(question: ChatQuestion): ChatChip[] {
  */
 export function wordsForReader(state: ChatSessionState, inputs: readonly AnswerInput[], athlete: BoardAthlete): { words: AnswerInput[]; slots: ChatSlot[] } {
   const ctx = context(athlete);
-  const slots = sessionSlots(state, ctx);
+  const slots = [...sessionSlots(state, ctx), ...changeableSlots(state, athlete)];
   const question = sessionQuestions(state, ctx, athlete.lastLoads)[0];
   const chips = question ? offeredChips(question) : [];
   const words = inputs.filter((input) => {
     const slot = slots.find((s) => s.id === input.slot_id);
     return !!slot && !!(input.text ?? input.option) && toSlotAnswer(slot, input, chips).length === 0;
   });
-  return { words, slots: [...slots, ...answeredSlots(state, ctx)] };
+  return { words, slots };
 }
 
 const sameLabel = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -157,9 +181,9 @@ export function answerBoard(
   cardAnswers: readonly CardAnswer[] = [],
 ): AnswersOutcome {
   const ctx = context(athlete);
-  const open = sessionSlots(state, ctx);
-  // Answered questions too, as the app chat offers them: a correction ("oops, 45 not 40") lands.
-  const slots = [...open, ...answeredSlots(state, ctx)];
+  // Answered questions too, as the app chat offers them: a correction ("oops, 45 not 40") lands —
+  // and so does a change to a saved workout (reopenBoard).
+  const slots = [...sessionSlots(state, ctx), ...changeableSlots(state, athlete)];
   const question = sessionQuestions(state, ctx, athlete.lastLoads)[0];
   const answers: SlotAnswer[] = [];
   const notUnderstood: string[] = [];
