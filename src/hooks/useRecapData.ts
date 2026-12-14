@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import type { PosterVibeKey, WorkoutFormat } from '../types';
+import type { PosterVibeKey } from '../types';
 import type { WorkoutWithStats } from './useWorkouts';
 import {
   contributionsOf,
@@ -20,6 +20,7 @@ import { flagMovement } from '../services/movementRegistryService';
 import { getEffectiveWorkoutDate } from '../utils/workoutDate';
 import { toKg } from '../utils/loadUnits';
 import { computeWorkoutEP, DEFAULT_BW } from '../utils/xpCalculations';
+import { periodEnergy, roundEnergy } from '../data/sessionEnergy';
 
 /** A variant sub-line under a family row — "Russian 335", "American 216". */
 export interface RecapMoveVariant {
@@ -218,13 +219,8 @@ export interface RecapEnergyStat {
   high: number;
   /** "11,000–15,600" — the two bounds, formatted, because it is never one number. */
   range: string;
-  /** "across 46 of 47 sessions · 18 hours on the clock" — what it was computed over. */
+  /** "across 5 sessions · 3 hours on the clock" — what it was computed over. */
   basis: string;
-  /** Minutes the estimate covers. Untimed sessions contribute none. */
-  minutes: number;
-  timedWorkouts: number;
-  /** Sessions with no duration logged. Their effort is missing, so the range is a floor. */
-  untimedWorkouts: number;
 }
 
 export interface RecapFeltStat {
@@ -244,6 +240,8 @@ export type RecapScope = 'week' | 'month' | 'season';
 export interface RecapData {
   id: string;
   scope: RecapScope;
+  /** The week still being trained ("your week so far", opened from Today's strip): never shared. */
+  inProgress: boolean;
   label: string;
   period: string;
   periodSub: string;
@@ -382,8 +380,13 @@ export interface UseRecapDataResult {
 export interface WeekSoFar {
   sessions: number;
   moveMinutes: number;
-  /** What kind of work it was: Metcon minutes, the Lower / Upper / Core split and the top move. */
+  /** Roughly what the week cost, in kcal, rounded — the middle of the one estimate (`sessionEnergy.ts`). */
+  kcal: number;
+  /** What kind of work it was: the Lower / Upper / Core split and the top move. */
   work: WeekWork;
+  /** The week so far as a recap — what tapping the strip opens. Its own id, so opening it
+   *  never marks Monday's finished recap of the same week as already seen. */
+  recap: RecapData;
 }
 
 const MONTH_NAMES = [
@@ -421,102 +424,25 @@ function tonnageComp(kg: number): string {
   return 'every rep that counted';
 }
 
-/** A format's intensity band, in METs. Never a single value — see `RecapEnergyStat`. */
-interface MetBand {
-  low: number;
-  high: number;
-}
-
 /**
- * How hard each format is, in METs — multiples of sitting still.
- *
- * Keyed by `WorkoutFormat` rather than by anything inferred, so the union stays
- * exhaustive: adding a format to the type breaks this table until it is rated,
- * which is the only way a new format can't silently inherit someone else's number.
- *
- * The spread within each band is the intensity we cannot see. Formats with rest
- * written into them (EMOM, intervals) sit lower than formats that run continuously
- * (for time, tabata); strength sits lowest because most of a strength session is
- * spent standing next to a barbell rather than moving it.
- */
-const FORMAT_MET: Record<WorkoutFormat, MetBand> = {
-  for_time: { low: 9, high: 13 },
-  tabata: { low: 9, high: 13 },
-  amrap: { low: 9, high: 12 },
-  intervals: { low: 8, high: 11 },
-  amrap_intervals: { low: 8, high: 11 },
-  emom: { low: 7, high: 10 },
-  strength: { low: 4, high: 6 },
-};
-
-/** Mixed training — for a session saved before `format` was stored, or without one. */
-const MIXED_MET: MetBand = { low: 8, high: 11 };
-
-/**
- * The standard MET equation: one MET is 3.5 ml of oxygen per kg per minute, and
- * 200 ml of oxygen is about one kilocalorie.
- *
- * The 3.5 baseline is a population average, so it runs slightly generous for
- * smaller and for female athletes — one more reason the output is a band.
- */
-function kcalPerMinute(met: number, bodyweight: number): number {
-  return (met * 3.5 * bodyweight) / 200;
-}
-
-/**
- * Round to a precision the model can actually support.
- *
- * A four-significant-figure calorie estimate would be claiming to know something
- * this model has no way of knowing.
- */
-function roundEnergy(kcal: number): number {
-  return kcal >= 1000 ? Math.round(kcal / 100) * 100 : Math.round(kcal / 10) * 10;
-}
-
-/**
- * The period's energy expenditure, as a range.
- *
- * Only timed sessions contribute — an untimed one has no minutes to rate, so it
- * adds nothing and the total is a floor. `untimedWorkouts` is carried out so the
- * card can say so rather than quietly reporting low.
+ * The period's energy expenditure, as a range — the one estimate (`data/sessionEnergy.ts`),
+ * the same that Today's strip shows the middle of. Every session counts: one saved without a
+ * clock still had its parts and its class.
  */
 function buildEnergyStat(ws: WorkoutWithStats[], bodyweight: number): RecapEnergyStat | null {
-  let low = 0;
-  let high = 0;
-  let minutes = 0;
-  let timedWorkouts = 0;
-  let untimedWorkouts = 0;
-
-  for (const w of ws) {
-    const mins = w.duration ?? 0;
-    if (mins <= 0) {
-      untimedWorkouts += 1;
-      continue;
-    }
-    const band = w.format ? FORMAT_MET[w.format] : MIXED_MET;
-    low += kcalPerMinute(band.low, bodyweight) * mins;
-    high += kcalPerMinute(band.high, bodyweight) * mins;
-    minutes += mins;
-    timedWorkouts += 1;
-  }
-
-  if (timedWorkouts === 0) return null;
-
+  if (ws.length === 0) return null;
+  const { low, high } = periodEnergy(ws, bodyweight);
   const lowRounded = roundEnergy(low);
   const highRounded = roundEnergy(high);
-  const sessions = untimedWorkouts > 0
-    ? `${timedWorkouts} of ${timedWorkouts + untimedWorkouts}`
-    : String(timedWorkouts);
-  const hours = Math.round(minutes / 60);
-
+  const hours = Math.round(ws.reduce((s, w) => s + (w.duration ?? 0), 0) / 60);
+  const sessions = `${ws.length} ${ws.length === 1 ? 'session' : 'sessions'}`;
   return {
     low: lowRounded,
     high: highRounded,
     range: `${lowRounded.toLocaleString()}–${highRounded.toLocaleString()}`,
-    basis: `across ${sessions} sessions · ${hours} ${hours === 1 ? 'hour' : 'hours'} on the clock`,
-    minutes: Math.round(minutes),
-    timedWorkouts,
-    untimedWorkouts,
+    basis: hours > 0
+      ? `across ${sessions} · ${hours} ${hours === 1 ? 'hour' : 'hours'} on the clock`
+      : `across ${sessions}`,
   };
 }
 
@@ -686,6 +612,7 @@ function buildRecap(
   return {
     id,
     scope,
+    inProgress: false,
     label: SCOPE_LABEL[scope],
     period,
     periodSub,
@@ -1454,7 +1381,16 @@ export function buildRecaps(
     sessions: thisWeek.length,
     // Same rule as the finished week's `moveMinutes`: round the sum once.
     moveMinutes: Math.round(thisWeek.reduce((s, w) => s + (w.duration ?? 0), 0)),
+    kcal: roundEnergy(periodEnergy(thisWeek, bodyweight).mid),
     work: weekWork(thisWeek),
+    recap: {
+      ...buildRecap(
+        thisWeek, 'week', `${weekRecapId(curWeekStart)}-so-far`,
+        'THIS WEEK', weekSubLabel(curWeekStart),
+        curWeekStart.getFullYear(), [], bodyweight,
+      ),
+      inProgress: true,
+    },
   };
 
   return { recaps, weekRecap, monthRecap, seasonRecap, newRecapIds, unknownMovements, weekSoFar };

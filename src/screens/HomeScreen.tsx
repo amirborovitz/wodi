@@ -247,29 +247,24 @@ export function HomeScreen({
           </div>
         </motion.header>
 
-        {/* Recap drops ABOVE the posters, so they're seen on the first glance. In a new
-            month's first week last month and last week sit side by side, one tap each.
-            Each holds its slot until dismissed (×) or replaced by the next drop. */}
-        {recapDrops.drops.length > 0 && (
-          <div className={recapDrops.drops.length > 1 ? styles.recapPair : styles.recapSlot}>
-            {recapDrops.drops.map(({ data, fresh }) => (
+        {/* The ONE story slot above the posters (spec §2): a waiting recap, else the week in
+            progress. A recap is the better story early in the week; once it is opened or put
+            away (×), "This week" comes back. Month + week side by side, one tap each. */}
+        {recapDrops.drops.length > 0 ? (
+          <div className={recapDrops.drops.length > 1 ? styles.recapPair : styles.storySlot}>
+            {recapDrops.drops.map((data) => (
               <RecapReadyCard
                 key={data.id}
                 data={data}
-                fresh={fresh}
                 compact={recapDrops.drops.length > 1}
                 onOpen={() => onOpenRecap?.(data)}
                 onDismiss={() => recapDrops.dismiss(data.id)}
               />
             ))}
           </div>
-        )}
-
-        {/* The week in progress: what kind of work it has been. Under the recaps, above the
-            posters it is made of; hidden until the week has a workout. */}
-        {weekStrip && (
-          <div className={styles.weekSlot}>
-            <WeekSoFarStrip week={weekStrip} />
+        ) : weekStrip && (
+          <div className={styles.storySlot}>
+            <WeekSoFarStrip week={weekStrip} onOpen={() => weekSoFar && onOpenRecap?.(weekSoFar.recap)} />
           </div>
         )}
 

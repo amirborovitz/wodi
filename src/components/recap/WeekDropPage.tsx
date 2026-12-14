@@ -166,7 +166,8 @@ export function WeekDropPage({ data, onClose }: WeekDropPageProps): React.JSX.El
       )}
 
 
-      <div className={styles.shareBar}>
+      {/* A week still being trained is a look, not a poster: only a finished week is shared. */}
+      {!data.inProgress && <div className={styles.shareBar}>
         <button
           type="button"
           className={styles.shareBtn}
@@ -187,7 +188,7 @@ export function WeekDropPage({ data, onClose }: WeekDropPageProps): React.JSX.El
             </>
           )}
         </button>
-      </div>
+      </div>}
     </div>
   );
 }

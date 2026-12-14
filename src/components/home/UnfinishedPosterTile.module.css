@@ -1,9 +1,8 @@
 /* A poster that isn't done yet: ink instead of a skin, and a dashed blank where the result goes —
-   dashed is the app's "waiting" mark. Width tracks .frame in PosterThumbnail.module.css so it sits
-   in the rail like the posters beside it. */
+   dashed is the app's "waiting" mark. The rail's card size, so it sits like the posters beside it. */
 .card {
-  width: clamp(150px, 53vw, 206px);
-  aspect-ratio: 120 / 168;
+  width: var(--rail-poster-width);
+  aspect-ratio: 3 / 4;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;

@@ -10,7 +10,7 @@ const line = (rx: string): PosterLine => ({ kind: 'line', rx, load: '', mine: ''
 function wod(rows: PosterRow[], athlete: Partial<PosterWod> = {}): PosterWod {
   const base: PosterWod = {
     type: 'FOR TIME', title: null, date: 'OCT 17 26', format: '', sub: '',
-    blocks: [], result: { label: 'MY TIME', value: '9:42' }, rx: null, totals: [], ep: 100, teamSize: 1, isPartnerConfirmed: false, split: 'reps',
+    blocks: [], result: { label: 'MY TIME', value: '9:42' }, rx: null, totals: [], ep: 100, teamSize: 1, isPartnerConfirmed: false, withPartner: false, split: 'reps',
     ...athlete,
   };
   return Object.assign(base, { _rows: rows });

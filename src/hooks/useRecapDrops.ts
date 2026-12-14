@@ -3,25 +3,21 @@ import { isRecapViewed, type RecapData } from './useRecapData';
 
 const DISMISSED_PREFIX = 'wodi_recap_dismissed_';
 
-/** The first days of a month, when last month's (or last season's) drop is new. */
+/** How long a drop waits on Today: last month's (or season's) for a new month's first week, */
 const BIG_DROP_DAYS = 7;
-
-export interface RecapDrop {
-  data: RecapData;
-  /** Not opened yet — only then does the card announce itself as new. */
-  fresh: boolean;
-}
+/** last week's for the new week's first three days (Monday–Wednesday). */
+const WEEK_DROP_DAYS = 3;
 
 export interface RecapDropsResult {
-  /** At most two: the month / season drop first (its first week only), then last week. */
-  drops: readonly RecapDrop[];
+  /** At most two: the month / season drop first, then last week. Unopened ones only. */
+  drops: readonly RecapData[];
   dismiss: (id: string) => void;
 }
 
 /**
- * Which recaps sit on Today. Last week's is always there; in the first week of a new
- * month last month's sits beside it (last season's on a new quarter). Each one is
- * its own card — dismissing one never hides the other.
+ * Which recaps are new on Today (spec: wodi-today-recaps-and-this-week.md §3). Last week's for
+ * the first three days of the week; in the first week of a new month last month's beside it
+ * (last season's on a new quarter). Each one is its own card — dismissing one never hides the other.
  */
 export function pickRecapDrops(
   now: Date,
@@ -34,7 +30,8 @@ export function pickRecapDrops(
     const big = (now.getMonth() % 3 === 0 && seasonRecap) || monthRecap;
     if (big) picked.push(big);
   }
-  if (weekRecap) picked.push(weekRecap);
+  const daysIntoWeek = (now.getDay() + 6) % 7; // Monday = 0
+  if (weekRecap && daysIntoWeek < WEEK_DROP_DAYS) picked.push(weekRecap);
   return picked;
 }
 
@@ -44,8 +41,8 @@ function isDismissed(id: string): boolean {
 }
 
 /**
- * Only an explicit swipe (×) puts a drop away. Opening is not dismissing: a drop read
- * on Monday is still there on Thursday until the next period replaces it.
+ * The recaps waiting in Today's story slot. A drop leaves when it is opened or put away (×) —
+ * then "This week" takes the slot back. Opened recaps stay a tap away on Me.
  */
 export function useRecapDrops(
   weekRecap: RecapData | null,
@@ -57,10 +54,9 @@ export function useRecapDrops(
 
   // Re-read localStorage whenever the recaps change rather than once at mount:
   // workouts arrive after the first render.
-  const drops = useMemo<RecapDrop[]>(
+  const drops = useMemo<RecapData[]>(
     () => pickRecapDrops(new Date(), weekRecap, monthRecap, seasonRecap)
-      .filter(d => !dismissedIds.includes(d.id) && !isDismissed(d.id))
-      .map(d => ({ data: d, fresh: !isRecapViewed(d) })),
+      .filter(d => !dismissedIds.includes(d.id) && !isDismissed(d.id) && !isRecapViewed(d)),
     [weekRecap, monthRecap, seasonRecap, dismissedIds],
   );
 

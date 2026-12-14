@@ -9,11 +9,9 @@
   -webkit-touch-callout: none;
 }
 
-/* The card and the line under it share one width, so "+151 EP" ends on the card's own edge.
-   Viewport-relative so the rail scales with the phone: a big screen gets a poster you can
-   actually read, a small one keeps its cards compact. About three across a swipe. */
+/* The card and the line under it share one width, so "+151 EP" ends on the card's own edge. */
 .wrapperRail {
-  width: clamp(150px, 53vw, 206px);
+  width: var(--rail-poster-width);
 }
 
 .wrapperFull {

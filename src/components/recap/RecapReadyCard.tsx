@@ -5,11 +5,6 @@ import styles from './RecapReadyCard.module.css';
 
 interface RecapReadyCardProps {
   data: RecapData;
-  /**
-   * Not opened yet. Only then does the banner announce itself as a drop — once read, it
-   * stays as a quiet way back in until the next one replaces it, and stops claiming to be new.
-   */
-  fresh: boolean;
   onOpen: () => void;
   onDismiss?: () => void;
   /** Half-width card, stacked: used when two drops sit side by side. */
@@ -23,26 +18,18 @@ const DROP_PILL: Record<RecapData['scope'], string> = {
   season: 'SEASON DROP',
 };
 
-/** The same pill once it's been opened: what it is, without the "new". */
-const SEEN_PILL: Record<RecapData['scope'], string> = {
-  week: 'LAST WEEK',
-  month: 'LAST MONTH',
-  season: 'LAST SEASON',
-};
-
 /**
- * Today's surprise slot when a recap has dropped (wodi Today v6): a slim banner ABOVE the hero,
- * so it lands in the first glance without pushing the athlete's own poster below the fold. A small
- * tilted "wrapped." keepsake, the drop pill, one line, and × to put it away.
+ * Today's story slot while a recap is waiting (unopened and still new — useRecapDrops): a slim
+ * banner above the posters. A small tilted "wrapped." keepsake, the drop pill, one line, and × to
+ * put it away. Once opened it leaves the slot to "This week".
  */
-export function RecapReadyCard({ data, fresh, onOpen, onDismiss, compact = false }: RecapReadyCardProps): React.JSX.Element {
+export function RecapReadyCard({ data, onOpen, onDismiss, compact = false }: RecapReadyCardProps): React.JSX.Element {
   const [closing, setClosing] = useState(false);
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
   const period = data.scope === 'week' ? 'week' : cap(data.period);
-  const headline = fresh ? `Your ${period} is ready` : `Your ${period}, wrapped`;
+  const headline = `Your ${period} is ready`;
   // Half width has no room for "Your …": the period's own name, then what it is.
   const name = data.scope === 'week' ? cap(data.period) : period;
-  const status = fresh ? 'is ready' : 'wrapped';
 
   const handleDismissClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -69,14 +56,14 @@ export function RecapReadyCard({ data, fresh, onOpen, onDismiss, compact = false
             <span className={styles.tileCount} style={{ fontFamily: fD }}>{data.workouts}</span>
           </div>
           <div className={styles.copy}>
-            <span className={fresh ? styles.pill : styles.pillSeen} style={{ fontFamily: fB }}>
-              {fresh && <span className={styles.dot} />}
-              {fresh ? DROP_PILL[data.scope] : SEEN_PILL[data.scope]}
+            <span className={styles.pill} style={{ fontFamily: fB }}>
+              <span className={styles.dot} />
+              {DROP_PILL[data.scope]}
             </span>
             {compact ? (
               <span className={styles.headlineCompact} style={{ fontFamily: fD }}>
                 {name}
-                <span className={styles.status}>{status}</span>
+                <span className={styles.status}>is ready</span>
               </span>
             ) : (
               <span className={styles.headline} style={{ fontFamily: fD }}>{headline}</span>
