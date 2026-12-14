@@ -3,14 +3,15 @@
  * Spec: wodi-today-recaps-and-this-week.md §4.
  *
  * A body map couldn't tell weeks apart — one CrossFit session lights almost every part —
- * so the strip says which kind of strength work led (Lower / Upper / Core), the Metcon
- * minutes beside it, and the one strength move that took the most time.
+ * so the strip says which kind of strength work led (Lower / Upper / Core), roughly what it cost in
+ * calories, and the one strength move that took the most time.
  *
  * No-guilt: nothing here compares with another week or names a goal. A part of the strip
  * with nothing to say is left out, never shown as zero.
  */
 
 import { useMemo } from 'react';
+import { abbreviateMovementForPoster } from '../components/celebration/helpers';
 import { STRENGTH_GROUPS, topMoveMeasure } from '../data/weekWork';
 import type { StrengthGroup } from '../data/workGroups';
 import type { WeekSoFar } from './useRecapData';
@@ -26,29 +27,31 @@ export interface WeekStripSegment {
 }
 
 export interface WeekSoFarStrip {
-  /** "23 MIN · 1 SESSION", "2 H 10 · 4 SESSIONS". */
+  /** "23 MIN · 1 SESSION", "2H10 · 4 SESSIONS" — short, so the session count is never cut off. */
   summary: string;
   /** "Lower body" — the strength group with the most time. Null when the week had no strength work. */
   headline: StrengthGroup | null;
   headlineLabel: string | null;
   /** Biggest first; empty when there's no strength work. */
   segments: WeekStripSegment[];
-  /** Metcon minutes, rounded; null when under a minute. */
-  metconMinutes: number | null;
+  /** Minutes on Engine movements (bike, run, burpees…), rounded; null when under a minute. */
+  engineMinutes: number | null;
+  /** "~1,100 kcal" — the week's rough calories (`sessionEnergy.ts`), already rounded. */
+  kcal: string;
   /** "Back Squat · 5×5 @ 100 kg". */
   topMove: { name: string; measure: string } | null;
 }
 
 function timeLabel(minutes: number): string {
   if (minutes < 60) return `${minutes} MIN`;
-  return `${Math.floor(minutes / 60)} H ${String(minutes % 60).padStart(2, '0')}`;
+  return `${Math.floor(minutes / 60)}H${String(minutes % 60).padStart(2, '0')}`;
 }
 
-export function buildWeekSoFarStrip(week: WeekSoFar): WeekSoFarStrip {
+export function buildWeekSoFarStrip(week: Pick<WeekSoFar, 'sessions' | 'moveMinutes' | 'kcal' | 'work'>): WeekSoFarStrip {
   const sessions = `${week.sessions} ${week.sessions === 1 ? 'SESSION' : 'SESSIONS'}`;
   const summary = week.moveMinutes > 0 ? `${timeLabel(week.moveMinutes)} · ${sessions}` : sessions;
 
-  const { metconMinutes, minutes, top } = week.work;
+  const { minutes, top } = week.work;
   const strength = STRENGTH_GROUPS.reduce((s, g) => s + minutes[g], 0);
   const segments: WeekStripSegment[] = strength > 0
     ? STRENGTH_GROUPS
@@ -57,15 +60,17 @@ export function buildWeekSoFarStrip(week: WeekSoFar): WeekSoFarStrip {
       .sort((a, b) => b.share - a.share)
     : [];
   const headline = segments[0]?.group ?? null;
-  const metcon = Math.round(metconMinutes);
+  const engine = Math.round(minutes.engine);
 
   return {
     summary,
     headline,
     headlineLabel: headline ? GROUP_NAME[headline] : null,
     segments,
-    metconMinutes: metcon >= 1 ? metcon : null,
-    topMove: top ? { name: top.name, measure: topMoveMeasure(top) } : null,
+    engineMinutes: engine >= 1 ? engine : null,
+    kcal: `~${week.kcal.toLocaleString('en-US')} kcal`,
+    // The poster's short names (DB, KB), so the strip and the poster call a move the same.
+    topMove: top ? { name: abbreviateMovementForPoster(top.name), measure: topMoveMeasure(top) } : null,
   };
 }
 

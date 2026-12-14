@@ -11,7 +11,7 @@ import { ChatLadderCard } from './ChatLadderCard';
 import { useCelebrationTakeover } from './useCelebrationTakeover';
 import { WodiText } from './WodiText';
 import { UnfinishedPosterTile } from '../home/UnfinishedPosterTile';
-import type { WodiThread } from './useWodiThread';
+import { useThreadHistory, type WodiThread } from './useWodiThread';
 import type { WorkoutWithStats } from '../../hooks/useWorkouts';
 import type { PlannedWorkout } from '../../types';
 import styles from './TellWodiChat.module.css';
@@ -62,6 +62,7 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
   const shown = warming ? [] : messages;
   const typing = busy === 'reading-board' || busy === 'thinking' || warming;
   const { threadRef, contentRef, spacerRef, onThreadScroll, screenStyle } = useChatViewport(shown, typing);
+  const history = useThreadHistory(thread, shown);
 
   const canSend = draft.trim().length > 0 && busy !== 'saving';
   const submit = (): void => {
@@ -97,7 +98,7 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
 
       <div className={styles.thread} ref={threadRef} onScroll={onThreadScroll}>
         <div className={styles.threadContent} ref={contentRef}>
-        {!warming && <ThreadHistory thread={thread} onOpenWorkout={onOpenWorkout} />}
+        {!warming && <ThreadHistory thread={thread} items={history} onOpenWorkout={onOpenWorkout} />}
         <AnimatePresence initial={false}>
           {shown.map((message) => (
             <motion.div

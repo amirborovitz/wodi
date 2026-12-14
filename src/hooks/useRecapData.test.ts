@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { buildRecaps } from './useRecapData';
+import { periodEnergy, roundEnergy } from '../data/sessionEnergy';
 import type { WorkoutWithStats } from './useWorkouts';
 import type { MovementTotal, WorkoutFormat } from '../types';
 
@@ -385,7 +386,6 @@ describe('buildRecaps — the conditioning note', () => {
 });
 
 describe('buildRecaps — estimated energy', () => {
-  // 70 kg, so one MET is 3.5 × 70 ÷ 200 = 1.225 kcal a minute.
   const BW = 70;
 
   function session(id: string, format: WorkoutFormat, minutes: number): WorkoutWithStats {
@@ -398,35 +398,15 @@ describe('buildRecaps — estimated energy', () => {
     return recap;
   }
 
-  it('applies the MET equation to the format the session was logged in', () => {
-    // for_time is rated 9–13 MET. 100 min × 1.225 kcal/MET/min = 1,102 … 1,592.
-    const recap = julyAt([session('a', 'for_time', 100)], BW);
-    expect(recap.energy?.range).toBe('1,100–1,600');
-  });
-
-  it('rates a month the way it was actually trained, format by format', () => {
-    // The real shape of one logged month: 447 min for time, 334 EMOM, 159 interval
-    // AMRAPs, 151 straight AMRAPs.
-    const recap = julyAt([
-      session('a', 'for_time', 447),
-      session('b', 'emom', 334),
-      session('c', 'amrap_intervals', 159),
-      session('d', 'amrap', 151),
-    ], BW);
-
-    expect(recap.energy?.range).toBe('11,000–15,600');
-    expect(recap.energy?.minutes).toBe(1091);
-  });
-
-  it('costs less per minute for formats with rest written into them', () => {
-    const hard = julyAt([session('a', 'for_time', 200)], BW).energy;
-    const paced = julyAt([session('a', 'emom', 200)], BW).energy;
-    const heavy = julyAt([session('a', 'strength', 200)], BW).energy;
-
-    // Same 200 minutes, three different costs — which is the whole reason the
-    // model keys on format rather than blending one average across the month.
-    expect(hard!.low).toBeGreaterThan(paced!.low);
-    expect(paced!.low).toBeGreaterThan(heavy!.low);
+  it('is the one estimate, as a band — the same one Today\'s strip shows the middle of', () => {
+    const ws = [session('a', 'for_time', 30), session('b', 'amrap', 20)];
+    const { low, high } = periodEnergy(ws, BW);
+    expect(julyAt(ws, BW).energy).toEqual({
+      low: roundEnergy(low),
+      high: roundEnergy(high),
+      range: `${roundEnergy(low).toLocaleString()}–${roundEnergy(high).toLocaleString()}`,
+      basis: 'across 2 sessions · 1 hour on the clock',
+    });
   });
 
   it('scales with bodyweight', () => {
@@ -435,21 +415,10 @@ describe('buildRecaps — estimated energy', () => {
     expect(heavy!.low).toBeGreaterThan(light!.low);
   });
 
-  it('leaves untimed sessions out of the number and says so in the basis', () => {
-    const recap = julyAt([
-      session('a', 'for_time', 60),
-      workout('b', IN_JULY, []),   // logged, never timed
-    ], BW);
-
-    // The untimed session contributes nothing, so the range is a floor. The card
-    // has to be able to say that rather than quietly reporting low.
-    expect(recap.energy?.timedWorkouts).toBe(1);
-    expect(recap.energy?.untimedWorkouts).toBe(1);
-    expect(recap.energy?.basis).toBe('across 1 of 2 sessions · 1 hour on the clock');
-  });
-
-  it('has no energy card at all when nothing in the period was timed', () => {
-    expect(julyAt([workout('a', IN_JULY, [])], BW).energy).toBeNull();
+  it('counts a session saved without a clock — it still had a class', () => {
+    const recap = julyAt([workout('a', IN_JULY, [])], BW);
+    expect(recap.energy!.low).toBeGreaterThan(0);
+    expect(recap.energy!.basis).toBe('across 1 session');
   });
 
   it('lands an order of magnitude above the machine calories on the engine card', () => {

@@ -82,6 +82,8 @@ Rename the existing "Dashboard" label to "Today" if not already done.
 
 EP can be referenced as "points" or "EP" in microcopy — never as calories or kJ.
 
+**Exception under test (Dec 2026):** an estimated weekly calorie total ("~1,200 kcal", always with the "~") is shown in the Today screen's "This week" strip, as an experiment. This is the only place calories appear; EP is still never shown as calories. Details in `wodi-today-recaps-and-this-week.md`, section 4. Remove this exception if the test is dropped.
+
 ---
 
 ## Part 3 — Records Page (inside Me)

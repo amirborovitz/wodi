@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import type { WodiThread } from './useWodiThread';
+import type { ThreadItem } from '../../services/wodiAgent/threadItems';
 import type { WorkoutWithStats } from '../../hooks/useWorkouts';
 import { usePosterPayload } from '../../hooks/usePosterPayload';
 import { useNearViewport } from '../../hooks/useNearViewport';
@@ -11,6 +12,8 @@ import styles from './ThreadHistory.module.css';
 
 interface ThreadHistoryProps {
   thread: WodiThread;
+  /** What to draw — useThreadHistory's: the thread less what the live chat below shows. */
+  items: ThreadItem[];
   onOpenWorkout: (workout: WorkoutWithStats) => void;
 }
 
@@ -19,8 +22,8 @@ interface ThreadHistoryProps {
  * answer quotes), a separator per day. Logged workouts aren't cards here — they live on Today and
  * in the Gallery — and a board still to log is pinned above the composer, not buried in here. Render-only — the order and the window are useWodiThread's.
  */
-export function ThreadHistory({ thread, onOpenWorkout }: ThreadHistoryProps) {
-  if (thread.items.length === 0 && !thread.canLoadEarlier) return null;
+export function ThreadHistory({ thread, items, onOpenWorkout }: ThreadHistoryProps) {
+  if (items.length === 0 && !thread.canLoadEarlier) return null;
   return (
     <>
       {thread.canLoadEarlier && (
@@ -28,7 +31,7 @@ export function ThreadHistory({ thread, onOpenWorkout }: ThreadHistoryProps) {
           Show earlier
         </button>
       )}
-      {thread.items.map((item) => {
+      {items.map((item) => {
         switch (item.kind) {
           case 'day':
             return <p key={item.id} className={styles.day}>{item.label}</p>;

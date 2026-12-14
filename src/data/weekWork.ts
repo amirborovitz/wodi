@@ -1,11 +1,6 @@
 /**
- * What kind of work a week was: its Metcon minutes, how its movements split between Lower /
- * Upper / Core, and the one movement that took the most time.
- *
- * METCON MINUTES come from the PARTS, not the movements. Nobody can say how much of an EMOM was
- * the bike and how much the clean & jerks — the metcon is the clock it ran on, whatever was in
- * it. A part is a metcon when the AI says it is one (`type` 'wod', or a 'cardio' piece like a 5k
- * row); a strength part stays strength even on a clock.
+ * What kind of work a week was: how its movements split between Lower / Upper / Core, and the
+ * one movement that took the most time. (How hard it was, in calories: `sessionEnergy.ts`.)
  *
  * Time, not reps: reps would let 50 air squats outweigh 5 heavy squats. Each workout's own
  * clock (`duration`) is the real number; it is shared between that workout's movements in
@@ -15,8 +10,6 @@
  * A movement the registry can't place adds nothing and takes no share of the clock.
  */
 
-import type { Exercise } from '../types';
-import { blockClockSeconds } from '../utils/blockClock';
 import { resolveMovement, type MovementFamilyId } from './movementRegistry';
 import { CARDIO_FAMILIES, FAMILY_WORK, type StrengthGroup, type WorkGroup } from './workGroups';
 
@@ -34,15 +27,9 @@ interface WorkMovement {
   unit?: string;
 }
 
-/** The fields of a saved part its metcon time is read from. */
-type WorkPart = Partial<Pick<Exercise,
-  'type' | 'loggingMode' | 'sets' | 'workDuration' | 'restDuration' | 'intervalCount'
-  | 'intervalSeconds' | 'intervalRestSeconds' | 'partnerWorkout' | 'partnerSplit'>>;
-
 export interface WeekWorkWorkout {
   /** Minutes on the workout's clock. */
   duration?: number;
-  exercises?: readonly WorkPart[];
   workloadBreakdown?: { movements?: readonly WorkMovement[] };
 }
 
@@ -62,8 +49,6 @@ export interface TopMove {
 }
 
 export interface WeekWork {
-  /** Minutes the week spent in metcons — each metcon part's own clock. */
-  metconMinutes: number;
   /** The movements' time, shared out by kind; only the Lower / Upper / Core shares are shown. */
   minutes: Record<WorkGroup, number>;
   top: TopMove | null;
@@ -82,35 +67,11 @@ function roughSeconds(m: WorkMovement, family: MovementFamilyId): number {
   return s;
 }
 
-const isMetcon = (part: WorkPart): boolean => part.type === 'wod' || part.type === 'cardio';
-
-/** A metcon part's time: the athlete's finish on a for-time part, else the clock the board set. */
-function metconPartSeconds(part: WorkPart): number {
-  const finish = part.loggingMode === 'for_time'
-    ? Math.max(0, ...(part.sets ?? []).map((set) => set.time ?? 0))
-    : 0;
-  return finish > 0 ? finish : blockClockSeconds(part);
-}
-
-/**
- * Minutes a workout spent in metcons. A workout that is nothing but metcon is metcon for all of
- * its own time — that also covers a metcon part saved without a clock of its own.
- */
-function workoutMetconMinutes(w: WeekWorkWorkout): number {
-  const parts = w.exercises ?? [];
-  const metcon = parts.filter(isMetcon);
-  if (metcon.length === 0) return 0;
-  const minutes = metcon.reduce((s, part) => s + metconPartSeconds(part), 0) / 60;
-  return metcon.length === parts.length ? Math.max(minutes, w.duration ?? 0) : minutes;
-}
-
 export function weekWork(workouts: readonly WeekWorkWorkout[]): WeekWork {
   const minutes: Record<WorkGroup, number> = { engine: 0, lower: 0, upper: 0, core: 0 };
   const moves = new Map<string, TopMove>();
-  let metconMinutes = 0;
 
   for (const w of workouts) {
-    metconMinutes += workoutMetconMinutes(w);
     const placed = (w.workloadBreakdown?.movements ?? [])
       .filter((m): m is WorkMovement & { name: string } => !!m.name)
       .map((m) => {
@@ -154,7 +115,7 @@ export function weekWork(workouts: readonly WeekWorkWorkout[]): WeekWork {
   for (const m of moves.values()) {
     if (!top || (isEngine(top) && !isEngine(m)) || (isEngine(top) === isEngine(m) && m.seconds > top.seconds)) top = m;
   }
-  return { metconMinutes, minutes, top };
+  return { minutes, top };
 }
 
 /** The top move in its natural measure: "Echo Bike · 48 cal", "Back Squat · 5×5 @ 100 kg". */

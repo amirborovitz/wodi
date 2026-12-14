@@ -10,7 +10,7 @@ import { BRAND, fD, fB, fM } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
-import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, computedVoice, BlockHeaderRule, EffortMeta, FormatTag, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome } from './PosterComponents';
+import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, computedVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome , ValueColumnHeader } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
 import { PosterDate } from './PosterDate';
@@ -26,8 +26,9 @@ interface SkinSunProps {
 }
 
 const INK = BRAND.ink;
-const DIM = 'rgba(11,12,14,0.55)';
 const RULE = 'rgba(11,12,14,0.12)';
+/** Small text — labels, units, weights, Rx, date, breakdown (rules §7: 4.5:1 on this card). */
+const LABEL = '#5C574C';
 /** Low highlighter swipe — yellow sits under the ink, never becomes the ink. */
 const HIGHLIGHT = `linear-gradient(transparent 58%, ${BRAND.yellow} 58%, ${BRAND.yellow} 92%, transparent 92%)`;
 
@@ -56,11 +57,12 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
 
       <div style={{ position: 'relative', padding: '20px 20px 16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <FormatTag label={wod.type} color={INK} />
+          <FormatTag label={formatPillLabel(wod)} color={INK} />
           <span style={{ flex: 1, height: 1.5, background: RULE }} />
           <HeaderMeta
             effort={<EffortMeta ep={wod.ep} color="rgba(11,12,14,0.86)" />}
-            date={<PosterDate date={wod.date} surface="light" style={{ ...loadVoice(DIM), letterSpacing: '0.04em' }} />}
+            // The date sits on the sun disc bleeding off this corner: the on-yellow label colour.
+            date={<PosterDate date={wod.date} surface="light" style={{ ...loadVoice(BRAND.onYellow), letterSpacing: '0.04em' }} />}
           />
         </div>
 
@@ -73,7 +75,7 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
             {named ? wod.title : wod.format}
           </div>
           {(subtitle || (named && wod.sub)) && (
-            <div style={{ fontFamily: fM, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: DIM, marginTop: 6 }}>
+            <div style={{ fontFamily: fM, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: LABEL, marginTop: 6 }}>
               {subtitle}
               {named && wod.sub && <span style={{ marginLeft: 8 }}>{wod.sub}</span>}
             </div>
@@ -88,24 +90,25 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
                 meColor={BRAND.yellow}
                 partnerColor="rgba(11,12,14,0.35)"
                 pendingColor="rgba(11,12,14,0.16)"
-                dimColor={DIM}
+                dimColor={LABEL}
                 glow={false}
               />
             ) : shouldShowPairsLegend(wod, rows) ? (
-              <PairsLegend teamColor="rgba(11,12,14,0.4)" meColor="rgba(11,12,14,0.4)" />
+              <PairsLegend teamColor={LABEL} meColor={LABEL} />
             ) : null
           )}
+          {wod.valueHeader && <ValueColumnHeader label={wod.valueHeader} color={LABEL} />}
           {rows.map((r, i) =>
             r.kind === 'block' ? (
               <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 12 : 0, marginBottom: 2 }, r.repeat != null)}>
                 {r.label && <span style={{ fontFamily: fD, fontSize: 15, fontWeight: 900, letterSpacing: '0.06em' }}>{r.label}</span>}
-                {r.cap && <span style={{ fontFamily: fB, fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', color: DIM, textTransform: 'uppercase' }}>{r.cap}</span>}
+                {r.cap && <span style={{ fontFamily: fB, fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', color: LABEL, textTransform: 'uppercase' }}>{r.cap}</span>}
                 <BlockHeaderRule ruled={r.ruled && r.repeat == null} color={RULE} />
 
-                {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={DIM} />}
+                {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={LABEL} />}
                 {r.score && (
                   <span style={valueStyle}>
-                    {r.score} <span style={{ fontSize: 13, color: DIM }}>{r.scoreSub}</span>
+                    {r.score} <span style={{ fontSize: 13, color: LABEL }}>{r.scoreSub}</span>
                   </span>
                 )}
               </div>
@@ -124,13 +127,13 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
                     ) : parts.isStrength && wod.repsScheme ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                         <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 700, lineHeight: 1.25 }}>{parts.movName}</span>
-                        <span style={{ fontFamily: fM, fontSize: 11, color: DIM }}>{wod.repsScheme}</span>
+                        <span style={{ fontFamily: fM, fontSize: 11, color: LABEL }}>{wod.repsScheme}</span>
                       </div>
                     ) : (
                       <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 700, lineHeight: 1.25 }}>
                         {parts.movName}
                         {parts.loadTag && (
-                          <span style={{ fontFamily: fD, fontSize: 13, fontWeight: 700, color: DIM, marginLeft: 6 }}>{parts.loadTag}</span>
+                          <span style={{ fontFamily: fD, fontSize: 13, fontWeight: 700, color: LABEL, marginLeft: 6 }}>{parts.loadTag}</span>
                         )}
                       </span>
                     )}
@@ -144,13 +147,13 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.05 }}>
                         <span style={parts.teamVoice === 'computed' ? computedVoice(INK) : valueStyle}>{parts.team}</span>
                         {parts.me && (
-                          <span style={parts.meIsLoad ? loadVoice(DIM) : { fontFamily: fB, fontSize: 13, fontWeight: 800, color: 'rgba(11,12,14,0.8)', marginTop: 2, whiteSpace: 'nowrap' }}>
+                          <span style={parts.meIsLoad ? loadVoice(LABEL) : { fontFamily: fB, fontSize: 13, fontWeight: 800, color: 'rgba(11,12,14,0.8)', marginTop: 2, whiteSpace: 'nowrap' }}>
                             {parts.me}
                           </span>
                         )}
                       </div>
                     ) : parts.single ? (
-                      <span style={parts.singleVoice === 'load' ? loadVoice(DIM)
+                      <span style={parts.singleVoice === 'load' ? loadVoice(LABEL)
                         : parts.singleVoice === 'computed' ? computedVoice(INK)
                         : valueStyle}>
                         {parts.single}
@@ -164,9 +167,9 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
                       peakColor={BRAND.yellow}
                       emptyColor="rgba(11,12,14,0.22)"
                       mutedFill="rgba(11,12,14,0.14)"
-                      mutedAccent={DIM}
+                      mutedAccent={LABEL}
                       textColor={INK}
-                      dimColor={DIM}
+                      dimColor={LABEL}
                       glow={false}
                     />
                   )}
@@ -180,7 +183,7 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
         <div style={{ marginTop: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 8 }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <div style={{ fontFamily: fB, fontSize: 8.5, fontWeight: 900, letterSpacing: '0.2em', color: DIM }}>
+              <div style={{ fontFamily: fB, fontSize: 8.5, fontWeight: 900, letterSpacing: '0.2em', color: LABEL }}>
                 {wod.result.label}
               </div>
               {wod.rx && <AchievementBadge label={wod.rx} variant="onPaper" paperInkColor={INK} />}
@@ -191,13 +194,13 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
               style={{ marginTop: 2 }}
               primaryStyle={{ fontFamily: fD, fontSize: 96, fontWeight: 900, lineHeight: 0.86, letterSpacing: '-0.03em', color: INK, whiteSpace: 'nowrap' }}
               scores={wod.result.scores}
-              scoreLabelStyle={{ color: DIM }}
+              scoreLabelStyle={{ color: LABEL }}
               scoreDividerColor="rgba(11,12,14,0.25)"
               unitStyle={{ fontFamily: fD, fontWeight: 800, color: INK, paddingBottom: 9 }}
               narrativeStyle={{ color: INK }}
             />
             {wod.result.meta && (
-              <div style={{ fontFamily: fB, fontSize: 10, fontWeight: 700, color: DIM, marginTop: 2, letterSpacing: '0.04em' }}>
+              <div style={{ fontFamily: fB, fontSize: 10, fontWeight: 700, color: LABEL, marginTop: 2, letterSpacing: '0.04em' }}>
                 {wod.result.meta}
               </div>
             )}

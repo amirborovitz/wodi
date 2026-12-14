@@ -8,7 +8,7 @@
         "blueprint": "3 sets",
         "rows": [
           {
-            "primary": "-",
+            "primary": "4-5",
             "name": "Tall Clean",
             "mineKey": "Tall Clean",
             "accent": "magenta",
@@ -178,7 +178,7 @@
         },
         {
           "kind": "line",
-          "rx": "- Tall Clean",
+          "rx": "4-5 Tall Clean",
           "load": "",
           "mine": "",
           "team": ""

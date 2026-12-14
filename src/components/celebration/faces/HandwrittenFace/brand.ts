@@ -15,6 +15,8 @@ export const BRAND = {
   white: '#f3f1ea',
   dim: 'rgba(243,241,234,0.46)',
   faint: 'rgba(243,241,234,0.26)',
+  /** Small text on a yellow field or shape — 4.5:1 on yellow and on cream (rules §7). */
+  onYellow: '#3D3A33',
 } as const;
 
 export const T = {
@@ -47,12 +49,12 @@ export const VIBE: Record<VibeKey, VibeConfig> = {
  * fields (cream paper, the yellow flare). The dark-tuned VIBE colors wash out there.
  */
 export const LIGHT_VIBE: Record<VibeKey, string> = {
-  chill: '#0e8a63',
-  solid: '#9c7000',
-  sweaty: '#c2540b',
-  cooked: '#c62828',
-  smoked: '#8b2fc9',
-  wrecked: '#4b5568',
+  chill: '#08533b',
+  solid: '#5f4400',
+  sweaty: '#783407',
+  cooked: '#8d1c1c',
+  smoked: '#6a2499',
+  wrecked: '#404959',
 };
 
 export const VIBE_KEYS: VibeKey[] = ['chill', 'solid', 'sweaty', 'cooked', 'smoked', 'wrecked'];

@@ -28,3 +28,15 @@ describe('which recaps sit on Today', () => {
       .toEqual([month.id]);
   });
 });
+
+describe('how long a drop waits', () => {
+  it('last week waits Monday to Wednesday', () => {
+    // Dec 2026: Mon 14 … Wed 16, Thu 17.
+    expect(pickRecapDrops(new Date(2026, 11, 16), week, null, null)).toEqual([week]);
+    expect(pickRecapDrops(new Date(2026, 11, 17), week, null, null)).toEqual([]);
+  });
+
+  it('last month waits its whole first week, even after last week\'s has gone', () => {
+    expect(pickRecapDrops(new Date(2027, 1, 4), week, month, null)).toEqual([month]);
+  });
+});

@@ -13,7 +13,7 @@ import type { ArtifactSection, ArtifactRow, StoryMovementLine, HeroResult, LineP
 import type { Exercise, MovementTotal, Achievement, WorkoutFormat } from '../../../../types';
 // Value import from helpers directly (not the useCelebrationData re-export): the hook module
 // transitively initializes Firebase, which the Node poster-corpus harness must never load.
-import { shouldLogCelebrationDebug, prescribesSingleMovement, buildIntervalSchemeLine, schemeStatesRest, partFormat } from '../../helpers';
+import { shouldLogCelebrationDebug, prescribesSingleMovement, buildIntervalSchemeLine, schemeStatesRest, partFormat, abbreviateMovementForPoster } from '../../helpers';
 import { formatPosterLoad } from '../../posterFormatters';
 import { formatPeakLoadValue, getExercisePeakLoad } from '../../movementResolution';
 import type { PeakLoad } from '../../movementResolution';
@@ -76,6 +76,12 @@ export interface PosterWod {
   // unconfirmed part even when teamSize > 1 at the session level (e.g. a solo strength block
   // sharing a session with a partnered metcon).
   isPartnerConfirmed: boolean;
+  // This card's own part was done with a partner — the AI's answer for the part, whether or not
+  // the board also split the work (isPartnerConfirmed). Says PARTNER in the format pill; nothing else.
+  withPartner: boolean;
+  // A word every row's number would end in ("TOTAL"), said once above the numbers column instead
+  // (rules §4). Set only by sayEachFactOnce, which takes the word off the rows at the same time.
+  valueHeader?: string;
   // Partner-workout display mode. 'rounds' (partners trade whole rounds, IGUG) means skins must
   // render the round ledger (`rounds` below) instead of a per-movement personal number. 'reps'
   // (flat shared total, no round structure) keeps the existing per-movement TEAM|ME number.
@@ -326,6 +332,13 @@ function normalizePosterHeaderText(value: string | null | undefined): string {
   return (value ?? '')
     .toLowerCase()
     .replace(/[\u00d7x]/g, 'x')
+    // An abbreviation is the same fact as its words: "3 RFT" = "3 rounds for time" (rules \u00a71).
+    .replace(/\brft\b/g, 'rounds for time')
+    .replace(/\bft\b/g, 'for time')
+    .replace(/\bevery minute on the minute\b/g, 'emom')
+    .replace(/\bas many rounds as possible\b/g, 'amrap')
+    // A count is the same fact in any of its words ("12 TIMES" = "12 ROUNDS", "3 SETS" = "3 rounds").
+    .replace(/\b(?:rounds?|sets?|times)\b/g, 'rounds')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
     .replace(/\s+/g, ' ');
@@ -595,17 +608,20 @@ function extractAmrapMinutes(exercise: CelebrationData['exercises'][number] | un
 // × UNTIL CLOCK"). The format line ("20 MIN") may only be dropped when the title actually
 // carries the duration — a blanket isAmrap clear erases the clock entirely both when the
 // title was nulled as a duplicate of the format and when the workout has a real name.
-function dedupeAmrapFormat(
+function dedupeFormatLine(
   title: string | null,
+  titleIsScheme: boolean,
   format: string,
   type: string,
   isAmrap: boolean,
   amrapMinutes: number | undefined,
 ): string {
-  // Say it once. When the title is already the scheme in the app's notation, the format line
-  // below it would be the identical string — the middle of the three copies this card used to
-  // print before naming a movement.
-  if (title && format && title.toUpperCase() === format.toUpperCase()) return '';
+  // Say it once (spec: the format appears once — the pill says the type, the title the name or
+  // structure). A title that IS the scheme ("1:00 ON / 0:10 OFF × 20") already states the
+  // structure, so the line under it could only say it again in another spelling
+  // ("20 × EVERY 1:00") — or in the same spelling, the identical string.
+  if (titleIsScheme) return '';
+  if (title && format && normalizePosterHeaderText(title) === normalizePosterHeaderText(format)) return '';
   if (isAmrap && amrapMinutes) {
     const titleCarriesClock = !!title && title.toUpperCase().includes(`${amrapMinutes} MIN`);
     return titleCarriesClock ? '' : format;
@@ -870,7 +886,9 @@ export function sectionsToRows(
   for (const section of sections) {
     const rowsBeforeSection = rows.length;
     const isDuplicateTitle =
-      isDuplicatePosterHeader(section.title, { title: headerContext.title })
+      // The block saying the poster's headline again — its name, or on an unnamed poster the
+      // format line that headlines it ("12 ROUNDS" over a "12 ROUNDS" block).
+      isDuplicatePosterHeader(section.title, { title: headerContext.title || headerContext.format })
       || isRoundCountForTimeCoveredByFormat(section.title, headerContext)
       // The block named after the part itself IS the poster's headline — already printed at the
       // top as the name, or as the scheme the name only spelled ("Every 03:00 x 4 Rounds" →
@@ -1259,6 +1277,168 @@ export function posterPageFormat(exercise: Exercise, sessionFormat: WorkoutForma
   return format ?? 'for_time';
 }
 
+// ─── Every fact once (wodi-poster-content-rules.md §1) ─────────────────────
+//
+// The last step of every poster, so every skin gets it: each fact has one home, and a copy in a
+// lower-priority slot (hero > title > block header > rows > subtitle) goes. Skins only draw.
+
+/** What a strength part's poster needs to say its sets once. */
+interface StrengthFacts {
+  /** Completed sets of the part. */
+  sets: number;
+  /** Reps of the heaviest set, when that set was logged on its own; else null. */
+  topSetReps: number | null;
+}
+
+function strengthFactsOf(exercise: Exercise): StrengthFacts {
+  const done = getPosterCompletedStrengthSets(exercise);
+  // A set of several movements saves their SUM as its reps (see formatPosterStrengthRepsSequence),
+  // which no one lifted — only a one-movement set's reps belong next to its weight.
+  const heaviest = prescribesSingleMovement(exercise)
+    ? done.filter((set) => (set.weight ?? 0) > 0).sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0))[0]
+    : undefined;
+  return { sets: done.length, topSetReps: heaviest?.actualReps ?? heaviest?.targetReps ?? null };
+}
+
+/** A rep scheme written at the end of a strength title: "10-8-6-4-3", "3X7", "4 SETS". */
+const TITLE_SCHEME = /^(.*\S)\s+(\d+(?:\s*-\s*\d+)+|\d+\s*[x×]\s*\d+|\d+\s+sets?)$/i;
+/** Words that carry no fact of their own in a board's caption. */
+const CAPTION_FILLER = new Set(['reps', 'rep', 'for', 'time', 'of', 'then', 'and', 'x', 'the', 'a', 'in', 'with']);
+
+/** A caption's facts as words: lowercase, singular, an Rx pair left out (rule 4: never posted). */
+function factWords(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?\s*(?:kg|lb)?/g, ' ')
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word && !CAPTION_FILLER.has(word))
+    .map((word) => word.replace(/(?:es|s)$/, ''));
+}
+
+/** "Bench Press", "BENCH PRESS" and "Bench Presses" are one movement. */
+function sameMovement(a: string, b: string): boolean {
+  const key = (s: string): string => s.toLowerCase().replace(/[^a-z]+/g, ' ').trim().replace(/(?:es|s)\b/g, '');
+  return key(a) !== '' && key(a) === key(b);
+}
+
+function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null): PosterWodInternal {
+  let { title, format, repsScheme, result } = wod;
+  let rows = wod._rows;
+
+  if (strength && title && strength.sets > 0) {
+    // §2: a lift's title is its name; the rep scheme goes under it, never in it.
+    const scheme = TITLE_SCHEME.exec(title);
+    if (scheme) {
+      title = scheme[1].trim();
+      format = scheme[2].replace(/\s*[x×]\s*/i, ' × ').replace(/\s*-\s*/g, '-').toUpperCase();
+    }
+    const digits = (s: string | undefined): string => (s ?? '').match(/\d+/g)?.join('-') ?? '';
+    // The reps line under the row would say the subtitle again.
+    if (repsScheme && digits(repsScheme) === digits(format)) repsScheme = undefined;
+    // §4: the row of the lift the title names says what the title and subtitle don't.
+    const schemeHasReps = /\d\s*(?:-|×)\s*\d/.test(format);
+    const setsWord = strength.sets === 1 ? '1 set' : `${strength.sets} sets`;
+    rows = rows.map((row) => {
+      if (row.kind !== 'line') return row;
+      const [named, load] = row.rx.split(/(?=\s@\s)/);
+      const name = named.replace(/^[\d\s×x\-–/.]+(?=\D)/i, '').trim();
+      if (!sameMovement(name, title as string)) return row;
+      const reps = /^(\d+)\s+\D/.exec(named)?.[1];
+      if (!schemeHasReps && reps) {
+        if (normalizePosterHeaderText(format) === normalizePosterHeaderText(setsWord)) format = '';
+        return { ...row, rx: `${strength.sets} × ${reps}${load ?? ''}` };
+      }
+      return { ...row, rx: `${setsWord}${load ?? ''}` };
+    });
+    // §5: the top set is its weight AND its reps.
+    if (result.label === 'TOP SET' && strength.topSetReps && !result.meta) {
+      result = { ...result, meta: `× ${strength.topSetReps}` };
+    }
+  }
+
+  // A caption (block header) whose every fact is already on the poster is the board read twice.
+  const elsewhere = new Set(factWords([
+    wod.type, title ?? '', format, wod.sub,
+    ...rows.flatMap((row) => (row.kind === 'line' ? [row.rx, row.mine, row.total ?? ''] : [])),
+  ].join(' ')));
+  // Every block already draws its own repeat ("4×"), so a caption's "4 rounds each" says it again.
+  const repeats = new Set(rows.flatMap((row) => (row.kind === 'block' && row.repeat != null ? [row.repeat] : [])));
+  const sharedRepeat = repeats.size === 1 ? [...repeats][0] : null;
+  rows = rows.flatMap((row): PosterRow[] => {
+    if (row.kind === 'block') {
+      if (sharedRepeat != null && row.repeat == null) {
+        const pattern = new RegExp(`\\s*·?\\s*${sharedRepeat}\\s+rounds?\\s+each`, 'i');
+        row = { ...row, label: row.label.replace(pattern, '').trim(), cap: row.cap?.replace(pattern, '').trim() };
+      }
+      if (!row.cap) return [row];
+      const words = factWords(row.cap);
+      if (words.length === 0 || !words.every((word) => elsewhere.has(word))) return [row];
+      const kept = { ...row, cap: '' };
+      return kept.label || kept.score || kept.repeat != null ? [kept] : [];
+    }
+    // A logged amount that is the line's own amount ("500m Row" · "500m") is said once.
+    const lead = /^([\d.,]+\s*(?:m|km|cal|mi)?)\b/i.exec(row.rx)?.[1];
+    const mineIsLoad = /(?:kg|lb)\b/i.test(row.mine);
+    if (lead && row.mine && !mineIsLoad && lead.replace(/\s+/g, '').toLowerCase() === row.mine.replace(/\s+/g, '').toLowerCase()) {
+      return [{ ...row, mine: '' }];
+    }
+    return [row];
+  });
+
+  // §2: the title never says the format the pill shows, spelled out or abbreviated ("3 RFT" under
+  // FOR TIME is "3 ROUNDS"); and the line under it never says the title again.
+  if (title) title = titleWithoutPill(title, wod.type);
+  if (title && format && normalizePosterHeaderText(title) === normalizePosterHeaderText(format)) format = '';
+
+  // §4: the gym's short names on every row ("40 DB Clean & Jerks"); the details screen keeps the full one.
+  rows = rows.map((row) => (row.kind === 'line'
+    ? { ...row, rx: abbreviateMovementForPoster(row.rx), swapFrom: row.swapFrom && abbreviateMovementForPoster(row.swapFrom) }
+    : row));
+
+  // §4: a word every row's number ends in is a column header, said once.
+  const lines = rows.filter((row): row is PosterLine => row.kind === 'line');
+  const valueHeader = lines.length > 1 && lines.every((row) => showsTotalWord(row, wod)) ? 'TOTAL' : undefined;
+  if (valueHeader) {
+    rows = rows.map((row) => (row.kind === 'line' && row.total
+      ? { ...row, total: row.total.replace(/\s*\btotal\b/i, '').trim() }
+      : row));
+  }
+
+  return { ...wod, title, format, repsScheme, result, valueHeader, _rows: rows };
+}
+
+/** The format word each pill already says — a title spelling it again says it twice. */
+const PILL_WORDS: Record<string, RegExp> = {
+  'FOR TIME': /\bfor\s+time\b/gi,
+  AMRAP: /\bamrap\b|\bas many rounds as possible\b/gi,
+  EMOM: /\bemom\b|\bevery minute on the minute\b/gi,
+};
+
+/** "3 RFT" → "3 ROUNDS", "FOR TIME [30-24-20-16]" → "30-24-20-16" under a FOR TIME pill. */
+function titleWithoutPill(title: string, type: string): string {
+  const pill = PILL_WORDS[type];
+  if (!pill) return title;
+  const spelled = title.replace(/\bRFT\b/gi, 'ROUNDS FOR TIME').replace(/\bFT\b/gi, 'FOR TIME');
+  if (!new RegExp(pill.source, 'i').test(spelled)) return title;
+  const kept = spelled
+    .replace(pill, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^[\s:,·–—-]+|[\s:,·–—-]+$/g, '')
+    .replace(/^\[(.*)\]$/, '$1')
+    .trim();
+  // A bare number ("AMRAP 12" → "12") names nothing; the title keeps its own words then.
+  return /[a-z]/i.test(kept) || /\d\D+\d/.test(kept) ? kept : title;
+}
+
+/** The row's number column prints its total, and the total ends in the word "total". */
+function showsTotalWord(row: PosterLine, wod: PosterWod): boolean {
+  if (wod.type === 'STRENGTH' || wod.split === 'rounds' || row.team) return false;
+  if (!row.total || !/\btotal\b/i.test(row.total)) return false;
+  // A logged count takes the number column over the total; a logged weight sits under it.
+  return !row.mine || /(?:kg|lb)\b/i.test(row.mine);
+}
+
 export function buildPosterWodFromPage(
   data: CelebrationData,
   pageIndex: number,
@@ -1361,14 +1541,14 @@ export function buildPosterWodFromPage(
   // Under a named headline, the structure is what the format line is FOR — "3 ROUNDS FOR TIME"
   // says more than "FOR TIME", which only repeats the type pill beside it. The block name is
   // used here even when it is too generic to HEADLINE a card ("3 Rounds For Time" is exactly
-  // the structure this line exists to state); dedupeAmrapFormat still drops it if it turns out
+  // the structure this line exists to state); dedupeFormatLine still drops it if it turns out
   // to say only what the type pill already says.
   const formatUnderName = wodName ? structureUnderName(wodName, exName) ?? format : format;
 
   // Never let the title repeat the format/type string verbatim (e.g. a title that resolved to
   // bare "AMRAP") — matches the de-dup rule already enforced in buildPosterWod. A composed
   // scheme title is exempt: there the two lines match because the title IS the scheme, and it
-  // is the format line that stands down (see dedupeAmrapFormat).
+  // is the format line that stands down (see dedupeFormatLine).
   if (title && title !== schemeTitle
     && (title.toUpperCase() === format.toUpperCase() || title.toUpperCase() === type.toUpperCase())) {
     title = null;
@@ -1488,9 +1668,9 @@ export function buildPosterWodFromPage(
 
   // Same rule as buildPosterWod: on a named page the format renders as the sub-line under the
   // title — drop it when it just repeats the type pill verbatim ("FOR TIME" pill + "FOR TIME").
-  const dedupedFormat = dedupeAmrapFormat(title, formatUnderName, type, isAmrap, amrapMinutes);
+  const dedupedFormat = dedupeFormatLine(title, !!schemeTitle && title === schemeTitle, formatUnderName, type, isAmrap, amrapMinutes);
 
-  return {
+  return sayEachFactOnce({
     athleteSex: data.athleteSex,
     athleteFace: data.athleteFace,
     athleteCharacter: data.athleteCharacter,
@@ -1503,10 +1683,11 @@ export function buildPosterWodFromPage(
     ep: Math.round(data.totalEP ?? 0),
     teamSize,
     isPartnerConfirmed: isPartnerPage,
+    withPartner: isPartnerPage || page.exercise.partnerWorkout === true,
     split,
     rounds,
     _rows: rows,
-  } as PosterWodInternal;
+  } as PosterWodInternal, page.isStrength && !isMaxPractice ? strengthFactsOf(page.exercise) : null);
 }
 
 // ─── Main builder ──────────────────────────────────────────────────────────
@@ -1573,7 +1754,7 @@ export function buildPosterWod(
     : undefined;
 
   // Clear title if it duplicates the format or type string — except a composed scheme title,
-  // where the format line is the one that stands down (see dedupeAmrapFormat).
+  // where the format line is the one that stands down (see dedupeFormatLine).
   if (title && title !== schemeTitle && (
     title.toUpperCase() === format.toUpperCase() ||
     title.toUpperCase() === type.toUpperCase()
@@ -1626,7 +1807,7 @@ export function buildPosterWod(
   // On a named poster the format renders as the sub-line under the title — when it just
   // repeats the type pill verbatim ("EMOM" pill + "EMOM" sub-line), drop it. Unnamed posters
   // keep it: there the format IS the headline.
-  const dedupedFormat = dedupeAmrapFormat(title, format, type, isAmrap, amrapMinutes);
+  const dedupedFormat = dedupeFormatLine(title, !!schemeTitle && title === schemeTitle, format, type, isAmrap, amrapMinutes);
   const builtRows = sectionsToRows(underTitle.sections, mineMap, { title, partName: schemeTitle && title === schemeTitle ? mainEx?.name : undefined, type, format: dedupedFormat, sub, hasScoreboard: !!data.heroResult?.blockScores?.length });
   const rows = withoutTotalsTheHeroStates(totalsEstimated ? stripEstimatedTotals(builtRows) : builtRows, data.heroResult);
 
@@ -1648,10 +1829,11 @@ export function buildPosterWod(
     ep: Math.round(data.totalEP ?? 0),
     teamSize,
     isPartnerConfirmed,
+    withPartner: isPartnerConfirmed || data.exercises.some((exercise) => exercise.partnerWorkout === true),
     split,
     rounds,
     _rows: rows,
   };
 
-  return wod;
+  return sayEachFactOnce(wod, isStrengthWod && mainEx && !soloMaxPractice ? strengthFactsOf(mainEx) : null);
 }

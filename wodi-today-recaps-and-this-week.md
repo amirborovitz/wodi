@@ -3,14 +3,18 @@
 Design spec, 2026-12-09. Mockups: the "This week" and "Week + month recaps together" rows of the wodi design canvas
 (https://claude.ai/artifact/DC9z1paubqRsRNqoKb7cgZ), boards **Today — recaps + 'This week' strip + posters**, **Same strip, two different weeks**, **Today — week + month, one tap each** and **Recap viewer — month/week switch**.
 
-**Design images** (in `design/` next to this file):
-- `design/today-screen.png` — the full Today screen: recap tiles, "This week" strip, posters
-- `design/this-week-two-examples.png` — the strip for a bench-heavy week vs a squat-heavy week
-- `design/recap-tiles.png` — the two recap tiles at the top (shown alone, before the strip was added)
+**Design images** (in `design/` next to this file; they match the rules below):
+- `design/today-screen.png`: the three Today states side by side
+  1. **Recap waiting**: the recap banner takes the slot, no strip
+  2. **No recap**: the compact "This week" strip takes the slot
+  3. **Logged today**: posters first, strip below them
+- `design/today-recap-waiting.png`, `design/today-no-recap.png`, `design/today-logged-today.png`: the same three states, one per file
+- `design/this-week-two-examples.png`: the compact strip for a bench-heavy week vs a squat-heavy week
+- `design/recap-tiles.png`: two recaps waiting at once (month + week tiles side by side, no strip)
 
-The numbers in the images are sample data, except 23 min, 1 session and Echo Bike · 48 cal. Fonts may differ slightly from the app; use the app's fonts.
+Sample data in the images: only "23 MIN · 1 SESSION", "Engine 6 min" (the images predate the calories test; see section 4 for where Engine and kcal go now), "DB Hang Clean & Jerk · 48 × 17.5 kg", 145 EP and the workout titles come from the real app; the other numbers are made up. Fonts may differ slightly; use the app's fonts. In every state the first poster card, including its result, is fully visible on a 390 × 844 screen.
 
-![Today screen](design/today-screen.png)
+![Today, three states](design/today-screen.png)
 
 ![This week, two example weeks](design/this-week-two-examples.png)
 
@@ -31,13 +35,24 @@ Fix: show **what kind of work** the week was, and how much of each, in a compact
 
 ## 2. Layout, top to bottom
 
-1. **Header**: "AMIR" + avatar (unchanged).
-2. **Recap tiles**: only when a recap is waiting (section 3).
-3. **"This week" strip** (section 4).
-4. **"Your posters"** heading + carousel (unchanged, fixed-size cards).
-5. Composer ("Message Wodi…", camera) + tab bar (unchanged).
+**The rule that decides everything: the newest poster must be at least two-thirds visible on the first screen, including its result (time / total / rounds).** The title alone isn't enough. The poster is the reward; this is a poster studio first.
 
-With all of them present, the first poster row must still start on the first screen on an iPhone-sized viewport (390×844). If it doesn't fit, shrink the poster cards slightly before dropping anything.
+Default order:
+1. **Header**: "AMIR" + avatar (unchanged).
+2. **One "story" slot**, holding exactly one of:
+   - the **recap tile(s)** when a recap is waiting (section 3), **or**
+   - the **"This week" strip** (section 4).
+   A waiting recap **replaces** the strip; the strip comes back once the recap is viewed or dismissed. Early in the week "this week" is nearly empty anyway, and last week's recap is the better story.
+3. **"Your posters"** heading + carousel.
+4. Composer ("Message Wodi…", camera) + tab bar (unchanged).
+
+**On a day the user logged a workout**, the posters come **first**, right under the header, and the story slot moves below them. Right after a workout, the new poster is the moment.
+
+**Poster card size in the carousel:** fixed **236 × 315** (3:4), the size from the poster-carousel work, so about one and a half cards show across and the first card is whole. Do not let the cards grow with screen width.
+
+**Check:** on an iPhone-sized viewport (390 × 844) *inside Safari with its bars visible*, the first poster's result must be visible without scrolling. If it isn't, shrink the strip first, then the cards, never by dropping the poster.
+
+**Home-screen prompt:** after the user's first logged workout, offer "Add wodi to your Home Screen". As a home-screen web app it opens full-screen and gains about 150pt, roughly half a poster card.
 
 ---
 
@@ -59,33 +74,29 @@ With all of them present, the first poster row must still start on the first scr
 - The monthly recap uses the same 9:16 template as the weekly one. Pill = "NOVEMBER", pages counted "01 / 03". It adds a page the week doesn't have: **THE MONTH**, a calendar with trained days filled in plus the session count.
 - Weekly and monthly stay separate recaps, even when the week falls inside the month. Never merge them.
 
-**Option, not yet decided:** in the first days of a month, the top can hold two tiles plus a nearly empty "This week". Alternative: while a weekly recap is waiting, it takes the strip's slot, and the strip comes back once the recap is viewed or dismissed. Build the plain stacked version first; this can be a later tweak.
-
 ---
 
 ## 4. "This week" strip
 
-### What it shows
+### What it shows (compact, about 110px tall)
 ```
-THIS WEEK                     2 H 10 · 4 SESSIONS
-Engine 48 min
-Mostly LOWER BODY
-[██████████████▓▓▓▓▓▓▒▒▒]          ← one stacked bar
-■ LOWER  ■ UPPER  ■ CORE
-─────────────────────────────────────────────
-Top move              Back Squat · 5×5 @ 100 kg
+THIS WEEK · 1H02 · 2 SESSIONS               ~1,200 kcal
+Mostly UPPER BODY
+[██████████████▓▓▓▓▓▒▒▒▒]
+UPPER · LOWER · CORE                     ENGINE 40 MIN
+Top move · Push Press · 120 × 35 kg
 ```
-- **Label row:** "THIS WEEK" left; total time + session count right.
-- **Engine line:** cardio time as a plain number ("Engine 48 min"). Engine is kept out of the bar on purpose: it's in almost every CrossFit workout, so as a share it would win nearly every week and the strip would look the same again.
-- **Headline:** "Mostly" + the biggest strength group in big yellow display type (Anton, ~24px): LOWER BODY, UPPER BODY or CORE.
-- **One stacked bar** (~10px tall) splitting only the strength work into Lower / Upper / Core.
-- **Legend:** the group names in bar order. Show percentages only if logged splits exist; otherwise names only, since the shares are estimates.
-- **Top move:** the single movement with the most time this week, in its natural measure ("Back Squat · 5×5 @ 100 kg", "Echo Bike · 48 cal"). This gives the specifics that the broad groups don't.
-- Height about 140px.
-- Tapping the strip opens the weekly recap. The body map moves there, **shaded by how much each part worked** (not on/off).
+- **Line 1:** "THIS WEEK · 1H02 · 2 SESSIONS" on the left, "~1,200 kcal" on the right. One line, small mono caps. **The session count must never be cut off**: use the short time format ("1H02", "45 MIN") and tighten the letter spacing on this line if needed. The "~" stays: the calories are an estimate.
+- **Calories (test, Dec 2026):** calories are being tested in this one spot only. See the exception note in `wodi-home-and-records.md`, Part 2. If the test is dropped, this slot goes back to "Engine 40 min" and the legend line below loses its Engine label.
+- **Headline:** "Mostly" + the biggest strength group (LOWER BODY / UPPER BODY / CORE), display type ~20px, yellow.
+- **Bar:** one stacked bar (~8px) splitting only the strength work into Lower / Upper / Core, **biggest segment first and always yellow** (matches the headline), then light `#E8E4DA`, then mid grey `#7D796F`.
+- **Legend line:** group names in bar order on the left, small, directly under the bar; **"ENGINE 40 MIN"** on the right of the same line. Percentages only if real splits were logged.
+- **Top move:** **one line**, format `Name · reps × weight` (e.g. "DB Hang Clean & Jerk · 48 × 17.5 kg", "Echo Bike · 48 cal", "Back Squat · 5×5 @ 100 kg"). Use the short movement name (DB, KB). If it still doesn't fit, cut the **name** with "…", never the numbers.
+- Engine is kept out of the bar on purpose: it's in almost every CrossFit workout, so as a share it would win nearly every week.
+- Tapping the strip opens the weekly recap. The body map lives there, **shaded by how much each part worked** (not on/off).
 
 ### Colors
-Lower yellow `#F5C518`, Upper light `#E8E4DA`, Core mid grey `#7D796F`. They must differ in lightness, not just hue. Small text on the dark card is at least `#A8A49A`.
+Biggest segment yellow `#F5C518`, second light `#E8E4DA`, third mid grey `#7D796F`. Colors follow rank, not group, so the headline and the biggest segment always match. Small text on the dark card is at least `#A8A49A`.
 
 ### The four groups
 Tag every movement in the movement library:
@@ -110,8 +121,8 @@ Run the calculation over the last 8 weeks of real logs (Amir's and a few test us
 
 ### Edge cases (no-guilt rules)
 - **0 sessions this week** → hide the strip entirely. Never show "0 min" or an empty bar.
-- **Engine only, no strength work** → show the Engine line and Top move, and hide the headline and bar.
-- **No Engine work** → hide the Engine line.
+- **Engine only, no strength work** → show line 1, "ENGINE <min>" and the Top move; hide the headline and bar.
+- **No Engine work** → hide the "ENGINE" label.
 - **Only one strength group** → the bar is one solid segment, legend shows one item.
 - Never compare with last week ("down from…"), never show a goal.
 

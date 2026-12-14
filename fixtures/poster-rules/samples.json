@@ -1,0 +1,2157 @@
+{
+  "_about": "wodi-poster-content-rules.md §9 — the ten sample workouts every poster template is rendered with. 1–6 and 10 are the owner's real saved workouts (trimmed), 7–9 are made up to test a PR, a long chipper and a long name.",
+  "samples": [
+    {
+      "key": "1-for-time-named-2x4-scaled",
+      "workout": {
+        "id": "dyKw76",
+        "date": "2026-11-23T08:03:47.886Z",
+        "sourceDate": "2026-11-22",
+        "title": "Endurance",
+        "type": "for_time",
+        "format": "for_time",
+        "partnerWorkout": false,
+        "partnerFactor": 1,
+        "status": "completed",
+        "duration": 27,
+        "durationSeconds": 1600,
+        "sets": 1,
+        "achievements": [],
+        "isPR": false,
+        "workloadBreakdown": {
+          "movements": [
+            {
+              "name": "American Kettlebell Swing",
+              "exerciseIndex": 0,
+              "totalReps": 64,
+              "weight": 16,
+              "unit": "kg"
+            },
+            {
+              "name": "Box Jump",
+              "exerciseIndex": 0,
+              "totalReps": 64
+            },
+            {
+              "name": "Goblet Lunge",
+              "exerciseIndex": 0,
+              "totalReps": 64,
+              "weight": 16,
+              "unit": "kg"
+            },
+            {
+              "name": "Burpee",
+              "exerciseIndex": 0,
+              "totalReps": 64
+            },
+            {
+              "name": "Echo Bike",
+              "exerciseIndex": 0,
+              "totalDistance": 8000,
+              "unit": "m"
+            }
+          ],
+          "grandTotalReps": 256,
+          "grandTotalVolume": 2048,
+          "grandTotalDistance": 8000
+        },
+        "exercises": [
+          {
+            "id": "exercise-0",
+            "name": "For Time",
+            "type": "wod",
+            "prescription": "For time:\nA. 4 rounds:\n640/800m echo bike\n16 American Kettlebell Swing @12/20kg\n16 Box Jump\nB. 4 rounds:\n400m run\n16 Goblet Lunge @12/20kg\n16 Burpee",
+            "sets": [
+              {
+                "id": "set-summary",
+                "setNumber": 1,
+                "completed": true,
+                "actualReps": 64,
+                "weight": 16,
+                "time": 1600
+              }
+            ],
+            "movements": [
+              {
+                "name": "Echo Bike",
+                "equipment": "none",
+                "repsDisplay": "640/800",
+                "unit": "m",
+                "inputType": "distance",
+                "isBodyweight": true
+              },
+              {
+                "name": "American Kettlebell Swing",
+                "equipment": "kettlebell",
+                "reps": 16,
+                "rxWeights": {
+                  "male": 20,
+                  "female": 12,
+                  "unit": "kg"
+                },
+                "inputType": "weight",
+                "loggedWeights": [
+                  16
+                ]
+              },
+              {
+                "name": "Box Jump",
+                "equipment": "none",
+                "reps": 16,
+                "inputType": "none",
+                "isBodyweight": true
+              },
+              {
+                "name": "Echo Bike",
+                "equipment": "none",
+                "distance": 1200,
+                "unit": "m",
+                "inputType": "distance",
+                "isBodyweight": true,
+                "substitution": {
+                  "originalName": "Run",
+                  "selectedName": "Echo Bike",
+                  "substitutionType": "equivalent",
+                  "distanceMultiplier": 3,
+                  "originalValue": 400,
+                  "adjustedValue": 1200,
+                  "targetUnit": "distance",
+                  "originalPrescription": {
+                    "distance": 400
+                  }
+                },
+                "calories": 0,
+                "reps": 0
+              },
+              {
+                "name": "Goblet Lunge",
+                "equipment": "kettlebell",
+                "reps": 16,
+                "rxWeights": {
+                  "male": 20,
+                  "female": 12,
+                  "unit": "kg"
+                },
+                "inputType": "weight",
+                "loggedWeights": [
+                  16
+                ]
+              },
+              {
+                "name": "Burpee",
+                "equipment": "none",
+                "reps": 16,
+                "inputType": "none",
+                "isBodyweight": true
+              }
+            ],
+            "sections": [
+              {
+                "sectionType": "rounds",
+                "rounds": 4,
+                "label": "A",
+                "movements": [
+                  {
+                    "name": "Echo Bike",
+                    "equipment": "none",
+                    "repsDisplay": "640/800",
+                    "unit": "m",
+                    "inputType": "distance",
+                    "isBodyweight": true
+                  },
+                  {
+                    "name": "American Kettlebell Swing",
+                    "equipment": "kettlebell",
+                    "reps": 16,
+                    "rxWeights": {
+                      "male": 20,
+                      "female": 12,
+                      "unit": "kg"
+                    },
+                    "inputType": "weight",
+                    "loggedWeights": [
+                      16
+                    ]
+                  },
+                  {
+                    "name": "Box Jump",
+                    "equipment": "none",
+                    "reps": 16,
+                    "inputType": "none",
+                    "isBodyweight": true
+                  }
+                ]
+              },
+              {
+                "sectionType": "rounds",
+                "rounds": 4,
+                "label": "B",
+                "movements": [
+                  {
+                    "name": "Echo Bike",
+                    "equipment": "none",
+                    "distance": 1200,
+                    "unit": "m",
+                    "inputType": "distance",
+                    "isBodyweight": true,
+                    "substitution": {
+                      "originalName": "Run",
+                      "selectedName": "Echo Bike",
+                      "substitutionType": "equivalent",
+                      "distanceMultiplier": 3,
+                      "originalValue": 400,
+                      "adjustedValue": 1200,
+                      "targetUnit": "distance",
+                      "originalPrescription": {
+                        "distance": 400
+                      }
+                    },
+                    "reps": 0,
+                    "calories": 0
+                  },
+                  {
+                    "name": "Goblet Lunge",
+                    "equipment": "kettlebell",
+                    "reps": 16,
+                    "rxWeights": {
+                      "male": 20,
+                      "female": 12,
+                      "unit": "kg"
+                    },
+                    "inputType": "weight",
+                    "loggedWeights": [
+                      16
+                    ]
+                  },
+                  {
+                    "name": "Burpee",
+                    "equipment": "none",
+                    "reps": 16,
+                    "inputType": "none",
+                    "isBodyweight": true
+                  }
+                ]
+              }
+            ],
+            "rawText": "Metcon\nFor time:\nA. 4 rounds:\n640/800m echo bike\n16 American Kettlebell Swing @12/20kg\n16 Box Jump\nB. 4 rounds:\n400m run\n16 Goblet Lunge @12/20kg\n16 Burpee",
+            "partKind": "metcon",
+            "loggingMode": "for_time",
+            "partnerWorkout": false
+          }
+        ],
+        "userId": "athlete"
+      }
+    },
+    {
+      "key": "2-amrap-unnamed-partner-cashout-estimated",
+      "workout": {
+        "id": "4sEtY7",
+        "date": "2026-11-28T10:01:32.479Z",
+        "sourceDate": "2026-11-25",
+        "title": "01:00 AMRAP / 01:00 Rest x 5",
+        "type": "amrap",
+        "format": "amrap_intervals",
+        "partnerWorkout": true,
+        "partnerFactor": 0.5,
+        "teamSize": 2,
+        "status": "completed",
+        "duration": 9,
+        "durationSeconds": 540,
+        "sets": 1,
+        "intervalTime": 60,
+        "achievements": [],
+        "isPR": false,
+        "workloadBreakdown": {
+          "grandTotalDistance": 1200,
+          "grandTotalVolume": 6130,
+          "grandTotalReps": 165,
+          "movements": [
+            {
+              "name": "Box Jump",
+              "exerciseIndex": 1,
+              "totalReps": 40,
+              "together": true,
+              "sharedLabel": "together"
+            },
+            {
+              "name": "Deadlift",
+              "exerciseIndex": 1,
+              "totalReps": 35,
+              "weight": 45,
+              "unit": "kg",
+              "together": true,
+              "sharedLabel": "together"
+            },
+            {
+              "name": "Front Squat",
+              "exerciseIndex": 1,
+              "totalReps": 35,
+              "weight": 45,
+              "unit": "kg",
+              "together": true,
+              "sharedLabel": "together"
+            },
+            {
+              "name": "Shoulder Front Raise",
+              "exerciseIndex": 0,
+              "totalReps": 30,
+              "weight": 16,
+              "unit": "kg"
+            },
+            {
+              "name": "Deadlift",
+              "exerciseIndex": 0,
+              "totalReps": 25,
+              "weight": 100,
+              "weightProgression": [
+                100,
+                117.5
+              ],
+              "unit": "kg"
+            },
+            {
+              "name": "Echo Bike",
+              "exerciseIndex": 1,
+              "totalDistance": 1200,
+              "unit": "m",
+              "wasSubstituted": true,
+              "originalMovement": "Run",
+              "substitutionType": "equivalent",
+              "distancePerRep": 1200,
+              "together": true,
+              "sharedLabel": "together"
+            }
+          ]
+        },
+        "exercises": [
+          {
+            "id": "exercise-0",
+            "name": "Deadlift 5-4-3-2-2",
+            "type": "strength",
+            "prescription": "Deadlift 5 sets, as follows: [5-4-3-2-2] @75➡90+%. As singles (not Touch & Go). In between, 3 sets of: 10 Shoulder Front Raise.",
+            "sets": [
+              {
+                "id": "set-0",
+                "setNumber": 1,
+                "completed": true,
+                "actualReps": 5
+              },
+              {
+                "id": "set-1",
+                "setNumber": 2,
+                "completed": true,
+                "actualReps": 4
+              },
+              {
+                "id": "set-2",
+                "setNumber": 3,
+                "completed": true,
+                "actualReps": 3
+              },
+              {
+                "id": "set-3",
+                "setNumber": 4,
+                "completed": true,
+                "actualReps": 2
+              },
+              {
+                "id": "set-4",
+                "setNumber": 5,
+                "completed": true,
+                "actualReps": 2
+              }
+            ],
+            "movements": [
+              {
+                "inputType": "weight",
+                "equipment": "barbell",
+                "loggedWeights": [
+                  100,
+                  117.5
+                ],
+                "loadUnit": "kg",
+                "reps": 5,
+                "name": "Deadlift"
+              },
+              {
+                "loadUnit": "kg",
+                "inputType": "weight",
+                "equipment": "dumbbell",
+                "name": "Shoulder Front Raise",
+                "reps": 10,
+                "loggedWeights": [
+                  8
+                ]
+              }
+            ],
+            "sections": [
+              {
+                "sectionType": "rounds",
+                "movements": [
+                  {
+                    "loggedWeights": [
+                      100,
+                      117.5
+                    ],
+                    "inputType": "weight",
+                    "equipment": "barbell",
+                    "name": "Deadlift",
+                    "loadUnit": "kg",
+                    "reps": 5
+                  }
+                ],
+                "rounds": 5,
+                "repsPerSet": [
+                  5,
+                  4,
+                  3,
+                  2,
+                  2
+                ]
+              },
+              {
+                "label": "In between",
+                "sectionType": "rounds",
+                "movements": [
+                  {
+                    "loggedWeights": [
+                      8
+                    ],
+                    "loadUnit": "kg",
+                    "inputType": "weight",
+                    "name": "Shoulder Front Raise",
+                    "equipment": "dumbbell",
+                    "reps": 10
+                  }
+                ],
+                "rounds": 3
+              }
+            ],
+            "suggestedRepsPerSet": [
+              5,
+              4,
+              3,
+              2,
+              2
+            ],
+            "rounds": 5,
+            "rawText": "A. STRENGTH (Hinge)\nDeadlift\n5 sets, as follows:\n[5-4-3-2-2] @75➡90+%\nAs singles (not Touch & Go)\nIn between, 3 sets of:\n10 Shoulder Front Raise",
+            "partKind": "strength",
+            "loggingMode": "strength",
+            "partnerWorkout": false
+          },
+          {
+            "id": "exercise-1",
+            "name": "01:00 AMRAP / 01:00 Rest x 5",
+            "type": "wod",
+            "prescription": "[01:00 min AMRAP, 01:00 min REST] x 5 rounds: 7 Deadlift, 7 Front Squat, Max Box Jump. Cash out / cool down - 400m run. Work in pairs (two heats) - one work while the other rest. Weight: 40/60kg.",
+            "sets": [
+              {
+                "id": "set-0",
+                "setNumber": 1,
+                "completed": true,
+                "actualReps": 8,
+                "isMax": true
+              },
+              {
+                "id": "set-1",
+                "setNumber": 2,
+                "completed": true,
+                "actualReps": 8,
+                "isMax": true
+              },
+              {
+                "id": "set-2",
+                "setNumber": 3,
+                "completed": true,
+                "actualReps": 8,
+                "isMax": true
+              },
+              {
+                "id": "set-3",
+                "setNumber": 4,
+                "completed": true,
+                "actualReps": 8,
+                "isMax": true
+              },
+              {
+                "id": "set-4",
+                "setNumber": 5,
+                "completed": true,
+                "actualReps": 8,
+                "isMax": true
+              }
+            ],
+            "movements": [
+              {
+                "together": true,
+                "rxWeights": {
+                  "female": 40,
+                  "unit": "kg",
+                  "male": 60
+                },
+                "loggedWeights": [
+                  45
+                ],
+                "name": "Deadlift",
+                "reps": 7,
+                "sharedLabel": "together",
+                "inputType": "weight",
+                "equipment": "barbell"
+              },
+              {
+                "equipment": "barbell",
+                "name": "Front Squat",
+                "sharedLabel": "together",
+                "reps": 7,
+                "inputType": "weight",
+                "together": true,
+                "loggedWeights": [
+                  45
+                ],
+                "rxWeights": {
+                  "male": 60,
+                  "female": 40,
+                  "unit": "kg"
+                }
+              },
+              {
+                "sharedLabel": "together",
+                "inputType": "none",
+                "isBodyweight": true,
+                "name": "Box Jump",
+                "together": true,
+                "isMaxReps": true,
+                "maxMetric": "reps",
+                "equipment": "none"
+              },
+              {
+                "inputType": "distance",
+                "name": "Echo Bike",
+                "isBodyweight": true,
+                "reps": 0,
+                "together": true,
+                "calories": 0,
+                "equipment": "none",
+                "substitution": {
+                  "targetUnit": "distance",
+                  "originalPrescription": {
+                    "distance": 400
+                  },
+                  "originalName": "Run",
+                  "distanceMultiplier": 3,
+                  "substitutionType": "equivalent",
+                  "originalValue": 400,
+                  "adjustedValue": 1200,
+                  "selectedName": "Echo Bike"
+                },
+                "sharedLabel": "together",
+                "distance": 1200,
+                "unit": "m"
+              }
+            ],
+            "sections": [
+              {
+                "sectionType": "rounds",
+                "scoreType": "reps",
+                "rounds": 5,
+                "movements": [
+                  {
+                    "name": "Deadlift",
+                    "reps": 7,
+                    "inputType": "weight",
+                    "equipment": "barbell",
+                    "sharedLabel": "together",
+                    "loggedWeights": [
+                      45
+                    ],
+                    "together": true,
+                    "rxWeights": {
+                      "female": 40,
+                      "male": 60,
+                      "unit": "kg"
+                    }
+                  },
+                  {
+                    "reps": 7,
+                    "name": "Front Squat",
+                    "equipment": "barbell",
+                    "loggedWeights": [
+                      45
+                    ],
+                    "inputType": "weight",
+                    "together": true,
+                    "rxWeights": {
+                      "male": 60,
+                      "female": 40,
+                      "unit": "kg"
+                    },
+                    "sharedLabel": "together"
+                  },
+                  {
+                    "sharedLabel": "together",
+                    "isBodyweight": true,
+                    "name": "Box Jump",
+                    "isMaxReps": true,
+                    "together": true,
+                    "inputType": "none",
+                    "equipment": "none",
+                    "maxMetric": "reps"
+                  }
+                ]
+              },
+              {
+                "sectionType": "cash_out",
+                "movements": [
+                  {
+                    "inputType": "distance",
+                    "sharedLabel": "together",
+                    "isBodyweight": true,
+                    "name": "Echo Bike",
+                    "together": true,
+                    "unit": "m",
+                    "calories": 0,
+                    "equipment": "none",
+                    "distance": 1200,
+                    "reps": 0,
+                    "substitution": {
+                      "targetUnit": "distance",
+                      "originalPrescription": {
+                        "distance": 400
+                      },
+                      "originalName": "Run",
+                      "distanceMultiplier": 3,
+                      "substitutionType": "equivalent",
+                      "originalValue": 400,
+                      "adjustedValue": 1200,
+                      "selectedName": "Echo Bike"
+                    }
+                  }
+                ]
+              }
+            ],
+            "rawText": "B. METCON (Intervals)\n[01:00 min AMRAP, 01:00 min REST] x 5\nrounds:\n7 Deadlift\n7 Front Squat\nMax Box Jump\nCash out / cool down - 400m run\n* Work in pairs (two heats) - one work while\nthe other rest\n▹ WEIGHT: 40/60kg ▹",
+            "partKind": "metcon",
+            "loggingMode": "amrap_intervals",
+            "partnerWorkout": true,
+            "partnerSplit": "reps",
+            "activeShare": 0.5,
+            "intervalCount": 5,
+            "workDuration": 300,
+            "restDuration": 60,
+            "intervalSeconds": 60,
+            "intervalRestSeconds": 60
+          }
+        ],
+        "userId": "athlete"
+      }
+    },
+    {
+      "key": "3-emom-50-10-x20",
+      "workout": {
+        "id": "b9e185",
+        "date": "2026-12-09T06:56:50.069Z",
+        "sourceDate": "2026-12-08",
+        "title": "EMOM 20",
+        "type": "emom",
+        "format": "emom",
+        "partnerWorkout": false,
+        "partnerFactor": 1,
+        "status": "completed",
+        "duration": 23,
+        "durationSeconds": 1390,
+        "sets": 4,
+        "intervalTime": 60,
+        "workloadBreakdown": {
+          "movements": [
+            {
+              "name": "Russian Twist",
+              "exerciseIndex": 1,
+              "totalReps": 128
+            },
+            {
+              "name": "Alternating Goblet Lunge",
+              "exerciseIndex": 1,
+              "totalReps": 56,
+              "weight": 16,
+              "unit": "kg"
+            },
+            {
+              "name": "Alternating Dumbbell Hang Clean and Jerk",
+              "exerciseIndex": 1,
+              "totalReps": 48,
+              "weight": 17.5,
+              "unit": "kg"
+            },
+            {
+              "name": "Burpee",
+              "exerciseIndex": 1,
+              "totalReps": 48
+            },
+            {
+              "name": "LU Raise",
+              "exerciseIndex": 0,
+              "totalReps": 30
+            },
+            {
+              "name": "Romanian Deadlift",
+              "exerciseIndex": 0,
+              "totalReps": 21,
+              "weight": 70,
+              "weightProgression": [
+                70,
+                87.5
+              ],
+              "unit": "kg"
+            },
+            {
+              "name": "Echo Bike",
+              "exerciseIndex": 1,
+              "totalCalories": 48,
+              "unit": "cal"
+            }
+          ],
+          "grandTotalReps": 331,
+          "grandTotalVolume": 3206,
+          "grandTotalCalories": 48
+        },
+        "exercises": [
+          {
+            "id": "exercise-0",
+            "name": "Romanian Deadlift 3x7",
+            "type": "strength",
+            "prescription": "Romanian Deadlift: 3 sets x 7 reps @65-70% (across). After each set: 10 LU raises.",
+            "sets": [
+              {
+                "id": "set-0",
+                "setNumber": 1,
+                "completed": true,
+                "actualReps": 17,
+                "weight": 70
+              },
+              {
+                "id": "set-1",
+                "setNumber": 2,
+                "completed": true,
+                "actualReps": 17
+              },
+              {
+                "id": "set-2",
+                "setNumber": 3,
+                "completed": true,
+                "actualReps": 17,
+                "weight": 87.5
+              }
+            ],
+            "movements": [
+              {
+                "name": "Romanian Deadlift",
+                "equipment": "barbell",
+                "reps": 7,
+                "inputType": "weight",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  70,
+                  87.5
+                ]
+              },
+              {
+                "name": "LU Raise",
+                "equipment": "none",
+                "reps": 10,
+                "inputType": "none",
+                "isBodyweight": true
+              }
+            ],
+            "rounds": 3,
+            "rawText": "STRENGTH (Hinge)\nRomanian Deadlift\n3 sets x 7 reps @65-70% (across)\nAfter each set:\n10 LU raises",
+            "partKind": "strength",
+            "loggingMode": "strength",
+            "partnerWorkout": false
+          },
+          {
+            "id": "exercise-1",
+            "name": "EMOM 20",
+            "type": "wod",
+            "prescription": "EMOM (50:10) for 20 minutes (4 rounds):\n1. Calories Echo Bike (8-12 Calories)\n2. Alt Dumbbell Hang Clean and Jerk @15/22.5kg (12-14 reps)\n3. Burpee (8-12 reps)\n4. Alt Goblet Lunge (12-14 reps)\n5. Russian Twist (30-40 reps)",
+            "sets": [
+              {
+                "id": "set-0",
+                "setNumber": 1,
+                "completed": true,
+                "actualReps": 70
+              },
+              {
+                "id": "set-1",
+                "setNumber": 2,
+                "completed": true,
+                "actualReps": 70
+              },
+              {
+                "id": "set-2",
+                "setNumber": 3,
+                "completed": true,
+                "actualReps": 70
+              },
+              {
+                "id": "set-3",
+                "setNumber": 4,
+                "completed": true,
+                "actualReps": 70
+              }
+            ],
+            "movements": [
+              {
+                "name": "Echo Bike",
+                "equipment": "none",
+                "repsDisplay": "8-12",
+                "unit": "cal",
+                "inputType": "calories",
+                "isBodyweight": true
+              },
+              {
+                "name": "Alternating Dumbbell Hang Clean and Jerk",
+                "equipment": "dumbbell",
+                "repsDisplay": "12-14",
+                "rxWeights": {
+                  "male": 22.5,
+                  "female": 15,
+                  "unit": "kg"
+                },
+                "inputType": "weight",
+                "loggedWeights": [
+                  17.5
+                ]
+              },
+              {
+                "name": "Burpee",
+                "equipment": "none",
+                "repsDisplay": "8-12",
+                "inputType": "none",
+                "isBodyweight": true
+              },
+              {
+                "name": "Alternating Goblet Lunge",
+                "equipment": "kettlebell",
+                "repsDisplay": "12-14",
+                "inputType": "weight",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  16
+                ]
+              },
+              {
+                "name": "Russian Twist",
+                "equipment": "none",
+                "repsDisplay": "30-40",
+                "inputType": "none",
+                "isBodyweight": true
+              }
+            ],
+            "rounds": 4,
+            "rawText": "METCON (Medium-Long)\nEMOM (50:10) for 20 minutes (4 rounds):\n1. Calories Echo Bike (8-12 Calories)\n2. Alt Dumbbell Hang Clean and Jerk @15/22.5kg (12-14 reps)\n3. Burpee (8-12 reps)\n4. Alt Goblet Lunge (12-14 reps)\n5. Russian Twist (30-40 reps)",
+            "partKind": "metcon",
+            "loggingMode": "emom",
+            "partnerWorkout": false,
+            "intervalCount": 20,
+            "workDuration": 1200,
+            "restDuration": 10,
+            "intervalSeconds": 60,
+            "intervalRestSeconds": 10
+          }
+        ],
+        "userId": "athlete"
+      }
+    },
+    {
+      "key": "4-every-3-x4",
+      "workout": {
+        "id": "2FbfBe",
+        "date": "2026-11-22T10:53:41.720Z",
+        "sourceDate": "2026-11-19",
+        "title": "Every 03:00 x 4 Rounds",
+        "type": "emom",
+        "format": "emom",
+        "partnerWorkout": false,
+        "partnerFactor": 1,
+        "status": "completed",
+        "duration": 12,
+        "durationSeconds": 720,
+        "sets": 4,
+        "intervalTime": 180,
+        "achievements": [],
+        "isPR": false,
+        "workloadBreakdown": {
+          "movements": [
+            {
+              "name": "Touch-and-Go Power Clean",
+              "exerciseIndex": 1,
+              "totalReps": 40,
+              "weight": 45,
+              "unit": "kg"
+            },
+            {
+              "name": "Burpee",
+              "exerciseIndex": 1,
+              "totalReps": 40
+            },
+            {
+              "name": "LU Raise",
+              "exerciseIndex": 0,
+              "totalReps": 30
+            },
+            {
+              "name": "Deadlift",
+              "exerciseIndex": 0,
+              "totalReps": 12,
+              "weight": 90,
+              "weightProgression": [
+                90,
+                120
+              ],
+              "unit": "kg"
+            },
+            {
+              "name": "Echo Bike",
+              "exerciseIndex": 1,
+              "totalDistance": 2400,
+              "unit": "m",
+              "wasSubstituted": true,
+              "originalMovement": "Run"
+            }
+          ],
+          "grandTotalReps": 122,
+          "grandTotalVolume": 2880,
+          "grandTotalDistance": 2400
+        },
+        "exercises": [
+          {
+            "id": "exercise-0",
+            "name": "Deadlift 4x3",
+            "type": "strength",
+            "prescription": "Deadlift\n4 sets x 3 reps @85+%\nAs singles (not Touch & Go)\n\nIn between, 3 sets of:\n10 LU raises",
+            "sets": [
+              {
+                "id": "set-0",
+                "setNumber": 1,
+                "completed": true,
+                "actualReps": 3,
+                "weight": 90
+              },
+              {
+                "id": "set-1",
+                "setNumber": 2,
+                "completed": true,
+                "actualReps": 3
+              },
+              {
+                "id": "set-2",
+                "setNumber": 3,
+                "completed": true,
+                "actualReps": 3
+              },
+              {
+                "id": "set-3",
+                "setNumber": 4,
+                "completed": true,
+                "actualReps": 3,
+                "weight": 120
+              }
+            ],
+            "movements": [
+              {
+                "name": "Deadlift",
+                "equipment": "barbell",
+                "reps": 3,
+                "inputType": "weight",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  90,
+                  120
+                ]
+              },
+              {
+                "name": "LU Raise",
+                "equipment": "none",
+                "reps": 10,
+                "inputType": "none",
+                "isBodyweight": true
+              }
+            ],
+            "sections": [
+              {
+                "sectionType": "rounds",
+                "rounds": 4,
+                "movements": [
+                  {
+                    "name": "Deadlift",
+                    "equipment": "barbell",
+                    "reps": 3,
+                    "inputType": "weight",
+                    "loadUnit": "kg",
+                    "loggedWeights": [
+                      90,
+                      120
+                    ]
+                  }
+                ]
+              },
+              {
+                "sectionType": "rounds",
+                "rounds": 3,
+                "movements": [
+                  {
+                    "name": "LU Raise",
+                    "equipment": "none",
+                    "reps": 10,
+                    "inputType": "none",
+                    "isBodyweight": true
+                  }
+                ],
+                "label": "In between"
+              }
+            ],
+            "rounds": 4,
+            "rawText": "A. STRENGTH (Hinge)\nDeadlift\n4 sets x 3 reps @85+%\nAs singles (not Touch & Go)\n\nIn between, 3 sets of:\n10 LU raises",
+            "partKind": "strength",
+            "loggingMode": "strength",
+            "partnerWorkout": false
+          },
+          {
+            "id": "exercise-1",
+            "name": "Every 03:00 x 4 Rounds",
+            "type": "wod",
+            "prescription": "Every 03:00 min x 4 rounds:\n200m run\nInto, 2 rounds:\n5 Touch-and-Go Power Clean\n5 Burpee\n\n< WEIGHT: 40/60kg >\n* Aim for 45-60 sec rest\n** Two heats, 01:00 minute apart",
+            "sets": [
+              {
+                "id": "set-0",
+                "setNumber": 1,
+                "completed": true,
+                "actualReps": 20,
+                "weight": 45
+              },
+              {
+                "id": "set-1",
+                "setNumber": 2,
+                "completed": true,
+                "actualReps": 20,
+                "weight": 45
+              },
+              {
+                "id": "set-2",
+                "setNumber": 3,
+                "completed": true,
+                "actualReps": 20,
+                "weight": 45
+              },
+              {
+                "id": "set-3",
+                "setNumber": 4,
+                "completed": true,
+                "actualReps": 20,
+                "weight": 45
+              }
+            ],
+            "movements": [
+              {
+                "name": "Echo Bike",
+                "equipment": "none",
+                "distance": 600,
+                "unit": "m",
+                "inputType": "distance",
+                "isBodyweight": true,
+                "substitution": {
+                  "originalName": "Run",
+                  "selectedName": "Echo Bike",
+                  "substitutionType": "equivalent",
+                  "distanceMultiplier": 3,
+                  "originalValue": 200,
+                  "adjustedValue": 600,
+                  "targetUnit": "distance",
+                  "originalPrescription": {
+                    "distance": 200
+                  }
+                },
+                "calories": 0,
+                "reps": 0
+              },
+              {
+                "name": "Touch-and-Go Power Clean",
+                "equipment": "barbell",
+                "recipeFold": 2,
+                "reps": 10,
+                "rxWeights": {
+                  "male": 60,
+                  "female": 40,
+                  "unit": "kg"
+                },
+                "inputType": "weight",
+                "loggedWeights": [
+                  45
+                ]
+              },
+              {
+                "name": "Burpee",
+                "equipment": "none",
+                "recipeFold": 2,
+                "reps": 10,
+                "inputType": "none",
+                "isBodyweight": true
+              }
+            ],
+            "rounds": 4,
+            "rawText": "B. METCON (Intervals)\nEvery 03:00 min x 4 rounds:\n200m run\nInto, 2 rounds:\n5 Touch-and-Go Power Clean\n5 Burpee\n\n< WEIGHT: 40/60kg >\n* Aim for 45-60 sec rest\n** Two heats, 01:00 minute apart",
+            "partKind": "metcon",
+            "loggingMode": "emom",
+            "partnerWorkout": false,
+            "intervalCount": 4,
+            "workDuration": 720,
+            "intervalSeconds": 180
+          }
+        ],
+        "userId": "athlete"
+      }
+    },
+    {
+      "key": "5-strength-bench-10-8-6-4-3",
+      "workout": {
+        "id": "c92630",
+        "date": "2026-12-12T10:00:00Z",
+        "sourceDate": "2026-12-12",
+        "title": "12 Times",
+        "type": "for_time",
+        "format": "for_time",
+        "partnerWorkout": false,
+        "partnerFactor": 1,
+        "status": "completed",
+        "duration": 33,
+        "durationSeconds": 1980,
+        "sets": 12,
+        "workloadBreakdown": {
+          "movements": [
+            {
+              "name": "Pull-up",
+              "exerciseIndex": 1,
+              "totalReps": 72
+            },
+            {
+              "name": "Front Rack Lunge with Barbell",
+              "exerciseIndex": 1,
+              "totalReps": 72,
+              "weight": 35,
+              "unit": "kg"
+            },
+            {
+              "name": "Bench Press",
+              "exerciseIndex": 0,
+              "totalReps": 31,
+              "weight": 55,
+              "weightProgression": [
+                45,
+                65
+              ],
+              "unit": "kg"
+            },
+            {
+              "name": "Echo Bike",
+              "exerciseIndex": 1,
+              "totalCalories": 240,
+              "unit": "cal"
+            }
+          ],
+          "grandTotalReps": 175,
+          "grandTotalVolume": 4225,
+          "grandTotalCalories": 240
+        },
+        "exercises": [
+          {
+            "id": "exercise-0",
+            "name": "Bench Press 10-8-6-4-3",
+            "type": "strength",
+            "prescription": "10-8-6-4-3 Bench Press",
+            "sets": [
+              {
+                "id": "set-0",
+                "setNumber": 1,
+                "completed": true,
+                "targetReps": 10,
+                "actualReps": 10,
+                "weight": 45
+              },
+              {
+                "id": "set-1",
+                "setNumber": 2,
+                "completed": true,
+                "targetReps": 8,
+                "actualReps": 8
+              },
+              {
+                "id": "set-2",
+                "setNumber": 3,
+                "completed": true,
+                "targetReps": 6,
+                "actualReps": 6
+              },
+              {
+                "id": "set-3",
+                "setNumber": 4,
+                "completed": true,
+                "targetReps": 4,
+                "actualReps": 4
+              },
+              {
+                "id": "set-4",
+                "setNumber": 5,
+                "completed": true,
+                "targetReps": 3,
+                "actualReps": 3,
+                "weight": 65
+              }
+            ],
+            "movements": [
+              {
+                "name": "Bench Press",
+                "equipment": "barbell",
+                "reps": 10,
+                "inputType": "weight",
+                "loadUnit": "kg"
+              }
+            ],
+            "suggestedRepsPerSet": [
+              10,
+              8,
+              6,
+              4,
+              3
+            ],
+            "rawText": "10-8-6-4-3 Bench Press",
+            "partKind": "strength",
+            "loggingMode": "strength",
+            "partnerWorkout": false
+          },
+          {
+            "id": "exercise-1",
+            "name": "12 Times",
+            "type": "wod",
+            "prescription": "12 times of:\n20 Calories Echo Bike\n6 Pull-up\n6 Front Rack Lunge with Barbell",
+            "sets": [
+              {
+                "id": "set-summary",
+                "setNumber": 1,
+                "completed": true,
+                "actualReps": 144,
+                "weight": 35,
+                "time": 1980
+              }
+            ],
+            "movements": [
+              {
+                "name": "Echo Bike",
+                "equipment": "none",
+                "calories": 20,
+                "unit": "cal",
+                "inputType": "calories",
+                "isBodyweight": true
+              },
+              {
+                "name": "Pull-up",
+                "equipment": "none",
+                "reps": 6,
+                "inputType": "none",
+                "isBodyweight": true
+              },
+              {
+                "name": "Front Rack Lunge with Barbell",
+                "equipment": "barbell",
+                "reps": 6,
+                "inputType": "weight",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  35
+                ]
+              }
+            ],
+            "rounds": 12,
+            "rawText": "12 times of\n20 Calories Echo Bike\n6 Pull-up\n6 Front Rack Lunge with Barbell",
+            "partKind": "metcon",
+            "loggingMode": "for_time",
+            "partnerWorkout": false
+          }
+        ],
+        "userId": "athlete"
+      }
+    },
+    {
+      "key": "6-strength-superset",
+      "workout": {
+        "id": "hbyihS",
+        "date": "2026-11-27T10:15:00.665Z",
+        "title": "Bench Press 4 Sets",
+        "type": "strength",
+        "format": "strength",
+        "partnerWorkout": false,
+        "partnerFactor": 1,
+        "status": "completed",
+        "duration": null,
+        "durationSeconds": null,
+        "sets": 4,
+        "achievements": [],
+        "isPR": false,
+        "workloadBreakdown": {
+          "movements": [
+            {
+              "name": "Bench Fly",
+              "exerciseIndex": 1,
+              "totalReps": 36
+            },
+            {
+              "name": "Bench Press",
+              "exerciseIndex": 0,
+              "totalReps": 32,
+              "weight": 50,
+              "weightProgression": [
+                50,
+                55
+              ],
+              "unit": "kg"
+            }
+          ],
+          "grandTotalReps": 68,
+          "grandTotalVolume": 1600
+        },
+        "exercises": [
+          {
+            "id": "exercise-0",
+            "name": "Bench Press 4 Sets",
+            "type": "strength",
+            "prescription": "4 sets:\n8 Bench Press @75-80%\n25-30 sec (each side) Goblet Lunge Isometric hold",
+            "sets": [
+              {
+                "id": "set-0",
+                "setNumber": 1,
+                "completed": true,
+                "actualReps": 8,
+                "weight": 50
+              },
+              {
+                "id": "set-1",
+                "setNumber": 2,
+                "completed": true,
+                "actualReps": 8
+              },
+              {
+                "id": "set-2",
+                "setNumber": 3,
+                "completed": true,
+                "actualReps": 8
+              },
+              {
+                "id": "set-3",
+                "setNumber": 4,
+                "completed": true,
+                "actualReps": 8,
+                "weight": 55
+              }
+            ],
+            "movements": [
+              {
+                "name": "Bench Press",
+                "equipment": "barbell",
+                "reps": 8,
+                "inputType": "weight",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  50,
+                  55
+                ]
+              },
+              {
+                "name": "Goblet Lunge Isometric Hold",
+                "equipment": "kettlebell",
+                "repsDisplay": "25-30",
+                "inputType": "weight",
+                "perSide": true,
+                "loadUnit": "kg"
+              }
+            ],
+            "rounds": 4,
+            "rawText": "A. 4 sets:\n8 Bench Press @75-80%\n25-30 sec (each side) Goblet Lunge Isometric\nhold",
+            "partKind": "strength",
+            "loggingMode": "strength",
+            "partnerWorkout": false
+          },
+          {
+            "id": "exercise-1",
+            "name": "3 Sets",
+            "type": "wod",
+            "prescription": "3 sets:\n12 bench flies\n10-12 cyclist squats",
+            "sets": [
+              {
+                "id": "set-0",
+                "setNumber": 1,
+                "completed": true,
+                "targetReps": 12,
+                "actualReps": 12
+              },
+              {
+                "id": "set-1",
+                "setNumber": 2,
+                "completed": true,
+                "targetReps": 12,
+                "actualReps": 12
+              },
+              {
+                "id": "set-2",
+                "setNumber": 3,
+                "completed": true,
+                "targetReps": 12,
+                "actualReps": 12
+              }
+            ],
+            "movements": [
+              {
+                "name": "Bench Fly",
+                "equipment": "dumbbell",
+                "reps": 12,
+                "inputType": "weight",
+                "loadUnit": "kg"
+              },
+              {
+                "name": "Cyclist Squat",
+                "equipment": "none",
+                "repsDisplay": "10-12",
+                "inputType": "none",
+                "isBodyweight": true
+              }
+            ],
+            "rounds": 3,
+            "rawText": "B. 3 sets:\n12 bench flies\n10-12 cyclist squats",
+            "partKind": "accessory",
+            "loggingMode": "sets",
+            "isSecondary": true,
+            "partnerWorkout": false
+          }
+        ],
+        "userId": "athlete"
+      }
+    },
+    {
+      "key": "7-fran-pr",
+      "workout": {
+        "id": "fran",
+        "date": "2026-12-01T10:00:00Z",
+        "sourceDate": "2026-12-01",
+        "title": "Fran",
+        "type": "for_time",
+        "format": "for_time",
+        "partnerWorkout": false,
+        "partnerFactor": 1,
+        "status": "completed",
+        "duration": 5,
+        "durationSeconds": 290,
+        "sets": 1,
+        "isPR": true,
+        "achievements": [
+          {
+            "type": "benchmark",
+            "title": "Fastest Time!",
+            "subtitle": "Fran · 4:50 (-0:40)",
+            "wodName": "Fran",
+            "value": 290,
+            "previousBest": 330,
+            "icon": "medal"
+          }
+        ],
+        "workloadBreakdown": {
+          "movements": [
+            {
+              "name": "Thruster",
+              "exerciseIndex": 0,
+              "totalReps": 45,
+              "weight": 40,
+              "unit": "kg"
+            },
+            {
+              "name": "Pull-up",
+              "exerciseIndex": 0,
+              "totalReps": 45
+            }
+          ],
+          "grandTotalReps": 90,
+          "grandTotalVolume": 1800
+        },
+        "exercises": [
+          {
+            "id": "exercise-0",
+            "name": "Fran",
+            "wodName": "Fran",
+            "type": "wod",
+            "prescription": "21-15-9 reps for time:\nThruster @30/43kg\nPull-up",
+            "sets": [
+              {
+                "id": "set-summary",
+                "setNumber": 1,
+                "completed": true,
+                "actualReps": 90,
+                "weight": 40,
+                "time": 290
+              }
+            ],
+            "movements": [
+              {
+                "name": "Thruster",
+                "equipment": "barbell",
+                "repsDisplay": "21-15-9",
+                "rxWeights": {
+                  "male": 43,
+                  "female": 30,
+                  "unit": "kg"
+                },
+                "inputType": "weight",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  40
+                ]
+              },
+              {
+                "name": "Pull-up",
+                "equipment": "none",
+                "repsDisplay": "21-15-9",
+                "inputType": "none",
+                "isBodyweight": true
+              }
+            ],
+            "rawText": "Fran\n21-15-9 reps for time:\nThruster @30/43kg\nPull-up",
+            "partKind": "metcon",
+            "loggingMode": "for_time",
+            "partnerWorkout": false
+          }
+        ],
+        "userId": "athlete"
+      }
+    },
+    {
+      "key": "8-long-chipper-15",
+      "workout": {
+        "id": "chipper",
+        "date": "2026-12-02T10:00:00Z",
+        "sourceDate": "2026-12-02",
+        "title": "The Filthy Chipper",
+        "type": "for_time",
+        "format": "for_time",
+        "partnerWorkout": false,
+        "partnerFactor": 1,
+        "status": "completed",
+        "duration": 38,
+        "durationSeconds": 2280,
+        "sets": 1,
+        "achievements": [],
+        "isPR": false,
+        "workloadBreakdown": {
+          "movements": [
+            {
+              "name": "Row",
+              "exerciseIndex": 0,
+              "totalDistance": 500,
+              "unit": "m"
+            },
+            {
+              "name": "Box Jump",
+              "exerciseIndex": 0,
+              "totalReps": 30
+            },
+            {
+              "name": "Jumping Pull-up",
+              "exerciseIndex": 0,
+              "totalReps": 30
+            },
+            {
+              "name": "American Kettlebell Swing",
+              "exerciseIndex": 0,
+              "totalReps": 30,
+              "weight": 16,
+              "unit": "kg"
+            },
+            {
+              "name": "Walking Lunge",
+              "exerciseIndex": 0,
+              "totalReps": 30
+            },
+            {
+              "name": "Knees to Elbow",
+              "exerciseIndex": 0,
+              "totalReps": 30
+            },
+            {
+              "name": "Push Press",
+              "exerciseIndex": 0,
+              "totalReps": 30,
+              "weight": 20,
+              "unit": "kg"
+            },
+            {
+              "name": "Back Extension",
+              "exerciseIndex": 0,
+              "totalReps": 30
+            },
+            {
+              "name": "Wall Ball",
+              "exerciseIndex": 0,
+              "totalReps": 30,
+              "weight": 9,
+              "unit": "kg"
+            },
+            {
+              "name": "Burpee",
+              "exerciseIndex": 0,
+              "totalReps": 30
+            },
+            {
+              "name": "Double Under",
+              "exerciseIndex": 0,
+              "totalReps": 30
+            },
+            {
+              "name": "Thruster",
+              "exerciseIndex": 0,
+              "totalReps": 30,
+              "weight": 30,
+              "unit": "kg"
+            },
+            {
+              "name": "Toes to Bar",
+              "exerciseIndex": 0,
+              "totalReps": 30
+            },
+            {
+              "name": "Air Squat",
+              "exerciseIndex": 0,
+              "totalReps": 30
+            },
+            {
+              "name": "Echo Bike",
+              "exerciseIndex": 0,
+              "totalCalories": 30,
+              "unit": "cal"
+            }
+          ],
+          "grandTotalReps": 390,
+          "grandTotalVolume": 1470,
+          "grandTotalDistance": 500,
+          "grandTotalCalories": 30
+        },
+        "exercises": [
+          {
+            "id": "exercise-0",
+            "name": "The Filthy Chipper",
+            "type": "wod",
+            "prescription": "For time: 500m Row, 30 Box Jump, 30 Jumping Pull-up, 30 American Kettlebell Swing @16kg, 30 Walking Lunge, 30 Knees to Elbow, 30 Push Press @20kg, 30 Back Extension, 30 Wall Ball @9kg, 30 Burpee, 30 Double Under, 30 Thruster @30kg, 30 Toes to Bar, 30 Air Squat, 30 cal Echo Bike",
+            "sets": [
+              {
+                "id": "set-summary",
+                "setNumber": 1,
+                "completed": true,
+                "actualReps": 390,
+                "time": 2280
+              }
+            ],
+            "movements": [
+              {
+                "name": "Row",
+                "equipment": "none",
+                "distance": 500,
+                "unit": "m",
+                "inputType": "distance",
+                "isBodyweight": true
+              },
+              {
+                "name": "Box Jump",
+                "equipment": "none",
+                "reps": 30,
+                "inputType": "none",
+                "isBodyweight": true
+              },
+              {
+                "name": "Jumping Pull-up",
+                "equipment": "none",
+                "reps": 30,
+                "inputType": "none",
+                "isBodyweight": true
+              },
+              {
+                "name": "American Kettlebell Swing",
+                "equipment": "kettlebell",
+                "reps": 30,
+                "inputType": "weight",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  16
+                ]
+              },
+              {
+                "name": "Walking Lunge",
+                "equipment": "none",
+                "reps": 30,
+                "inputType": "none",
+                "isBodyweight": true
+              },
+              {
+                "name": "Knees to Elbow",
+                "equipment": "none",
+                "reps": 30,
+                "inputType": "none",
+                "isBodyweight": true
+              },
+              {
+                "name": "Push Press",
+                "equipment": "barbell",
+                "reps": 30,
+                "inputType": "weight",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  20
+                ]
+              },
+              {
+                "name": "Back Extension",
+                "equipment": "none",
+                "reps": 30,
+                "inputType": "none",
+                "isBodyweight": true
+              },
+              {
+                "name": "Wall Ball",
+                "equipment": "none",
+                "reps": 30,
+                "inputType": "weight",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  9
+                ]
+              },
+              {
+                "name": "Burpee",
+                "equipment": "none",
+                "reps": 30,
+                "inputType": "none",
+                "isBodyweight": true
+              },
+              {
+                "name": "Double Under",
+                "equipment": "none",
+                "reps": 30,
+                "inputType": "none",
+                "isBodyweight": true
+              },
+              {
+                "name": "Thruster",
+                "equipment": "barbell",
+                "reps": 30,
+                "inputType": "weight",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  30
+                ]
+              },
+              {
+                "name": "Toes to Bar",
+                "equipment": "none",
+                "reps": 30,
+                "inputType": "none",
+                "isBodyweight": true
+              },
+              {
+                "name": "Air Squat",
+                "equipment": "none",
+                "reps": 30,
+                "inputType": "none",
+                "isBodyweight": true
+              },
+              {
+                "name": "Echo Bike",
+                "equipment": "none",
+                "calories": 30,
+                "unit": "cal",
+                "inputType": "calories",
+                "isBodyweight": true
+              }
+            ],
+            "rawText": "The Filthy Chipper\nFor time:\n500m Row\n30 Box Jump\n30 Jumping Pull-up\n30 American Kettlebell Swing @16kg\n30 Walking Lunge\n30 Knees to Elbow\n30 Push Press @20kg\n30 Back Extension\n30 Wall Ball @9kg\n30 Burpee\n30 Double Under\n30 Thruster @30kg\n30 Toes to Bar\n30 Air Squat\n30 cal Echo Bike",
+            "partKind": "metcon",
+            "loggingMode": "for_time",
+            "partnerWorkout": false
+          }
+        ],
+        "userId": "athlete"
+      }
+    },
+    {
+      "key": "9-very-long-name",
+      "workout": {
+        "id": "longname",
+        "date": "2026-11-16T10:54:37.999Z",
+        "sourceDate": "2026-11-15",
+        "title": "Gorillot – Fit For Life And Everything That Comes After It",
+        "type": "for_time",
+        "format": "for_time",
+        "partnerWorkout": false,
+        "partnerFactor": 1,
+        "status": "completed",
+        "duration": 25,
+        "durationSeconds": 1520,
+        "sets": 6,
+        "achievements": [],
+        "isPR": false,
+        "workloadBreakdown": {
+          "movements": [
+            {
+              "name": "Goblet Lunge",
+              "exerciseIndex": 0,
+              "totalReps": 120,
+              "weight": 20,
+              "unit": "kg"
+            },
+            {
+              "name": "American Kettlebell Swing",
+              "exerciseIndex": 0,
+              "totalReps": 96,
+              "weight": 20,
+              "unit": "kg"
+            },
+            {
+              "name": "Push-up",
+              "exerciseIndex": 0,
+              "totalReps": 72
+            },
+            {
+              "name": "Pull-up",
+              "exerciseIndex": 0,
+              "totalReps": 48
+            },
+            {
+              "name": "Echo Bike",
+              "exerciseIndex": 0,
+              "totalDistance": 7200,
+              "unit": "m",
+              "wasSubstituted": true,
+              "originalMovement": "Run",
+              "substitutionType": "equivalent",
+              "distancePerRep": 1200
+            }
+          ],
+          "grandTotalReps": 336,
+          "grandTotalVolume": 4320,
+          "grandTotalDistance": 7200
+        },
+        "exercises": [
+          {
+            "id": "exercise-0",
+            "name": "6 Rounds For Time",
+            "wodName": "Gorillot – Fit For Life And Everything That Comes After It",
+            "type": "wod",
+            "prescription": "6 RFT: 400m run, 20 Goblet Lunge, 16 American Kettlebell Swing, 12 Push-up, 8 Pull-up",
+            "sets": [
+              {
+                "id": "set-summary",
+                "setNumber": 1,
+                "completed": true,
+                "actualReps": 336,
+                "weight": 20,
+                "time": 1520
+              }
+            ],
+            "movements": [
+              {
+                "name": "Echo Bike",
+                "equipment": "none",
+                "countingMode": "per_round",
+                "inputType": "none",
+                "unit": "m",
+                "distance": 1200,
+                "substitution": {
+                  "originalName": "Run",
+                  "selectedName": "Echo Bike",
+                  "substitutionType": "equivalent",
+                  "distanceMultiplier": 3,
+                  "originalValue": 400,
+                  "adjustedValue": 1200,
+                  "targetUnit": "distance",
+                  "originalPrescription": {
+                    "distance": 400
+                  }
+                },
+                "calories": 0,
+                "reps": 0
+              },
+              {
+                "countingMode": "per_round",
+                "name": "Goblet Lunge",
+                "equipment": "kettlebell",
+                "reps": 20,
+                "inputType": "weight",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  20
+                ]
+              },
+              {
+                "name": "American Kettlebell Swing",
+                "reps": 16,
+                "inputType": "weight",
+                "equipment": "kettlebell",
+                "countingMode": "per_round",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  20
+                ]
+              },
+              {
+                "equipment": "none",
+                "countingMode": "per_round",
+                "inputType": "none",
+                "name": "Push-up",
+                "reps": 12
+              },
+              {
+                "inputType": "none",
+                "countingMode": "per_round",
+                "reps": 8,
+                "name": "Pull-up",
+                "equipment": "none"
+              }
+            ],
+            "rounds": 6,
+            "rawText": "6 RFT:\n400m run\n20 Goblet Lunge\n16 American Kettlebell Swing\n12 Push-up\n8 Pull-up",
+            "partKind": "metcon",
+            "loggingMode": "for_time",
+            "partnerWorkout": false
+          }
+        ],
+        "userId": "athlete"
+      }
+    },
+    {
+      "key": "10-3-rft-long-name",
+      "workout": {
+        "id": "ff0788f845afa526df108c72a293a6df3a0d157184c48c2bfd1842fcac0208a3",
+        "date": "2026-12-14T08:13:34.013Z",
+        "title": "3 RFT",
+        "type": "for_time",
+        "format": "for_time",
+        "partnerWorkout": false,
+        "partnerFactor": 1,
+        "status": "completed",
+        "duration": 29,
+        "durationSeconds": 1740,
+        "sets": 3,
+        "workloadBreakdown": {
+          "movements": [
+            {
+              "name": "Single Under",
+              "exerciseIndex": 0,
+              "totalReps": 300,
+              "wasSubstituted": true,
+              "originalMovement": "Double Under",
+              "color": "magenta"
+            },
+            {
+              "name": "Single Dumbbell Clean and Jerk",
+              "exerciseIndex": 0,
+              "totalReps": 120,
+              "weight": 15,
+              "unit": "kg",
+              "color": "yellow"
+            },
+            {
+              "name": "Sit-up",
+              "exerciseIndex": 0,
+              "totalReps": 90,
+              "color": "magenta"
+            },
+            {
+              "name": "Burpee Box Step-up",
+              "exerciseIndex": 0,
+              "totalReps": 60,
+              "color": "magenta"
+            },
+            {
+              "name": "Echo Bike",
+              "exerciseIndex": 0,
+              "totalDistance": 5400,
+              "unit": "m",
+              "wasSubstituted": true,
+              "originalMovement": "Run",
+              "color": "magenta"
+            },
+            {
+              "name": "Bike",
+              "exerciseIndex": 0,
+              "totalCalories": 30,
+              "unit": "cal",
+              "color": "magenta"
+            }
+          ],
+          "grandTotalReps": 570,
+          "grandTotalVolume": 1800,
+          "grandTotalDistance": 5400,
+          "grandTotalCalories": 30
+        },
+        "exercises": [
+          {
+            "id": "exercise-0",
+            "name": "3 RFT",
+            "type": "wod",
+            "prescription": "3 rounds for time:\n600m run\n50 Double Under / 100 Single Under\n40 single Dumbbell Clean and Jerk @12.5/20kg\n30 Sit-up\n20 Burpee Box Step-up (alt’ legs)\n8/10 Calories bike",
+            "sets": [
+              {
+                "id": "set-summary",
+                "setNumber": 1,
+                "completed": true,
+                "actualReps": 570,
+                "weight": 15,
+                "time": 1740
+              }
+            ],
+            "movements": [
+              {
+                "name": "Echo Bike",
+                "equipment": "none",
+                "implementCount": 1,
+                "recipePath": "0",
+                "scoreEntryMode": "per_round",
+                "distance": 1800,
+                "unit": "m",
+                "inputType": "distance",
+                "isBodyweight": true,
+                "substitution": {
+                  "originalName": "Run",
+                  "selectedName": "Echo Bike",
+                  "substitutionType": "equivalent",
+                  "distanceMultiplier": 3,
+                  "originalValue": 600,
+                  "adjustedValue": 1800,
+                  "targetUnit": "distance",
+                  "originalPrescription": {
+                    "distance": 600
+                  }
+                },
+                "calories": 0,
+                "reps": 0
+              },
+              {
+                "name": "Single Under",
+                "equipment": "none",
+                "implementCount": 1,
+                "recipePath": "1",
+                "scoreEntryMode": "per_round",
+                "reps": 100,
+                "inputType": "none",
+                "isBodyweight": true,
+                "alternative": {
+                  "name": "Single Under",
+                  "reps": 100
+                },
+                "substitution": {
+                  "originalName": "Double Under",
+                  "selectedName": "Single Under",
+                  "substitutionType": "easier",
+                  "originalValue": 50,
+                  "adjustedValue": 100,
+                  "targetUnit": "reps",
+                  "originalPrescription": {
+                    "reps": 50
+                  }
+                },
+                "calories": 0,
+                "distance": 0
+              },
+              {
+                "name": "Single Dumbbell Clean and Jerk",
+                "equipment": "dumbbell",
+                "implementCount": 1,
+                "recipePath": "2",
+                "scoreEntryMode": "per_round",
+                "reps": 40,
+                "rxWeights": {
+                  "male": 20,
+                  "female": 12.5,
+                  "unit": "kg"
+                },
+                "inputType": "weight",
+                "loggedWeights": [
+                  15
+                ]
+              },
+              {
+                "name": "Sit-up",
+                "equipment": "none",
+                "implementCount": 1,
+                "recipePath": "3",
+                "scoreEntryMode": "per_round",
+                "reps": 30,
+                "inputType": "none",
+                "isBodyweight": true
+              },
+              {
+                "name": "Burpee Box Step-up",
+                "equipment": "none",
+                "implementCount": 1,
+                "recipePath": "4",
+                "scoreEntryMode": "per_round",
+                "reps": 20,
+                "inputType": "none",
+                "isBodyweight": true
+              },
+              {
+                "name": "Bike",
+                "equipment": "none",
+                "implementCount": 1,
+                "recipePath": "5",
+                "scoreEntryMode": "per_round",
+                "repsDisplay": "8/10",
+                "rxCalories": {
+                  "male": 10,
+                  "female": 8
+                },
+                "unit": "cal",
+                "inputType": "calories",
+                "isBodyweight": true
+              }
+            ],
+            "rounds": 3,
+            "rawText": "3 RFT:\n600m run\n50 Double Under / 100 Single Under\n40 single Dumbbell Clean and Jerk @12.5/20kg\n30 Sit-up\n20 Burpee Box Step-up (alt’ legs)\n8/10 Calories bike",
+            "partKind": "metcon",
+            "loggingMode": "for_time",
+            "asks": [
+              {
+                "type": "time",
+                "covers": [],
+                "optional": false,
+                "question": "What was your time?"
+              },
+              {
+                "type": "choice",
+                "covers": [
+                  "Double Under",
+                  "Single Under"
+                ],
+                "optional": false,
+                "question": "Did you do Double Unders or Single Unders?"
+              },
+              {
+                "type": "weight",
+                "covers": [
+                  "Single Dumbbell Clean and Jerk"
+                ],
+                "optional": false,
+                "question": "What dumbbell weight did you use?"
+              }
+            ],
+            "partnerWorkout": false
+          }
+        ],
+        "userId": "athlete"
+      }
+    }
+  ]
+}

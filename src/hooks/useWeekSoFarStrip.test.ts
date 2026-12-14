@@ -3,15 +3,11 @@ import { buildWeekSoFarStrip } from './useWeekSoFarStrip';
 import { weekWork, type WeekWorkWorkout } from '../data/weekWork';
 
 const week = (sessions: number, moveMinutes: number, ws: WeekWorkWorkout[]) =>
-  buildWeekSoFarStrip({ sessions, moveMinutes, work: weekWork(ws) });
+  buildWeekSoFarStrip({ sessions, moveMinutes, kcal: 1100, work: weekWork(ws) });
 
 // Dec 8 2026, EMOM 20 — the owner's real board.
 const emom: WeekWorkWorkout = {
   duration: 23,
-  exercises: [
-    { type: 'strength', loggingMode: 'strength' },
-    { type: 'wod', loggingMode: 'emom', workDuration: 1200, restDuration: 10, intervalCount: 20, intervalSeconds: 60, intervalRestSeconds: 10 },
-  ],
   workloadBreakdown: { movements: [
     { name: 'Russian Twist', totalReps: 128 },
     { name: 'Alternating Goblet Lunge', totalReps: 56, weight: 16, unit: 'kg' },
@@ -23,20 +19,19 @@ const emom: WeekWorkWorkout = {
 };
 
 describe('"This week" on Today', () => {
-  it('says the time and sessions, which kind of strength work led, the Metcon minutes and the top strength move', () => {
+  it('says the time and sessions, which kind of strength work led, roughly what it cost and the top strength move', () => {
     const s = week(1, 23, [emom]);
     expect(s.summary).toBe('23 MIN · 1 SESSION');
     expect(s.headlineLabel).toBe('Lower body');
     expect(s.segments.map((x) => x.group)).toEqual(['lower', 'core', 'upper']);
     expect(s.segments.reduce((n, x) => n + x.share, 0)).toBeCloseTo(1);
-    // The whole EMOM — 20 one-minute windows with 10 s between them — not the 6 minutes its
-    // bike and burpees got when the clock was shared out by rough times per move.
-    expect(s.metconMinutes).toBe(23);
+    expect(s.kcal).toBe('~1,100 kcal');
+    expect(s.engineMinutes).toBeGreaterThan(0);
     expect(s.topMove?.measure).toMatch(/@ /);
   });
 
   it('writes long weeks in hours', () => {
-    expect(week(4, 130, [emom]).summary).toBe('2 H 10 · 4 SESSIONS');
+    expect(week(4, 130, [emom]).summary).toBe('2H10 · 4 SESSIONS');
   });
 
   it('a bench week and a squat week read differently', () => {
@@ -47,17 +42,17 @@ describe('"This week" on Today', () => {
     expect(squat.topMove).toEqual({ name: 'Back Squat', measure: '5×5 @ 100 kg' });
   });
 
-  it('a cardio-only week shows the Metcon line and the top move, no headline and no bar', () => {
-    const s = week(1, 30, [{ duration: 30, exercises: [{ type: 'cardio' }], workloadBreakdown: { movements: [{ name: 'Echo Bike', totalCalories: 120 }] } }]);
+  it('a cardio-only week shows the top move, no headline and no bar', () => {
+    const s = week(1, 30, [{ duration: 30, workloadBreakdown: { movements: [{ name: 'Echo Bike', totalCalories: 120 }] } }]);
     expect([s.headline, s.segments]).toEqual([null, []]);
-    expect(s.metconMinutes).toBe(30);
+    expect(s.engineMinutes).toBe(30);
     expect(s.topMove).toEqual({ name: 'Echo Bike', measure: '120 cal' });
   });
 
-  it('a week with no metcon has no Metcon line, and one strength kind is one solid bar', () => {
-    const s = week(1, 20, [{ duration: 20, exercises: [{ type: 'strength' }], workloadBreakdown: { movements: [{ name: 'Deadlift', totalReps: 25, weight: 120 }] } }]);
-    expect(s.metconMinutes).toBeNull();
+  it('one strength kind is one solid bar', () => {
+    const s = week(1, 20, [{ duration: 20, workloadBreakdown: { movements: [{ name: 'Deadlift', totalReps: 25, weight: 120 }] } }]);
     expect(s.segments).toEqual([{ group: 'lower', label: 'Lower', share: 1 }]);
+    expect(s.engineMinutes).toBeNull();
   });
 
   it('leads with sessions alone when no workout logged a time', () => {
@@ -88,25 +83,8 @@ describe('weekWork — time, not reps', () => {
   });
 });
 
-describe('weekWork — Metcon minutes are each metcon part\'s own clock', () => {
-  it('a for-time part counts the athlete\'s finish', () => {
-    const w: WeekWorkWorkout = { duration: 30, exercises: [{ type: 'strength' }, { type: 'wod', loggingMode: 'for_time', sets: [{ id: 's', setNumber: 1, completed: true, time: 840 }] }] };
-    expect(weekWork([w]).metconMinutes).toBeCloseTo(14);
-  });
-
-  it('a strength part on a clock stays strength', () => {
-    const w: WeekWorkWorkout = { duration: 26, exercises: [
-      { type: 'strength', workDuration: 720, intervalCount: 8, intervalSeconds: 90 },
-      { type: 'wod', loggingMode: 'amrap', workDuration: 840 },
-    ] };
-    expect(weekWork([w]).metconMinutes).toBeCloseTo(14);
-  });
-
-  it('a workout that is all metcon is metcon for its whole time, even a part saved without a clock', () => {
-    expect(weekWork([{ duration: 24, exercises: [{ type: 'wod', loggingMode: 'for_time' }] }]).metconMinutes).toBe(24);
-  });
-
-  it('adds up across the week', () => {
-    expect(weekWork([emom, { duration: 18, exercises: [{ type: 'wod', loggingMode: 'amrap', workDuration: 1080 }] }]).metconMinutes).toBeCloseTo(1390 / 60 + 18);
+describe('"This week" top move', () => {
+  it('uses the poster\'s short names', () => {
+    expect(week(1, 23, [emom]).topMove?.name).toMatch(/\bDB\b/);
   });
 });

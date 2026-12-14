@@ -9,11 +9,14 @@ import { BRAND, fD, fB, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
-import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, splitResultValue, heroScoreScale, stationRowChrome } from './PosterComponents';
+import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, splitResultValue, heroScoreScale, stationRowChrome , ValueColumnHeader } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
 import { PosterDate } from './PosterDate';
 import type { PosterVibeOffset } from '../../../../types';
+
+/** Small text — labels, units, weights, Rx, date, breakdown (rules §7: 4.5:1 on this card). */
+const LABEL = '#5C574C';
 
 interface SkinChalkProps {
   wod: PosterWod;
@@ -64,12 +67,12 @@ export function SkinChalk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <FormatTag label={wod.type} color={BRAND.paperInk} />
+          <FormatTag label={formatPillLabel(wod)} color={BRAND.paperInk} />
           {/* Chalk writes its header by hand — the effort reads as a margin note, not a readout,
               so it keeps Caveat's 700 ceiling and earns its rank from ink weight instead. */}
           <HeaderMeta
             effort={<EffortMeta ep={wod.ep} color="#5a4628" font={fH} size={compact ? 16 : 18} weight={700} />}
-            date={<PosterDate date={wod.date} surface="light" style={{ fontFamily: fH, fontSize: compact ? 20 : 22, fontWeight: 700, color: 'rgba(90,70,40,0.62)' }} />}
+            date={<PosterDate date={wod.date} surface="light" style={{ fontFamily: fH, fontSize: compact ? 20 : 22, fontWeight: 700, color: LABEL }} />}
           />
         </div>
 
@@ -78,7 +81,7 @@ export function SkinChalk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
           <span style={named ? hl() : undefined}>{named ? wod.title : wod.format}</span>
         </div>
         {subtitle && (
-          <div style={{ fontFamily: fH, fontSize: compact ? 19 : 22, color: '#5a4628', marginTop: compact ? 1 : 3 }}>
+          <div style={{ fontFamily: fH, fontSize: compact ? 19 : 22, color: LABEL, marginTop: compact ? 1 : 3 }}>
             {subtitle.toLowerCase()}
           </div>
         )}
@@ -95,21 +98,22 @@ export function SkinChalk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                 meColor={BRAND.yellow}
                 partnerColor="rgba(33,29,21,0.35)"
                 pendingColor="rgba(33,29,21,0.18)"
-                dimColor="#5a4628"
+                dimColor={LABEL}
                 glow={false}
               />
             ) : shouldShowPairsLegend(wod, rows) ? (
-              <PairsLegend teamColor="rgba(33,29,21,0.4)" meColor="rgba(33,29,21,0.4)" variant="chalk" />
+              <PairsLegend teamColor={LABEL} meColor={LABEL} variant="chalk" />
             ) : null
           )}
+          {wod.valueHeader && <ValueColumnHeader label={wod.valueHeader} color={LABEL} />}
           {rows.map((r, i) =>
             r.kind === 'block' ? (
               <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? (compact ? 6 : 10) : 0 }, r.repeat != null)}>
                 {r.label && <span style={{ fontFamily: fD, fontSize: compact ? 14 : 16, fontWeight: 900, letterSpacing: '0.03em' }}>{r.label}</span>}
-                {r.cap && <span style={{ fontFamily: fD, fontSize: compact ? 9 : 10, fontWeight: 700, letterSpacing: '0.05em', color: '#7a6038', textTransform: 'uppercase' }}>{r.cap}</span>}
+                {r.cap && <span style={{ fontFamily: fD, fontSize: compact ? 9 : 10, fontWeight: 700, letterSpacing: '0.05em', color: LABEL, textTransform: 'uppercase' }}>{r.cap}</span>}
                 <BlockHeaderRule ruled={r.ruled && r.repeat == null} color="rgba(33,29,21,0.18)" />
 
-                {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={'#7a6038'} />}
+                {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={LABEL} />}
                 {r.score && (
                   <span style={{ fontFamily: fH, fontSize: 25, fontWeight: 700, color: BRAND.paperInk, transform: 'rotate(-2deg)', display: 'inline-block' }}>
                     <span style={hl()}>{r.score} {r.scoreSub}</span>
@@ -131,19 +135,19 @@ export function SkinChalk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                     ) : parts.isStrength && wod.repsScheme ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                         <span style={{ fontFamily: fB, fontSize: 16, fontWeight: 900, lineHeight: movementLineHeight }}>{parts.movName}</span>
-                        <span style={{ fontFamily: fD, fontSize: 13, fontWeight: 700, color: '#7a6038' }}>{wod.repsScheme}</span>
+                        <span style={{ fontFamily: fD, fontSize: 13, fontWeight: 700, color: LABEL }}>{wod.repsScheme}</span>
                       </div>
                     ) : (
                       <span style={{ fontFamily: fB, fontSize: parts.isStrength ? 16 : 15.5, fontWeight: 900, lineHeight: movementLineHeight }}>
                         {parts.movName}
                         {parts.loadTag && (
-                          <span style={{ fontFamily: fD, fontSize: 13, fontWeight: 700, color: '#7a6038', marginLeft: 6 }}>{parts.loadTag}</span>
+                          <span style={{ fontFamily: fD, fontSize: 13, fontWeight: 700, color: LABEL, marginLeft: 6 }}>{parts.loadTag}</span>
                         )}
                       </span>
                     )}
                     {parts.isStrength ? (
                       parts.strengthValue ? (
-                        <span style={{ fontFamily: fD, fontSize: 12, fontWeight: 700, color: '#5a4628', whiteSpace: 'nowrap', textAlign: 'right' }}>{parts.strengthValue}</span>
+                        <span style={{ fontFamily: fD, fontSize: 12, fontWeight: 700, color: LABEL, whiteSpace: 'nowrap', textAlign: 'right' }}>{parts.strengthValue}</span>
                       ) : <span />
                     ) : parts.team ? (
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.1 }}>
@@ -151,14 +155,14 @@ export function SkinChalk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                           <span style={hl()}>{parts.team}</span>
                         </span>
                         {parts.me && (
-                          <span style={parts.meIsLoad ? loadVoice('rgba(33,29,21,0.5)') : { fontFamily: fD, fontSize: 15, fontWeight: 800, color: 'rgba(33,29,21,0.8)', whiteSpace: 'nowrap' }}>
+                          <span style={parts.meIsLoad ? loadVoice(LABEL) : { fontFamily: fD, fontSize: 15, fontWeight: 800, color: 'rgba(33,29,21,0.8)', whiteSpace: 'nowrap' }}>
                             {parts.me}
                           </span>
                         )}
                       </div>
                     ) : parts.single ? (
                       parts.singleVoice === 'load' ? (
-                        <span style={loadVoice('rgba(33,29,21,0.5)')}>{parts.single}</span>
+                        <span style={loadVoice(LABEL)}>{parts.single}</span>
                       ) : (
                       <span style={{ fontFamily: fH, fontSize: compact ? 20 : 23, fontWeight: 700, color: BRAND.paperInk, transform: 'rotate(-2deg)', display: 'inline-block', whiteSpace: 'nowrap' }}>
                         <span style={hl()}>{parts.single}</span>
@@ -175,7 +179,7 @@ export function SkinChalk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                       mutedFill="rgba(33,29,21,0.16)"
                       mutedAccent="rgba(33,29,21,0.55)"
                       textColor={BRAND.paperInk}
-                      dimColor="#7a6038"
+                      dimColor={LABEL}
                       glow={false}
                     />
                   )}
@@ -192,7 +196,7 @@ export function SkinChalk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: compact ? 6 : 10, flexWrap: 'wrap' }}>
           <div style={{ minWidth: 0, flex: '1 1 0' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <div style={{ fontFamily: fH, fontSize: compact ? 16 : 18, color: '#5a4628', lineHeight: 1 }}>{wod.result.label.toLowerCase()}</div>
+              <div style={{ fontFamily: fH, fontSize: compact ? 16 : 18, color: LABEL, lineHeight: 1 }}>{wod.result.label.toLowerCase()}</div>
               {wod.rx && <AchievementBadge label={wod.rx} variant="onPaper" paperInkColor={BRAND.paperInk} />}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', height: 'auto', width: 'auto', marginTop: 8 }}>
@@ -205,7 +209,7 @@ export function SkinChalk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                     <React.Fragment key={`${score.label}-${i}`}>
                       {i > 0 && <span style={{ width: 2, alignSelf: 'stretch', background: 'rgba(33,29,21,0.22)', margin: '6px 0 10px' }} />}
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                        <span style={{ fontFamily: fH, fontSize: compact ? 14 : 16, color: '#5a4628', lineHeight: 1 }}>{score.label.toLowerCase()}</span>
+                        <span style={{ fontFamily: fH, fontSize: compact ? 14 : 16, color: LABEL, lineHeight: 1 }}>{score.label.toLowerCase()}</span>
                         <span style={{ fontFamily: fD, fontSize: Math.round((compact ? 60 : 74) * heroScoreScale(heroScores.length)), fontWeight: 900, lineHeight: 0.88, color: BRAND.paperInk, whiteSpace: 'nowrap' }}>
                           <span style={hl()}>{score.value}</span>
                         </span>
@@ -219,7 +223,7 @@ export function SkinChalk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
               </span>
               )}
               {!heroScores && resultUnit && (
-                <span style={{ fontFamily: fD, fontSize: compact ? 16 : 20, fontWeight: 700, color: '#7a6038', whiteSpace: 'nowrap', paddingBottom: compact ? 4 : 6 }}>
+                <span style={{ fontFamily: fD, fontSize: compact ? 16 : 20, fontWeight: 700, color: LABEL, whiteSpace: 'nowrap', paddingBottom: compact ? 4 : 6 }}>
                   {resultUnit}
                 </span>
               )}
@@ -230,7 +234,7 @@ export function SkinChalk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
               )}
             </div>
             {wod.result.meta && (
-              <div style={{ fontFamily: fD, fontSize: 13, color: '#7a6038', marginTop: 1 }}>
+              <div style={{ fontFamily: fD, fontSize: 13, color: LABEL, marginTop: 1 }}>
                 {wod.result.meta.toLowerCase()}
               </div>
             )}

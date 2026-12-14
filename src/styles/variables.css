@@ -46,6 +46,9 @@
      lands at its design size and never above it. Thumbnails, which are meant to
      be small, are free to go under it. */
   --poster-width: 360px;
+  /* A card on Today's poster rail: fixed, never growing with the screen, so about one and a
+     half show across a phone and the first is whole (Today spec §2). 3:4 — the rail's fold. */
+  --rail-poster-width: 236px;
   /* ──────────────────────────────────────────────────────────────── */
 
   /* Colors - Deep Dark Theme */

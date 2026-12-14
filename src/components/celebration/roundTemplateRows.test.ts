@@ -53,7 +53,7 @@ describe.each([
   it('prints one line per board line, each with its own scheme', () => {
     const rows = page(build()).flatMap((section) => section.rows ?? []);
     expect(rows.map((row) => `${row.primary} ${row.name}`)).toEqual([
-      '5-4-3-2 Strict Chest to Bar Pull-ups',
+      '5-4-3-2 Strict C2B Pull-ups',
       '25s Supinated Front Raise Hold',
       '20-25 Pike Leg Raises',
     ]);

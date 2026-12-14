@@ -78,7 +78,7 @@
         "blueprint": "2 rounds",
         "rows": [
           {
-            "primary": "-",
+            "primary": "",
             "name": "Side Plank Hold",
             "mineKey": "Side Plank Hold",
             "accent": "magenta",
@@ -240,7 +240,7 @@
         },
         {
           "kind": "line",
-          "rx": "- Side Plank Hold",
+          "rx": "Side Plank Hold",
           "load": "",
           "mine": "",
           "team": ""

@@ -1462,7 +1462,8 @@ function buildCelebrationMovementRow(params: {
   const totalCalories = isMergedAcrossOccurrences ? undefined : actual?.totalCalories
     || (repeatCount && repeatCount > 1 ? prescribedTotals.calories : undefined);
 
-  let primary = '-';
+  // Nothing to count: the line is the movement's name alone, never a placeholder dash.
+  let primary = '';
   if (isMaxEffort) {
     // A max-effort test has no per-round quantity to state — the board wrote "max", and the
     // athlete's reps are the result, not the prescription. Rendered exactly like the station
@@ -1527,6 +1528,10 @@ function buildCelebrationMovementRow(params: {
     // two weighted lines and nothing on the burpee — the same fact, told inconsistently.
     if (totalReps && totalReps !== perRoundReps) subNoteParts.push(totalLabel(totalReps));
     if (hasWeight) accent = 'yellow';
+  } else if (readRepsDisplay({ repsDisplay: prescribed?.repsDisplay, alternative: prescribed?.alternative })) {
+    // A count the coach wrote only as notation ("25-30" sec, "10-12") — no single number to
+    // read. It is shown as written; ranges are never resolved for the athlete.
+    primary = readRepsDisplay({ repsDisplay: prescribed?.repsDisplay, alternative: prescribed?.alternative }) as string;
   } else if (hasWeight) {
     primary = `${weight}${unitUpper}`;
     accent = 'yellow';
@@ -1691,16 +1696,35 @@ function isPyramidChipper(exercise: Exercise | null | undefined): boolean {
   });
 }
 
-export function abbreviateMovementForPoster(name: string): string {
-  return name
-    .replace(/\bDumbbell\b/gi, 'DB')
-    .replace(/\bKettlebell\b/gi, 'KB')
-    .replace(/\bBurpees? Over Bar\b/gi, 'BOB')
-    .replace(/\bBent Over Row\b/gi, 'BOR')
-    .replace(/\bHandstand Push-?up\b/gi, 'HSPU')
-    .replace(/\bToes to Bar\b/gi, 'T2B')
-    .replace(/\bDouble Unders?\b/gi, 'DU')
-    .replace(/\bAmerican Kettlebell Swing\b/gi, 'AKS');
+/**
+ * The gym's own short names — the ONE table (wodi-poster-content-rules.md §4). The full name stays
+ * on the workout details screen; a poster, the week strip and a hero label use these.
+ *
+ * `tight` entries are shorthand a reader still knows but that reads as jargon in a roomy row
+ * ("100 SU"), so they are used only where the space is short.
+ */
+const POSTER_SHORT_NAMES: ReadonlyArray<{ pattern: RegExp; short: string; tight?: true }> = [
+  // One dumbbell is what "DB" already means: "Single Dumbbell Clean and Jerk" → "DB Clean & Jerk".
+  { pattern: /\bSingle[- ](?:Dumbbell|DB)\b/gi, short: 'DB' },
+  { pattern: /\bDumbbell\b/gi, short: 'DB' },
+  { pattern: /\bKettlebell\b/gi, short: 'KB' },
+  { pattern: /\bHandstand Push-?ups?\b/gi, short: 'HSPU' },
+  { pattern: /\bToes[- ]to[- ]Bar\b/gi, short: 'T2B' },
+  { pattern: /\bChest[- ]to[- ]Bar\b/gi, short: 'C2B' },
+  { pattern: /\bClean and Jerk/gi, short: 'Clean & Jerk' },
+  { pattern: /\bClean & Jerk/gi, short: 'C&J', tight: true },
+  { pattern: /\bBurpees? Over Bar\b/gi, short: 'BOB', tight: true },
+  { pattern: /\bBent Over Rows?\b/gi, short: 'BOR', tight: true },
+  { pattern: /\bDouble Unders?\b/gi, short: 'DU', tight: true },
+  { pattern: /\bSingle Unders?\b/gi, short: 'SU', tight: true },
+];
+
+/** `tight`: the place is short of room (a long name, a one-line totals strip, a hero label). */
+export function abbreviateMovementForPoster(name: string, { tight = false }: { tight?: boolean } = {}): string {
+  return POSTER_SHORT_NAMES.reduce(
+    (text, entry) => (entry.tight && !tight ? text : text.replace(entry.pattern, entry.short)),
+    name,
+  );
 }
 
 const MAX_FULL_POSTER_MOVEMENT_NAME_LENGTH = 24;
@@ -1710,7 +1734,7 @@ function formatRepMovementNameForPoster(name: string, reps?: number, many = fals
   const fullName = plural ? pluralizeMovementLabel(name) : name;
   if (fullName.length <= MAX_FULL_POSTER_MOVEMENT_NAME_LENGTH) return fullName;
 
-  const abbreviated = abbreviateMovementForPoster(name);
+  const abbreviated = abbreviateMovementForPoster(name, { tight: true });
   return plural ? pluralizeMovementLabel(abbreviated) : abbreviated;
 }
 
@@ -1784,7 +1808,7 @@ function formatBlockTotalPart(total: MovementTotal): string {
     : (total.totalReps ?? 0) > 0 ? `${total.totalReps}`
     : '';
   if (!qty) return '';
-  const shortName = abbreviateMovementForPoster(stripMovementRolePrefix(total.name));
+  const shortName = abbreviateMovementForPoster(stripMovementRolePrefix(total.name), { tight: true });
   const name = distance === 0 && (total.totalCalories ?? 0) === 0 && total.totalReps !== 1
     ? pluralizeMovementLabel(shortName)
     : shortName;
@@ -4256,7 +4280,7 @@ function heroOpenCountLabel(maxMovements: ParsedMovement[]): string {
   // Long names get the poster's own abbreviation pass rather than overflowing the label slot,
   // which sits above an ~80px hero and has far less room than a movement row.
   return (name.length > MAX_FULL_POSTER_MOVEMENT_NAME_LENGTH
-    ? abbreviateMovementForPoster(name)
+    ? abbreviateMovementForPoster(name, { tight: true })
     : name).toUpperCase();
 }
 

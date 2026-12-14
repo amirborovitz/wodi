@@ -6,7 +6,7 @@
       "rows": [
         {
           "primary": "",
-          "name": "Single DB Alt Devil Presses + Alt Box Step Ups",
+          "name": "DB Alt Devil Presses + Alt Box Step Ups",
           "loadNote": "15kg",
           "accent": "yellow",
           "ladderTrack": {
@@ -41,7 +41,7 @@
         "rows": [
           {
             "primary": "",
-            "name": "Single DB Alt Devil Presses + Alt Box Step Ups",
+            "name": "DB Alt Devil Presses + Alt Box Step Ups",
             "loadNote": "15kg",
             "accent": "yellow",
             "ladderTrack": {
@@ -102,7 +102,7 @@
     "reward": [
       {
         "kind": "line",
-        "rx": "Single DB Alt Devil Presses + Alt Box Step Ups",
+        "rx": "DB Alt Devil Presses + Alt Box Step Ups",
         "load": "",
         "mine": "15kg",
         "team": "",
@@ -131,7 +131,7 @@
       [
         {
           "kind": "line",
-          "rx": "Single DB Alt Devil Presses + Alt Box Step Ups",
+          "rx": "DB Alt Devil Presses + Alt Box Step Ups",
           "load": "",
           "mine": "15kg",
           "team": "",

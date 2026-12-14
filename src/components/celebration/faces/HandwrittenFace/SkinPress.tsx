@@ -7,11 +7,14 @@ import { BRAND, fD, fB, fM, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
-import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome } from './PosterComponents';
+import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome , ValueColumnHeader } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
 import { PosterDate } from './PosterDate';
 import type { PosterVibeOffset } from '../../../../types';
+
+/** Small text — labels, units, weights, Rx, date, breakdown (rules §7: 4.5:1 on this card). */
+const LABEL = '#5C574C';
 
 interface SkinPressProps {
   wod: PosterWod;
@@ -49,11 +52,11 @@ export function SkinPress({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
 
       <div style={{ position: 'relative', padding: '20px 20px 16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <FormatTag label={wod.type} color={BRAND.paperInk} fill="rgba(245,194,0,0.18)" />
+          <FormatTag label={formatPillLabel(wod)} color={BRAND.paperInk} fill="rgba(245,194,0,0.18)" />
           <span style={{ flex: 1, height: 2, background: BRAND.paperInk, opacity: 0.18 }} />
           <HeaderMeta
             effort={<EffortMeta ep={wod.ep} color="rgba(20,18,16,0.92)" />}
-            date={<PosterDate date={wod.date} surface="light" style={{ ...loadVoice('rgba(33,29,21,0.55)'), letterSpacing: '0.04em' }} />}
+            date={<PosterDate date={wod.date} surface="light" style={{ ...loadVoice(LABEL), letterSpacing: '0.04em' }} />}
           />
         </div>
 
@@ -78,7 +81,7 @@ export function SkinPress({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
               <span style={{ background: BRAND.yellow, padding: '1px 6px 2px' }}>{subtitle}</span>
             )}
             {named && wod.sub && (
-              <span style={{ fontFamily: fB, fontSize: 11, fontWeight: 800, color: 'rgba(33,29,21,0.58)', letterSpacing: '0.04em', marginLeft: 8 }}>
+              <span style={{ fontFamily: fB, fontSize: 11, fontWeight: 800, color: LABEL, letterSpacing: '0.04em', marginLeft: 8 }}>
                 {wod.sub}
               </span>
             )}
@@ -94,13 +97,14 @@ export function SkinPress({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                 meColor={BRAND.yellow}
                 partnerColor="rgba(33,29,21,0.35)"
                 pendingColor="rgba(33,29,21,0.18)"
-                dimColor="rgba(33,29,21,0.54)"
+                dimColor={LABEL}
                 glow={false}
               />
             ) : shouldShowPairsLegend(wod, rows) ? (
               <PairsLegend teamColor="rgba(33,29,21,0.42)" meColor="rgba(33,29,21,0.42)" />
             ) : null
           )}
+          {wod.valueHeader && <ValueColumnHeader label={wod.valueHeader} color={LABEL} />}
           {rows.map((r, i) =>
             r.kind === 'block' ? (
               <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 12 : 0, marginBottom: 2 }, r.repeat != null)}>
@@ -111,7 +115,7 @@ export function SkinPress({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                 {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={'rgba(33,29,21,0.64)'} />}
                 {r.score && (
                   <span style={{ fontFamily: fH, fontSize: 23, fontWeight: 700, color: BRAND.paperInk, background: BRAND.yellow, padding: '0 6px', transform: 'rotate(-3deg)', display: 'inline-block' }}>
-                    {r.score} <span style={{ fontSize: 13, color: 'rgba(33,29,21,0.66)' }}>{r.scoreSub}</span>
+                    {r.score} <span style={{ fontSize: 13, color: LABEL }}>{r.scoreSub}</span>
                   </span>
                 )}
               </div>
@@ -122,7 +126,7 @@ export function SkinPress({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                   <React.Fragment key={i}>
                     <div style={{
                       display: 'grid',
-                      gridTemplateColumns: parts.single ? '1fr max-content' : '1fr',
+                      gridTemplateColumns: parts.single ? 'minmax(0, 1fr) max-content' : 'minmax(0, 1fr)',
                       alignItems: 'center',
                       gap: 12,
                       padding: '6px 0',
@@ -137,7 +141,7 @@ export function SkinPress({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                         <span style={{ minWidth: 0, fontFamily: fB, fontSize: 15, fontWeight: 900, lineHeight: 1.25 }}>
                           {parts.movName}
                           {parts.loadTag && (
-                            <span style={{ fontFamily: fD, fontSize: 13, fontWeight: 800, color: 'rgba(33,29,21,0.58)', marginLeft: 6 }}>{parts.loadTag}</span>
+                            <span style={{ fontFamily: fD, fontSize: 13, fontWeight: 800, color: LABEL, marginLeft: 6 }}>{parts.loadTag}</span>
                           )}
                         </span>
                       </div>
@@ -156,7 +160,7 @@ export function SkinPress({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                         mutedFill="rgba(33,29,21,0.16)"
                         mutedAccent="rgba(33,29,21,0.55)"
                         textColor={BRAND.paperInk}
-                        dimColor="rgba(33,29,21,0.54)"
+                        dimColor={LABEL}
                         glow={false}
                       />
                     )}
@@ -183,13 +187,13 @@ export function SkinPress({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                     ) : parts.isStrength && wod.repsScheme ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                         <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 900, lineHeight: 1.25 }}>{parts.movName}</span>
-                        <span style={{ fontFamily: fM, fontSize: 11, color: 'rgba(33,29,21,0.58)' }}>{wod.repsScheme}</span>
+                        <span style={{ fontFamily: fM, fontSize: 11, color: LABEL }}>{wod.repsScheme}</span>
                       </div>
                     ) : (
                       <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 900, lineHeight: 1.25 }}>
                         {parts.movName}
                         {parts.loadTag && (
-                          <span style={{ fontFamily: fD, fontSize: 13, fontWeight: 800, color: 'rgba(33,29,21,0.58)', marginLeft: 6 }}>{parts.loadTag}</span>
+                          <span style={{ fontFamily: fD, fontSize: 13, fontWeight: 800, color: LABEL, marginLeft: 6 }}>{parts.loadTag}</span>
                         )}
                       </span>
                     )}
@@ -203,13 +207,13 @@ export function SkinPress({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.05 }}>
                         <span style={{ fontFamily: fD, fontSize: 21, fontWeight: 900, color: BRAND.paperInk, background: BRAND.yellow, padding: '0 5px', display: 'inline-block', whiteSpace: 'nowrap' }}>{parts.team}</span>
                         {parts.me && (
-                          <span style={parts.meIsLoad ? loadVoice('rgba(33,29,21,0.55)') : { fontFamily: fB, fontSize: 13, fontWeight: 800, color: 'rgba(33,29,21,0.82)', marginTop: 2, whiteSpace: 'nowrap' }}>
+                          <span style={parts.meIsLoad ? loadVoice(LABEL) : { fontFamily: fB, fontSize: 13, fontWeight: 800, color: 'rgba(33,29,21,0.82)', marginTop: 2, whiteSpace: 'nowrap' }}>
                             {parts.me}
                           </span>
                         )}
                       </div>
                     ) : parts.single ? (
-                      <span style={parts.singleVoice === 'load' ? loadVoice('rgba(33,29,21,0.55)') : { fontFamily: fD, fontSize: 21, fontWeight: 900, color: BRAND.paperInk, background: BRAND.yellow, padding: '0 5px', display: 'inline-block', whiteSpace: 'nowrap' }}>
+                      <span style={parts.singleVoice === 'load' ? loadVoice(LABEL) : { fontFamily: fD, fontSize: 21, fontWeight: 900, color: BRAND.paperInk, background: BRAND.yellow, padding: '0 5px', display: 'inline-block', whiteSpace: 'nowrap' }}>
                         {parts.single}
                       </span>
                     ) : <span />}
@@ -223,7 +227,7 @@ export function SkinPress({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                       mutedFill="rgba(33,29,21,0.16)"
                       mutedAccent="rgba(33,29,21,0.55)"
                       textColor={BRAND.paperInk}
-                      dimColor="rgba(33,29,21,0.54)"
+                      dimColor={LABEL}
                       glow={false}
                     />
                   )}
@@ -236,7 +240,7 @@ export function SkinPress({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
         <div style={{ marginTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 8 }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <div style={{ fontFamily: fB, fontSize: 8.5, fontWeight: 900, letterSpacing: '0.2em', color: 'rgba(33,29,21,0.56)' }}>
+              <div style={{ fontFamily: fB, fontSize: 8.5, fontWeight: 900, letterSpacing: '0.2em', color: LABEL }}>
                 {wod.result.label}
               </div>
               {wod.rx && <AchievementBadge label={wod.rx} variant="onPaper" paperInkColor={BRAND.paperInk} />}
@@ -245,18 +249,18 @@ export function SkinPress({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
               value={wod.result.value}
               narrative={wod.result.narrative}
               scores={wod.result.scores}
-              scoreLabelStyle={{ color: 'rgba(33,29,21,0.62)' }}
+              scoreLabelStyle={{ color: LABEL }}
               scoreDividerColor="rgba(33,29,21,0.3)"
               primaryStyle={{
                 fontFamily: fD, fontSize: 90, fontWeight: 900, lineHeight: 0.88, letterSpacing: '-0.03em',
                 color: BRAND.paperInk, whiteSpace: 'nowrap',
                 background: BRAND.yellow, display: 'inline-block', padding: '2px 12px', transform: 'rotate(-1deg)',
               }}
-              unitStyle={{ fontFamily: fD, fontWeight: 800, color: 'rgba(33,29,21,0.62)', paddingBottom: 8 }}
+              unitStyle={{ fontFamily: fD, fontWeight: 800, color: LABEL, paddingBottom: 8 }}
               narrativeStyle={{ color: BRAND.paperInk }}
             />
             {wod.result.meta && (
-              <div style={{ fontFamily: fB, fontSize: 10, fontWeight: 700, color: 'rgba(33,29,21,0.54)', marginTop: 2, letterSpacing: '0.04em' }}>
+              <div style={{ fontFamily: fB, fontSize: 10, fontWeight: 700, color: LABEL, marginTop: 2, letterSpacing: '0.04em' }}>
                 {wod.result.meta}
               </div>
             )}

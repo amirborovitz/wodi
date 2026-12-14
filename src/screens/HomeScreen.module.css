@@ -151,21 +151,17 @@
 }
 
 /* The recap banner, between the header and the posters. */
-.recapSlot {
-  margin-bottom: 14px;
+/* The story slot above the posters: one recap banner, or "This week". */
+.storySlot {
+  margin-bottom: 16px;
 }
 
-/* Month + week side by side. */
+/* Two recaps waiting: month + week side by side, in the same slot. */
 .recapPair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-bottom: 14px;
-}
-
-/* "This week", between the recaps and the posters. */
-.weekSlot {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 /* `overflow: hidden` so the collapse on dismiss clips the card instead of spilling it. */
@@ -232,8 +228,8 @@
 .skeleton {
   /* Tracks .frame in PosterThumbnail.module.css so the rail does not resize once
      the real posters replace the skeletons. */
-  width: clamp(120px, 42vw, 176px);
-  aspect-ratio: 120 / 168;
+  width: var(--rail-poster-width);
+  aspect-ratio: 3 / 4;
   background: #16181c;
   border-radius: 10px;
   flex-shrink: 0;
