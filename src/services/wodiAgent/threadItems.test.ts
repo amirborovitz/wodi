@@ -43,6 +43,32 @@ describe('buildThreadItems — what was said, not the log', () => {
     expect(kinds(alreadyToday)).toEqual(['— TODAY', 'morning q']);
   });
 
+  it('a question and answer still live in the chat below are not also history above (2026-12-14: shown twice)', () => {
+    // "How is my time" and Wodi's answer, said in this chat: kept in the thread at once, and still
+    // on screen as the live conversation. Earlier talk today stays above, once.
+    const items = buildThreadItems({
+      messages: [
+        msg('cheer', 'wodi', '29:00 finish with Single Unders.', at(31, 12)),
+        msg('q', 'me', 'How is my time', at(31, 12) + 9000),
+        msg('a', 'wodi', '29:00 today is a solid finish.', at(31, 12) + 15000),
+      ],
+      live: new Set(['cheer', 'q', 'a']),
+      liveBelow: true,
+      now: NOW,
+      windowDays: 1,
+    });
+    expect(kinds(items)).toEqual(['— TODAY']);
+
+    const earlierToday = buildThreadItems({
+      messages: [msg('morning', 'me', 'morning q', at(31, 8)), msg('q', 'me', 'How is my time', at(31, 12))],
+      live: new Set(['q']),
+      liveBelow: true,
+      now: NOW,
+      windowDays: 1,
+    });
+    expect(kinds(earlierToday)).toEqual(['— TODAY', 'morning q']);
+  });
+
   it('opens on today alone — yesterday\'s answer and its posters wait behind "Earlier"', () => {
     const items = buildThreadItems({
       messages: [msg('y', 'wodi', 'For BURN, start smooth', at(30, 21)), msg('t', 'me', 'today q', at(31, 8))],

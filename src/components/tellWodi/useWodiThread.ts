@@ -25,8 +25,11 @@ export interface PinnedBoard {
 }
 
 export interface WodiThread {
-  /** What's above the live chat: recent talk and day separators. */
-  items: ThreadItem[];
+  /**
+   * What's above the live chat — recent talk and day separators — less what the chat below is
+   * showing (`live`: its messages' ids). Read through useThreadHistory.
+   */
+  historyAbove: (live: readonly string[]) => ThreadItem[];
   /** The board still to log, pinned above the composer — null when none waits. */
   pinned: PinnedBoard | null;
   /** Keep between-workouts messages (a question and its answer). Shown at once, written behind. */
@@ -50,7 +53,7 @@ export function useWodiThread(
   /** The workouts have been read — until then "not in the list" doesn't mean deleted. */
   workoutsLoaded: boolean,
   activePlanned: PlannedWorkout | null,
-  /** Wodi's kept line the chat opens with — shown live, so left out of the history above. */
+  /** Wodi's kept line the chat opens with — shown live (under its own id), so left out of the history above. */
   openingId: string | null = null,
 ): WodiThread {
   const { user } = useAuth();
@@ -88,17 +91,21 @@ export function useWodiThread(
     [workouts, workoutsLoaded],
   );
 
-  const items = useMemo(() => {
+  const said = useMemo(() => {
     const ids = new Set(stored.map((m) => m.id));
-    return buildThreadItems({
-      messages: [...stored, ...kept.filter((m) => !ids.has(m.id))],
-      openingId,
-      liveBelow: true,
-      liveWorkoutIds,
-      now: new Date(),
-      windowDays,
-    });
-  }, [stored, kept, openingId, liveWorkoutIds, windowDays]);
+    return [...stored, ...kept.filter((m) => !ids.has(m.id))];
+  }, [stored, kept]);
+
+  // Kept messages are added at once so they outlive the live chat (a reopened board starts it over);
+  // while it still shows them, they are its, not history's.
+  const historyAbove = useCallback((live: readonly string[]): ThreadItem[] => buildThreadItems({
+    messages: said,
+    live: new Set(openingId ? [...live, openingId] : live),
+    liveBelow: true,
+    liveWorkoutIds,
+    now: new Date(),
+    windowDays,
+  }), [said, openingId, liveWorkoutIds, windowDays]);
 
   const pinned = useMemo((): PinnedBoard | null => {
     const board = pinnedBoard(planned, activePlanned?.id ?? null);
@@ -115,5 +122,11 @@ export function useWodiThread(
   const byId = useMemo(() => new Map(workouts.map((w) => [w.id, w])), [workouts]);
   const workoutById = useCallback((id: string) => byId.get(id), [byId]);
 
-  return { items, pinned, keep, canLoadEarlier: olderAt != null, ready, loadEarlier, workoutById };
+  return { historyAbove, pinned, keep, canLoadEarlier: olderAt != null, ready, loadEarlier, workoutById };
+}
+
+/** The history above the live chat: the thread, less the messages the chat below is showing. */
+export function useThreadHistory(thread: WodiThread, live: readonly { id: string }[]): ThreadItem[] {
+  const { historyAbove } = thread;
+  return useMemo(() => historyAbove(live.map((m) => m.id)), [historyAbove, live]);
 }

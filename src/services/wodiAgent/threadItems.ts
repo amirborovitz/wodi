@@ -77,8 +77,12 @@ export function pinnedBoard(planned: readonly PlannedWorkout[], activePlannedId:
 
 export function buildThreadItems(input: {
   messages: readonly ThreadMessage[];
-  /** Wodi's line the chat opens with right now — it's live below, so it isn't also history above. */
-  openingId?: string | null;
+  /**
+   * What the live chat below is showing — its opening line and the conversation since. Said there,
+   * so not also history above: a question and its answer are kept in the thread the moment they're
+   * said, and drawn here too they appeared twice (2026-12-14).
+   */
+  live?: ReadonlySet<string>;
   /** The live chat follows — it is today's, so the thread closes on a TODAY line if it isn't on one. */
   liveBelow?: boolean;
   /** Every logged workout's id, once known — a line about a deleted one is left out. */
@@ -88,7 +92,7 @@ export function buildThreadItems(input: {
 }): ThreadItem[] {
   const since = threadSince(input.now, input.windowDays);
   const said = input.messages
-    .filter((m) => m.at >= since && m.id !== input.openingId)
+    .filter((m) => m.at >= since && !input.live?.has(m.id))
     .filter((m) => !input.liveWorkoutIds || !isAboutDeletedWorkout(m, input.liveWorkoutIds))
     .sort((a, b) => a.at - b.at);
 
