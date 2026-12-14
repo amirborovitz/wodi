@@ -2,7 +2,7 @@
  * PosterDate — the date in a poster's header, and (on the poster editor only) the control that
  * changes it. The thing you touch is the thing you edit: no tab, no sheet, no modal.
  *
- *   resting → the date; a dotted underline is its only affordance
+ *   resting → the date, plain — no underline (rules §7: the date reads like every other label)
  *   tapped  → ‹ date › in the same slot; each arrow steps one day and saves
  *   held    → the platform calendar, capped at today, for the rare week-old session
  *
@@ -80,7 +80,6 @@ function EditablePosterDate({ editor, date, style, surface }: EditablePosterDate
       aria-label={`Workout date ${date}. Tap to change, hold for a calendar`}
     >
       {date}
-      <span className={styles.underline} aria-hidden="true" data-editor-only />
     </button>
   );
 

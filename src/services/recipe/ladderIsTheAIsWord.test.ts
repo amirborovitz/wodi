@@ -122,7 +122,7 @@ describe('the 5 Dec ladder, saved and postered', () => {
     expect(lines).toContain('    total: Pull-up · 18 reps');
     expect(lines).toContain('    total: Run · 600 m');
     // One climbing track for the three moves, the run on its own row — never "6 rounds".
-    expect(lines).toContain('    Alternating DB Snatches + Single DB Overhead Lunges + Pull-ups · mine 50kg');
+    expect(lines).toContain('    Alternating DB Snatches + DB Overhead Lunges + Pull-ups · mine 50kg');
     expect(lines).toContain('    200m Run · every round · 600 m total');
   });
 });

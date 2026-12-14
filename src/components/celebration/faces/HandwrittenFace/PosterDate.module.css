@@ -13,8 +13,7 @@
 
 /* ── Resting: the date, touchable ───────────────────────────────────────── */
 
-/* Inherits the skin's type (passed inline) — nothing about the resting date changes but the
-   underline. */
+/* Inherits the skin's type (passed inline) — the resting date looks exactly like the plain one. */
 .trigger {
   position: relative;
   appearance: none;
@@ -43,17 +42,6 @@
   outline: 1.5px solid currentColor;
   outline-offset: 4px;
   border-radius: 3px;
-}
-
-/* The only resting affordance: a 1px dotted rule in the date's own dim ink. A separate element
-   (not text-decoration) so the share capture can drop it and print the bare date. */
-.underline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -3px;
-  border-bottom: 1px dotted currentColor;
-  pointer-events: none;
 }
 
 /* ── Editing: ‹ date › in the same slot ─────────────────────────────────── */

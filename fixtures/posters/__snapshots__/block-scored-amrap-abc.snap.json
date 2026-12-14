@@ -19,7 +19,7 @@
           "accent": "magenta"
         },
         {
-          "primary": "10 Alt Single DB Devil Presses @ 22.5/15kg",
+          "primary": "10 Alt DB Devil Presses @ 22.5/15kg",
           "name": "",
           "mineKey": "Alt Single Dumbbell Devil Press",
           "rxLoad": {
@@ -125,7 +125,7 @@
         {
           "roundLabel": "TOTAL",
           "name": "",
-          "primary": "35 cal Echo Bike · 50 Alt Single DB Devil Presses · 150 Bicycle Crunches · 250 DU · 50 Alt Weighted Box Step Ups · 50 T2B · 105 Russian KB Swings · 84 Goblet Squats · 54 Push-ups",
+          "primary": "35 cal Echo Bike · 50 Alt DB Devil Presses · 150 Bicycle Crunches · 250 DU · 50 Alt Weighted Box Step Ups · 50 T2B · 105 Russian KB Swings · 84 Goblet Squats · 54 Push-ups",
           "suppressMine": true,
           "accent": "yellow",
           "parts": [
@@ -134,7 +134,7 @@
               "movement": "Echo Bike"
             },
             {
-              "text": "50 Alt Single DB Devil Presses",
+              "text": "50 Alt DB Devil Presses",
               "movement": "Alt Single Dumbbell Devil Press"
             },
             {
@@ -191,7 +191,7 @@
             "accent": "magenta"
           },
           {
-            "primary": "10 Alt Single DB Devil Presses @ 22.5/15kg",
+            "primary": "10 Alt DB Devil Presses @ 22.5/15kg",
             "name": "",
             "mineKey": "Alt Single Dumbbell Devil Press",
             "rxLoad": {
@@ -297,7 +297,7 @@
           {
             "roundLabel": "TOTAL",
             "name": "",
-            "primary": "35 cal Echo Bike · 50 Alt Single DB Devil Presses · 150 Bicycle Crunches · 250 DU · 50 Alt Weighted Box Step Ups · 50 T2B · 105 Russian KB Swings · 84 Goblet Squats · 54 Push-ups",
+            "primary": "35 cal Echo Bike · 50 Alt DB Devil Presses · 150 Bicycle Crunches · 250 DU · 50 Alt Weighted Box Step Ups · 50 T2B · 105 Russian KB Swings · 84 Goblet Squats · 54 Push-ups",
             "suppressMine": true,
             "accent": "yellow",
             "parts": [
@@ -306,7 +306,7 @@
                 "movement": "Echo Bike"
               },
               {
-                "text": "50 Alt Single DB Devil Presses",
+                "text": "50 Alt DB Devil Presses",
                 "movement": "Alt Single Dumbbell Devil Press"
               },
               {
@@ -481,7 +481,7 @@
       },
       {
         "kind": "line",
-        "rx": "10 Alt Single DB Devil Presses @ 22.5/15kg",
+        "rx": "10 Alt DB Devil Presses @ 22.5/15kg",
         "rxLoad": {
           "female": 15,
           "male": 22.5,
@@ -569,7 +569,7 @@
       },
       {
         "kind": "line",
-        "rx": "35 cal Echo Bike · 50 Alt Single DB Devil Presses · 150 Bicycle Crunches · 250 DU · 50 Alt Weighted Box Step Ups · 50 T2B · 105 Russian KB Swings · 84 Goblet Squats · 54 Push-ups",
+        "rx": "35 cal Echo Bike · 50 Alt DB Devil Presses · 150 Bicycle Crunches · 250 DU · 50 Alt Weighted Box Step Ups · 50 T2B · 105 Russian KB Swings · 84 Goblet Squats · 54 Push-ups",
         "load": "",
         "mine": "",
         "team": "",
@@ -580,7 +580,7 @@
             "movement": "Echo Bike"
           },
           {
-            "text": "50 Alt Single DB Devil Presses",
+            "text": "50 Alt DB Devil Presses",
             "movement": "Alt Single Dumbbell Devil Press"
           },
           {
@@ -631,7 +631,7 @@
         },
         {
           "kind": "line",
-          "rx": "10 Alt Single DB Devil Presses @ 22.5/15kg",
+          "rx": "10 Alt DB Devil Presses @ 22.5/15kg",
           "rxLoad": {
             "female": 15,
             "male": 22.5,
@@ -719,7 +719,7 @@
         },
         {
           "kind": "line",
-          "rx": "35 cal Echo Bike · 50 Alt Single DB Devil Presses · 150 Bicycle Crunches · 250 DU · 50 Alt Weighted Box Step Ups · 50 T2B · 105 Russian KB Swings · 84 Goblet Squats · 54 Push-ups",
+          "rx": "35 cal Echo Bike · 50 Alt DB Devil Presses · 150 Bicycle Crunches · 250 DU · 50 Alt Weighted Box Step Ups · 50 T2B · 105 Russian KB Swings · 84 Goblet Squats · 54 Push-ups",
           "load": "",
           "mine": "",
           "team": "",
@@ -730,7 +730,7 @@
               "movement": "Echo Bike"
             },
             {
-              "text": "50 Alt Single DB Devil Presses",
+              "text": "50 Alt DB Devil Presses",
               "movement": "Alt Single Dumbbell Devil Press"
             },
             {

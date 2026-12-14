@@ -78,14 +78,14 @@ describe('an every-3:00 page — the scheme said once, the board\'s nesting kept
     expect(blocks.map((b) => `${b.label} ${b.cap ?? ''}`).join(' ')).not.toMatch(/EVERY|3 MIN|03:00/i);
   });
 
-  it('prints "2 rounds of 5" the way the board wrote it, totals unchanged', () => {
+  it('prints "2 rounds of 5" the way the board wrote it, totals unchanged (TOTAL is the column header)', () => {
     const lines = rowsOf(page()).map((r) => (r.kind === 'block' ? `[${r.label || r.cap}]` : `${r.rx} | ${r.total}`));
     expect(lines).toEqual([
       '[Each round]',
-      '600m Echo Bike | 2.40 km total',
+      '600m Echo Bike | 2.40 km',
       '[2 ROUNDS]',
-      '5 Touch-and-Go Power Cleans | 40 total',
-      '5 Burpees | 40 total',
+      '5 Touch-and-Go Power Cleans | 40',
+      '5 Burpees | 40',
     ]);
   });
 });

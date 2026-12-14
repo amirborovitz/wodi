@@ -1,0 +1,149 @@
+import { describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+// wodi-poster-content-rules.md §9: every template, rendered with the ten sample workouts
+// (fixtures/poster-rules/samples.json), must print every fact once.
+//
+// The poster data is built through the real hook. Outside a component its memos simply compute,
+// and the signed-in athlete is the samples' owner (so the poster knows whose Rx to show).
+vi.mock('react', async (original) => {
+  const react = await original<typeof import('react')>();
+  return { ...react, useMemo: (build: () => unknown) => build(), useCallback: (fn: unknown) => fn };
+});
+vi.mock('../../../../context/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'athlete', sex: 'male', weight: 70 } }),
+}));
+
+const { useCelebrationData } = await import('../../../../hooks/useCelebrationData');
+const { buildPosterWodPages, rowsOf } = await import('./posterData');
+const { SKINS } = await import('./skinRegistry');
+
+interface Sample { key: string; workout: Record<string, unknown> }
+const samples = (JSON.parse(readFileSync('fixtures/poster-rules/samples.json', 'utf8')) as { samples: Sample[] }).samples;
+
+/** Rule 1's normalisation: case, spaces, "×"/"x", leading zeros, and the count words are one fact. */
+const norm = (text: string): string => text
+  .toLowerCase()
+  // An abbreviation is the same fact as its words ("3 RFT" = "3 rounds for time").
+  .replace(/\brft\b/g, 'rounds for time')
+  .replace(/\bft\b/g, 'for time')
+  .replace(/×/g, 'x')
+  .replace(/\b0(\d:)/g, '$1')
+  .replace(/\b(?:rounds?|sets?|times)\b/g, 'rounds')
+  .replace(/[^a-z0-9:.x/-]+/g, '');
+
+const pages = samples.flatMap((sample) => {
+  const data = useCelebrationData('detail', undefined, { ...sample.workout, date: new Date(sample.workout.date as string) } as never);
+  return buildPosterWodPages(data).map((wod, page) => ({ name: `${sample.key} · page ${page + 1}`, wod }));
+});
+
+describe('poster content rules — every fact once', () => {
+  it.each(pages)('$name: the headline lines say different things', ({ wod }) => {
+    const heads = [wod.title ?? '', wod.format, wod.sub, wod.repsScheme ?? '']
+      .concat(rowsOf(wod).flatMap((row) => (row.kind === 'block' ? [row.label, row.cap ?? ''] : [])))
+      .map(norm)
+      .filter((text) => text.length > 1);
+    expect(heads.filter((text, i) => heads.indexOf(text) !== i)).toEqual([]);
+    // A count the title already holds is not said again under it.
+    if (wod.title && wod.format) expect(norm(wod.title).includes(norm(wod.format))).toBe(false);
+  });
+
+  it.each(pages)('$name: a row never repeats the title or its own amount', ({ wod }) => {
+    for (const row of rowsOf(wod)) {
+      if (row.kind !== 'line') continue;
+      if (wod.title) expect(norm(row.rx.replace(/^[\d\s×x\-–/.]+(?=\D)/i, ''))).not.toBe(norm(wod.title));
+      const lead = /^([\d.,]+\s*(?:m|km|cal)?)\b/i.exec(row.rx)?.[1];
+      if (lead && row.mine) expect(norm(row.mine)).not.toBe(norm(lead));
+    }
+  });
+
+  it.each(pages)('$name: every template prints the title and subtitle once', ({ wod }) => {
+    for (const skin of SKINS) {
+      const text = renderToStaticMarkup(createElement(skin.Comp, { wod, vibe: null }))
+        .split(/<[^>]+>/).map((chunk) => norm(chunk.replace(/&[a-z#0-9]+;/gi, ' '))).filter(Boolean);
+      for (const line of [wod.title, wod.format].filter((s): s is string => !!s && norm(s).length > 1)) {
+        expect(text.filter((chunk) => chunk === norm(line)).length, `${skin.id}: "${line}"`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+});
+
+describe('poster content rules — what the pill and headers say', () => {
+  it('a partner workout says PARTNER in the format pill of every template', () => {
+    const partner = pages.filter(({ wod }) => wod.withPartner);
+    expect(partner.length).toBeGreaterThan(0);
+    for (const { wod } of partner) {
+      for (const skin of SKINS) {
+        expect(renderToStaticMarkup(createElement(skin.Comp, { wod, vibe: null })), skin.id).toContain('PARTNER');
+      }
+    }
+  });
+
+  it('a header never repeats the rounds every block already draws', () => {
+    for (const { wod } of pages) {
+      const repeats = rowsOf(wod).flatMap((row) => (row.kind === 'block' && row.repeat != null ? [row.repeat] : []));
+      for (const row of rowsOf(wod)) {
+        if (row.kind !== 'block' || repeats.length === 0) continue;
+        expect(`${row.label} ${row.cap ?? ''}`).not.toMatch(new RegExp(`\\b${repeats[0]}\\s+rounds?\\s+each`, 'i'));
+      }
+    }
+  });
+});
+
+describe('poster content rules — titles, rows and the numbers column', () => {
+  const PILL_WORDS: Record<string, string> = { 'FOR TIME': 'fortime', AMRAP: 'amrap', EMOM: 'emom' };
+
+  it.each(pages)('$name: the title never says the format the pill shows, spelled out or abbreviated', ({ wod }) => {
+    const pill = PILL_WORDS[wod.type];
+    if (wod.title && pill) expect(norm(wod.title)).not.toContain(pill);
+  });
+
+  it.each(pages)('$name: rows use the gym\'s short names', ({ wod }) => {
+    for (const row of rowsOf(wod)) {
+      if (row.kind === 'line') expect(row.rx).not.toMatch(/dumbbell|kettlebell|toes[- ]to[- ]bar|chest[- ]to[- ]bar|clean and jerk|handstand push/i);
+    }
+  });
+
+  it.each(pages)('$name: "total" is never on every row — it is the column header, once, in every template', ({ wod }) => {
+    // A strength row prints its weight, never its total, so there is no word there to move.
+    const lines = wod.type === 'STRENGTH' ? [] : rowsOf(wod).filter((row) => row.kind === 'line');
+    const saying = lines.filter((row) => row.kind === 'line' && /\btotal\b/i.test(row.total ?? ''));
+    expect(lines.length > 1 && saying.length === lines.length).toBe(false);
+    if (!wod.valueHeader) return;
+    for (const skin of SKINS) {
+      const html = renderToStaticMarkup(createElement(skin.Comp, { wod, vibe: null }));
+      expect(html.split(`>${wod.valueHeader}<`).length - 1, skin.id).toBe(1);
+    }
+  });
+
+  it.each(pages)('$name: a movement name may wrap — it never pushes the numbers off the card', ({ wod }) => {
+    for (const skin of SKINS) {
+      const html = renderToStaticMarkup(createElement(skin.Comp, { wod, vibe: null })).replace(/&amp;/g, '&');
+      for (const row of rowsOf(wod)) {
+        if (row.kind !== 'line' || /^\+\d+ more$/.test(row.rx)) continue;
+        const name = row.rx.replace(/^[\d\s×x\-–/.]+(?=\D)/i, '').split(' @ ')[0].trim();
+        if (name.length < 12) continue;
+        const nowrap = [...html.matchAll(/<(?:span|div) style="([^"]*)">([^<]*)/g)]
+          .filter(([, style, text]) => text.includes(name) && /white-space:nowrap/.test(style));
+        expect(nowrap.map(([, , text]) => text), `${skin.id}: "${name}"`).toEqual([]);
+      }
+    }
+  });
+});
+
+describe('poster content rules — "3 RFT" (sample 10)', () => {
+  it('says 3 ROUNDS once, short names, TOTAL as a column header', () => {
+    const page = pages.find(({ name }) => name.startsWith('10-'));
+    expect(page).toBeDefined();
+    const wod = page!.wod;
+    expect(wod.type).toBe('FOR TIME');
+    expect(wod.title).toBe('3 ROUNDS');
+    expect(wod.format).toBe('');
+    expect(wod.valueHeader).toBe('TOTAL');
+    const lines = rowsOf(wod).filter((row) => row.kind === 'line');
+    expect(lines.map((row) => row.kind === 'line' && row.rx)).toContain('40 DB Clean & Jerks');
+    expect(lines.map((row) => row.kind === 'line' && row.total)).toEqual(['5.40 km', '300', '120', '90', '60', '30 cal']);
+  });
+});

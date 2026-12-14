@@ -10,7 +10,7 @@ import { BRAND, fD, fB, fM, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
-import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, computedVoice, BlockHeaderRule, EffortMeta, FormatTag, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome } from './PosterComponents';
+import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, computedVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome , ValueColumnHeader } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
 import { PosterDate } from './PosterDate';
@@ -26,11 +26,12 @@ interface SkinFoilProps {
 }
 
 const FOIL_WHITE = '#e8e7ef';
-const FOIL_DIM = 'rgba(232,231,239,0.46)';
 const FOIL_FAINT = 'rgba(232,231,239,0.24)';
 const FOIL_FIELD = 'linear-gradient(160deg, #1c1e26 0%, #121319 42%, #0a0b0e 100%)';
 const GOLD_FOIL = 'linear-gradient(135deg, #fff7cc 0%, #f5c200 26%, #9c7a10 47%, #ffe98a 60%, #f5c200 76%, #c89400 100%)';
 const SILVER_FOIL = 'linear-gradient(135deg, #ffffff 0%, #d6dae2 28%, #868d9b 50%, #eef1f5 64%, #aab0bc 100%)';
+/** Small text — labels, units, weights, Rx, date, breakdown (rules §7: 4.5:1 on this card). */
+const LABEL = '#D6D3CC';
 
 function foilClip(grad: string): CSSProperties {
   return {
@@ -103,11 +104,11 @@ export function SkinFoil({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
 
       <div style={{ position: 'relative', zIndex: 5, padding: '20px 22px 16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <FormatTag label={wod.type} color={FOIL_WHITE} />
+          <FormatTag label={formatPillLabel(wod)} color={FOIL_WHITE} />
           <span style={{ flex: 1 }} />
           <HeaderMeta
             effort={<EffortMeta ep={wod.ep} color={FOIL_WHITE} />}
-            date={<PosterDate date={wod.date} style={{ fontFamily: fM, fontSize: 10, color: FOIL_DIM, letterSpacing: '0.06em' }} />}
+            date={<PosterDate date={wod.date} style={{ fontFamily: fM, fontSize: 10, color: LABEL, letterSpacing: '0.06em' }} />}
           />
         </div>
 
@@ -128,7 +129,7 @@ export function SkinFoil({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
                 </span>
               )}
               {named && wod.sub && (
-                <span style={{ fontFamily: fB, fontSize: 11, fontWeight: 600, color: FOIL_DIM, letterSpacing: '0.01em', marginLeft: 8 }}>
+                <span style={{ fontFamily: fB, fontSize: 11, fontWeight: 600, color: LABEL, letterSpacing: '0.01em', marginLeft: 8 }}>
                   {wod.sub}
                 </span>
               )}
@@ -146,12 +147,13 @@ export function SkinFoil({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
                 meColor={BRAND.yellow}
                 partnerColor={FOIL_FAINT}
                 pendingColor="rgba(232,231,239,0.14)"
-                dimColor={FOIL_DIM}
+                dimColor={LABEL}
               />
             ) : shouldShowPairsLegend(wod, rows) ? (
-              <PairsLegend teamColor={FOIL_DIM} meColor={FOIL_DIM} />
+              <PairsLegend teamColor={LABEL} meColor={LABEL} />
             ) : null
           )}
+          {wod.valueHeader && <ValueColumnHeader label={wod.valueHeader} color={LABEL} />}
           {rows.map((r, i) =>
             r.kind === 'block' ? (
               <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 11 : 0, marginBottom: 2 }, r.repeat != null)}>
@@ -160,10 +162,10 @@ export function SkinFoil({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
                     {r.label}
                   </span>
                 )}
-                {r.cap && <span style={{ fontFamily: fM, fontSize: 9.5, color: FOIL_DIM, minWidth: 0 }}>{r.cap}</span>}
+                {r.cap && <span style={{ fontFamily: fM, fontSize: 9.5, color: LABEL, minWidth: 0 }}>{r.cap}</span>}
                 <BlockHeaderRule ruled={r.ruled && r.repeat == null} color="rgba(245,194,0,0.24)" />
 
-                {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={FOIL_DIM} />}
+                {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={LABEL} />}
                 {r.score && (
                   <span style={{ ...silver, fontFamily: fH, fontSize: 24, fontWeight: 700, transform: 'rotate(-2deg)', display: 'inline-block', whiteSpace: 'nowrap', flexShrink: 0 }}>
                     {r.score} <span style={{ fontSize: 13 }}>{r.scoreSub}</span>
@@ -177,7 +179,7 @@ export function SkinFoil({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
                   <React.Fragment key={i}>
                     <div style={{
                       display: 'grid',
-                      gridTemplateColumns: parts.single ? '1fr max-content' : '1fr',
+                      gridTemplateColumns: parts.single ? 'minmax(0, 1fr) max-content' : 'minmax(0, 1fr)',
                       alignItems: 'center', gap: 8, padding: '3.5px 0', borderBottom: '1px solid rgba(232,231,239,0.10)',
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
@@ -189,7 +191,7 @@ export function SkinFoil({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
                         <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 700, lineHeight: 1.25, minWidth: 0 }}>
                           {parts.movName}
                           {parts.loadTag && (
-                            <span style={{ fontFamily: fD, fontSize: 13, fontWeight: 700, color: FOIL_FAINT, marginLeft: 6 }}>{parts.loadTag}</span>
+                            <span style={{ fontFamily: fD, fontSize: 13, fontWeight: 700, color: LABEL, marginLeft: 6 }}>{parts.loadTag}</span>
                           )}
                         </span>
                       </div>
@@ -206,7 +208,7 @@ export function SkinFoil({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
                         peakColor={BRAND.yellowHi}
                         emptyColor={FOIL_FAINT}
                         textColor={FOIL_WHITE}
-                        dimColor={FOIL_DIM}
+                        dimColor={LABEL}
                       />
                     )}
                   </React.Fragment>
@@ -222,38 +224,37 @@ export function SkinFoil({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
                       </span>
                     )}
                     {parts.isStrength && wod.repsScheme ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                        <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 700, lineHeight: 1.25, whiteSpace: 'nowrap' }}>{parts.movName}</span>
-                        <span style={{ fontFamily: fD, fontSize: 11, color: FOIL_FAINT }}>{wod.repsScheme}</span>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 1, flex: 1, minWidth: 0 }}>
+                        <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 700, lineHeight: 1.25 }}>{parts.movName}</span>
+                        <span style={{ fontFamily: fD, fontSize: 11, color: LABEL }}>{wod.repsScheme}</span>
                       </div>
                     ) : (
-                      <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 700, lineHeight: 1.25, whiteSpace: 'nowrap' }}>
+                      <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 700, lineHeight: 1.25, flex: 1, minWidth: 0 }}>
                         {parts.movName}
                         {parts.loadTag && (
-                          <span style={{ fontFamily: fD, fontSize: 12.5, fontWeight: 700, color: FOIL_FAINT, marginLeft: 6 }}>{parts.loadTag}</span>
+                          <span style={{ fontFamily: fD, fontSize: 12.5, fontWeight: 700, color: LABEL, marginLeft: 6 }}>{parts.loadTag}</span>
                         )}
                       </span>
                     )}
-                    <span style={{ flex: 1, minWidth: 6 }} />
                     {parts.isStrength ? (
                       parts.strengthValue ? (
-                        <span style={{ fontFamily: fB, fontSize: 12, fontWeight: 800, color: FOIL_FAINT, whiteSpace: 'nowrap' }}>
+                        <span style={{ fontFamily: fB, fontSize: 12, fontWeight: 800, color: LABEL, whiteSpace: 'nowrap' }}>
                           {parts.strengthValue}
                         </span>
                       ) : <span />
                     ) : parts.team ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.05 }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.05, flexShrink: 0 }}>
                         <span style={parts.teamVoice === 'computed' ? { ...computedVoice('inherit'), ...silver } : { ...silver, fontFamily: fH, fontSize: 22, fontWeight: 700, transform: 'rotate(-2deg)', display: 'inline-block', whiteSpace: 'nowrap' }}>
                           {parts.team}
                         </span>
                         {parts.me && (
-                          <span style={parts.meIsLoad ? loadVoice('rgba(232,231,239,0.45)') : { fontFamily: fB, fontSize: 13, fontWeight: 800, color: 'rgba(232,231,239,0.85)', whiteSpace: 'nowrap' }}>
+                          <span style={parts.meIsLoad ? loadVoice(LABEL) : { fontFamily: fB, fontSize: 13, fontWeight: 800, color: 'rgba(232,231,239,0.85)', whiteSpace: 'nowrap' }}>
                             {parts.me}
                           </span>
                         )}
                       </div>
                     ) : parts.single ? (
-                      <span style={parts.singleVoice === 'load' ? loadVoice('rgba(232,231,239,0.45)')
+                      <span style={parts.singleVoice === 'load' ? loadVoice(LABEL)
                         // silver last: the foil clip owns color/fill, and computedVoice's own
                         // color would paint over the gradient it masks.
                         : parts.singleVoice === 'computed' ? { ...computedVoice('inherit'), ...silver }
@@ -269,7 +270,7 @@ export function SkinFoil({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
                       peakColor={BRAND.yellowHi}
                       emptyColor={FOIL_FAINT}
                       textColor={FOIL_WHITE}
-                      dimColor={FOIL_DIM}
+                      dimColor={LABEL}
                     />
                   )}
                 </React.Fragment>
@@ -295,7 +296,7 @@ export function SkinFoil({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
               unitStyle={{ ...gold, paddingBottom: 3 }}
             />
             {wod.result.meta && (
-              <div style={{ fontFamily: fB, fontSize: 10, fontWeight: 700, color: FOIL_DIM, marginTop: 2, letterSpacing: '0.04em' }}>
+              <div style={{ fontFamily: fB, fontSize: 10, fontWeight: 700, color: LABEL, marginTop: 2, letterSpacing: '0.04em' }}>
                 {wod.result.meta}
               </div>
             )}

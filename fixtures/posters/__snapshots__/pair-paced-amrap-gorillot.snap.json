@@ -79,7 +79,7 @@
             "repeatCount": 2
           },
           {
-            "primary": "-",
+            "primary": "",
             "name": "Single Arm Plank Hold",
             "mineKey": "Single Arm Plank Hold",
             "accent": "magenta",
@@ -226,7 +226,7 @@
         },
         {
           "kind": "line",
-          "rx": "- Single Arm Plank Hold",
+          "rx": "Single Arm Plank Hold",
           "load": "",
           "mine": "",
           "team": ""

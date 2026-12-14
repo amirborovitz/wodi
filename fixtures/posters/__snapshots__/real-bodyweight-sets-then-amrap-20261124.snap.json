@@ -26,7 +26,7 @@
             "repeatCount": 4
           },
           {
-            "primary": "-",
+            "primary": "20-30",
             "name": "Planche Forward Lean",
             "mineKey": "Planche Forward Lean",
             "accent": "magenta",
@@ -181,7 +181,7 @@
         },
         {
           "kind": "line",
-          "rx": "- Planche Forward Lean",
+          "rx": "20-30 Planche Forward Lean",
           "load": "",
           "mine": "",
           "team": ""

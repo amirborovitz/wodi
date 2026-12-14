@@ -135,7 +135,6 @@ board-carries-and-holds
     total: L-sit Hold
   POSTER
   page 1 · STRENGTH · hero 50kg TOP SET
-    [3 rounds]
     40m Farmer Carry · mine 50kg each · 120 m total
     30s L-sit Hold
     10 Single-arm Kettlebell Presses · mine 50kg · 60 total
@@ -363,7 +362,6 @@ board-intervals-for-time-each-set
     total: Run · 2000 m
   POSTER
   page 1 · INTERVALS · hero 20:00 ROUNDS
-    [5 rounds for time]
     400m Run · 2.00 km total
     15 American Kettlebell Swings · mine 50kg · 75 total
 
@@ -920,9 +918,8 @@ pair-paced-amrap
     6 Thruster @ 35/50kg · mine 50kg · 15 total
     6 Burpee · 15 total
   page 3 · AMRAP · hero 2 ROUNDS
-    [2 rounds]
     15-20 Tibialis Raises · 34 total
-    - Single Arm Plank Hold
+    25-30 Single Arm Plank Hold
 
 palindrome-partner-chipper
   SAVED

@@ -191,6 +191,18 @@ export function ResultValue({
  * and the second began. The rule is what makes each block visibly its own effort — which is the
  * whole premise of showing its own score.
  */
+/**
+ * "TOTAL", once, above the numbers column — instead of at the end of every row (rules §4). Right-
+ * aligned so it sits over the numbers; the skin passes the label colour it already uses for loads.
+ */
+export function ValueColumnHeader({ label, color }: { label: string; color: string }): React.JSX.Element {
+  return (
+    <div style={{ ...loadVoice(color), fontSize: 9.5, fontWeight: 700, letterSpacing: '0.16em', textAlign: 'right', marginBottom: 1 }}>
+      {label}
+    </div>
+  );
+}
+
 export function BlockHeaderRule({ ruled, color }: { ruled?: boolean; color: string }): React.JSX.Element {
   return ruled
     ? <span style={{ flex: 1, height: 1, alignSelf: 'center', background: color, marginLeft: 2 }} />
@@ -221,7 +233,9 @@ interface BlockRepeatProps {
 export function BlockRepeat({ times, labelColor }: BlockRepeatProps): React.JSX.Element {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'flex-end', gap: 5, flexShrink: 0, whiteSpace: 'nowrap' }}>
-      <span style={{ fontFamily: fD, fontSize: 40, fontWeight: 900, lineHeight: 0.85, letterSpacing: '-0.02em', color: 'inherit', background: `linear-gradient(transparent 62%, ${BRAND.yellow} 62%)`, padding: '0 3px' }}>
+      {/* The yellow is UNDER the number, never behind it: light ink crossing a yellow band read at
+          1.5:1 on the dark cards (rules §7: no text on a decorative shape). */}
+      <span style={{ fontFamily: fD, fontSize: 40, fontWeight: 900, lineHeight: 0.85, letterSpacing: '-0.02em', color: 'inherit', borderBottom: `5px solid ${BRAND.yellow}`, padding: '0 3px 2px' }}>
         {times}×
       </span>
       <span style={{ fontFamily: fM, fontSize: 9, letterSpacing: '0.14em', textTransform: 'uppercase', color: labelColor }}>
@@ -294,14 +308,15 @@ function formatTotalNote(note: string | undefined): string | null {
  * states a swap happened; the two names say which way; the reader decides nothing else.
  *
  * The board's movement is dimmed with OPACITY rather than a colour, so it stays correct on chalk,
- * paper and foil alike without any skin having to hand over its palette.
+ * paper and foil alike without any skin having to hand over its palette — dimmed only as far as
+ * still reads at 4.5:1 on every card (rules §7; 0.5 fell to 3.1 on cream and yellow).
  */
 function withSwap(name: string, swapFrom: string | undefined): React.ReactNode {
   if (!swapFrom) return name;
   return (
     <>
       {name}
-      <span style={{ opacity: 0.5 }}>{` ⇄ ${swapFrom}`}</span>
+      <span style={{ opacity: 0.7 }}>{` ⇄ ${swapFrom}`}</span>
     </>
   );
 }
@@ -790,6 +805,14 @@ interface FormatTagProps {
   label: string;
   color: string;
   fill?: string;
+}
+
+/**
+ * The format pill's words. A workout done with a partner says so here (rule 1: the pill holds
+ * the format and partner) — the one place every template shows it, so no skin decides on its own.
+ */
+export function formatPillLabel(wod: Pick<PosterWod, 'type' | 'withPartner'>): string {
+  return wod.withPartner ? `${wod.type} · PARTNER` : wod.type;
 }
 
 export function FormatTag({ label, color, fill = 'transparent' }: FormatTagProps): React.JSX.Element {

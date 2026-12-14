@@ -7,7 +7,7 @@ import { BRAND, fD, fB, fM, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
-import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome } from './PosterComponents';
+import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome , ValueColumnHeader } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
 import { PosterDate } from './PosterDate';
@@ -25,6 +25,8 @@ interface SkinBlueprintProps {
 const NAVY = '#192640';
 const GRID = 'rgba(140,180,255,0.10)';
 const GRID_DIM = 'rgba(140,180,255,0.38)';
+/** Small text — labels, units, weights, Rx, date, breakdown (rules §7: 4.5:1 on this card). */
+const LABEL = '#A8A49A';
 
 function CrossHair({ right }: { right?: boolean }): React.JSX.Element {
   return (
@@ -70,12 +72,12 @@ export function SkinBlueprint({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, o
       <div style={{ position: 'relative', padding: '20px 20px 16px' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <FormatTag label={wod.type} color={BRAND.yellow} />
+          <FormatTag label={formatPillLabel(wod)} color={BRAND.yellow} />
           <span style={{ flex: 1 }} />
           <HeaderMeta
             effort={<EffortMeta ep={wod.ep} color={BRAND.yellow} />}
             date={(
-              <span style={{ fontFamily: fM, fontSize: 10, color: BRAND.dim, letterSpacing: '0.06em' }}>
+              <span style={{ fontFamily: fM, fontSize: 10, color: LABEL, letterSpacing: '0.06em' }}>
                 DWG · <PosterDate date={wod.date} />
               </span>
             )}
@@ -98,7 +100,7 @@ export function SkinBlueprint({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, o
           <div style={{ fontFamily: fD, fontSize: 17, fontWeight: 800, letterSpacing: '0.08em', color: BRAND.yellow, marginTop: 3 }}>
             {subtitle}
             {named && wod.sub && (
-              <span style={{ fontFamily: fB, fontSize: 11, fontWeight: 700, color: BRAND.dim, letterSpacing: '0.04em', marginLeft: 8 }}>
+              <span style={{ fontFamily: fB, fontSize: 11, fontWeight: 700, color: LABEL, letterSpacing: '0.04em', marginLeft: 8 }}>
                 {wod.sub}
               </span>
             )}
@@ -115,12 +117,13 @@ export function SkinBlueprint({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, o
                 meColor={BRAND.yellow}
                 partnerColor={GRID_DIM}
                 pendingColor="rgba(140,180,255,0.18)"
-                dimColor={GRID_DIM}
+                dimColor={LABEL}
               />
             ) : shouldShowPairsLegend(wod, rows) ? (
-              <PairsLegend teamColor="rgba(255,255,255,0.42)" meColor="rgba(255,255,255,0.42)" />
+              <PairsLegend teamColor={LABEL} meColor={LABEL} />
             ) : null
           )}
+          {wod.valueHeader && <ValueColumnHeader label={wod.valueHeader} color={LABEL} />}
           {rows.map((r, i) =>
             r.kind === 'block' ? (
               <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 12 : 0, marginBottom: 2 }, r.repeat != null)}>
@@ -128,10 +131,10 @@ export function SkinBlueprint({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, o
                 {r.cap && <span style={{ fontFamily: fB, fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase' }}>{r.cap}</span>}
                 <BlockHeaderRule ruled={r.ruled && r.repeat == null} color="rgba(245,194,0,0.2)" />
 
-                {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={'rgba(255,255,255,0.6)'} />}
+                {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={LABEL} />}
                 {r.score && (
                   <span style={{ fontFamily: fH, fontSize: 23, fontWeight: 700, color: BRAND.yellow, transform: 'rotate(-3deg)', display: 'inline-block' }}>
-                    {r.score} <span style={{ fontSize: 13, color: BRAND.dim }}>{r.scoreSub}</span>
+                    {r.score} <span style={{ fontSize: 13, color: LABEL }}>{r.scoreSub}</span>
                   </span>
                 )}
               </div>
@@ -153,20 +156,20 @@ export function SkinBlueprint({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, o
                         {parts.roundLabel}
                       </span>
                     ) : (
-                      <span style={{ fontFamily: fM, fontSize: 9, color: GRID_DIM, minWidth: 16, letterSpacing: '0.02em' }}>
+                      <span style={{ fontFamily: fM, fontSize: 9, color: LABEL, minWidth: 16, letterSpacing: '0.02em' }}>
                         {String(num + 1).padStart(2, '0')}
                       </span>
                     )}
                     {parts.isStrength && wod.repsScheme ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                         <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 800, lineHeight: 1.25 }}>{parts.movName}</span>
-                        <span style={{ fontFamily: fM, fontSize: 11, color: GRID_DIM }}>{wod.repsScheme}</span>
+                        <span style={{ fontFamily: fM, fontSize: 11, color: LABEL }}>{wod.repsScheme}</span>
                       </div>
                     ) : (
                       <span style={{ fontFamily: fB, fontSize: 14.5, fontWeight: 800, lineHeight: 1.25 }}>
                         {parts.movName}
                         {parts.loadTag && (
-                          <span style={{ fontFamily: fM, fontSize: 13, fontWeight: 700, color: GRID_DIM, marginLeft: 6 }}>{parts.loadTag}</span>
+                          <span style={{ fontFamily: fM, fontSize: 13, fontWeight: 700, color: LABEL, marginLeft: 6 }}>{parts.loadTag}</span>
                         )}
                       </span>
                     )}
@@ -180,13 +183,13 @@ export function SkinBlueprint({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, o
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.05 }}>
                         <span style={{ fontFamily: fD, fontSize: 19, fontWeight: 900, color: BRAND.yellow, display: 'inline-block', whiteSpace: 'nowrap' }}>{parts.team}</span>
                         {parts.me && (
-                          <span style={parts.meIsLoad ? loadVoice('rgba(243,241,234,0.42)') : { fontFamily: fB, fontSize: 13, fontWeight: 800, color: 'rgba(255,255,255,0.82)', whiteSpace: 'nowrap' }}>
+                          <span style={parts.meIsLoad ? loadVoice(LABEL) : { fontFamily: fB, fontSize: 13, fontWeight: 800, color: 'rgba(255,255,255,0.82)', whiteSpace: 'nowrap' }}>
                             {parts.me}
                           </span>
                         )}
                       </div>
                     ) : parts.single ? (
-                      <span style={parts.singleVoice === 'load' ? loadVoice('rgba(243,241,234,0.42)') : { fontFamily: fD, fontSize: 19, fontWeight: 900, color: BRAND.yellow, display: 'inline-block', whiteSpace: 'nowrap', textAlign: 'right' }}>
+                      <span style={parts.singleVoice === 'load' ? loadVoice(LABEL) : { fontFamily: fD, fontSize: 19, fontWeight: 900, color: BRAND.yellow, display: 'inline-block', whiteSpace: 'nowrap', textAlign: 'right' }}>
                         {parts.single}
                       </span>
                     ) : <span />}
@@ -200,7 +203,7 @@ export function SkinBlueprint({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, o
                       mutedFill="rgba(140,180,255,0.18)"
                       mutedAccent="rgba(140,180,255,0.75)"
                       textColor={BRAND.white}
-                      dimColor={BRAND.dim}
+                      dimColor={LABEL}
                     />
                   )}
                 </React.Fragment>
@@ -211,14 +214,14 @@ export function SkinBlueprint({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, o
 
         {/* MY TIME arrow annotation */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '16px 0 6px' }}>
-          <span style={{ color: GRID_DIM, fontSize: 10, lineHeight: 1 }}>◄</span>
+          <span style={{ color: LABEL, fontSize: 10, lineHeight: 1 }}>◄</span>
           <div style={{ flex: 1, height: 1, background: 'rgba(140,180,255,0.22)' }} />
-          <span style={{ fontFamily: fM, fontSize: 9, fontWeight: 700, letterSpacing: '0.18em', color: GRID_DIM, textTransform: 'uppercase' }}>
+          <span style={{ fontFamily: fM, fontSize: 9, fontWeight: 700, letterSpacing: '0.18em', color: LABEL, textTransform: 'uppercase' }}>
             {wod.result.label}
           </span>
           {wod.rx && <AchievementBadge label={wod.rx} />}
           <div style={{ flex: 1, height: 1, background: 'rgba(140,180,255,0.22)' }} />
-          <span style={{ color: GRID_DIM, fontSize: 10, lineHeight: 1 }}>►</span>
+          <span style={{ color: LABEL, fontSize: 10, lineHeight: 1 }}>►</span>
         </div>
 
         {/* Hero result */}
@@ -230,11 +233,11 @@ export function SkinBlueprint({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, o
                 narrative={wod.result.narrative}
                 primaryStyle={{ fontFamily: fD, fontSize: 90, fontWeight: 900, lineHeight: 0.88, letterSpacing: '-0.03em', color: BRAND.yellow, whiteSpace: 'nowrap' }}
                 scores={wod.result.scores}
-                unitStyle={{ fontFamily: fD, fontWeight: 700, color: `${BRAND.yellow}99`, paddingBottom: 8 }}
+                unitStyle={{ fontFamily: fD, fontWeight: 700, color: LABEL, paddingBottom: 8 }}
               />
             </div>
             {wod.result.meta && (
-              <div style={{ fontFamily: fM, fontSize: 10, fontWeight: 700, color: GRID_DIM, marginTop: 2, letterSpacing: '0.04em' }}>
+              <div style={{ fontFamily: fM, fontSize: 10, fontWeight: 700, color: LABEL, marginTop: 2, letterSpacing: '0.04em' }}>
                 {wod.result.meta}
               </div>
             )}
