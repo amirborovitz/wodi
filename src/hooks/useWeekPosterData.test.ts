@@ -140,9 +140,9 @@ describe('weekSoFar — the week in progress, for Home', () => {
     const today = { ...workout('new', [{ name: 'Pull-up', totalReps: 60 }]), date: NOW } as WorkoutWithStats;
     const { weekSoFar } = buildRecaps([lastWeek, today], NOW);
     expect(weekSoFar?.sessions).toBe(1);
-    expect(weekSoFar?.moveMinutes).toBe(40);
-    expect(weekSoFar?.work.minutes.upper).toBeGreaterThan(0);
-    expect(weekSoFar?.work.minutes.lower).toBe(0);
+    expect(weekSoFar?.metconMinutes).toBe(40);
+    expect(weekSoFar?.work.points.upper).toBeGreaterThan(0);
+    expect(weekSoFar?.work.points.lower).toBe(0);
   });
 
   it('is absent before the week has a workout', () => {

@@ -3,6 +3,7 @@ import {
   calculateWorkoutEP,
   effortClockOf,
   effortMinutes,
+  metconMinutes,
   calculateDistanceEP,
   calculateCalorieEP,
   calculateBodyweightEP,
@@ -183,5 +184,31 @@ describe('effortClockOf — read off the saved workout, so every screen agrees',
 
   it('a solo piece works the whole clock', () => {
     expect(effortClockOf({ type: 'amrap' as const, timeCap: 1200 })).toEqual({ clockMinutes: 20, activeShare: 1 });
+  });
+});
+
+describe('metconMinutes — the time a workout spent on the metcon clock', () => {
+  const forTime = (seconds: number, cap?: number) => ({
+    type: 'for_time' as const, ...(cap ? { timeCap: cap } : {}), duration: 60,
+    exercises: [{ loggingMode: 'for_time' as const, sets: [{ id: 's', setNumber: 1, completed: true, time: seconds }] }],
+  });
+
+  it('a for-time piece is the finish, not the cap or the session', () => {
+    expect(metconMinutes(forTime(29 * 60))).toBe(29);
+    expect(metconMinutes(forTime(14 * 60, 1320))).toBe(14);
+  });
+
+  it('past the cap, it is the cap', () => {
+    expect(metconMinutes(forTime(25 * 60, 1200))).toBe(20);
+  });
+
+  it('an AMRAP or EMOM is its clock; pure strength has none', () => {
+    expect(metconMinutes({ type: 'amrap' as const, timeCap: 1440 })).toBe(24);
+    expect(metconMinutes({ type: 'strength' as const, duration: 40 })).toBe(0);
+  });
+
+  it('the whole metcon, partner pieces included — you were on the clock', () => {
+    expect(metconMinutes({ type: 'for_time' as const, timeCap: 1320, teamSize: 5,
+      exercises: [{ loggingMode: 'for_time' as const, partnerWorkout: true, activeShare: 0.4, sets: [{ id: 's', setNumber: 1, completed: true, time: 840 }] }] })).toBe(14);
   });
 });

@@ -305,6 +305,17 @@ export function effortClockOf(workout: EPWorkout): EffortClock {
 }
 
 /**
+ * Minutes the workout spent on the metcon clock: a for-time finish (the cap when it went past
+ * it), else the clock; none for pure strength. Plain time — no rest credit or pace, which are
+ * effort's (above) — and the whole clock for a partner piece: you were on it.
+ */
+export function metconMinutes(workout: EPWorkout): number {
+  const { clockMinutes, finishMinutes } = effortClockOf(workout);
+  if (finishMinutes == null) return clockMinutes;
+  return clockMinutes > 0 ? Math.min(finishMinutes, clockMinutes) : finishMinutes;
+}
+
+/**
  * THE single source of truth for a workout's EP — after logging, on the poster, in every total.
  *
  * Every consumer must call this so the number is identical everywhere. Because EP is recomputed

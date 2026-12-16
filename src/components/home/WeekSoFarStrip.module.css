@@ -108,23 +108,38 @@
   background: #7d796f;
 }
 
+/* Wraps rather than cuts off: a busy week puts Engine on a second line. */
 .legendRow {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  white-space: nowrap;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  row-gap: 4px;
   font-family: var(--font-mono);
   font-size: 10px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #a8a49a;
 }
 
-.engine {
-  flex-shrink: 0;
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
 }
 
-.engineValue {
+/* The bar's own colour, same rank classes as the segments. */
+.pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.metcon {
+  margin-left: auto;
+}
+
+.legendValue {
   color: #f3f1ea;
 }
 

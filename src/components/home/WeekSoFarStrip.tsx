@@ -28,7 +28,7 @@ export function WeekSoFarStrip({ week, onOpen }: WeekSoFarStripProps): React.JSX
         </span>
       )}
 
-      {(week.segments.length > 0 || week.engineMinutes != null) && (
+      {(week.segments.length > 0 || week.metcon != null) && (
         <span className={styles.split}>
           {week.segments.length > 0 && (
             <span className={styles.bar} aria-hidden="true">
@@ -37,11 +37,19 @@ export function WeekSoFarStrip({ week, onOpen }: WeekSoFarStripProps): React.JSX
               ))}
             </span>
           )}
-          {/* Engine stays out of the bar — it is in almost every workout, so as a share it would win every week. */}
+          {/* Metcon time stays out of the bar — it is the metcons' whole time, not a share of the muscles. */}
+          {/* Each name carries its bar's colour and its minutes, so the bar reads without guessing. */}
           <span className={styles.legendRow}>
-            <span>{week.segments.map((s) => s.label).join(' · ')}</span>
-            {week.engineMinutes != null && (
-              <span className={styles.engine}>Engine <span className={styles.engineValue}>{week.engineMinutes} min</span></span>
+            {week.segments.map((s, i) => (
+              <span key={s.group} className={styles.legendItem}>
+                <span className={`${styles.pip} ${RANK_CLASS[i]}`} aria-hidden="true" />
+                {s.label} <span className={styles.legendValue}>{s.amount}</span>
+              </span>
+            ))}
+            {week.metcon != null && (
+              <span className={`${styles.legendItem} ${styles.metcon}`}>
+                Metcon <span className={styles.legendValue}>{week.metcon}</span>
+              </span>
             )}
           </span>
         </span>

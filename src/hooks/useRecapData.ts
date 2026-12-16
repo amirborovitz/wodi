@@ -19,7 +19,7 @@ import { weekWork, type WeekWork } from '../data/weekWork';
 import { flagMovement } from '../services/movementRegistryService';
 import { getEffectiveWorkoutDate } from '../utils/workoutDate';
 import { toKg } from '../utils/loadUnits';
-import { computeWorkoutEP, DEFAULT_BW } from '../utils/xpCalculations';
+import { computeWorkoutEP, DEFAULT_BW, metconMinutes } from '../utils/xpCalculations';
 import { periodEnergy, roundEnergy } from '../data/sessionEnergy';
 
 /** A variant sub-line under a family row — "Russian 335", "American 216". */
@@ -379,7 +379,8 @@ export interface UseRecapDataResult {
  */
 export interface WeekSoFar {
   sessions: number;
-  moveMinutes: number;
+  /** Time on the metcon clock this week (`metconMinutes`), rounded once — the strip's Cardio. */
+  metconMinutes: number;
   /** Roughly what the week cost, in kcal, rounded — the middle of the one estimate (`sessionEnergy.ts`). */
   kcal: number;
   /** What kind of work it was: the Lower / Upper / Core split and the top move. */
@@ -1379,10 +1380,9 @@ export function buildRecaps(
 
   const weekSoFar: WeekSoFar | null = thisWeek.length === 0 ? null : {
     sessions: thisWeek.length,
-    // Same rule as the finished week's `moveMinutes`: round the sum once.
-    moveMinutes: Math.round(thisWeek.reduce((s, w) => s + (w.duration ?? 0), 0)),
+    metconMinutes: Math.round(thisWeek.reduce((s, w) => s + metconMinutes(w), 0)),
     kcal: roundEnergy(periodEnergy(thisWeek, bodyweight).mid),
-    work: weekWork(thisWeek),
+    work: weekWork(thisWeek, { history: workouts, bodyweight }),
     recap: {
       ...buildRecap(
         thisWeek, 'week', `${weekRecapId(curWeekStart)}-so-far`,

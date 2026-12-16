@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { buildWeekSoFarStrip } from './useWeekSoFarStrip';
 import { weekWork, type WeekWorkWorkout } from '../data/weekWork';
 
-const week = (sessions: number, moveMinutes: number, ws: WeekWorkWorkout[]) =>
-  buildWeekSoFarStrip({ sessions, moveMinutes, kcal: 1100, work: weekWork(ws) });
+const BW = 80;
+const work = (ws: WeekWorkWorkout[], history: readonly WeekWorkWorkout[] = ws) => weekWork(ws, { history, bodyweight: BW });
+const week = (sessions: number, metconMinutes: number, ws: WeekWorkWorkout[]) =>
+  buildWeekSoFarStrip({ sessions, metconMinutes, kcal: 1100, work: work(ws) });
+const lift = (name: string, reps: number, weight?: number, extra: object = {}): WeekWorkWorkout =>
+  ({ workloadBreakdown: { movements: [{ name, totalReps: reps, ...(weight ? { weight, unit: 'kg' } : {}), ...extra }] } });
 
 // Dec 8 2026, EMOM 20 — the owner's real board.
 const emom: WeekWorkWorkout = {
@@ -19,19 +23,25 @@ const emom: WeekWorkWorkout = {
 };
 
 describe('"This week" on Today', () => {
-  it('says the time and sessions, which kind of strength work led, roughly what it cost and the top strength move', () => {
+  it('says the sessions, which kind of strength work led, roughly what it cost, the metcon time and the top strength move', () => {
     const s = week(1, 23, [emom]);
-    expect(s.summary).toBe('23 MIN · 1 SESSION');
+    // Sessions only — a CrossFit class is an hour; the week's total time says nothing (owner, 2026-12-16).
+    expect(s.summary).toBe('1 SESSION');
     expect(s.headlineLabel).toBe('Lower body');
     expect(s.segments.map((x) => x.group)).toEqual(['lower', 'core', 'upper']);
     expect(s.segments.reduce((n, x) => n + x.share, 0)).toBeCloseTo(1);
+    // A share of the week's muscle work, in whole percents that add up to 100.
+    expect(s.segments.every((x) => /^\d+%$/.test(x.amount))).toBe(true);
+    expect(s.segments.reduce((n, x) => n + parseInt(x.amount, 10), 0)).toBe(100);
     expect(s.kcal).toBe('~1,100 kcal');
-    expect(s.engineMinutes).toBeGreaterThan(0);
+    // The metcons' whole time — the engine can't be split from the moves inside them.
+    expect(s.metcon).toBe('23 MIN');
     expect(s.topMove?.measure).toMatch(/@ /);
   });
 
-  it('writes long weeks in hours', () => {
-    expect(week(4, 130, [emom]).summary).toBe('2H10 · 4 SESSIONS');
+  it('writes a long week of metcons in hours', () => {
+    const s = week(4, 130, [emom]);
+    expect([s.summary, s.metcon]).toEqual(['4 SESSIONS', '2H10']);
   });
 
   it('a bench week and a squat week read differently', () => {
@@ -42,44 +52,79 @@ describe('"This week" on Today', () => {
     expect(squat.topMove).toEqual({ name: 'Back Squat', measure: '5×5 @ 100 kg' });
   });
 
-  it('a cardio-only week shows the top move, no headline and no bar', () => {
+  it('a bike-only week shows the top move, no headline and no bar', () => {
     const s = week(1, 30, [{ duration: 30, workloadBreakdown: { movements: [{ name: 'Echo Bike', totalCalories: 120 }] } }]);
     expect([s.headline, s.segments]).toEqual([null, []]);
-    expect(s.engineMinutes).toBe(30);
+    expect(s.metcon).toBe('30 MIN');
     expect(s.topMove).toEqual({ name: 'Echo Bike', measure: '120 cal' });
   });
 
   it('one strength kind is one solid bar', () => {
-    const s = week(1, 20, [{ duration: 20, workloadBreakdown: { movements: [{ name: 'Deadlift', totalReps: 25, weight: 120 }] } }]);
-    expect(s.segments).toEqual([{ group: 'lower', label: 'Lower', share: 1 }]);
-    expect(s.engineMinutes).toBeNull();
+    const s = week(1, 0, [{ duration: 20, workloadBreakdown: { movements: [{ name: 'Deadlift', totalReps: 25, weight: 120 }] } }]);
+    expect(s.segments.map((x) => [x.group, x.amount])).toEqual([['lower', '90%'], ['core', '10%']]);
+    expect(s.metcon).toBeNull();
   });
 
-  it('leads with sessions alone when no workout logged a time', () => {
-    expect(week(2, 0, []).summary).toBe('2 SESSIONS');
+  it('a week with no metcon has no cardio', () => {
+    expect([week(2, 0, []).summary, week(2, 0, []).metcon]).toEqual(['2 SESSIONS', null]);
   });
 });
 
-describe('weekWork — time, not reps', () => {
-  it('shares the workout\'s own clock out between its movements', () => {
-    const { minutes } = weekWork([emom]);
-    const total = minutes.engine + minutes.lower + minutes.upper + minutes.core;
-    expect(total).toBeCloseTo(23);
+describe('weekWork — what the muscles did, not how long it took', () => {
+  it('a heavy rep counts far more than a light one: 25 reps at 80% beat 50 at 40%, same kilos', () => {
+    const history = [lift('Back Squat', 1, 150)];
+    const heavy = work([lift('Back Squat', 25, 120)], history).points.lower;
+    const light = work([lift('Back Squat', 50, 60)], history).points.lower;
+    expect(heavy).toBeGreaterThan(light * 1.5);
   });
 
-  it('full-body lifts count half Lower, half Upper', () => {
-    const { minutes } = weekWork([{ duration: 10, workloadBreakdown: { movements: [{ name: 'Thruster', totalReps: 50, weight: 40 }] } }]);
-    expect(minutes.lower).toBeCloseTo(5);
-    expect(minutes.upper).toBeCloseTo(5);
+  it('heavy is against YOUR best: the same 80 kg counts more for someone whose best is 100 than 180', () => {
+    const near = work([lift('Deadlift', 10, 80)], [lift('Deadlift', 1, 100)]).points.lower;
+    const far = work([lift('Deadlift', 10, 80)], [lift('Deadlift', 1, 180)]).points.lower;
+    expect(near).toBeGreaterThan(far);
   });
 
-  it('a movement the registry can\'t place adds nothing and takes no share of the clock', () => {
-    const { minutes } = weekWork([{ duration: 10, workloadBreakdown: { movements: [{ name: 'Zorbonic Flail', totalReps: 50 }, { name: 'Sit-up', totalReps: 50 }] } }]);
-    expect(minutes.core).toBeCloseTo(10);
+  it('with no history, a typical best for your body weight stands in — a light weight never reads as your max', () => {
+    const light = work([lift('Back Squat', 20, 20)], []).points.lower;
+    const heavy = work([lift('Back Squat', 20, 100)], []).points.lower;
+    expect(heavy).toBeGreaterThan(light * 3);
+  });
+
+  it('a heavy lift outweighs many light bodyweight reps of the same pattern', () => {
+    const squats = work([lift('Back Squat', 25, 100)], [lift('Back Squat', 1, 120)]).points.lower;
+    const air = work([lift('Air Squat', 50)]).points.lower;
+    expect(squats).toBeGreaterThan(air);
+  });
+
+  it('a pair of dumbbells is both of them', () => {
+    const one = work([lift('Dumbbell Thruster', 20, 15)], []).points.upper;
+    const two = work([lift('Dumbbell Thruster', 20, 15, { implementCount: 2 })], []).points.upper;
+    expect(two).toBeGreaterThan(one);
+  });
+
+  it('direct core work is core; a squat only braces it', () => {
+    const situps = work([lift('Sit-up', 50)]).points;
+    const squat = work([lift('Back Squat', 25, 100)], [lift('Back Squat', 1, 120)]).points;
+    expect(situps.core / (situps.lower + situps.upper + situps.core)).toBe(1);
+    expect(squat.core / (squat.lower + squat.upper + squat.core)).toBeLessThan(0.2);
+  });
+
+  it('the bike, the rower and the run add nothing to the muscle split — they are metcon time', () => {
+    expect(work([{ workloadBreakdown: { movements: [{ name: 'Echo Bike', totalCalories: 120 }, { name: 'Run', totalDistance: 5000 }] } }]).points)
+      .toEqual({ lower: 0, upper: 0, core: 0 });
+  });
+
+  it('an upper-body week reads Upper, a lower-body week reads Lower', () => {
+    expect(week(1, 0, [lift('Bench Press', 25, 80), lift('Strict Pull-up', 30)]).headline).toBe('upper');
+    expect(week(1, 0, [lift('Deadlift', 25, 120), lift('Walking Lunge', 40)]).headline).toBe('lower');
+  });
+
+  it('a movement the registry can\'t place adds nothing', () => {
+    expect(work([lift('Zorbonic Flail', 50)]).points).toEqual({ lower: 0, upper: 0, core: 0 });
   });
 
   it('the top move is a strength move even when the bike took longer', () => {
-    expect(weekWork([emom]).top?.name).not.toBe('Echo Bike');
+    expect(work([emom]).top?.name).not.toBe('Echo Bike');
   });
 });
 

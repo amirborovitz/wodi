@@ -1,17 +1,19 @@
 /**
- * What kind of work a week was: how its movements split between Lower / Upper / Core, and the
- * one movement that took the most time. (How hard it was, in calories: `sessionEnergy.ts`.)
+ * What kind of work a week was: how its muscle work split between Lower / Upper / Core, and the
+ * one movement that took the most time. (How hard it was, in calories: `sessionEnergy.ts`; the
+ * metcons' time: `metconMinutes`.)
  *
- * Time, not reps: reps would let 50 air squats outweigh 5 heavy squats. Each workout's own
- * clock (`duration`) is the real number; it is shared between that workout's movements in
- * proportion to how long each one roughly takes (`FAMILY_WORK`), or by the time the athlete
- * logged for a movement when there is one. A workout with no clock keeps the rough times.
+ * The split is EFFORT points, not time (owner, 2026-12-16): each rep earns its family's points
+ * (`FAMILY_WORK`), from `light` up to `heavy` as the load nears the athlete's best — so 25
+ * heavy back squats outweigh 50 light ones, and both outweigh 50 air squats. The best is the
+ * heaviest the athlete has saved for that movement, or a typical best for their body weight when
+ * that is heavier (a first, light session is never read as their max).
  *
- * A movement the registry can't place adds nothing and takes no share of the clock.
+ * A movement the registry can't place adds nothing.
  */
 
 import { resolveMovement, type MovementFamilyId } from './movementRegistry';
-import { CARDIO_FAMILIES, FAMILY_WORK, type StrengthGroup, type WorkGroup } from './workGroups';
+import { CARDIO_FAMILIES, FAMILY_WORK, type FamilyWork, type StrengthGroup } from './workGroups';
 
 /** Working time per set of a loaded lift — the rest between heavy sets is part of the work. */
 const SECONDS_PER_LOADED_SET = 90;
@@ -24,6 +26,8 @@ interface WorkMovement {
   totalTime?: number;
   weight?: number;
   weightProgression?: number[];
+  /** 2 = a pair (one dumbbell in each hand). */
+  implementCount?: number;
   unit?: string;
 }
 
@@ -49,9 +53,15 @@ export interface TopMove {
 }
 
 export interface WeekWork {
-  /** The movements' time, shared out by kind; only the Lower / Upper / Core shares are shown. */
-  minutes: Record<WorkGroup, number>;
+  /** Effort points by muscle group — only their shares mean anything. */
+  points: Record<StrengthGroup, number>;
   top: TopMove | null;
+}
+
+/** What the split needs beyond the week: the athlete's history (for their bests) and body weight. */
+export interface WeekWorkContext {
+  history: readonly WeekWorkWorkout[];
+  bodyweight: number;
 }
 
 /** Rough seconds for one saved movement total, before the workout's clock is shared out. */
@@ -67,9 +77,46 @@ function roughSeconds(m: WorkMovement, family: MovementFamilyId): number {
   return s;
 }
 
-export function weekWork(workouts: readonly WeekWorkWorkout[]): WeekWork {
-  const minutes: Record<WorkGroup, number> = { engine: 0, lower: 0, upper: 0, core: 0 };
+/** The load one rep moved: the sets' average when each set was saved, both hands for a pair. */
+function repLoad(m: WorkMovement): number {
+  const sets = m.weightProgression?.filter((x) => x > 0) ?? [];
+  const weight = sets.length ? sets.reduce((a, b) => a + b, 0) / sets.length : (m.weight ?? 0);
+  return weight * (m.implementCount === 2 ? 2 : 1);
+}
+
+/** The heaviest load the athlete has saved for each movement. */
+function bestLoads(history: readonly WeekWorkWorkout[]): Map<string, number> {
+  const best = new Map<string, number>();
+  for (const w of history) {
+    for (const m of w.workloadBreakdown?.movements ?? []) {
+      if (!m.name) continue;
+      const top = Math.max(m.weight ?? 0, ...(m.weightProgression ?? [])) * (m.implementCount === 2 ? 2 : 1);
+      if (top <= 0) continue;
+      const id = resolveMovement(m.name).identity;
+      best.set(id, Math.max(best.get(id) ?? 0, top));
+    }
+  }
+  return best;
+}
+
+/** Reps, or the reps a distance stands for. */
+function repsOf(m: WorkMovement, f: FamilyWork): number {
+  if (m.totalReps) return m.totalReps;
+  if (m.totalDistance && f.secondsPerMetre) return (m.totalDistance * f.secondsPerMetre) / f.secondsPerRep;
+  return 0;
+}
+
+/** Points one rep earns: light, rising to heavy as the load nears the best — cubed, so a rep at 80% is worth about four at 40%. */
+function repPoints(f: FamilyWork, load: number, best: number): number {
+  if (load <= 0) return f.light;
+  const k = Math.min(1, load / best);
+  return f.light + (f.heavy - f.light) * k ** 3;
+}
+
+export function weekWork(workouts: readonly WeekWorkWorkout[], { history, bodyweight }: WeekWorkContext): WeekWork {
+  const points: Record<StrengthGroup, number> = { lower: 0, upper: 0, core: 0 };
   const moves = new Map<string, TopMove>();
+  const saved = bestLoads(history);
 
   for (const w of workouts) {
     const placed = (w.workloadBreakdown?.movements ?? [])
@@ -79,16 +126,22 @@ export function weekWork(workouts: readonly WeekWorkWorkout[]): WeekWork {
         return r.familyId ? { m, family: r.familyId, name: r.identity, seconds: roughSeconds(m, r.familyId) } : null;
       })
       .filter((p): p is NonNullable<typeof p> => p !== null && p.seconds > 0);
+
+    for (const { m, family, name } of placed) {
+      const f = FAMILY_WORK[family];
+      if (!f.groups) continue;
+      const load = repLoad(m);
+      const earned = repsOf(m, f) * repPoints(f, load, Math.max(saved.get(name) ?? 0, f.best * bodyweight, load));
+      for (const [group, share] of Object.entries(f.groups) as [StrengthGroup, number][]) points[group] += earned * share;
+    }
+
     const rough = placed.reduce((s, p) => s + p.seconds, 0);
     if (rough === 0) continue;
-    // The workout's clock is the real number; the rough times only share it out.
+    // The top move is the one that took the most time: the workout's clock, shared out by the rough times.
     const scale = (w.duration ?? 0) > 0 ? ((w.duration as number) * 60) / rough : 1;
 
     for (const p of placed) {
       const seconds = p.seconds * scale;
-      for (const [group, share] of Object.entries(FAMILY_WORK[p.family].groups) as [WorkGroup, number][]) {
-        minutes[group] += (seconds * share) / 60;
-      }
       const prev = moves.get(p.name);
       const sets = (p.m.weight ?? 0) > 0 && (p.m.weightProgression?.length ?? 0) > 1 ? p.m.weightProgression!.length : null;
       const weight = Math.max(p.m.weight ?? 0, ...(p.m.weightProgression ?? [])) || null;
@@ -109,13 +162,13 @@ export function weekWork(workouts: readonly WeekWorkWorkout[]): WeekWork {
 
   // The bike would be the top move nearly every week (11 real weeks, 2026-12-09: 10 of them),
   // so the top move is the strength move with the most time.
-  // A week with no strength work at all takes its top Engine move.
-  const isEngine = (m: TopMove): boolean => (FAMILY_WORK[m.family].groups.engine ?? 0) >= 1;
+  // A week with no strength work at all takes its top conditioning move.
+  const isEngine = (m: TopMove): boolean => FAMILY_WORK[m.family].conditioning === true;
   let top: TopMove | null = null;
   for (const m of moves.values()) {
     if (!top || (isEngine(top) && !isEngine(m)) || (isEngine(top) === isEngine(m) && m.seconds > top.seconds)) top = m;
   }
-  return { minutes, top };
+  return { points, top };
 }
 
 /** The top move in its natural measure: "Echo Bike · 48 cal", "Back Squat · 5×5 @ 100 kg". */
