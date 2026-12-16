@@ -3804,19 +3804,6 @@ function formatRepScheme(repsPerSet?: number[]): string | undefined {
   return repsPerSet && repsPerSet.length > 1 ? repsPerSet.join('-') : undefined;
 }
 
-function getAmrapNarrative(exercise: Exercise): string | undefined {
-  const completedPartialMovements = new Set((exercise.partialMovements ?? []).map(normalizeStampMovementName));
-  const movementPartialReps = completedPartialMovements.size > 0
-    ? (exercise.movements ?? [])
-      .filter((movement) => completedPartialMovements.has(normalizeStampMovementName(movement.name)))
-      .reduce((sum, movement) => sum + (movement.reps ?? 0), 0)
-    : 0;
-  const partialReps = exercise.partialReps && exercise.partialReps > 0
-    ? exercise.partialReps
-    : movementPartialReps;
-  return partialReps > 0 ? '+ some change' : undefined;
-}
-
 function buildAccomplishmentStory(movements: MovementTotal[]): string | undefined {
   if (!movements || movements.length === 0) return undefined;
   const parts: string[] = [];
@@ -4511,7 +4498,9 @@ export function computeHeroResult(
           storyLine,
           storyMovements: buildStory(Math.floor(totalRounds)),
           accentClass: 'accentMagenta',
-          amrapNarrative: hasPartial ? getAmrapNarrative(amrapExercise) : undefined,
+          // A started-but-unfinished round, whatever its finished piece was (reps, metres, calories,
+          // a swapped movement): the saved partial IS the fact — never re-derived from rep counts.
+          amrapNarrative: hasPartial ? '+ some change' : undefined,
         };
       }
     }
