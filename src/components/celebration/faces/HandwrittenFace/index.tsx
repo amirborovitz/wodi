@@ -206,7 +206,7 @@ export function HandwrittenFace({
   });
   const replayOverlay = (
     <AnimatePresence>
-      {replay.replaying && replay.script && <MoveReplay key={`replay-${replay.run}`} script={replay.script} onDone={replay.finish} />}
+      {replay.playing && <MoveReplay key={`replay-${replay.run}`} script={replay.playing} onDone={replay.finish} />}
     </AnimatePresence>
   );
   // Just logged: after the replay, the poster comes out of a slot like a print.

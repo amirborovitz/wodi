@@ -63,7 +63,7 @@ export function ChatPoster({ workout, onOpen }: ChatPosterProps): React.ReactEle
           <PosterCard payload={payload} />
         </motion.button>
         <AnimatePresence>
-          {replay.replaying && replay.script && <MoveReplay key="replay" script={replay.script} onDone={replay.finish} />}
+          {replay.playing && <MoveReplay key="replay" script={replay.playing} onDone={replay.finish} />}
         </AnimatePresence>
       </div>
       <div className={styles.actions}>

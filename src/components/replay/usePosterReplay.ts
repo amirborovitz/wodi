@@ -11,6 +11,12 @@ type Trigger = 'auto' | 'tap';
 export interface PosterReplay {
   /** Null when this poster has no lines to perform — then there's no Replay button either. */
   script: ReplayScript | null;
+  /**
+   * The replay playing now, as it was when it started; null when none is. Right after a log the
+   * poster's data is rebuilt as the rest of it arrives (the saved workout, the sticker settings),
+   * and a replay that followed it started over each time — a jump back to its first frame.
+   */
+  playing: ReplayScript | null;
   replaying: boolean;
   /** Counts the plays, so a play while one runs starts it over (key the replay on it). */
   run: number;
@@ -65,6 +71,7 @@ export function usePosterReplay({ workoutId, wod, surface, autoPlay }: Options):
   // Decided once, as the poster first appears: a poster that has played by itself before opens still.
   const [trigger, setTrigger] = useState<Trigger | null>(() =>
     autoPlay && workoutId && script && !prefersReducedMotion() && !readPlayed().includes(workoutId) ? 'auto' : null);
+  const [playing, setPlaying] = useState<ReplayScript | null>(() => (trigger ? script : null));
 
   useEffect(() => {
     if (trigger === 'auto' && workoutId) markPlayed(workoutId);
@@ -74,13 +81,15 @@ export function usePosterReplay({ workoutId, wod, surface, autoPlay }: Options):
   const play = useCallback(() => {
     if (!script) return;
     setTrigger('tap');
+    setPlaying(script);
     setRun((n) => n + 1);
   }, [script]);
 
   const finish = useCallback((outcome: ReplayOutcome) => {
     if (trigger) track('poster_replayed', { surface, trigger, outcome });
     setTrigger(null);
+    setPlaying(null);
   }, [surface, trigger]);
 
-  return { script, replaying: trigger !== null && script !== null, run, play, finish };
+  return { script, playing, replaying: playing !== null, run, play, finish };
 }
