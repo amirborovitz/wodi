@@ -3,7 +3,7 @@ import type { StoryExerciseResult, MovementResult } from '../logging/story/types
 import { getWeightStep } from '../logging/story/types';
 import { alternativeSubstitution, buildSubstitutionPatch, namedSwap } from '../logging/story/substitutionPatch';
 import { getScoredBlocks, mergeBlockPatch, scopeResultToBlock } from '../logging/story/blockScoping';
-import { hasMaxSet, maxSetMovements, openQuantitySlot, resolveBlockScore } from '../../services/blockScore';
+import { openQuantitySlot, resolveBlockScore } from '../../services/blockScore';
 import { loggedAsTotal } from '../../services/workloadFromResults';
 import { getLadderRungValue } from '../../utils/ladderRungs';
 import { pluralizeMovementLabel } from '../../utils/movementPlural';
@@ -15,7 +15,7 @@ import { habitKey, type SwapHabit, type SwapUnit } from '../../services/wodiAgen
 import { personalIntervalCount } from '../logging/story/intervalRounds';
 import { buildPartialRows, ladderPartialRows } from '../logging/story/partialRoundRows';
 import { stripMovementRolePrefix } from '../../utils/movementNameMatch';
-import type { MovementEquipment, ParsedMovement, ParsedWorkout, ParseUncertainty } from '../../types';
+import type { MovementEquipment, ParsedMovement, ParsedWorkout, ParseUncertainty, WorkoutPartKind } from '../../types';
 import { askableUncertainty } from '../../services/parseUncertainty';
 import { boardNumbers } from '../../services/recipe/boardNumbers';
 import { athleteLoops, recipeBlockAt, recipeIndex } from '../../services/recipe/totals';
@@ -41,6 +41,7 @@ const NO_IDS: ReadonlySet<string> = new Set();
  */
 
 export type ChatSlotKind =
+  | 'structure' // the part didn't say how many rounds/sets (and reps): how they did it — the part is read again with it
   | 'time'      // finish time, seconds
   | 'rounds'    // rounds completed (+ extra reps)
   | 'reps'      // an open max-reps count — the part's score, or a practice block's max test
@@ -176,6 +177,8 @@ export interface SlotAnswer {
   weightEnd: number | null;
   /** A weight for EACH set, in order ("60, 65, 70, 75, 80"); weight / weightEnd are its ends. */
   weights: number[] | null;
+  /** A count for EACH set, in order ("8, 8, 6, 6"); `count` is their typical set. */
+  counts: number[] | null;
   choice: string | null;
   /** The movement done instead, in the athlete's words ("echo bike"). */
   swapTo: string | null;
@@ -197,7 +200,7 @@ export interface SlotAnswer {
 }
 
 export const EMPTY_ANSWER: Omit<SlotAnswer, 'id'> = {
-  skipped: false, seconds: null, count: null, extraReps: null, weight: null, weightEnd: null, weights: null,
+  skipped: false, seconds: null, count: null, extraReps: null, weight: null, weightEnd: null, weights: null, counts: null,
   choice: null, swapTo: null, swapAmount: null, swapUnit: null, perInterval: false, unit: null, noLoad: false, moves: null,
 };
 
@@ -485,6 +488,8 @@ export function openSlots(
   const askPart = (r: StoryExerciseResult, asks: readonly Ask[], earlierParts: readonly StoryExerciseResult[], key: string, part: string, block?: number): void => {
     // One part at a time, in board order — its score, its loads, its choices — so the chat never
     // jumps from the metcon's rounds to the strength's weights and back to the metcon's bar.
+    // How the work was done, when the part doesn't say — asked before anything that depends on it.
+    const structure: ChatSlot[] = [];
     const scores: ChatSlot[] = [];
     const loads: ChatSlot[] = [];
     const choices: ChatSlot[] = [];
@@ -492,7 +497,7 @@ export function openSlots(
     const push = (list: ChatSlot[], slot: ChatSlot): void => {
       // Two asks that land on the same answer (one lift asked twice) are one question: its id is
       // where the answer is written, so a second would only be a duplicate of it.
-      const taken = [scores, loads, choices, optional].some((l) => l.some((s) => s.id === slot.id));
+      const taken = [structure, scores, loads, choices, optional].some((l) => l.some((s) => s.id === slot.id));
       if (!closed.has(slot.id) && !taken) list.push(block != null ? { ...slot, block } : slot);
     };
     const ladder = r.kind === 'score_rounds' ? r.exercise.ladderReps ?? [] : [];
@@ -514,6 +519,13 @@ export function openSlots(
       const said = (slot: ChatSlot): ChatSlot => ({ ...slot, ...(ask.question ? { prompt: ask.question } : {}), ...(ask.optional ? { asked: false } : {}) });
       const rows = rowsOf(ask);
       switch (ask.type) {
+        case 'structure': {
+          // Never filled by an answer: their words go back to the reader with the part, and the
+          // part read again no longer asks it.
+          if (!toAsk(`${key}.structure`, false)) break;
+          push(list(structure), said({ id: `${key}.structure`, kind: 'structure', exerciseIndex: i, subject: part, asked: true }));
+          break;
+        }
         case 'time': {
           if (!toAsk(`${key}.time`, (r.timeSeconds ?? 0) > 0)) break;
           const cap = r.exercise.recipe?.logging.timeCapSeconds ?? parseTimeCapSeconds(r.exercise.prescription);
@@ -567,9 +579,6 @@ export function openSlots(
               }));
             } else if (!mr) {
               continue;
-            } else if (r.kind === 'load' && hasMaxSet(r.exercise) && maxSetMovements(r.exercise).some((m) => sameMovement(m.name, mr.movement.name))) {
-              if (!toAsk(`${key}.maxset`, (r.maxReps ?? 0) > 0)) continue;
-              push(list(loads), said(maxSetSlot(r, key, i)));
             } else {
               const board = boardNumbers(r.exercise, mr.movement);
               const metric = openQuantitySlot(mr.movement) ?? board?.metric ?? 'reps';
@@ -743,7 +752,7 @@ export function openSlots(
     if (!isScoredKind(r) && r.setsCompleted == null && r.intervalsCompleted == null && r.setsTotal > 1) {
       push(optional, { id: `${key}.sets`, kind: 'sets', exerciseIndex: i, subject: r.exercise.name, asked: false });
     }
-    asked.push(...scores, ...loads, ...choices);
+    asked.push(...structure, ...scores, ...loads, ...choices);
   };
 
   for (const r of results) {
@@ -915,6 +924,9 @@ export function applyAnswer(
   }
 
   switch (slot.kind) {
+    // How the work was done is never written here — the part is read again with their words.
+    case 'structure':
+      return { results, closed: false };
     case 'time':
       if (!answer.seconds || answer.seconds <= 0) return { results, closed: false };
       return { results: patchResult(results, i, () => ({ timeSeconds: Math.round(answer.seconds!) })), closed: true };
@@ -960,8 +972,12 @@ export function applyAnswer(
       if (answer.count == null || answer.count < 0) return { results, closed: false };
       const metric = slot.metric ?? 'reps';
       const value = metric === 'distance' ? answer.count : Math.round(answer.count);
+      // A number for each set ("8, 8, 6, 6") stays set by set, on the movement like its weights.
+      const eachSet = metric === 'reps' && !slot.total && answer.counts && answer.counts.length > 1
+        ? answer.counts.map((n) => Math.round(n))
+        : undefined;
       return {
-        results: patchResult(results, i, (r) => patchMovements(r, slot.movementNames ?? [], () => ({ [metric]: value }))),
+        results: patchResult(results, i, (r) => patchMovements(r, slot.movementNames ?? [], () => ({ [metric]: value, ...(eachSet ? { setReps: eachSet } : {}) }))),
         closed: true,
       };
     }
@@ -1237,6 +1253,8 @@ export interface ChatPanelField {
 /** Boxes read together, left to right with the joiner between them: "70 → 85", "20 @ 50". */
 export interface ChatPanelGroup {
   title: string;
+  /** What the number is, beside the name wherever it's shown: "reps", "weight". A title that already says it ("Time") has none. */
+  measure?: string;
   /**
    * `weight`: start → peak for a lift in sets (the peak suggested from the start by the standard
    * screen's own rule, utils/peakSuggestion), one weight otherwise. `bells`: a kettlebell, picked
@@ -1246,8 +1264,6 @@ export interface ChatPanelGroup {
   control: 'weight' | 'bells' | 'boxes' | 'clock';
   /** A `bells` load's sizes, lightest first — seven around the likeliest bell (utils/stepGrid weightRow). */
   sizes?: number[];
-  /** What it's lifted on, beside its name: "barbell", "per bell" for a pair. */
-  kit?: string;
   /** A pair — the answer is per bell, said "2 × 16 kg". */
   pair?: boolean;
   /**
@@ -1290,9 +1306,9 @@ export interface ChatPanelGroup {
 }
 
 export interface ChatPanel {
-  /** What the boxes are about, on the card itself — the question above can scroll away. */
+  /** Which section of the class the card is on — "Strength", "Metcon" — so the athlete never loses their place. */
   title: string;
-  /** Beside the title: what the part is — "For time · 6 rds". */
+  /** Beside the title: the part as the board has it — "Every 4:15 x 8 · EMOM". */
   meta?: string;
   groups: ChatPanelGroup[];
 }
@@ -1384,50 +1400,21 @@ export function panelAnswer(
   return { label: gave ? said.join(' · ') : 'Skip', answers };
 }
 
-/**
- * The boxes for a lift logged in sets: where the weight went, and the max set's reps and bar when
- * the block ends on one — asked together, as one step. A barbell is built up set to set, so it's
- * start → peak; anything else in the block — the side bends, the carry, a dumbbell accessory — is
- * one weight for every set.
- */
-function liftPanelQuestion(
-  weight: ChatSlot | undefined,
-  maxSet: ChatSlot | undefined,
-  name: string,
-  unit: string,
-  likely: LikelyLoads,
-  prompt?: string,
-): ChatQuestion {
-  const groups: ChatPanelGroup[] = [];
-  const builds = weight?.equipment === 'barbell';
-  if (weight) groups.push(weightGroup(weight, name, unit, maxSet ? 'Working sets' : 'Weight', builds, likely));
-  if (maxSet) {
-    groups.push({
-      title: 'Max set',
-      control: 'boxes',
-      // Reps move by one, the weight by its implement's step.
-      stepper: weightStepper(name, maxSet.equipment, unit, maxSet.rxWeights),
-      joiner: '@',
-      prefix: '',
-      start: {},
-      quick: [],
-      fields: [
-        { slotId: maxSet.id, field: 'count', label: 'reps', unit: 'reps' },
-        { slotId: maxSet.id, field: 'weight', label: 'weight', unit },
-      ],
-    });
-  }
-  const ids = groups.map((group) => group.fields[0].slotId);
+/** The set a block ends on, taken to max reps: its reps and its bar, side by side. */
+function maxSetGroup(maxSet: ChatSlot, name: string, unit: string): ChatPanelGroup {
   return {
-    text: weight && maxSet ? `How did the ${name} go?`
-      : weight ? prompt ?? `What did you lift on the ${name}?`
-      : `And the max set on the ${name}?`,
-    // A weight for each set has no pill of its own — it's typed, and the message box says how.
-    ...(builds ? { placeholder: `Or type each set: ${unit === 'lb' ? '135, 145, 155' : '60, 65, 70'}` } : {}),
-    slotIds: ids,
-    // Skip is on the card itself.
-    chips: [],
-    panel: { title: name, groups },
+    title: 'Max set',
+    control: 'boxes',
+    // Reps move by one, the weight by its implement's step.
+    stepper: weightStepper(name, maxSet.equipment, unit, maxSet.rxWeights),
+    joiner: '@',
+    prefix: '',
+    start: {},
+    quick: [],
+    fields: [
+      { slotId: maxSet.id, field: 'count', label: 'reps', unit: 'reps' },
+      { slotId: maxSet.id, field: 'weight', label: 'weight', unit },
+    ],
   };
 }
 
@@ -1471,7 +1458,6 @@ interface LikelyLoads {
   last: LastLoad | undefined;
   same?: EarlierLoad;
 }
-const NO_LIKELY: LikelyLoads = { last: undefined };
 
 function likelyFor(slot: ChatSlot, lastLoads: ReadonlyMap<string, LastLoad>): LikelyLoads {
   return {
@@ -1519,7 +1505,8 @@ function weightGroup(slot: ChatSlot, name: string, unit: string, title: string, 
         KETTLEBELLS[shown === 'lb' ? 'lb' : 'kg'],
       ),
     } : {}),
-    ...(kit ? { kit: slot.pair ? kit.pair : kit.one } : {}),
+    // What the number is, with what it's lifted on: "barbell weight", "weight per bell" for a pair.
+    measure: !kit ? 'weight' : slot.pair ? `weight ${kit.pair}` : `${kit.one} weight`,
     ...(slot.pair ? { pair: true } : {}),
     // Every weight gets −/+: it starts on last time, which is close, so one or two taps beat typing
     // (owner, 2026-11-08). A bell is picked from its sizes instead.
@@ -1583,6 +1570,25 @@ function formatClock(seconds: number): string {
  * FOR TIME (GRIND, 2026-11-19). The rounds only for a for-time part of one block: an AMRAP's
  * rounds are its score, and blocks each carry their own. Null when the part names no format.
  */
+const SECTION_NAMES: Record<WorkoutPartKind, string> = {
+  warmup: 'Warm-up', skill: 'Skill', strength: 'Strength', metcon: 'Metcon', accessory: 'Accessory', cooldown: 'Cooldown',
+};
+
+/**
+ * A card's heading: the section of the class its part is (the reader's own kind for it), numbered
+ * when the session has two of one kind — and under it the part as the board has it. However the
+ * board was written, or left unheaded, the athlete always knows where they are.
+ */
+function sectionHeading(result: StoryExerciseResult | undefined, results: readonly StoryExerciseResult[], first: ChatSlot): Pick<ChatPanel, 'title' | 'meta'> {
+  if (!result) return { title: first.subject };
+  const kind = result.exercise.partKind;
+  const same = results.filter((r) => r.exercise.partKind === kind);
+  // A part read before the reader named its kind keeps its own name.
+  const title = !kind ? result.exercise.name : same.length > 1 ? `${SECTION_NAMES[kind]} ${same.indexOf(result) + 1}` : SECTION_NAMES[kind];
+  const meta = [result.exercise.name, partMeta(result)].filter((m): m is string => Boolean(m) && m !== title).join(' · ');
+  return meta ? { title, meta } : { title };
+}
+
 function partMeta(result: StoryExerciseResult): string | null {
   const { sections, suggestedSets, loggingMode } = result.exercise;
   const label = FORMAT_LABELS[loggingMode ?? ''];
@@ -1662,11 +1668,63 @@ export function carriedLoads(slots: ChatSlot[], reopened: ReadonlySet<string> = 
   };
 }
 
+/** The movements a load is for, as the card names them — lifts on one bar share it. */
+const loadName = (slot: ChatSlot): string => (slot.movementNames?.length
+  ? slot.movementNames.map(stripMovementRolePrefix).join(' + ')
+  : stripMovementRolePrefix(slot.subject));
+
 /**
- * The next question, in words. A metcon's loads are one card — every weight the part needs, each
- * with its likely loads one tap away, an earlier load among them ("Same · 20 kg") — often the
- * same implement, not always, so it's offered, never assumed. A lift in sets keeps its own card.
- * "20 for both" typed still answers them all: the reader fills every open slot it covers.
+ * Every load a part still needs, as boxes on one card: a weight for each, start → peak for a
+ * barbell built up across sets, and the max set's reps and bar when the block ends on one. A
+ * weight the athlete already gave for the same lift earlier today is left out when the card is
+ * about something else first — it is said back on its own (carriedLoads), never asked again.
+ */
+function loadGroups(
+  first: ChatSlot,
+  slots: readonly ChatSlot[],
+  results: readonly StoryExerciseResult[],
+  lastLoads: ReadonlyMap<string, LastLoad>,
+): ChatPanelGroup[] {
+  const carried = (s: ChatSlot): boolean => first.kind !== 'weight' && Boolean(s.sameAs?.sameLift);
+  const groups = slots
+    .filter((s) => s.asked && s.kind === 'weight' && sameSpot(s, first) && !carried(s))
+    .map((s) => {
+      const result = slotResult(results, s);
+      const builds = result?.kind === 'load' && result.setsTotal > 1 && s.equipment === 'barbell';
+      return weightGroup(s, loadName(s), s.unit ?? 'kg', loadName(s), builds, likelyFor(s, lastLoads));
+    });
+  const maxSet = slots.find((s) => s.asked && s.kind === 'maxset' && sameSpot(s, first));
+  return maxSet ? [...groups, maxSetGroup(maxSet, loadName(maxSet), maxSet.unit ?? 'kg')] : groups;
+}
+
+/**
+ * A card about a part's result, with the part's loads below it: one card for everything the part
+ * left open, answered one number at a time on the dock. Its question asks for the weights too.
+ */
+function withPartLoads(
+  question: ChatQuestion,
+  first: ChatSlot,
+  slots: readonly ChatSlot[],
+  results: readonly StoryExerciseResult[],
+  lastLoads: ReadonlyMap<string, LastLoad>,
+): ChatQuestion {
+  const loads = loadGroups(first, slots, results, lastLoads);
+  if (!question.panel || loads.length === 0) return question;
+  const weights = loads.filter((g) => g.control === 'weight' || g.control === 'bells').length;
+  return {
+    ...question,
+    text: weights === 0 ? question.text : `${question.text} And the weight${weights > 1 ? 's' : ''}?`,
+    slotIds: [...question.slotIds, ...loads.flatMap((g) => [...new Set(g.fields.map((f) => f.slotId))])],
+    panel: { ...question.panel, groups: [...question.panel.groups, ...loads] },
+  };
+}
+
+/**
+ * The next question, in words. One card for each part: its result, then every weight it needs —
+ * each with its likely loads one tap away, an earlier load among them ("Same · 20 kg") — often
+ * the same implement, not always, so it's offered, never assumed. The dock walks the card a
+ * number at a time. "20 for both" typed still answers them all: the reader fills every open slot
+ * it covers.
  */
 export function nextQuestion(
   slots: ChatSlot[],
@@ -1680,6 +1738,14 @@ export function nextQuestion(
   const onPart = results.length > 1 || first.block != null ? ` on ${first.subject}` : '';
 
   switch (first.kind) {
+    case 'structure':
+      // Typed, in their own words — "4 rounds of 6", "5 sets of 5, then 2 of 3".
+      return {
+        text: first.prompt ?? `How many rounds or sets on ${first.subject}, and how many reps each?`,
+        placeholder: 'Say it how you did it — e.g. 4 rounds of 6',
+        slotIds: [first.id],
+        chips: [skipChip([first.id])],
+      };
     case 'clarify': {
       const notSure: ChatChip = { label: 'Not sure', answers: [{ id: first.id, ...EMPTY_ANSWER, skipped: true }] };
       const how = first.uncertainty?.answer;
@@ -1697,16 +1763,14 @@ export function nextQuestion(
       // Minutes : seconds on one card, starting empty — a metcon has no last time to start on,
       // and a guess would be a time nobody did. The cap is one tap; typing "17:24" still works.
       const cap = first.cap;
-      const meta = result ? partMeta(result) : null;
-      return {
+      return withPartLoads({
         text: first.prompt ?? `What was your time${onPart}?`,
         placeholder: 'Or type it — e.g. 17:24',
         slotIds: [first.id],
         // Skip is on the card itself.
         chips: [],
         panel: {
-          title: result?.exercise.name ?? first.subject,
-          ...(meta ? { meta } : {}),
+          ...sectionHeading(result, results, first),
           groups: [{
             title: 'Time',
             control: 'clock',
@@ -1720,13 +1784,12 @@ export function nextQuestion(
             ],
           }],
         },
-      };
+      }, first, slots, results, lastLoads);
     }
     case 'rounds': {
       // Full rounds only. How far into the next one is its own question — the moves finished
       // ('partial'), never a rep count across different moves. "About 4 each round" can be typed.
       const windows = first.intervals ?? 1;
-      const meta = result ? partMeta(result) : null;
       return {
         text: `How many rounds did you get${onPart}?`,
         ...(windows > 1 ? {} : { hint: 'Full rounds — the one you didn’t finish comes next.' }),
@@ -1735,8 +1798,7 @@ export function nextQuestion(
         // Skip is on the card itself.
         chips: [],
         panel: {
-          title: result?.exercise.name ?? first.subject,
-          ...(meta ? { meta } : {}),
+          ...sectionHeading(result, results, first),
           groups: [{
             title: 'Rounds',
             control: 'boxes',
@@ -1773,7 +1835,7 @@ export function nextQuestion(
       const unitOf = (s: ChatSlot): string => (s.metric === 'calories' ? 'cal' : s.metric === 'distance' ? s.lengthUnit ?? 'm' : 'reps');
       const sameHow = counts.every((s) => how(s) === how(first));
       const one = counts.length === 1;
-      return {
+      return withPartLoads({
         text: !one ? `How many at each one${sameHow ? `, ${how(first)}` : ''}?`
           : first.metric === 'calories' ? `How many calories on the ${slotName(first)} ${how(first)}?`
           : first.metric === 'distance' ? `How far on the ${slotName(first)} ${how(first)}?`
@@ -1785,11 +1847,12 @@ export function nextQuestion(
         // Skip is on the card itself.
         chips: [],
         panel: {
-          title: one ? slotName(first) : result?.exercise.name ?? first.subject,
+          ...sectionHeading(result, results, first),
           groups: counts.map((s): ChatPanelGroup => {
             const either = choiceFor(s);
             return {
-              title: sameHow ? slotName(s) : `${slotName(s)} · ${how(s)}`,
+              title: slotName(s),
+              measure: sameHow ? unitOf(s) : `${unitOf(s)} ${how(s)}`,
               control: 'boxes',
               joiner: '@',
               prefix: '',
@@ -1800,7 +1863,7 @@ export function nextQuestion(
             };
           }),
         },
-      };
+      }, first, slots, results, lastLoads);
     }
     case 'ladder': {
       const rungs = first.rungs ?? [];
@@ -1845,26 +1908,32 @@ export function nextQuestion(
       return { text: first.prompt ?? `How far did you go on ${first.subject}?`, slotIds: [first.id], chips: [skipChip([first.id])] };
     case 'duration':
       return { text: first.prompt ?? `How long did you hold ${first.subject}?`, slotIds: [first.id], chips: [skipChip([first.id])] };
-    case 'weight': {
-      // Every lift the load is for — lifts on one bar share it, so the card names them all.
-      const nameOf = (slot: ChatSlot): string => (slot.movementNames?.length ? slot.movementNames.map(stripMovementRolePrefix).join(' + ') : stripMovementRolePrefix(slot.subject));
-      // A lift logged in sets is answered in boxes — start, peak, and the max set if there is one.
-      if (result?.kind === 'load' && result.setsTotal > 1) {
-        const maxSet = slots.find((s) => s.kind === 'maxset' && s.asked && sameSpot(s, first));
-        return liftPanelQuestion(first, maxSet, nameOf(first), first.unit ?? 'kg', likelyFor(first, lastLoads), first.prompt);
-      }
-      // Every load the part still needs, on one card: one answer, the button naming each weight.
-      const loads = slots.filter((s) => s.asked && s.kind === 'weight' && sameSpot(s, first));
-      const groups = loads.map((s) => weightGroup(s, nameOf(s), s.unit ?? 'kg', nameOf(s), false, likelyFor(s, lastLoads)));
-      const one = loads.length === 1;
+    case 'weight':
+    case 'maxset': {
+      // Every load the part still needs — one lift or several, and the set taken to max — on one
+      // card. How many lifts a part has never changes how its loads are asked.
+      const groups = loadGroups(first, slots, results, lastLoads);
+      const weights = groups.filter((g) => g.control !== 'boxes').length;
+      const withMaxSet = groups.length > weights;
+      const name = result ? result.exercise.name : loadName(first);
+      // A weight's subject is its movement: the card's part is named by the part itself.
+      const onThisPart = onPart && result ? ` on ${result.exercise.name}` : onPart;
+      // One weight is named by its lift; several by their part.
+      const lone = weights === 1 ? slots.find((s) => s.id === groups[0].fields[0].slotId) : undefined;
+      const asked = weights === 0 ? first.prompt ?? `And the max set on ${name}?`
+        : lone ? (first.kind === 'weight' ? first.prompt : undefined) ?? `What weight did you use for ${loadName(lone)}?`
+        : `What weights did you use${onThisPart}?`;
+      const builds = groups.some((g) => g.fields.some((f) => f.field === 'weightEnd'));
+      const unit = first.unit ?? 'kg';
       return {
-        text: one ? first.prompt ?? `What weight did you use for ${nameOf(first)}?` : `What weights did you use${onPart}?`,
-        slotIds: loads.map((s) => s.id),
+        text: withMaxSet && weights > 0 ? `${asked} And the max set?` : asked,
+        // A weight for each set has no pill of its own — it's typed, and the message box says how.
+        ...(builds ? { placeholder: `Or type each set: ${unit === 'lb' ? '135, 145, 155' : '60, 65, 70'}` } : {}),
+        slotIds: [...new Set(groups.flatMap((g) => g.fields.map((f) => f.slotId)))],
         // Skip is on the card itself; "Same weight for all" is on the pad (usePanelDock).
         chips: [],
-        // The card is titled by its part, like every other card; the row below names the moves —
-        // saying them twice cut both off when one weight covered several.
-        panel: { title: result ? result.exercise.name : one ? nameOf(first) : 'Weights', groups },
+        // The card is titled by its section, like every other card; the rows below name the moves.
+        panel: { ...sectionHeading(result ?? undefined, results, first), groups },
       };
     }
     case 'times':
@@ -1984,8 +2053,6 @@ export function nextQuestion(
         chips: [skipChip([first.id])],
       };
     }
-    case 'maxset':
-      return liftPanelQuestion(undefined, first, stripMovementRolePrefix(first.movementNames?.[0] ?? first.subject), first.unit ?? 'kg', NO_LIKELY);
     case 'unit': {
       const unitChip = (unit: LoadUnit): ChatChip => ({ label: unit, answers: [{ id: first.id, ...EMPTY_ANSWER, unit }] });
       return {
@@ -2019,6 +2086,7 @@ export function describeAnswer(slot: ChatSlot, answer: SlotAnswer): string | nul
     case 'count': {
       if (answer.count == null) return null;
       const unit = slot.metric === 'calories' ? 'cal' : slot.metric === 'distance' ? slot.lengthUnit ?? 'm' : 'reps';
+      if (answer.counts && answer.counts.length > 1) return `${answer.counts.join('-')} ${unit}`;
       return `${answer.count} ${unit} ${slot.total ? 'in total' : `each ${slot.per ?? 'round'}`}`;
     }
     case 'ladder':

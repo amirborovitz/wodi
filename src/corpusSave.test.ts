@@ -242,7 +242,7 @@ describe('what the athlete ends up seeing — every corpus board, logged and sav
     const CARDS: Record<string, string[]> = {
       time: ['time'], rounds_reps: ['rounds'], ladder_rung: ['ladder'], count: ['reps', 'count', 'maxset'],
       weight: ['weight'], max_set: ['maxset'], distance: ['distance', 'count'], hold: ['duration'],
-      choice: ['choice'], times: ['times'], free: ['score'],
+      choice: ['choice'], times: ['times'], free: ['score'], structure: ['structure'],
     };
     const dropped: string[] = [];
     for (const { name, parsed } of boards) {
@@ -367,7 +367,7 @@ describe('what the athlete ends up seeing — every corpus board, logged and sav
   it('a station EMOM asks every station on one card and saves each one', () => {
     // EMOM (50:10) x 25 min, five stations, every one "max" — five visits each.
     const { cards, row } = play('bare-movement-station-emom', { count: () => ({ count: 12 }) });
-    expect(cards).toContain('How many at each one, each round?');
+    expect(cards).toContain('How many at each one, each round? And the weight?');
     expect(row('Echo Bike')?.totalCalories).toBe(60);
     for (const station of ['Bar Muscle-up', 'Box Jump', 'Renegade Row', 'Burpee']) {
       expect(row(station)?.totalReps).toBe(60);

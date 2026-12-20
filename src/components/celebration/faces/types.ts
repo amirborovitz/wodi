@@ -15,6 +15,9 @@ export interface CelebrationFaceProps {
   onViewConversation?: () => void;
   /** Present for a saved workout — asks to delete it (the screen owns the confirm). */
   onDelete?: () => void;
+  /** Present when a swipe right from the first part leaves the poster. The screen owns that
+   *  gesture, so it is told which part is showing, and the first part holds still under it. */
+  onPartChange?: (page: number) => void;
 }
 
 export interface CelebrationFace {

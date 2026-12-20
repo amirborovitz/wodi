@@ -138,7 +138,7 @@ const STICKER_DEFAULT_POS = { x: 50, y: 46 };
 // ─── Component ─────────────────────────────────────────────────────────────
 
 export function HandwrittenFace({
-  data, performOnOpen, onBack, onDone, onEdit, onPosterCustomizationChange, onCorrection, onViewConversation, onDelete,
+  data, performOnOpen, onBack, onDone, onEdit, onPosterCustomizationChange, onCorrection, onViewConversation, onDelete, onPartChange,
 }: CelebrationFaceProps): React.JSX.Element {
   const favoriteSkin = useFavoriteSkin();
   // The row's order: last chosen first, taken fresh each time the Style row opens — so the skin
@@ -452,6 +452,7 @@ export function HandwrittenFace({
   const snapToPage = (page: number): void => {
     const w = carouselViewportRef.current?.offsetWidth ?? 390;
     setCarouselPage(page);
+    onPartChange?.(page);
     void fmAnimate(carouselX, -page * w, { type: 'spring', stiffness: 380, damping: 36 });
   };
 
@@ -470,6 +471,8 @@ export function HandwrittenFace({
     const w   = carouselViewportRef.current?.offsetWidth ?? 390;
     const raw = -carouselPage * w + dx;
     const clamped = Math.max(-(n - 1) * w, Math.min(0, raw));
+    // Right from the first part, the swipe leaves the poster: the screen moves, not the deck.
+    if (onPartChange && raw > 0) { carouselX.set(0); return; }
     carouselX.set(clamped + (raw - clamped) * 0.12);
   };
 

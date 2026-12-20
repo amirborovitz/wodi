@@ -30,7 +30,7 @@ MOVEMENTS
   - value: one number for everyone.
   - women + men: two numbers for the SAME movement, one per gender ("8/10 cal", "24/20 in box", "400/300m"). The lighter or smaller one is women's unless the board labels them otherwise. Never pick one side — keep both.
   - low + high: a range ("10-12").
-  - max: true for an open effort ("max sit-ups", the "+" of "1+"), with no number. A movement written with no number inside a timed window is an open effort too.
+  - max: true for an open effort — the board tells the athlete to do as many as they can ("max sit-ups", the "+" of "1+"). A movement written with no number inside a timed window is an open effort too. A number the board simply leaves out is not an open effort: no number and max false.
   - A movement nobody counts (flutter kicks, hollow rocks, holds) done for a timed window with no number is not an open effort: kind seconds, value the window's work time.
   - Machine or running work done for a time ("30 min Zone 2, bike") has the time as its clock and an open effort as its amount: kind calories on a machine, distance for running, max true — that is the number the athlete logs.
   - start + step: a number that climbs every round ("3-6-9-12…" = start 3, step 3; "min 1: 1 burpee, min 2: 2…" = start 1, step 1), in a block the athlete repeats as far as they climb.
@@ -76,12 +76,13 @@ For every movement, the total one athlete does when they complete the prescripti
 ASKS
 After the workout the athlete tells the app what the board left to them. List each thing they tell as one ask, in the order they would tell it. Ask nothing the board fixes; a part with nothing left open has no asks.
 - type — what kind of answer it is:
+  - structure: the part doesn't say how many times its work was done — how many rounds or sets — so nothing else can be counted yet. How they did it: the rounds or sets, and the reps in each when the part doesn't say those either. It is the part's first ask; once they answer, the part is read again with their words, and its other asks come from that reading.
   - time: work done as fast as possible — their finish time, or that they hit the cap. When each set is timed on its own, per is "set".
   - rounds_reps: they repeat the work as far as they get in a window — full rounds, plus how far into the next.
   - ladder_rung: they climb a ladder as far as they get — the last step they finished, plus how far into the next.
-  - count: a number the board leaves open on a movement — a max effort, a range, the "+" of a set.
+  - count: a number the board leaves open on a movement in the work they repeat — a max effort, a range, a number it doesn't write.
   - weight: the load they used on a loaded movement — every loaded movement, whether or not the board writes a weight. Asked even when the board names a weight: athletes scale, and the board's weight is then the likely answer. A weight that builds across sets is one ask (where they started and where they finished). Movements done on the same implement without putting it down share that implement's weight: one ask covering all of them. Movements each loaded on their own get one ask each.
-  - max_set: a set taken to max reps at a weight they choose — the reps and the weight together.
+  - max_set: one set taken to max reps, the others done as written ("1+", an AMRAP set, "last set max") — the reps and the weight together.
   - distance: how far they went, when the distance is theirs and not the board's.
   - hold: how long they held, when the time is theirs.
   - choice: the board offers an alternative — which one they did.
@@ -90,4 +91,4 @@ After the workout the athlete tells the app what the board left to them. List ea
 - covers: the movements the answer is about, each named exactly as in the recipe. Empty for the whole part's result (time, rounds_reps, ladder_rung, free). When a block is scored on its own, its result covers that block's movements.
 - per: for a count, whether they count it per round, per set, or as one total. Null otherwise. Ask for a number an athlete remembers: when the same work repeats in windows or sets, what they got in a typical one ("per round"), not an exact sum they never counted.
 - optional: true when nothing is missing without it — something they may mention but need not be asked.
-- question: the question as a training partner would ask it, short and plain. It asks for exactly the one answer its type takes — a weight question asks one weight, or where they started and where they finished; never two answers in one question.`;
+- question: the question as a training partner would ask it, short and plain. It asks for exactly the one answer its type takes — a weight question asks one weight, or where they started and where they finished; never two answers in one question — except structure, which asks how they did the work in one question.`;

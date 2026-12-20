@@ -24,6 +24,7 @@ interface ChatPanelCardProps {
   dockHidden: boolean;
   /** "Type instead" on the dock: bring the message box up. */
   onTypeInstead: () => void;
+  onHide: () => void;
 }
 
 /**
@@ -32,7 +33,7 @@ interface ChatPanelCardProps {
  * being answered marked. At the bottom: the dock, asking one answer at a time on its own number
  * pad. Every state lives in usePanelDock; this renders it.
  */
-export function ChatPanelCard({ panel, disabled, onSubmit, secondaries = [], locked = false, dockHost, dockHidden, onTypeInstead }: ChatPanelCardProps) {
+export function ChatPanelCard({ panel, disabled, onSubmit, secondaries = [], locked = false, dockHost, dockHidden, onTypeInstead, onHide }: ChatPanelCardProps) {
   const dock = usePanelDock(panel, (reply) => onSubmit(reply.label, reply.answers));
   const open = !locked;
   // The card stays in sight while the dock is open — it is the workout, and each line is an answer
@@ -80,7 +81,7 @@ export function ChatPanelCard({ panel, disabled, onSubmit, secondaries = [], loc
         </ul>
       </div>
       {open && !dockHidden && dockHost && createPortal(
-        <AnswerDock dock={dock} disabled={disabled} secondaries={secondaries} onTypeInstead={onTypeInstead} />,
+        <AnswerDock dock={dock} disabled={disabled} secondaries={secondaries} onTypeInstead={onTypeInstead} onHide={onHide} />,
         dockHost,
       )}
     </>

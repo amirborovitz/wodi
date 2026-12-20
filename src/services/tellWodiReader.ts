@@ -28,6 +28,10 @@ export interface ChatReading {
   answers: SlotAnswer[];
   /** Something lasting they said about themselves, for the chat to OFFER to remember. Never saved here. */
   remember: string | null;
+  /** The part their words are about — read wrong ("board-wrong"), or left out how it was done — its number in THE PARTS. */
+  fixPart: number | null;
+  /** What they say the workout was or how they did it, in their words — the part is read again with it. */
+  fixNote: string | null;
 }
 
 export interface ChatTurn {
@@ -35,23 +39,31 @@ export interface ChatTurn {
   text: string;
 }
 
-const MESSAGE_KINDS = ['answer', 'before-workout', 'for-wodi'] as const;
+const MESSAGE_KINDS = ['answer', 'before-workout', 'for-wodi', 'board-wrong'] as const;
 export type MessageIs = typeof MESSAGE_KINDS[number];
 
 const VIBES: PosterVibeKey[] = ['chill', 'solid', 'sweaty', 'cooked', 'smoked', 'wrecked'];
 
 const nullableNumber = { anyOf: [{ type: 'number' }, { type: 'null' }] };
 
-const READING_SCHEMA = {
+/**
+ * The reading's shape. `canFixBoard`: Wodi has shown how it read the board, so the athlete can tell
+ * it the reading is wrong. The message that GIVES the board can't — nothing was read yet — so that
+ * answer isn't on offer for it.
+ */
+export const readingSchema = (canFixBoard: boolean) => ({
   name: 'tell_wodi_reading',
   strict: true,
   schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['reaction', 'messageIs', 'vibe', 'answers', 'remember'],
+    required: ['reaction', 'messageIs', 'vibe', 'answers', 'remember', 'fixPart', 'fixNote'],
     properties: {
       reaction: { type: 'string' },
-      messageIs: { type: 'string', enum: MESSAGE_KINDS },
+      // The message that gives the board can't say anything about Wodi's reading of it — there is none yet.
+      fixPart: canFixBoard ? { anyOf: [{ type: 'integer' }, { type: 'null' }] } : { type: 'null' },
+      fixNote: canFixBoard ? { anyOf: [{ type: 'string' }, { type: 'null' }] } : { type: 'null' },
+      messageIs: { type: 'string', enum: canFixBoard ? MESSAGE_KINDS : MESSAGE_KINDS.filter((k) => k !== 'board-wrong') },
       vibe: { anyOf: [{ type: 'string', enum: VIBES }, { type: 'null' }] },
       remember: { anyOf: [{ type: 'string' }, { type: 'null' }] },
       answers: {
@@ -59,7 +71,7 @@ const READING_SCHEMA = {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['id', 'skipped', 'seconds', 'count', 'extraReps', 'weight', 'weightEnd', 'weights', 'choice', 'swapTo', 'swapAmount', 'swapUnit', 'perInterval', 'unit', 'noLoad', 'moves'],
+          required: ['id', 'skipped', 'seconds', 'count', 'extraReps', 'weight', 'weightEnd', 'weights', 'counts', 'choice', 'swapTo', 'swapAmount', 'swapUnit', 'perInterval', 'unit', 'noLoad', 'moves'],
           properties: {
             id: { type: 'string' },
             skipped: { type: 'boolean' },
@@ -69,6 +81,7 @@ const READING_SCHEMA = {
             weight: nullableNumber,
             weightEnd: nullableNumber,
             weights: { anyOf: [{ type: 'array', items: { type: 'number' } }, { type: 'null' }] },
+            counts: { anyOf: [{ type: 'array', items: { type: 'number' } }, { type: 'null' }] },
             choice: { anyOf: [{ type: 'string' }, { type: 'null' }] },
             swapTo: { anyOf: [{ type: 'string' }, { type: 'null' }] },
             swapAmount: nullableNumber,
@@ -82,7 +95,7 @@ const READING_SCHEMA = {
       },
     },
   },
-} as const;
+} as const);
 
 const PROMPT = `You are Wodi, a CrossFit buddy who turns an athlete's workout into a poster. The athlete
 just finished a workout and is texting you about it. Your job has two parts.
@@ -112,6 +125,9 @@ just finished a workout and is texting you about it. Your job has two parts.
      what the number covers: "each round" / "each set" → that one round's figure, "in total" →
      the whole workout's. Answer in the question's terms; several count questions are often
      answered in one message ("bike 15, box jumps 12, burpees 10") — one entry each.
+     Asked "each set", they may give one number for every set ("8", "8 each", "all 8s") → count;
+     or a number for EACH set ("8, 8, 6, 6", "10 then 8s") → counts = one per set, in order, and
+     count = their typical set. counts is null on every other answer.
    - "ladder": the last rung they FINISHED, as that rung's rep number ("got through the 12s",
      "finished 12, died in the 15s" → count 12). Only numbers from "rungs" are valid.
    - "partial": the moves they finished in the round or rung they didn't complete — moves = each
@@ -194,6 +210,22 @@ Set "messageIs" to what the message is:
   ("what did I squat last month?"), a request ("give me a workout for tomorrow", "remind me Friday"),
   or anything else for their buddy. Answer no questions and leave "reaction" empty: Wodi answers it
   separately.
+- "board-wrong": they're telling you the WORKOUT was read wrong — the board itself was different from
+  how Wodi has it, not what they did on it ("it was 5 rounds, not 4", "there was no run in it", "the
+  press was dumbbells", "it was for time, not an AMRAP"). Something they did differently
+  from the board — scaled, swapped a movement, got fewer rounds — is an "answer", never this.
+  A question Wodi asks only because of how it read the board — about work the workout never had —
+  is the reading being wrong: when they say the thing asked about wasn't in the workout, that is
+  this, not a skipped answer.
+  Answer no questions and leave "reaction" empty. fixPart = the number of the part it is about, from
+  THE PARTS (null only when you can't tell which). fixNote = what they say the workout is, in their
+  own words, as a fact about the board.
+- On an "answer": when they say how a part's work was done where THE PARTS don't say it at all — how
+  many rounds or sets, the reps in each — fixPart = that part's number and fixNote = how they did it,
+  in their own words. An answer to a "structure" question is always this. Doing more or less than a
+  part says (fewer sets, other reps) is what they did — an answer, never this. Their other answers
+  in the message are read as usual.
+  Otherwise fixPart and fixNote are null.
 Their own body weight ("70", "I'm 154 lb" — usually answering Wodi's "What do you weigh?") is never
 about the workout: "before-workout" while they haven't done it yet, otherwise "for-wodi".
 
@@ -214,6 +246,10 @@ export async function readAthleteMessage(input: {
   message: string;
   /** Their confirmed notes, so a note already kept isn't offered again. */
   notes: readonly WodiNote[];
+  /** The board's parts as Wodi read them — what a "you read it wrong" points at. */
+  parts: readonly { name: string; prescription: string }[];
+  /** Wodi has already shown how it read the board — false for the message that gives it. */
+  canFixBoard: boolean;
 }): Promise<ChatReading> {
   const questions = input.slots.map((s) => ({
     id: s.id,
@@ -249,6 +285,7 @@ export async function readAthleteMessage(input: {
         role: 'user',
         content: [
           `THE BOARD:\n${input.boardText.trim() || '(no board text)'}`,
+          `THE PARTS, as Wodi read them:\n${input.parts.map((p, n) => `${n}. ${p.name}: ${p.prescription.replace(/\s*\n\s*/g, ' / ')}`).join('\n')}`,
           `OPEN QUESTIONS:\n${JSON.stringify(questions, null, 2)}`,
           conversation ? `CONVERSATION SO FAR:\n${conversation}` : '',
           `WHAT THEY'VE ASKED YOU TO REMEMBER:\n${notesForPrompt(input.notes)}`,
@@ -256,7 +293,7 @@ export async function readAthleteMessage(input: {
         ].filter(Boolean).join('\n\n'),
       },
     ],
-    response_format: { type: 'json_schema', json_schema: READING_SCHEMA },
+    response_format: { type: 'json_schema', json_schema: readingSchema(input.canFixBoard) },
   });
 
   const raw = response.choices[0]?.message?.content ?? '{}';
@@ -271,5 +308,7 @@ export async function readAthleteMessage(input: {
     // Only ids the app asked about — the model answering a question nobody asked is dropped.
     answers: (data.answers ?? []).filter((a): a is SlotAnswer => !!a && known.has(a.id)),
     remember: typeof data.remember === 'string' && data.remember.trim() ? data.remember.trim() : null,
+    fixPart: Number.isInteger(data.fixPart) && data.fixPart! >= 0 && data.fixPart! < input.parts.length ? data.fixPart! : null,
+    fixNote: typeof data.fixNote === 'string' && data.fixNote.trim() ? data.fixNote.trim() : null,
   };
 }

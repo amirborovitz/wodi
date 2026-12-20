@@ -61,6 +61,26 @@ export function isQuotaExhaustedError(error: unknown): boolean {
   return code === 'insufficient_quota' || /insufficient[_ ]quota|exceeded your current quota/i.test(message);
 }
 
+/**
+ * What to tell the athlete when an AI call failed for a reason that is NOT their connection — the
+ * day's limit, a key out of credit, too many calls at once. Null for anything else: the caller says
+ * its own line. One place for this wording, so no screen blames the network for an empty account
+ * (a chat said "my connection dropped" while the key was out of credit, 2026-12-19).
+ */
+export function aiFailureMessage(error: unknown): string | null {
+  if (isDailyLimitError(error)) {
+    return "That's a lot of Wodi for one day — you've hit today's AI limit. It resets tomorrow.";
+  }
+  // Out of credit arrives as a 429 too, but never clears — telling them to wait would be untrue.
+  if (isQuotaExhaustedError(error)) {
+    return "Wodi's AI credit has run out, so I can't read or answer anything right now. It won't come back on its own — the AI billing needs topping up.";
+  }
+  if (isRateLimitError(error)) {
+    return 'Too many requests at once — Wodi hit its AI limit. Nothing wrong on your side: wait 2–3 minutes, then try again.';
+  }
+  return null;
+}
+
 /** True for OpenAI 429s, however they surface (SDK APIError, fetch Response, or bare message). */
 export function isRateLimitError(error: unknown): boolean {
   if (error instanceof ParseRateLimitError) return true;
