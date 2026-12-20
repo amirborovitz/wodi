@@ -1,6 +1,7 @@
 import type { Workout } from '../../types';
 import { resolveMovement } from '../../data/movementRegistry';
 import { getEffectiveWorkoutDate, toIsoDate } from '../../utils/workoutDate';
+import { sameMovementName } from '../../utils/movementNameMatch';
 
 /**
  * What an athlete usually does instead of what the board says — "swaps the runs for Echo Bike",
@@ -64,7 +65,8 @@ export function swapHabits(workouts: readonly Workout[]): Map<string, SwapHabit>
     // One vote per session per movement — a Run on three tiers is one decision.
     const thisSession = new Map<string, Occurrence>();
     for (const row of workout.workloadBreakdown?.movements ?? []) {
-      const swapped = row.wasSubstituted && row.originalMovement?.trim();
+      // Another amount of the same movement is not doing something instead of it.
+      const swapped = row.wasSubstituted && row.originalMovement?.trim() && !sameMovementName(row.originalMovement, row.name);
       const asWritten = swapped ? row.originalMovement!.trim() : row.name;
       const key = habitKey(asWritten);
       if (thisSession.has(key)) continue;

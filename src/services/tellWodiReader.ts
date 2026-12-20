@@ -167,12 +167,15 @@ just finished a workout and is texting you about it. Your job has two parts.
      in count. "even", "half", "we split it" → evenSharePercent. "I did 8 of the 14 rounds" →
      8 / 14 → 57. "I did most of it", "carried my partner" → about 67; "less than half" → about
      33. A share is never over 100.
-   - "swap": they did a DIFFERENT movement instead of this one ("switched the run to echo bike",
-     "did singles instead", "rowed instead of running"). swapTo = what they did, in plain words
-     ("Echo Bike"). swapAmount = how much of it for ONE occurrence, ONLY if they said it
-     ("600m on the bike" → 600); otherwise null. swapUnit = the unit they said it in: metres →
+   - "swap": they did this movement differently from the board — another movement ("switched the
+     run to echo bike", "did singles instead", "rowed instead of running"), another version of it
+     (a lower box, a band, on their knees), or another amount of it ("10 burpees, not 15").
+     swapTo = what they did, in plain words, with whatever made it different ("Echo Bike",
+     "Banded Pull-up", "Box Jump, 20 in"); the movement's own name when only its amount changed.
+     swapAmount = how much of it for ONE occurrence, ONLY if they said it ("600m on the bike" →
+     600, "10 burpees" → 10); otherwise null. swapUnit = the unit they said it in: metres →
      "distance", cal → "calories", reps → "reps"; null when they gave no unit.
-     Only answer the swap question of the movement they replaced.
+     Only answer the swap question of the movement they changed.
      A swap question with "usually" was ASKED ("Echo Bike again instead of the Run?"). Their reply
      is about THAT movement (the Run), whatever it names:
        · "yes", "same", "as usual" → swapTo = the "usually" value, and with "usualAmount" its

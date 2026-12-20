@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ParsedWorkout, PlannedWorkout, PosterVibeKey, SavedChat, SavedChatMessage } from '../../types';
 import type { StoryExerciseResult } from '../logging/story/types';
 import { savedParseNeedsReading } from '../../utils/savedParse';
+import { sameMovementName } from '../../utils/movementNameMatch';
 import { aiFailureMessage, reparseWorkoutPart } from '../../services/openai';
 import { readAthleteMessage, type ChatTurn } from '../../services/tellWodiReader';
 import type { AskFn } from './useAskWodi';
@@ -11,6 +12,7 @@ import type { ThreadMessage } from '../../services/wodiAgent/threadItems';
 import type { LastLoad, LoggedLoad } from '../../utils/lastLoadHistory';
 import {
   carriedLoads,
+  scaledChips,
   describeAnswer,
   nextQuestion,
   readAnswerLocally,
@@ -277,6 +279,7 @@ function describeSwap(sub: NonNullable<StoryExerciseResult['movementResults']>[n
   if (!sub) return '';
   const unit = sub.targetUnit === 'distance' ? 'm' : sub.targetUnit === 'calories' ? ' cal' : '';
   const amount = sub.adjustedValue != null ? `, ${sub.adjustedValue}${unit}${sub.targetUnit === 'reps' ? ' reps' : ''} the first time` : '';
+  if (sameMovementName(sub.selectedName, sub.originalName)) return `${sub.selectedName}${amount}`;
   return `${sub.selectedName} instead of ${sub.originalName}${amount}`;
 }
 
@@ -485,6 +488,7 @@ export function useTellWodiChat({
     const all: ChatChipView[] = [
       ...question.chips.map((c) => ({ label: c.label, answers: c.answers, ...(c.then ? { then: c.then } : {}) })),
       ...extra,
+      ...scaledChips(slotsNow(), question),
       EDIT_BOARD_CHIP,
     ];
     // A question on a card offers every other answer on the dock, where the thumb is.

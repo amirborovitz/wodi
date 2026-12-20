@@ -2236,3 +2236,28 @@ function readClarifyLocally(
       return null;
   }
 }
+
+/**
+ * "Did it differently?" — on every question about a part with movements: the way in to say what
+ * they changed (another movement, a version of it, another amount) without knowing to type it.
+ * It asks; the reply is read like any other, against that part's swap questions. Never on its own
+ * follow-up, and never counted as a judgement: the app records what was done, not "scaled".
+ */
+export function scaledChips(slots: readonly ChatSlot[], question: ChatQuestion): ChatChip[] {
+  const own = slots.filter((s) => question.slotIds.includes(s.id));
+  if (own.length === 0 || own.every((s) => s.kind === 'swap' || s.kind === 'amount')) return [];
+  const part = own[0].exerciseIndex;
+  const swaps = slots.filter((s) => s.exerciseIndex === part && s.kind === 'swap');
+  if (swaps.length === 0) return [];
+  return [{
+    label: 'Did it differently?',
+    answers: [],
+    then: {
+      text: 'What did you do differently?',
+      hint: 'e.g. step-ups instead of box jumps · 10 burpees, not 15 · a 20 in box',
+      placeholder: 'Say what you changed',
+      slotIds: swaps.map((s) => s.id),
+      chips: [],
+    },
+  }];
+}
