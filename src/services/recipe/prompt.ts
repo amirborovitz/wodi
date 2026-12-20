@@ -48,7 +48,7 @@ PARTNERS
 - When the board states only each athlete's own amount ("6 rounds each athlete", relays), that is the athlete's full work: write it as is, "together" — nothing is left to divide.
 
 THE PART
-- title: the part's heading as a short name with its count or timing ("8 Rounds For Time", "EMOM 12", "Back Squat 5x5").
+- title: the part's name, the way a coach announces it to the class: the board's own heading for it when it has one ("Metcon", "Strength", "Partner WOD", "Gymnastics"); otherwise what the part is — a strength part by its lift ("Back Squat", "Deadlift"), any other by the section of the class it is ("Metcon", "Accessory", "Warm-up"). Its count and timing are not its name: they are in the prescription.
 - prescription: the part's lines, paraphrased faithfully, keeping every number and every coaching cue the board wrote (percentages, "build", tempo). Never add a cue that is not written.
 - wodName: a name the board gives this part, or a benchmark it prescribes ("Fran", "Running GRACE"). Null for a heading ("WOD", "Metcon").
 - complex: true when each set is several barbell movements done together on one bar ("1 power clean + 1 front squat"). Every movement of a complex is on that bar: a part with any movement off the bar is not a complex. One movement whose name joins two lifts ("clean and jerk") is one movement, not a complex.

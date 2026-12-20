@@ -603,7 +603,7 @@ export function useTellWodiChat({
    * that reading is wrong. Words that gave the board — or were typed before Wodi showed which
    * board it was — can't: there was no reading yet to be wrong.
    */
-  const readWords = async (text: string, sentId: string, sawBoard = true, afterFix = false): Promise<void> => {
+  const readWords = async (text: string, sentId: string, sawBoard = true): Promise<void> => {
     const workout = sessionRef.current.workout;
     if (!workout) return;
     const slots = slotsNow();
@@ -640,9 +640,18 @@ export function useTellWodiChat({
         return;
       }
       // They said how a part was done where the board left it out: the part is read again with
-      // their words, then the same message is read against it for anything else it answers.
+      // their words. The message is read once — what else it answered stands on the new reading.
       if (reading.fixNote && reading.fixPart != null) {
-        await fixBoard(reading.fixPart, reading.fixNote, () => readWords(text, sentId, false, true));
+        const { answers, vibe, remember } = reading;
+        await fixBoard(reading.fixPart, reading.fixNote, async () => {
+          const now = slotsNow();
+          const open = new Set(now.map((s) => s.id));
+          const { closed } = applyAnswers(answers.filter((a) => open.has(a.id)), now);
+          markAnswered(sentId, closed);
+          if (vibe) vibeRef.current = vibe;
+          offerToRemember(remember);
+          askNext();
+        });
         return;
       }
       if (route === 'park') {
@@ -665,8 +674,7 @@ export function useTellWodiChat({
       const stillOpen = askedBefore != null && !sessionRef.current.closed.has(askedBefore);
       // Nothing landed on the question just asked: a bare "Got it." would claim it did, so only a
       // reaction to how it felt is said — then "Didn't catch that" and the question again.
-      // Read again after a fix, a message that answered nothing more missed nothing.
-      const missed = applied === 0 && stillOpen && !afterFix;
+      const missed = applied === 0 && stillOpen;
       const reaction = missed && !reading.vibe ? '' : reading.reaction;
       // A correction is said back as the new value — that, not a reaction, is what they need to see.
       if (corrected.length > 0) push({ from: 'wodi', text: `Changed — ${corrected.join(', ')}.` });
