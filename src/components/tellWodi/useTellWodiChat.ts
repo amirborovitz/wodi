@@ -711,7 +711,8 @@ export function useTellWodiChat({
     const exercise = workout.exercises[index];
     const partText = exercise.rawText?.trim() || workout.rawText?.trim();
     if (!partText) return;
-    setBusy('reading-board');
+    // Mid-conversation: Wodi is just replying — 'Reading the board…' is for the workout they gave.
+    setBusy('thinking');
     let fixedIt = false;
     try {
       // Every fix they've given stays with the board, so a second one doesn't undo the first.
