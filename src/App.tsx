@@ -27,6 +27,7 @@ import type { RecapData } from './hooks/useRecapData';
 import { track } from './services/analytics';
 import './styles/variables.css';
 import styles from './App.module.css';
+import { SOCIAL_FEED_ON } from './config/features';
 
 // Screens that show the bottom nav
 const MAIN_SCREENS: Screen[] = ['home', 'feed', 'history', 'profile', 'settings'];
@@ -345,7 +346,7 @@ function AppContent() {
             }}
             onLogPlannedWorkout={(planned) => handleLogPlannedWorkout(planned, true)}
             onOpenRecap={handleOpenRecap}
-            onOpenFeed={() => setCurrentScreen('feed')}
+            onOpenFeed={SOCIAL_FEED_ON ? () => setCurrentScreen('feed') : undefined}
             onOpenGallery={() => setCurrentScreen('history')}
             ringsKey={homeRingsKey}
           />

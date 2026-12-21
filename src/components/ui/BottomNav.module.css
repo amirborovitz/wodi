@@ -29,7 +29,6 @@
 .container {
   display: flex;
   align-items: center;
-  justify-content: space-around;
   padding: var(--space-1) var(--space-3);
 }
 
@@ -45,6 +44,8 @@
   cursor: pointer;
   transition: all var(--duration-fast) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
+  /* Every tab an equal share of the bar, however many tabs there are. */
+  flex: 1;
   min-width: 64px;
 }
 

@@ -23,6 +23,7 @@ import { PosterPhotoInset } from './PosterPhotoInset';
 import { DeleteActionSheet } from '../../../ui/DeleteActionSheet';
 import { ActionMenuSheet, type ActionMenuItem } from '../../../ui/ActionMenuSheet';
 import { FeedComposer } from '../../../feed/FeedComposer';
+import { SOCIAL_FEED_ON } from '../../../../config/features';
 import { PRLift } from '../../PRLift';
 import type { PosterPhoto, PosterSkinId, PosterSticker, PosterVibeOffset } from '../../../../types';
 import type { PosterPayload } from './posterPayload';
@@ -673,7 +674,7 @@ export function HandwrittenFace({
   // dialog in front of it. A test log is excluded from every count, so it has
   // no business in a public feed.
 
-  const canPostToFeed = Boolean(user) && !data.isTest;
+  const canPostToFeed = SOCIAL_FEED_ON && Boolean(user) && !data.isTest;
 
   // Labels stay fixed and the header carries the capture state: the sheet keys rows
   // by label, so a label that changes with state would collide across rows.

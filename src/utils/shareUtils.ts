@@ -1,4 +1,5 @@
 import html2canvas from 'html2canvas';
+import { isInWodiApp, saveInApp, shareInApp } from './wodiApp';
 
 /**
  * Renders a DOM element to a canvas
@@ -59,9 +60,14 @@ export function canvasToBlob(
 }
 
 /**
- * Downloads a blob as a file
+ * Downloads a blob as a file. Inside the iPhone app, which has no downloads, the app puts it
+ * straight into Photos instead.
  */
 export function downloadBlob(blob: Blob, filename: string): void {
+  if (isInWodiApp()) {
+    void saveInApp(blob, filename).catch((error: unknown) => console.error('Save in app failed:', error));
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -152,8 +158,10 @@ export async function shareImage(
   text?: string,
   type: SharedFileType = 'image/png'
 ): Promise<ShareOutcome> {
+  const fileName = `${title}.${EXTENSION[type]}`;
+  if (isInWodiApp()) return shareInApp(new Blob([blob], { type }), fileName).catch(() => 'unavailable' as const);
   if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return 'unavailable';
-  const file = new File([blob], `${title}.${EXTENSION[type]}`, { type });
+  const file = new File([blob], fileName, { type });
   const shareData = { title, text: text || 'Check out my workout!', files: [file] };
   if (typeof navigator.canShare === 'function' && !navigator.canShare(shareData)) return 'unavailable';
   try {
@@ -174,6 +182,8 @@ export async function shareImage(
  * so we probe canShare() with a tiny test file.
  */
 export function isNativeShareSupported(type: SharedFileType = 'image/png'): boolean {
+  // Inside the iPhone app the app opens the share sheet itself, for any file.
+  if (isInWodiApp()) return true;
   try {
     if (
       typeof navigator === 'undefined' ||

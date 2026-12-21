@@ -8,6 +8,7 @@ import {
 } from 'react';
 import {
   signInWithPopup,
+  signInWithCredential,
   signInWithCustomToken,
   signOut as firebaseSignOut,
   onAuthStateChanged,
@@ -22,6 +23,7 @@ import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { auth, googleProvider, appleProvider, db, storage, functions } from '../services/firebase';
 import { removeUndefined } from '../utils/firestoreUtils';
 import { isHomeScreenApp } from '../utils/homeScreenApp';
+import { askAppToSignIn, credentialFromAppResult, isInWodiApp } from '../utils/wodiApp';
 import { primeProfile, upsertPublicProfile } from '../services/feed/publicProfile';
 import { toPublicProfile } from '../services/feed/types';
 import { readWodiNotes } from '../services/wodiAgent/athleteNotes';
@@ -407,13 +409,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const signInWithPopupFor = (method: 'google' | 'apple'): Promise<void> => {
+  // Inside the iPhone app the popup can't open, so the app signs in natively and hands
+  // back a token (utils/wodiApp.ts); in a browser it is Firebase's popup.
+  const signInWithProvider = (method: 'google' | 'apple'): Promise<void> => {
     track('sign_in_tapped', { method });
-    return trackedSignIn(method, () => signInWithPopup(auth, method === 'google' ? googleProvider : appleProvider));
+    return trackedSignIn(method, async () => {
+      if (isInWodiApp()) {
+        const result = await askAppToSignIn(method);
+        return signInWithCredential(auth, credentialFromAppResult(method, result));
+      }
+      return signInWithPopup(auth, method === 'google' ? googleProvider : appleProvider);
+    });
   };
 
-  const signInWithGoogle = () => signInWithPopupFor('google');
-  const signInWithApple = () => signInWithPopupFor('apple');
+  const signInWithGoogle = () => signInWithProvider('google');
+  const signInWithApple = () => signInWithProvider('apple');
 
   const sendEmailCode = async (email: string): Promise<void> => {
     await sendLoginCode({ email });

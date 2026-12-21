@@ -1,5 +1,6 @@
 import styles from './BottomNav.module.css';
 import type { Screen } from '../../types';
+import { SOCIAL_FEED_ON } from '../../config/features';
 
 type NavScreen = 'home' | 'feed' | 'history' | 'profile';
 
@@ -16,7 +17,7 @@ interface NavItem {
   icon: React.ReactNode;
 }
 
-const navItems: NavItem[] = [
+const allNavItems: NavItem[] = [
   {
     id: 'home',
     label: 'Today',
@@ -59,6 +60,8 @@ const navItems: NavItem[] = [
     ),
   },
 ];
+
+const navItems = allNavItems.filter((item) => item.id !== 'feed' || SOCIAL_FEED_ON);
 
 export function BottomNav({ currentScreen, onNavigate, accessory }: BottomNavProps) {
   return (
