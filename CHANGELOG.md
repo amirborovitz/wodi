@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.5.0 — Ready for the iPhone app, and a Today that reads your week
+
+### Wodi as an iPhone app
+
+wodi.fit now works inside Wodi's own iPhone app (coming to the App Store). In the app, Sign in
+with Apple or Google uses the iPhone's own sheet, and posters and replay videos go straight to
+the iPhone's share sheet, or into Photos with one tap. In a browser nothing changes.
+
+### Today
+
+- **This week** shows the kind of week you've had: how your work split between Lower, Upper and
+  Core, your Metcon minutes, and a rough calorie count. Tap it for your week so far.
+- One story slot: a waiting recap, or your week — never both fighting for the top.
+- Poster cards are one fixed size, so the rail reads evenly.
+- The Feed is off for now, until there are more athletes to share it with.
+
+### Posters
+
+- Every fact is said once: no title repeated as a caption, no format printed twice.
+- Short gym names — DB, KB, HSPU, T2B — and "3 ROUNDS" instead of "3 RFT".
+- TOTAL sits once at the top of the numbers, and small text is easier to read on every style.
+- An AMRAP's unfinished round shows whatever you finished in it, even metres or calories.
+
+### Smaller things
+
+- The replay that plays right after you save no longer jumps back to its start.
+- A question to Wodi and its answer show once, not twice.
+- Wodi judges a finish time against the work itself when there's no time cap to compare with.
+- In ChatGPT, change a saved workout — "it was 60kg, not 55".
+
 ## v0.4.0 — Wodi asks what matters, and lives in ChatGPT too
 
 ### The AI decides what Wodi asks
