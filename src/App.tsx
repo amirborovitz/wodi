@@ -22,7 +22,7 @@ import type { Screen, PlannedWorkout } from './types';
 import type { WorkoutWithStats } from './hooks/useWorkouts';
 import { useAppVersion } from './hooks/useAppVersion';
 import { usePushDevice, usePushLink } from './hooks/useWodiNotifications';
-import { markRecapViewed } from './hooks/useRecapData';
+import { useRecapSeen } from './hooks/useRecapSeen';
 import type { RecapData } from './hooks/useRecapData';
 import { track } from './services/analytics';
 import './styles/variables.css';
@@ -33,6 +33,7 @@ const MAIN_SCREENS: Screen[] = ['home', 'feed', 'history', 'profile', 'settings'
 
 function AppContent() {
   const { user, loading, refreshUser, signOut } = useAuth();
+  const recapSeen = useRecapSeen();
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
   const [homeRingsKey, setHomeRingsKey] = useState(0);
   const [pendingImage, setPendingImage] = useState<File | null>(null);
@@ -73,7 +74,7 @@ function AppContent() {
   }, [shownScreen]);
 
   const handleOpenRecap = (recapData: RecapData) => {
-    markRecapViewed(recapData);
+    recapSeen.markOpened(recapData.id);
     setPendingRecapData(recapData);
     setCurrentScreen('recap');
   };

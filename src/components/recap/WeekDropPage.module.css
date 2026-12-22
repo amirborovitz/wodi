@@ -14,8 +14,8 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: 10px 16px 0;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  /* Below the status bar: the installed app draws under it (0 in Safari). */
+  padding: calc(var(--safe-top) + 10px) 16px env(safe-area-inset-bottom, 0px);
 }
 
 /* The only element that flexes. Everything below it is fixed chrome, so a short
@@ -113,9 +113,10 @@
   justify-content: flex-end;
 }
 
+/* 44px: a thumb-sized target. */
 .closeBtn {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   border: none;
   background: rgba(255, 255, 255, 0.1);

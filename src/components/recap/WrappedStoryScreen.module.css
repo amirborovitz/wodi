@@ -23,7 +23,8 @@
    light ones. */
 .progress {
   position: absolute;
-  top: 12px;
+  /* Below the status bar: the installed app draws under it (0 in Safari). */
+  top: calc(var(--safe-top) + 12px);
   left: 14px;
   right: 14px;
   display: flex;
@@ -45,13 +46,14 @@
 }
 
 /* ── Close button ── */
+/* 44px: a thumb-sized target, below the status bar. */
 .closeBtn {
   position: absolute;
-  top: 24px;
-  right: 12px;
+  top: calc(var(--safe-top) + 22px);
+  right: 10px;
   z-index: 11;
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   border: none;
   display: flex;
@@ -73,7 +75,7 @@
    `bottom` is set inline to clear the finale's share bar. */
 .tapZone {
   position: absolute;
-  top: 56px;
+  top: calc(var(--safe-top) + 72px);
   background: transparent;
   border: none;
   cursor: pointer;

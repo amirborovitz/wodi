@@ -6,7 +6,7 @@ import { EMPTY_ANSWER, applyAnswer, carriedLoads, describeAnswer, nextQuestion, 
 import { weightRow } from '../../utils/stepGrid';
 import { buildWorkloadBreakdownFromResults, type ExerciseResult } from '../../services/workloadFromResults';
 import { buildSavedExercises } from '../../services/buildSavedExercises';
-import type { ParsedWorkout, Workout } from '../../types';
+import type { ExerciseLoggingMode, ParsedWorkout, Workout } from '../../types';
 import type { Ask, AskType } from '../../services/recipe/types';
 
 /** What the AI would ask about a part — the chat asks exactly these. */
@@ -1057,7 +1057,7 @@ describe('"No weight" — a load the board never weighed', () => {
 
 // SNATCH RUN, 2026-10-18: the press was built 37.5 → 40; the side bends were one kettlebell for
 // all four sets. A strength block builds its barbell, never its accessories.
-describe('in a strength block, only the barbell is start → peak', () => {
+describe('in a strength block, every lift done in sets is start → peak', () => {
   const block = {
     name: '4 Sets Press Strength', type: 'strength', loggingMode: 'strength', suggestedSets: 4,
     asks: [ask('weight', ['Strict Press']), ask('weight', ['Standing Side Bend'])],
@@ -1079,10 +1079,10 @@ describe('in a strength block, only the barbell is start → peak', () => {
     expect(q.placeholder).toBe('Or type each set: 60, 65, 70');
   });
 
-  it('the side bends: one weight for every set', () => {
+  it('the side bends: start and peak too — a kettlebell or dumbbell climbs like a bar', () => {
     const q = card('0.weight.standing side bend');
-    expect(q.panel?.groups[0].fields.map((f) => f.field)).toEqual(['weight']);
-    expect(q.placeholder).toBeUndefined();
+    expect(q.panel?.groups[0].fields.map((f) => f.field)).toEqual(['weight', 'weightEnd']);
+    expect(q.placeholder).toBe('Or type each set: 60, 65, 70');
   });
 });
 
@@ -1175,5 +1175,62 @@ describe('max reps inside timed windows', () => {
   it('one window is a single number, never "each round"', () => {
     const one = { ...slots[0], intervals: undefined };
     expect(readAnswerLocally(one, '8')!.perInterval).toBe(false);
+  });
+});
+
+// 2026-12-22: the deadlift card started on 45 kg — the metcon's deadlifts, saved the same day as a
+// 100 → 117.5 build in sets. Each card starts on the last time the lift was done the same way.
+describe('last time, the same way: in sets for sets, in a metcon for a metcon', () => {
+  const strength = {
+    name: 'Deadlift', type: 'strength', loggingMode: 'strength', suggestedSets: 5,
+    asks: [ask('weight', ['Deadlift'])],
+    movements: [{ name: 'Deadlift', reps: 5, inputType: 'weight', equipment: 'barbell', countingMode: 'per_round' }],
+  } as unknown as ParsedExercise;
+  const metcon = {
+    name: 'Metcon', type: 'wod', loggingMode: 'for_time', prescription: '21-15-9 deadlift, burpees',
+    asks: [ask('weight', ['Deadlift'])],
+    movements: [{ name: 'Deadlift', reps: 45, inputType: 'weight', equipment: 'barbell', countingMode: 'once' }],
+  } as unknown as ParsedExercise;
+  // Saved newest first: the strength part is part 0, the metcon part 1.
+  const history = (rows: unknown[]) => buildLastLoadMap([{
+    id: 'prev', userId: 'u', date: new Date('2026-11-28'), title: 'W', type: 'strength',
+    exercises: [{ type: 'strength', loggingMode: 'strength' }, { type: 'wod', loggingMode: 'for_time' }],
+    workloadBreakdown: { movements: rows },
+  } as unknown as Workout]);
+  const startOn = (part: ParsedExercise, last: ReadonlyMap<string, LastLoad>, mode: ExerciseLoggingMode) => {
+    const workout = { type: part.type, exercises: [part] } as unknown as ParsedWorkout;
+    const rs = initStoryResults(workout, [mode], 'male', undefined, { blankAnswers: true, weightUnit: 'kg' });
+    return nextQuestion(openSlots(rs, new Set()), rs, last)!.panel?.groups[0].start;
+  };
+  const sameDay = history([
+    { name: 'Deadlift', exerciseIndex: 1, totalReps: 45, weight: 45, unit: 'kg' },
+    { name: 'Deadlift', exerciseIndex: 0, totalReps: 25, weight: 100, weightProgression: [100, 105, 110, 117.5], unit: 'kg' },
+  ]);
+
+  it('sets: the build in sets, not the metcon\'s lighter bar the same day', () => {
+    expect(startOn(strength, sameDay, 'strength')).toEqual({ '0.weight:weight': 100, '0.weight:weightEnd': 117.5 });
+  });
+
+  it('a metcon: the metcon\'s bar, not the heavy sets', () => {
+    expect(startOn(metcon, sameDay, 'for_time')).toEqual({ '0.weight.deadlift:weight': 45 });
+    // The other order too: the heavy sets saved after the metcon don't set the metcon's bar.
+    const setsLast = history([
+      { name: 'Deadlift', exerciseIndex: 0, totalReps: 25, weight: 100, weightProgression: [100, 117.5], unit: 'kg' },
+      { name: 'Deadlift', exerciseIndex: 1, totalReps: 45, weight: 45, unit: 'kg' },
+    ]);
+    expect(startOn(metcon, setsLast, 'for_time')).toEqual({ '0.weight.deadlift:weight': 45 });
+  });
+
+  it('sets at one weight throughout still count as sets', () => {
+    const flat = history([
+      { name: 'Deadlift', exerciseIndex: 1, totalReps: 45, weight: 45, unit: 'kg' },
+      { name: 'Deadlift', exerciseIndex: 0, totalReps: 25, weight: 100, unit: 'kg' },
+    ]);
+    expect(startOn(strength, flat, 'strength')).toEqual({ '0.weight:weight': 100, '0.weight:weightEnd': 100 });
+  });
+
+  it('never done that way: the last time at all', () => {
+    expect(startOn(strength, history([{ name: 'Deadlift', exerciseIndex: 1, totalReps: 45, weight: 45, unit: 'kg' }]), 'strength'))
+      .toEqual({ '0.weight:weight': 45, '0.weight:weightEnd': 45 });
   });
 });

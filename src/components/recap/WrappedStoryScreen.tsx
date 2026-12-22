@@ -4,10 +4,13 @@
  * The chrome inverts on light cards (the two yellow ones and the persona card),
  * because white segments on a yellow field are invisible. Tap zones are 30% left
  * / 70% right: forward is the gesture people make without looking, so it gets
- * the majority of the screen, and a mis-tap costs one card either way.
+ * the majority of the screen, and a mis-tap costs one card either way. Pulling the story down
+ * closes it, like any story on a phone.
  */
 
 import React, { useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { useSwipeDownToClose } from '../../hooks/useSwipeDownToClose';
 import { BRAND, fB } from '../celebration/faces/HandwrittenFace/brand';
 import { buildWrappedCards } from './wrapped/wrappedCards';
 import { W2_INK } from './wrapped/primitives';
@@ -26,6 +29,7 @@ export function WrappedStoryScreen({ data, onClose }: WrappedStoryScreenProps): 
   // needs no ref threaded through the deck builder.
   const cardAreaRef = useRef<HTMLDivElement | null>(null);
   const { sharing, shareNode } = useRecapShare();
+  const pull = useSwipeDownToClose(onClose);
 
   const cards = useMemo(() => buildWrappedCards(data), [data]);
   const current = cards[Math.min(cardIndex, cards.length - 1)];
@@ -43,7 +47,16 @@ export function WrappedStoryScreen({ data, onClose }: WrappedStoryScreenProps): 
   };
 
   return (
-    <div className={styles.root}>
+    <motion.div
+      className={styles.root}
+      style={{ y: pull.y, opacity: pull.opacity }}
+      drag="y"
+      dragDirectionLock
+      dragConstraints={{ top: 0, bottom: 0 }}
+      dragElastic={{ top: 0, bottom: 0.9 }}
+      dragMomentum={false}
+      onDragEnd={pull.onDragEnd}
+    >
       <div ref={cardAreaRef} className={styles.cardArea} style={{ background: current.bg }}>
         {current.node}
       </div>
@@ -106,6 +119,6 @@ export function WrappedStoryScreen({ data, onClose }: WrappedStoryScreenProps): 
           </button>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

@@ -21,7 +21,7 @@ import { boardNumbers } from '../../services/recipe/boardNumbers';
 import { athleteLoops, recipeBlockAt, recipeIndex } from '../../services/recipe/totals';
 import type { Ask, RecipeBlock } from '../../services/recipe/types';
 import { toMetres } from '../../utils/distanceUnits';
-import { lastLoadKey, type LastLoad } from '../../utils/lastLoadHistory';
+import { lastLoadKey, lastLoadKeyFor, type LastLoad } from '../../utils/lastLoadHistory';
 import { resolveMovement } from '../../data/movementRegistry';
 import { FORMAT_LABELS } from '../home/unfinishedPoster';
 
@@ -1459,9 +1459,9 @@ interface LikelyLoads {
   same?: EarlierLoad;
 }
 
-function likelyFor(slot: ChatSlot, lastLoads: ReadonlyMap<string, LastLoad>): LikelyLoads {
+function likelyFor(slot: ChatSlot, lastLoads: ReadonlyMap<string, LastLoad>, inSets = false): LikelyLoads {
   return {
-    last: lastLoadFor(slot, lastLoads),
+    last: lastLoadFor(slot, lastLoads, inSets),
     ...(slot.sameAs ? { same: slot.sameAs } : {}),
   };
 }
@@ -1534,13 +1534,14 @@ function weightGroup(slot: ChatSlot, name: string, unit: string, title: string, 
 const NO_LAST_LOADS: ReadonlyMap<string, LastLoad> = new Map();
 
 /**
- * The weight they most likely lifted again: their own logged load for this lift, never a guess.
- * Only in the unit being asked, or — when nothing has said the unit yet — in the unit they logged
- * it in, which the answer then carries.
+ * The weight they most likely lifted again: their own logged load for this lift, never a guess —
+ * the last time it was done the same way (in sets, or in a metcon), else the last time at all. Only
+ * in the unit being asked, or —
+ * when nothing has said the unit yet — in the unit they logged it in, which the answer then carries.
  */
-function lastLoadFor(slot: ChatSlot, lastLoads: ReadonlyMap<string, LastLoad>): LastLoad | undefined {
+function lastLoadFor(slot: ChatSlot, lastLoads: ReadonlyMap<string, LastLoad>, inSets = false): LastLoad | undefined {
   const name = slot.movementNames?.[0];
-  const last = name ? lastLoads.get(lastLoadKey(name)) : undefined;
+  const last = name ? lastLoads.get(lastLoadKeyFor(name, inSets)) ?? lastLoads.get(lastLoadKey(name)) : undefined;
   if (!last || last.noLoad) return last;
   return slot.unit && slot.unit !== last.unit ? undefined : last;
 }
@@ -1675,7 +1676,7 @@ const loadName = (slot: ChatSlot): string => (slot.movementNames?.length
 
 /**
  * Every load a part still needs, as boxes on one card: a weight for each, start → peak for a
- * barbell built up across sets, and the max set's reps and bar when the block ends on one. A
+ * lift done in sets, and the max set's reps and bar when the block ends on one. A
  * weight the athlete already gave for the same lift earlier today is left out when the card is
  * about something else first — it is said back on its own (carriedLoads), never asked again.
  */
@@ -1690,8 +1691,9 @@ function loadGroups(
     .filter((s) => s.asked && s.kind === 'weight' && sameSpot(s, first) && !carried(s))
     .map((s) => {
       const result = slotResult(results, s);
-      const builds = result?.kind === 'load' && result.setsTotal > 1 && s.equipment === 'barbell';
-      return weightGroup(s, loadName(s), s.unit ?? 'kg', loadName(s), builds, likelyFor(s, lastLoads));
+      // Any lift done in sets can build, whatever it is lifted with: a dumbbell climbs like a bar.
+      const builds = result?.kind === 'load' && result.setsTotal > 1;
+      return weightGroup(s, loadName(s), s.unit ?? 'kg', loadName(s), builds, likelyFor(s, lastLoads, builds));
     });
   const maxSet = slots.find((s) => s.asked && s.kind === 'maxset' && sameSpot(s, first));
   return maxSet ? [...groups, maxSetGroup(maxSet, loadName(maxSet), maxSet.unit ?? 'kg')] : groups;

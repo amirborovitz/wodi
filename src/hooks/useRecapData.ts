@@ -1267,18 +1267,6 @@ export function getPersona(data: RecapData): RecapPersona {
   return { ...PERSONAS[dominant.vibe], vibe: dominant.vibe, count: dominant.count };
 }
 
-const RECAP_VIEWED_PREFIX = 'wodi_recap_viewed_';
-
-export function isRecapViewed(data: RecapData): boolean {
-  if (typeof localStorage === 'undefined') return false;
-  return localStorage.getItem(RECAP_VIEWED_PREFIX + data.id) === '1';
-}
-
-export function markRecapViewed(data: RecapData): void {
-  if (typeof localStorage === 'undefined') return;
-  localStorage.setItem(RECAP_VIEWED_PREFIX + data.id, '1');
-}
-
 /**
  * Pure recap builder. `now` is injected rather than read from the clock so the
  * period boundaries are testable — every recap question is "which side of a month
@@ -1288,6 +1276,8 @@ export function buildRecaps(
   workouts: WorkoutWithStats[],
   now: Date = new Date(),
   bodyweight: number = DEFAULT_BW,
+  /** Recaps already opened (useRecapSeen) — the rest are new. */
+  opened: ReadonlySet<string> = new Set(),
 ): UseRecapDataResult {
   const curMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const curQuarter = Math.floor(now.getMonth() / 3);
@@ -1375,7 +1365,7 @@ export function buildRecaps(
   const seasonRecap = recaps.find(r => r.id === seasonRecapId(lastQYear, lastQ)) ?? null;
 
   const newRecapIds = [weekRecap, monthRecap, seasonRecap]
-    .filter((d): d is RecapData => d !== null && !isRecapViewed(d))
+    .filter((d): d is RecapData => d !== null && !opened.has(d.id))
     .map(d => d.id);
 
   const weekSoFar: WeekSoFar | null = thisWeek.length === 0 ? null : {
@@ -1412,10 +1402,11 @@ export function useRecapData(
    * recap's EP disagrees with the posters the same workouts already showed.
    */
   bodyweight?: number,
+  opened?: ReadonlySet<string>,
 ): UseRecapDataResult {
   const result = useMemo(
-    () => buildRecaps(workouts, new Date(), bodyweight ?? DEFAULT_BW),
-    [workouts, bodyweight],
+    () => buildRecaps(workouts, new Date(), bodyweight ?? DEFAULT_BW, opened),
+    [workouts, bodyweight, opened],
   );
 
   useEffect(() => {

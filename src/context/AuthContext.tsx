@@ -30,6 +30,11 @@ import { readSkinOrder } from '../components/celebration/faces/HandwrittenFace/s
 import { identify, track, type SignInFailureReason, type SignInMethod } from '../services/analytics';
 import type { User, UserStats, WodiNote } from '../types';
 
+/** A stored list of ids, as written by useRecapSeen; anything else reads as none. */
+function readIds(value: unknown): string[] | undefined {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : undefined;
+}
+
 /** Backed out of the popup, the browser blocked it, the email code was wrong or stale, or something actually broke. */
 function signInFailureReason(errorCode: string): SignInFailureReason {
   if (errorCode === 'auth/popup-closed-by-user' || errorCode === 'auth/cancelled-popup-request') return 'cancelled';
@@ -60,6 +65,8 @@ export interface UserProfileUpdate {
   instagram?: string;
   /** The whole list, written at once — see services/wodiAgent/athleteNotes.ts. */
   wodiNotes?: WodiNote[];
+  recapsOpened?: string[];
+  recapsPutAway?: string[];
   skinOrder?: string[];
   /** The unit the athlete lifts in — see User.weightUnit. */
   weightUnit?: 'kg' | 'lb';
@@ -281,6 +288,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       instagram: data.instagram,
       addedToHomeScreen: data.addedToHomeScreen === true || fromHomeScreen,
       wodiNotes: readWodiNotes(data.wodiNotes),
+      recapsOpened: readIds(data.recapsOpened),
+      recapsPutAway: readIds(data.recapsPutAway),
       // Kept as stored; orderSkins drops any skin that no longer exists.
       skinOrder: readSkinOrder(data.skinOrder, data.favoriteSkin),
       weightUnit: data.weightUnit === 'lb' || data.weightUnit === 'kg' ? data.weightUnit : undefined,

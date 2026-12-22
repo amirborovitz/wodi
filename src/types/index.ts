@@ -62,6 +62,10 @@ export interface User {
    * doc is owner-only and `toPublicProfile` never copies it. See services/wodiAgent/athleteNotes.ts.
    */
   wodiNotes?: WodiNote[];
+  /** Recaps opened, newest first (hooks/useRecapSeen.ts) — on the account so every device agrees. */
+  recapsOpened?: string[];
+  /** Recaps put away from Today with ×, newest first (hooks/useRecapSeen.ts). */
+  recapsPutAway?: string[];
   /**
    * The poster skins the athlete has chosen, most recent first. The first leads the skin picker
    * and new posters open in it; until they pick one, that's DEFAULT_NEW_SKIN. Posters already

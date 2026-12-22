@@ -5,6 +5,7 @@ import { elementToCanvas, canvasToBlob, shareImage, downloadBlob } from '../../u
 import { track } from '../../services/analytics';
 import { useWeekPosterData } from '../../hooks/useWeekPosterData';
 import { useSwipeDeck } from '../../hooks/useSwipeDeck';
+import { useSwipeDownToClose } from '../../hooks/useSwipeDownToClose';
 import type { RecapData } from '../../hooks/useRecapData';
 import { WeekPoster, WEEK_POSTER_WIDTH, WEEK_POSTER_HEIGHT } from './week/WeekPoster';
 import type { WeekPage } from './week/types';
@@ -49,6 +50,7 @@ export function WeekDropPage({ data, onClose }: WeekDropPageProps): React.JSX.El
 
   const frameWidth = WEEK_POSTER_WIDTH * scale;
   const deck = useSwipeDeck(pages.length, frameWidth + PAGE_GAP);
+  const pull = useSwipeDownToClose(onClose);
   const { x, page, goTo } = deck;
 
   // The poster is a fixed canvas, so fitting it is one number: whatever fraction of
@@ -103,7 +105,16 @@ export function WeekDropPage({ data, onClose }: WeekDropPageProps): React.JSX.El
   };
 
   return (
-    <div className={styles.root}>
+    <motion.div
+      className={styles.root}
+      style={{ y: pull.y, opacity: pull.opacity }}
+      drag="y"
+      dragDirectionLock
+      dragConstraints={{ top: 0, bottom: 0 }}
+      dragElastic={{ top: 0, bottom: 0.9 }}
+      dragMomentum={false}
+      onDragEnd={pull.onDragEnd}
+    >
       {/* Chrome above the poster, on the dark page — never over the artifact's own corner. */}
       <div className={styles.topBar}>
         <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close week recap">
@@ -189,6 +200,6 @@ export function WeekDropPage({ data, onClose }: WeekDropPageProps): React.JSX.El
           )}
         </button>
       </div>}
-    </div>
+    </motion.div>
   );
 }
