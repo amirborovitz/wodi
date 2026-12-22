@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
+import { useDeleteAccount } from '../hooks/useDeleteAccount';
 import type { User } from '../types';
 import styles from './SettingsScreen.module.css';
 
@@ -26,6 +27,8 @@ export function SettingsScreen({
   user,
 }: SettingsScreenProps): React.JSX.Element {
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const deletion = useDeleteAccount();
 
   return (
     <motion.div
@@ -64,6 +67,22 @@ export function SettingsScreen({
           </span>
           <span className={styles.rowChevron}>›</span>
         </button>
+
+        <button
+          type="button"
+          className={`${styles.row} ${styles.rowDanger}`}
+          onClick={() => setShowDeleteConfirm(true)}
+          disabled={deletion.status === 'deleting'}
+        >
+          <span className={`${styles.rowIcon} ${styles.rowIconDanger}`}><TrashIcon /></span>
+          <span className={styles.rowText}>
+            <span className={styles.rowLabel}>{deletion.status === 'deleting' ? 'Deleting your account…' : 'Delete account'}</span>
+            {deletion.status === 'failed' && (
+              <span className={styles.rowSub}>That didn’t work — check your connection and try again.</span>
+            )}
+          </span>
+          <span className={styles.rowChevron}>›</span>
+        </button>
       </div>
 
       <ConfirmDialog
@@ -75,6 +94,17 @@ export function SettingsScreen({
         destructive
         onConfirm={() => { setShowSignOutConfirm(false); onSignOut(); }}
         onCancel={() => setShowSignOutConfirm(false)}
+      />
+
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        title="Delete your account?"
+        message="This erases your workouts, posters, records, photos and everything Wodi remembers about you. It can’t be undone."
+        confirmText="Delete everything"
+        cancelText="Keep my account"
+        destructive
+        onConfirm={() => { setShowDeleteConfirm(false); deletion.run(); }}
+        onCancel={() => setShowDeleteConfirm(false)}
       />
     </motion.div>
   );
@@ -102,6 +132,16 @@ function SignOutIcon(): React.JSX.Element {
       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
       <polyline points="16 17 21 12 16 7" />
       <line x1="21" y1="12" x2="9" y2="12" />
+    </svg>
+  );
+}
+
+function TrashIcon(): React.JSX.Element {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 6h18" />
+      <path d="M8 6V4h8v2" />
+      <path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14" />
     </svg>
   );
 }

@@ -45,6 +45,7 @@ function signInFailureReason(errorCode: string): SignInFailureReason {
 // other trades a correct code for a token to that email's account.
 const sendLoginCode = httpsCallable<{ email: string }, { sent: true }>(functions, 'sendLoginCode');
 const verifyLoginCode = httpsCallable<{ email: string; code: string }, { token: string }>(functions, 'verifyLoginCode');
+const deleteAccountOnServer = httpsCallable<void, { deleted: true }>(functions, 'deleteAccount');
 
 export interface UserProfileUpdate {
   displayName?: string;
@@ -88,6 +89,8 @@ interface AuthContextValue {
   sendEmailCode: (email: string) => Promise<void>;
   signInWithEmailCode: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Erases the account and everything in it on the server (functions/src/deleteAccount.ts), then signs out. */
+  deleteAccount: () => Promise<void>;
   updateUserPhoto: (file: File) => Promise<string>;
   updateUserProfile: (profile: UserProfileUpdate) => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -445,6 +448,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const deleteAccount = async (): Promise<void> => {
+    await deleteAccountOnServer();
+    track('account_deleted', {});
+    // The sign-in is already gone on the server; this clears it on the device.
+    await signOut();
+  };
+
   return (
     <AuthContext.Provider value={{
       user,
@@ -456,6 +466,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sendEmailCode,
       signInWithEmailCode,
       signOut,
+      deleteAccount,
       updateUserPhoto,
       updateUserProfile,
       refreshUser,

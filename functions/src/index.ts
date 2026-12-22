@@ -161,3 +161,4 @@ export const verifyLoginCode = onCall(async (request): Promise<{ token: string }
 export { wodiModel } from './wodiModel.js';
 export { wodiCartoon } from './wodiCartoon.js';
 export { wodiBoardNudges, wodiPushOn } from './wodiPush.js';
+export { deleteAccount } from './deleteAccount.js';

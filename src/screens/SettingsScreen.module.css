@@ -33,6 +33,11 @@
   transition: background 0.2s ease;
 }
 
+.row:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .circleButton:active {
   background: rgba(255, 255, 255, 0.12);
 }

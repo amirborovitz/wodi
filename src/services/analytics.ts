@@ -25,6 +25,7 @@ interface AnalyticsEvents {
   sign_in_tapped: { method: SignInMethod };
   /** Sign-in didn't finish. `reason` says whether they backed out, the popup was blocked, the email code was wrong or stale, or it broke. */
   sign_in_failed: { method: SignInMethod; reason: SignInFailureReason; error_code: string };
+  account_deleted: Record<string, never>;
   /** Signed in. */
   login: { method: SignInMethod };
   /** Reached a first-run question (1 = name … 4 = gym); step 1 is the onboarding screen_view. */
