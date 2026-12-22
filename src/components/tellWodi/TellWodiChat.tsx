@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import type { ChatMessage, TellWodiChat as TellWodiChatState } from './useTellWodiChat';
+import type { ChatChipView, ChatMessage, TellWodiChat as TellWodiChatState } from './useTellWodiChat';
 import { CHAT_MESSAGE_ATTR, TYPING_ROW_ID, useChatViewport } from './useChatViewport';
 import { Receipts, ThreadHistory } from './ThreadHistory';
 import { ChatPanelCard } from './ChatPanelCard';
@@ -36,7 +36,7 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
   const photoInputRef = useRef<HTMLInputElement>(null);
   const libraryInputRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const { messages, busy, send, tapChip, changeAnswer, finished, placeholder, hasBoard, openPanelId } = chat;
+  const { messages, busy, send, tapChip, editBoard, changeAnswer, finished, placeholder, hasBoard, openPanelId } = chat;
   // A picked or shot board goes straight to Wodi, the same as picking one on Today — with
   // whatever was already typed in the box riding along.
   const sendPicked = (e: React.ChangeEvent<HTMLInputElement>): void => {
@@ -50,6 +50,17 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
   const [dockHost, setDockHost] = useState<HTMLDivElement | null>(null);
   // Typing instead of the pad (the message box tapped), for this card only: the next card opens on its pad.
   const [typingFor, setTypingFor] = useState<string | null>(null);
+  // "Change workout": its words go in the message box to change and send; the pad steps aside.
+  const startEditing = (): void => {
+    setDraft(editBoard());
+    if (openPanelId) setTypingFor(openPanelId);
+    inputRef.current?.focus();
+  };
+  // Every chip tap goes through here — "Change workout" is the box's to handle, the rest the chat's.
+  const tap = (messageId: string, chip: ChatChipView): void => {
+    if (chip.action === 'edit-board') startEditing();
+    else tapChip(messageId, chip);
+  };
   const docked = openPanelId != null && typingFor !== openPanelId;
   // The board you still owe, one tap away however far the thread scrolls — not while this chat is on a board.
   const pinned = hasBoard ? null : thread.pinned;
@@ -183,17 +194,17 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
                     poster={message.board}
                     onOpen={() => {
                       const yes = message.chips?.find((c) => c.action === 'this-board');
-                      if (yes && !message.answered && busy == null) { tapChip(message.id, yes); }
+                      if (yes && !message.answered && busy == null) { tap(message.id, yes); }
                     }}
                   />
                 </div>
               )}
               {message.preview && <ChatBoardPreview preview={message.preview} />}
               {message.ladder && !message.answered && (
-                <ChatLadderCard ladder={message.ladder} disabled={busy != null} onAnswer={(chip) => { tapChip(message.id, chip); }} />
+                <ChatLadderCard ladder={message.ladder} disabled={busy != null} onAnswer={(chip) => { tap(message.id, chip); }} />
               )}
               {message.pick && !message.answered && (
-                <ChatPickCard pick={message.pick} disabled={busy != null} onAnswer={(chip) => { tapChip(message.id, chip); }} />
+                <ChatPickCard pick={message.pick} disabled={busy != null} onAnswer={(chip) => { tap(message.id, chip); }} />
               )}
               {message.panel && (
                 <ChatPanelCard
@@ -203,8 +214,9 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
                   dockHost={dockHost}
                   dockHidden={typingFor === message.id}
                   onTypeInstead={() => inputRef.current?.focus()}
-                  onSubmit={(label, answers) => { tapChip(message.id, { label, answers }); }}
-                  secondaries={(message.cardChips ?? []).map((chip) => ({ label: chip.label, onClick: () => { tapChip(message.id, chip); } }))}
+                  onHide={() => setTypingFor(message.id)}
+                  onSubmit={(label, answers) => { tap(message.id, { label, answers }); }}
+                  secondaries={(message.cardChips ?? []).map((chip) => ({ label: chip.label, onClick: () => { tap(message.id, chip); } }))}
                 />
               )}
               {message.chips && !message.answered && (
@@ -220,7 +232,7 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
                       }
                       whileTap={{ scale: 0.97 }}
                       disabled={busy != null}
-                      onClick={() => { tapChip(message.id, chip); }}
+                      onClick={() => { tap(message.id, chip); }}
                     >
                       {chip.label}
                     </motion.button>

@@ -389,7 +389,7 @@ export function usePanelDock(panel: ChatPanel, onSubmit: (reply: PanelReply) => 
   const shownAt = shownSteps.findIndex((s) => s.groupIndex === step?.groupIndex);
 
   const name = step ? groupTitle(step.group, state) : '';
-  const named = step?.group.kit ? `${step.group.kit} · ${name}` : name;
+  const named = step?.group.measure ? `${name} · ${step.group.measure}` : name;
   // Boxes of one answer typed one after another (not side by side) say which box.
   const label = step?.field && step.group.fields.length > 1 && !pair ? `${named} · ${step.field.label}` : named;
 
@@ -398,7 +398,7 @@ export function usePanelDock(panel: ChatPanel, onSubmit: (reply: PanelReply) => 
   return {
     rows: panel.groups.map((group, index) => ({
       key: `${group.title}:${index}`,
-      title: groupTitle(group, state),
+      title: group.measure ? `${groupTitle(group, state)} · ${group.measure}` : groupTitle(group, state),
       value: groupValue(group, state),
       active: step?.groupIndex === index,
       open: () => go(state, steps.findIndex((s) => s.groupIndex === index)),

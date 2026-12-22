@@ -75,7 +75,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 16px 6px;
+  /* Below the status bar: the installed app draws under it (Safari keeps its own bar, so 0 there). */
+  padding: calc(var(--safe-top) + 10px) 16px 6px;
   flex-shrink: 0;
 }
 

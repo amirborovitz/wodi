@@ -29,7 +29,7 @@ export const EQUIPMENT = ['barbell', 'dumbbell', 'kettlebell', 'other', 'none'] 
 export const PART_KINDS = ['warmup', 'skill', 'strength', 'metcon', 'accessory', 'cooldown'] as const;
 /** The answers an athlete can give, one way of saving each (see AskType). */
 export const ASK_TYPES = [
-  'time', 'rounds_reps', 'ladder_rung', 'count', 'weight', 'max_set', 'distance', 'hold', 'choice', 'times', 'free',
+  'structure', 'time', 'rounds_reps', 'ladder_rung', 'count', 'weight', 'max_set', 'distance', 'hold', 'choice', 'times', 'free',
 ] as const;
 export const ASK_PER = ['round', 'set', 'total'] as const;
 export const SCORES = ['time', 'rounds', 'reps', 'load'] as const;

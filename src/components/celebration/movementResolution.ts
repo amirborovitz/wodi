@@ -82,7 +82,10 @@ export function substitutedFromName(
   // joins back to the prescription); it just isn't a story worth telling on the poster. A swap the
   // athlete made on their own — an Echo Bike where the board wrote a run — still shows its origin.
   if (isBoardOfferedChoice(prescribedAlternative, total.name)) return undefined;
-  return stripMovementRolePrefix(total.originalMovement ?? '').trim() || undefined;
+  const from = stripMovementRolePrefix(total.originalMovement ?? '').trim();
+  // The same movement in another amount is no swap: the number on the line already says it.
+  if (!from || sameMovementName(from, total.name)) return undefined;
+  return from;
 }
 
 /** Breakdown entries whose name (or pre-substitution original) is one of `names`. */

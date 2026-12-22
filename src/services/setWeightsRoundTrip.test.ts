@@ -72,7 +72,7 @@ describe('strength weights told to Wodi', () => {
   it('the question is the start → peak weight card; the message box says how to give each set instead', () => {
     const results = blank(squat);
     const q = nextQuestion(openSlots(results, new Set()), results)!;
-    expect(q.text).toBe('What did you lift on the Back Squat?');
+    expect(q.text).toBe('What weight did you use for Back Squat?');
     expect(q.panel?.groups.map((g) => g.fields.map((f) => f.label))).toEqual([['start', 'peak']]);
     expect(q.panel?.groups[0].control).toBe('weight');
     // The question is only the question; how to type each set is the message box's placeholder —

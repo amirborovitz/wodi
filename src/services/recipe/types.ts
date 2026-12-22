@@ -113,6 +113,7 @@ export interface StatedTotal {
  * so the list is fixed — the AI decides which and what it covers, never a new kind.
  */
 export type AskType =
+  | 'structure'    // the part doesn't say how many rounds/sets were done: how they did it (the part is read again with it)
   | 'time'         // the part's finish time, or that they hit the cap
   | 'rounds_reps'  // rounds done in a window, plus how far into the next
   | 'ladder_rung'  // the last step of a ladder finished, plus how far into the next

@@ -37,6 +37,8 @@
   background: #0c0d0f;
   gap: 0;
   isolation: isolate;
+  /* Off-screen at rest; it shows as the poster is swiped away to the right. */
+  box-shadow: -16px 0 40px rgba(0, 0, 0, 0.55);
 }
 
 .containerReward::before {

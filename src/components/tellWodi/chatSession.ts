@@ -3,6 +3,7 @@ import type { StoryExerciseResult } from '../logging/story/types';
 import type { SwapHabit } from '../../services/wodiAgent/athleteHabits';
 import { answerUncertainty, uncertaintyValue } from '../../services/parseUncertainty';
 import type { LastLoad } from '../../utils/lastLoadHistory';
+import { applyPartReparse } from '../../utils/applyPartReparse';
 import { applyAnswer, clarifySlots, describeAnswer, nextQuestion, openSlots, type ChatQuestion, type ChatSlot, type SlotAnswer } from './chatQuestions';
 
 /**
@@ -188,6 +189,48 @@ function settleBoardQuestion(
     if (s) results = applyAnswer(results, s, given).results;
   }
   return { ...state, workout, results };
+}
+
+/**
+ * They told Wodi it read one part wrong, and that part was read again with their words as fact
+ * (`reread`). The part is swapped in, the results are rebuilt from the board, and every answer
+ * they gave on the OTHER parts is laid back on top — only the fixed part is asked again. A part
+ * may come back as more pieces (or fewer) than it was, so a later part's answers follow it to its
+ * new place. A reading with nothing in it changes nothing.
+ */
+export function fixPart(
+  state: ChatSessionState,
+  index: number,
+  reread: ParsedWorkout,
+  note: string,
+  ctx: ChatSessionContext,
+): ChatSessionState {
+  if (!state.workout || !state.workout.exercises[index] || reread.exercises.length === 0) return state;
+  const workout = applyPartReparse(state.workout, index, reread, note);
+  const shift = reread.exercises.length - 1;
+  // A part's questions are keyed by its place on the board ("1.weight", "1.b2.count").
+  const moved = (id: string): string | null => {
+    const at = /^(\d+)(\..*)$/.exec(id);
+    if (!at) return null;
+    const part = Number(at[1]);
+    if (part === index) return null;
+    return part < index ? id : `${part + shift}${at[2]}`;
+  };
+  let results = ctx.buildResults(workout);
+  const all = openSlots(results, new Set(), ctx.habits, workout.teamSize);
+  const given: SlotAnswer[] = [];
+  const closed = new Set<string>();
+  for (const said of state.given) {
+    const id = moved(said.id);
+    const slot = id ? all.find((x) => x.id === id) : undefined;
+    if (!id || !slot) continue;
+    const answer = { ...said, id };
+    const outcome = applyAnswer(results, slot, answer);
+    results = outcome.results;
+    given.push(answer);
+    if (outcome.closed) closed.add(id);
+  }
+  return { workout, results, closed, given, reopened: new Set() };
 }
 
 function withoutIds(ids: ReadonlySet<string>, drop: readonly string[]): Set<string> {

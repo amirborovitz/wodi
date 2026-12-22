@@ -58,12 +58,15 @@ export function asksForStandardScreen(text: string): boolean {
  * - `park`:    they haven't done it yet — the game plan, and the chat waits for them.
  * - `ask-wodi`: it isn't about this board (a question, a request) — Wodi answers it, then the
  *               logging carries on where it was.
+ * - `fix-board`: Wodi read the workout wrong ("it wasn't a max set, I just forgot the reps") —
+ *               that one part is read again with their words, and its questions asked again.
  */
-export type ReadingRoute = 'answers' | 'park' | 'ask-wodi';
+export type ReadingRoute = 'answers' | 'park' | 'ask-wodi' | 'fix-board';
 
-export function routeReading(reading: { messageIs: 'answer' | 'before-workout' | 'for-wodi' }): ReadingRoute {
+export function routeReading(reading: { messageIs: 'answer' | 'before-workout' | 'for-wodi' | 'board-wrong' }): ReadingRoute {
   switch (reading.messageIs) {
     case 'before-workout': return 'park';
+    case 'board-wrong': return 'fix-board';
     case 'for-wodi': return 'ask-wodi';
     default: return 'answers';
   }

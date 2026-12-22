@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ParsedExercise, ParsedMovement, ParsedWorkout } from '../../types';
 import { EMPTY_ANSWER, clarifySlots, nextQuestion, openSlots, type SlotAnswer } from './chatQuestions';
 import { boardResults } from './boardResults';
-import { answeredSlots, applySessionAnswers, reopenSlots, sessionQuestions, sessionSlots, startSession, type ChatSessionContext } from './chatSession';
+import { answeredSlots, applySessionAnswers, fixPart, reopenSlots, sessionQuestions, sessionSlots, startSession, type ChatSessionContext } from './chatSession';
 
 // The real session of 2026-11-19, part B: every 3:00 × 4 — 200m run, into 2 rounds of
 // 5 T&G power cleans + 5 burpees (the recipe's fold: reps 10, recipeFold 2).
@@ -118,5 +118,68 @@ describe('chat session — the one engine behind Wodi\'s chat and the ChatGPT pl
     expect(askedIds(sessionSlots(out.state, ctx))).not.toContain(weight.id);
     const clean = out.state.results[0].movementResults?.find((mr) => mr.movement.name === 'Touch-and-Go Power Clean');
     expect(clean?.weight).toBe(45);
+  });
+});
+
+// 2026-12-19: "4 sets of strict press" — they forgot the reps, and the chat asked for a max set.
+// Telling Wodi it read that part wrong re-reads THAT part only: the metcon they already answered
+// keeps its answers, and the corrected part is asked again from its new reading.
+describe('chat session — fixing how one part was read', () => {
+  const press = (asks: ParsedExercise['asks']): ParsedExercise => ({
+    name: 'Strict Press 4 Sets', type: 'strength', loggingMode: 'strength', partKind: 'strength',
+    prescription: '4 sets of Strict Press', rawText: '4 sets of Strict Press', suggestedSets: 4, asks,
+    movements: [{ name: 'Strict Press', equipment: 'barbell', implementCount: 1, inputType: 'weight' }] as ParsedMovement[],
+  } as unknown as ParsedExercise);
+  const misread = press([
+    { type: 'weight', covers: ['Strict Press'], optional: false, question: '' },
+    { type: 'max_set', covers: ['Strict Press'], optional: false, question: '' },
+  ]);
+  const reread = press([
+    { type: 'count', covers: ['Strict Press'], per: 'set', optional: false, question: '' },
+    { type: 'weight', covers: ['Strict Press'], optional: false, question: '' },
+  ]);
+  const board = { title: 'Session', type: 'strength', format: 'strength', exercises: [metcon, misread] } as ParsedWorkout;
+
+  it('asks the fixed part from its new reading, and keeps every answer given on the other parts', () => {
+    let state = startSession(board, ctx);
+    const slots = sessionSlots(state, ctx);
+    const metconWeight = slots.find((s) => s.exerciseIndex === 0 && s.kind === 'weight')!;
+    const pressWeight = slots.find((s) => s.exerciseIndex === 1 && s.kind === 'weight')!;
+    expect(slots.some((s) => s.exerciseIndex === 1 && s.kind === 'maxset')).toBe(true);
+    state = applySessionAnswers(state, [answer(metconWeight.id, { weight: 50 }), answer(pressWeight.id, { weight: 40 })], slots, ctx).state;
+
+    const fixed = fixPart(state, 1, { title: 'Strict Press 4 Sets', exercises: [reread] } as ParsedWorkout, "I didn't do a max set, I just forgot the reps", ctx);
+
+    expect(fixed.workout!.exercises[1].asks).toEqual(reread.asks);
+    expect(fixed.workout!.exercises[0]).toBe(metcon);
+    const after = sessionSlots(fixed, ctx);
+    // The metcon's weight stays answered: it isn't asked again.
+    expect(fixed.closed.has(metconWeight.id)).toBe(true);
+    expect(after.some((s) => s.id === metconWeight.id && s.asked)).toBe(false);
+    // The press is asked again from its new reading: reps a set and the weight — no max set.
+    const pressAsked = after.filter((s) => s.exerciseIndex === 1 && s.asked).map((s) => s.kind);
+    expect(pressAsked).toEqual(expect.arrayContaining(['count', 'weight']));
+    expect(pressAsked).not.toContain('maxset');
+    expect(fixed.given.map((a) => a.id)).toEqual([metconWeight.id]);
+  });
+
+  it('a part read as two keeps the later parts\' answers on their own parts', () => {
+    const later = { ...metcon, name: 'Later' } as ParsedExercise;
+    let state = startSession({ ...board, exercises: [misread, later] } as ParsedWorkout, ctx);
+    const slots = sessionSlots(state, ctx);
+    const laterWeight = slots.find((s) => s.exerciseIndex === 1 && s.kind === 'weight')!;
+    state = applySessionAnswers(state, [answer(laterWeight.id, { weight: 50 })], slots, ctx).state;
+
+    const fixed = fixPart(state, 0, { title: 'x', exercises: [reread, reread] } as ParsedWorkout, 'two lifts', ctx);
+
+    expect(fixed.workout!.exercises.map((e) => e.name)).toEqual(['Strict Press 4 Sets', 'Strict Press 4 Sets', 'Later']);
+    const moved = sessionSlots(fixed, ctx).find((s) => s.exerciseIndex === 2 && s.kind === 'weight');
+    expect(moved).toBeUndefined();
+    expect([...fixed.closed].some((id) => id.startsWith('2.'))).toBe(true);
+  });
+
+  it('a reading that comes back empty leaves the board and every answer as they were', () => {
+    const state = startSession(board, ctx);
+    expect(fixPart(state, 1, { title: 'x', exercises: [] } as unknown as ParsedWorkout, 'note', ctx)).toBe(state);
   });
 });

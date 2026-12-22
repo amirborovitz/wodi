@@ -79,4 +79,8 @@ describe('routeReading — a message while a board is open', () => {
   it("a question or request that isn't about this board goes to Wodi, and the logging waits", () => {
     expect(routeReading({ messageIs: 'for-wodi' })).toBe('ask-wodi');
   });
+
+  it('"you read the workout wrong" fixes that part of the board — it is not an answer', () => {
+    expect(routeReading({ messageIs: 'board-wrong' })).toBe('fix-board');
+  });
 });

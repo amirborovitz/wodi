@@ -272,7 +272,11 @@ function buildLegacyResult(r: StoryExerciseResult): LegacyExerciseResult {
         else if (i === setsCount - 1) weight = ew;
         else weight = undefined;
       } else weight = sw;
-      const sr = rps?.[i] ?? blockReps;
+      // Reps they gave set by set ("8, 8, 6, 6") are that set's own; every other lift counts as above.
+      const toldThisSet = (r.movementResults ?? []).some((m) => m.setReps?.[i] != null);
+      const sr = toldThisSet
+        ? (r.movementResults ?? []).reduce((sum, m) => sum + (m.setReps?.[i] ?? m.reps ?? m.movement.reps ?? 0), 0)
+        : rps?.[i] ?? blockReps;
       sets.push({ id: `set-${i}`, setNumber: i + 1, targetReps: sr, actualReps: sr, weight, completed: true });
     }
     return { exercise: r.exercise, sets, rounds: setsCount, notes: r.notes, ...buildMaps() };
@@ -301,7 +305,10 @@ function buildLegacyResult(r: StoryExerciseResult): LegacyExerciseResult {
         // collapsed them into one weightless summary set (GRIND, 2026-10-11).
         const liftReps = r.exercise.movements?.[0]?.reps ?? undefined;
         const prescribed = rps?.[i] ?? r.exercise.suggestedReps ?? liftReps;
-        const sr = rps?.[i] ?? r.repsPerSet ?? prescribed;
+        // What they did is on the lift, as it is for every lift of a block: the reps they told,
+        // set by set when they gave each. Only the athlete fills a lift's reps on a strength part.
+        const lift = r.movementResults?.[0];
+        const sr = lift?.setReps?.[i] ?? lift?.reps ?? prescribed;
         sets.push({ id: `set-${i}`, setNumber: i + 1, targetReps: prescribed, actualReps: sr, weight, completed: true });
       }
       if (hasMax && (r.maxReps || r.maxRepsWeight)) sets.push({ id: `set-${pc}`, setNumber: pc + 1, actualReps: r.maxReps ?? 0, weight: r.maxRepsWeight ?? r.weightEnd ?? r.weight, isMax: true, completed: true });

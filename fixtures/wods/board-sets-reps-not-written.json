@@ -1,0 +1,16 @@
+{
+  "name": "board-sets-reps-not-written",
+  "rawText": "4 sets of strict press",
+  "aiResponses": {
+    "segment|4 sets of strict press": "{\"parts\":[{\"label\":\"A\",\"kind\":\"strength\",\"text\":\"4 sets of Strict Press\"}]}",
+    "recipe|4 sets of Strict Press": "{\"label\":null,\"title\":\"Strict Press 4 Sets\",\"kind\":\"strength\",\"prescription\":\"4 sets of Strict Press\",\"wodName\":null,\"complex\":false,\"clock\":null,\"logging\":{\"mode\":\"strength\",\"score\":null,\"timeCapSeconds\":null,\"intervalSeconds\":null,\"intervalRestSeconds\":null,\"intervalCount\":null,\"workSeconds\":null,\"difficulty\":5,\"activeShare\":null},\"teamSize\":null,\"share\":null,\"partnerNote\":null,\"recipe\":{\"repeat\":4,\"repeatBy\":\"board\",\"clock\":null,\"label\":null,\"score\":null,\"note\":null,\"items\":[{\"movement\":{\"name\":\"Strict Press\",\"kind\":\"reps\",\"amount\":{\"value\":null,\"women\":null,\"men\":null,\"low\":null,\"high\":null,\"max\":false,\"start\":null,\"step\":null},\"distanceUnit\":null,\"equipment\":\"barbell\",\"load\":null,\"implements\":1,\"perSide\":false,\"shared\":null,\"alternative\":null},\"block\":null}]},\"totals\":[{\"movement\":\"Strict Press\",\"kind\":\"reps\",\"value\":null,\"women\":null,\"men\":null,\"dependsOnAthlete\":true,\"how\":\"4 sets; reps not written\"}],\"asks\":[{\"type\":\"count\",\"covers\":[\"Strict Press\"],\"per\":\"set\",\"optional\":false,\"question\":\"How many strict press reps did you do per set?\"},{\"type\":\"weight\",\"covers\":[\"Strict Press\"],\"per\":null,\"optional\":false,\"question\":\"What weight did you use for the strict press?\"}]}"
+  },
+  "expect": {
+    "exerciseCount": "1",
+    "logKinds": "load"
+  },
+  "description": "Sets of a lift with no reps written (the athlete forgot them) — not a max set: the reps are asked per set, not maxed. As written = 4 sets × the 10 reps the harness answers = 40 (2026-12-19, typed in the Wodi chat).",
+  "expectSaved": {
+    "0:Strict Press:totalReps": 40
+  }
+}
