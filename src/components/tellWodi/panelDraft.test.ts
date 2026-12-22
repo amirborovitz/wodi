@@ -115,14 +115,22 @@ describe('a start → peak build', () => {
   };
   const panel: ChatPanel = { title: 'Bench Press', groups: [bench] };
 
-  it('a start set above the peak lifts the peak to it — the heaviest set is never lighter than the first', () => {
-    const s = withField(initialDraft(panel), bench, 'weight', 70);
-    expect(replyOf(panel, s).label).toBe('70 kg');
+  it('starting on last time, the peak follows a new start by last time\'s climb', () => {
+    expect(replyOf(panel, initialDraft(panel)).label).toBe('60 → 65 kg');
+    expect(replyOf(panel, withField(initialDraft(panel), bench, 'weight', 100)).label).toBe('100 → 105 kg');
   });
 
-  it('a start under the peak leaves the peak alone', () => {
-    const s = withField(initialDraft(panel), bench, 'weight', 62.5);
-    expect(replyOf(panel, s).label).toBe('62.5 → 65 kg');
+  it('last time one weight throughout: a new start suggests a climb, not the same again', () => {
+    const flat: ChatPanelGroup = { ...bench, start: { 'bench:weight': 45, 'bench:weightEnd': 45 } };
+    const p: ChatPanel = { title: 'Bench Press', groups: [flat] };
+    expect(replyOf(p, withField(initialDraft(p), flat, 'weight', 100)).label).toBe('100 → 130 kg');
+  });
+
+  it('a peak set by hand stays; a start set above it lifts it — the heaviest set is never lighter than the first', () => {
+    let s = withField(initialDraft(panel), bench, 'weightEnd', 80);
+    expect(replyOf(panel, withField(s, bench, 'weight', 70)).label).toBe('70 → 80 kg');
+    s = withField(s, bench, 'weight', 90);
+    expect(replyOf(panel, s).label).toBe('90 kg');
   });
 });
 

@@ -491,6 +491,18 @@ board-partner-ygig-chipper
     40 Dumbbell Snatches · mine 50kg · team 20 · 20 total
     20 Bar Muscle-ups · team 10 · 10 total
 
+board-sets-reps-not-written
+  SAVED
+  part 1 · Strict Press 4 Sets · strength
+    sets 4 · did 10-10-10-10 · kg 50-50-50-50
+    - Strict Press
+    total: Strict Press · 40 reps · @ 50 kg
+  POSTER
+  page 1 · STRENGTH · hero 50kg TOP SET
+    (reps line: 10-10-10-10 reps)
+    [4 sets]
+    Strict Press · mine 50kg · 40 total
+
 board-skill-hs-walk
   SAVED
   part 1 · EMOM 10 · emom
@@ -543,6 +555,26 @@ board-strength-build-heavy-single
     (reps line: 4 reps)
     Back Squat · mine 50kg · 7 total
     3 Back Squat · mine 50kg · 9 total
+
+board-structure-left-out
+  SAVED
+  part 1 · Strict Press · strength
+    sets 1 · kg 50
+    - Strict Press
+  part 2 · Every 4:15 x 8 · emom
+    sets 8 · did 6-6-6-6-6-6-6-6 · kg 50-50-50-50-50-50-50-50
+    - 1800m · Echo Bike
+    - 6 · Hang Clean to Push Press · lifted 50
+    total: Hang Clean to Push Press · 48 reps · @ 50 kg
+    total: Echo Bike · 14400 m
+  POSTER
+  page 1 · STRENGTH · hero 50 KG
+    [Strength]
+    Strict Press
+  page 2 · EMOM · hero 14.4 KM
+    [Each round]
+    1800m Echo Bike · 14.40 km total
+    6 Hang Clean to Push Presses · mine 50kg · 48 total
 
 board-superset-a1-a2-rpe
   SAVED
@@ -689,6 +721,28 @@ board-two-scored-metcons
     12 CAL Row
     12 Wall Balls
     30 Deadlifts · 30 Burpee over Barbell · 60 cal Row · 60 Wall Balls
+
+board-typed-sets-then-interval-metcon
+  SAVED
+  part 1 · Strict Press 4 Sets · strength
+    sets 4 · did 10-10-10-10 · kg 50-50-50-50
+    - Strict Press
+    total: Strict Press · 40 reps · @ 50 kg
+  part 2 · Every 4:15 x 8 · emom
+    sets 8 · did 6-6-6-6-6-6-6-6 · kg 50-50-50-50-50-50-50-50
+    - 1800m · Echo Bike
+    - 6 · Hang Clean to Push Press · lifted 50
+    total: Hang Clean to Push Press · 48 reps · @ 50 kg
+    total: Echo Bike · 14400 m
+  POSTER
+  page 1 · STRENGTH · hero 50 KG
+    (reps line: 10-10-10-10 reps)
+    [4 sets]
+    Strict Press · mine 50kg · 40 total
+  page 2 · EMOM · hero 14.4 KM
+    [Each round]
+    1800m Echo Bike · 14.40 km total
+    6 Hang Clean to Push Presses · mine 50kg · 48 total
 
 board-wendler-531-plus
   SAVED

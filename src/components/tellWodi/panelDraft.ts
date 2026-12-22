@@ -14,7 +14,7 @@ export interface PanelDraftState {
   unloaded: ReadonlySet<string>;
   /** The side picked on each either/or, by its choice slot — the board's side until tapped. */
   picked: Readonly<Record<string, string>>;
-  /** The peak was set by hand (or started on last time): the start stops suggesting it. */
+  /** The peak was set by hand: the start stops moving it. */
   peakTouched: boolean;
   /** kg or lb switched on the pad, by slot — the box's own unit until tapped. */
   units: Readonly<Record<string, LoadUnit>>;
@@ -28,23 +28,23 @@ const without = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => n
 
 /**
  * Where a card starts: each load on its starting numbers (last time's load) or empty, and on
- * "No weight" where last time had none. A card that started on last time keeps last time's peak —
- * a real number they lifted, not one to recompute.
+ * "No weight" where last time had none. Last time's peak shows as it was until the start changes.
  */
 export function initialDraft(panel: ChatPanel): PanelDraftState {
   return {
     values: Object.assign({}, ...panel.groups.map((g) => g.start)),
     unloaded: new Set(panel.groups.filter((g) => g.noLoad?.start).map(slotOf)),
     picked: {},
-    peakTouched: panel.groups.some((g) => Object.keys(g.start).length > 0),
+    peakTouched: false,
     units: {},
   };
 }
 
 /**
- * One number set. On an empty card, setting the start suggests the peak until the peak is touched
- * — the standard screen's rule (utils/peakSuggestion). A start set above the peak lifts the peak
- * to it: the heaviest set is never lighter than the first. A weight given is a load after all.
+ * One number set. Until the peak is set by hand, it moves with the start: by last time's climb when
+ * the card started on a build (60 → 65 last time, start 70 → peak 75), else by the standard screen's
+ * rule (utils/peakSuggestion). A start set above a hand-set peak lifts the peak to it: the heaviest
+ * set is never lighter than the first. A weight given is a load after all.
  */
 export function withField(state: PanelDraftState, group: ChatPanelGroup, field: ChatPanelField['field'], value: number | undefined): PanelDraftState {
   const box = group.fields.find((f) => f.field === field);
@@ -52,13 +52,17 @@ export function withField(state: PanelDraftState, group: ChatPanelGroup, field: 
   const peak = group.fields.find((f) => f.field === 'weightEnd');
   const suggest = field === 'weight' && peak && !state.peakTouched;
   const peakNow = peak ? state.values[panelFieldKey(peak)] : undefined;
+  const lastStart = group.start[panelFieldKey(box)];
+  const lastPeak = peak ? group.start[panelFieldKey(peak)] : undefined;
+  const climb = lastStart != null && lastPeak != null && lastPeak > lastStart ? lastPeak - lastStart : undefined;
+  const followed = value != null ? (climb != null ? value + climb : suggestPeak(value)) : undefined;
   const lifted = field === 'weight' && peak && !suggest && value != null && peakNow != null && peakNow < value;
   return {
     ...state,
     values: {
       ...state.values,
       [panelFieldKey(box)]: value,
-      ...(suggest ? { [panelFieldKey(peak)]: value != null ? suggestPeak(value) : undefined } : {}),
+      ...(suggest ? { [panelFieldKey(peak)]: followed } : {}),
       ...(lifted ? { [panelFieldKey(peak)]: value } : {}),
     },
     unloaded: value != null ? without(state.unloaded, slotOf(group)) : state.unloaded,

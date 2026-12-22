@@ -12,6 +12,8 @@ interface AnswerDockProps {
   secondaries: { label: string; onClick: () => void }[];
   /** "Type instead": the message box comes back, the dock steps aside. */
   onTypeInstead: () => void;
+  /** "Hide": the dock steps aside so the whole chat shows — the keypad button brings it back. */
+  onHide: () => void;
 }
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
@@ -39,7 +41,7 @@ function StepButton({ weight, direction, disabled }: { weight: DockWeight; direc
  * the kit comes in one tap each, and the pad — always there, for the number no chip holds (owner,
  * 2026-12-06: a lift of 20 had no way in with the pad behind "Other"). Renders usePanelDock.
  */
-export function AnswerDock({ dock, disabled, secondaries, onTypeInstead }: AnswerDockProps) {
+export function AnswerDock({ dock, disabled, secondaries, onTypeInstead, onHide }: AnswerDockProps) {
   const empty = dock.display === '';
   const weightRow = useLadderScroll(dock.weights);
   return (
@@ -71,6 +73,11 @@ export function AnswerDock({ dock, disabled, secondaries, onTypeInstead }: Answe
           dock.position && <span className={styles.position}>{dock.position}</span>
         )}
         <button type="button" className={styles.link} disabled={disabled} onClick={onTypeInstead}>Type instead</button>
+        <button type="button" className={styles.hide} onClick={onHide} aria-label="Hide the number pad and see the chat">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 6l5 5 5-5" />
+          </svg>
+        </button>
       </div>
 
       {dock.pair?.length === 1 ? (

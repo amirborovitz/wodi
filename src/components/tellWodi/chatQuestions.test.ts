@@ -6,7 +6,7 @@ import { EMPTY_ANSWER, applyAnswer, carriedLoads, describeAnswer, nextQuestion, 
 import { weightRow } from '../../utils/stepGrid';
 import { buildWorkloadBreakdownFromResults, type ExerciseResult } from '../../services/workloadFromResults';
 import { buildSavedExercises } from '../../services/buildSavedExercises';
-import type { ParsedWorkout, Workout } from '../../types';
+import type { ExerciseLoggingMode, ParsedWorkout, Workout } from '../../types';
 import type { Ask, AskType } from '../../services/recipe/types';
 
 /** What the AI would ask about a part — the chat asks exactly these. */
@@ -61,7 +61,7 @@ describe('Tell Wodi — what the chat asks', () => {
     expect(result.movementResults?.find((mr) => mr.movement.name === 'Alt Dumbbell Snatch')?.weight).toBe(22.5);
   });
 
-  it('asks the time, then each lift\'s weight — the second offering "same" — then DU or singles', () => {
+  it('asks the time and each lift\'s weight on one card, then DU or singles', () => {
     const results = blank();
     const slots = openSlots(results, new Set());
     expect(slots.filter((s) => s.asked).map((s) => s.id)).toEqual([
@@ -71,38 +71,42 @@ describe('Tell Wodi — what the chat asks', () => {
       '0.choice.double under',
     ]);
 
+    // One card for the part: its time, then every weight it needs — answered a number at a time.
     const first = nextQuestion(slots, results)!;
-    expect(first.text).toBe('What was your time?');
+    expect(first.text).toBe('What was your time? And the weights?');
+    expect(first.slotIds).toEqual(['0.time', '0.weight.alt dumbbell snatch', '0.weight.weighted alt box step-up']);
     expect(first.panel!.meta).toBe('FOR TIME');
     // A card: minutes : seconds, starting empty — never a guessed time — with the cap one tap.
     const clock = first.panel!.groups[0];
     expect(clock).toMatchObject({ control: 'clock', joiner: ':', start: {} });
     expect(clock.quick.map((c) => c.label)).toEqual(['Hit the cap · 25:00']);
     expect(first.chips).toEqual([]);
-    const typed = panelAnswer(first.panel!, { '0.time:minutes': 17, '0.time:seconds': 24 });
+    const timeOnly = { ...first.panel!, groups: [clock] };
+    const typed = panelAnswer(timeOnly, { '0.time:minutes': 17, '0.time:seconds': 24 });
     expect(typed.label).toBe('17:24');
     expect(typed.answers).toEqual([{ id: '0.time', ...EMPTY_ANSWER, seconds: 1044 }]);
     // Minutes alone is a time on the minute; nothing set is a skip.
-    expect(panelAnswer(first.panel!, { '0.time:minutes': 18 }).label).toBe('18:00');
-    expect(panelAnswer(first.panel!, {}).answers[0].skipped).toBe(true);
+    expect(panelAnswer(timeOnly, { '0.time:minutes': 18 }).label).toBe('18:00');
+    expect(panelAnswer(timeOnly, {}).answers[0].skipped).toBe(true);
 
-    // Both loads on one card, each with the board's dumbbells on its weight row; nothing assumed.
-    const afterTime = openSlots(results, new Set(['0.time']));
-    const weights = nextQuestion(afterTime, results)!;
-    expect(weights.text).toBe('What weights did you use?');
-    expect(weights.slotIds).toEqual(['0.weight.alt dumbbell snatch', '0.weight.weighted alt box step-up']);
-    expect(weights.panel?.groups.map((g) => g.title)).toEqual(['Alt Dumbbell Snatch', 'Weighted Alt Box Step-up']);
-    expect(weights.panel?.groups.map((g) => weightRow(g.stepper!.base!, g.stepper!.row.kg.step))).toEqual([
+    // Both loads below the time, each with the board's dumbbells on its weight row; nothing assumed.
+    const weights = first.panel!.groups.slice(1);
+    expect(weights.map((g) => g.title)).toEqual(['Alt Dumbbell Snatch', 'Weighted Alt Box Step-up']);
+    expect(weights.map((g) => weightRow(g.stepper!.base!, g.stepper!.row.kg.step))).toEqual([
       [7.5, 10, 12.5, 15, 17.5, 20, 22.5],
       [7.5, 10, 12.5, 15, 17.5, 20, 22.5],
     ]);
-    expect(weights.panel?.groups.map((g) => g.start)).toEqual([{}, {}]);
-    // One answer for both — the reply names each weight it saves.
-    const filled = panelAnswer(weights.panel!, { '0.weight.alt dumbbell snatch:weight': 17.5, '0.weight.weighted alt box step-up:weight': 15 });
-    expect(filled.label).toBe('Alt Dumbbell Snatch 17.5 kg · Weighted Alt Box Step-up 15 kg');
-    expect(filled.answers.map((a) => [a.id, a.weight])).toEqual([
-      ['0.weight.alt dumbbell snatch', 17.5],
-      ['0.weight.weighted alt box step-up', 15],
+    expect(weights.map((g) => g.start)).toEqual([{}, {}]);
+    // One answer for all three — the reply names each number it saves.
+    const filled = panelAnswer(first.panel!, {
+      '0.time:minutes': 17, '0.time:seconds': 24,
+      '0.weight.alt dumbbell snatch:weight': 17.5, '0.weight.weighted alt box step-up:weight': 15,
+    });
+    expect(filled.label).toBe('Time 17:24 · Alt Dumbbell Snatch 17.5 kg · Weighted Alt Box Step-up 15 kg');
+    expect(filled.answers.map((a) => [a.id, a.seconds, a.weight])).toEqual([
+      ['0.time', 1044, null],
+      ['0.weight.alt dumbbell snatch', null, 17.5],
+      ['0.weight.weighted alt box step-up', null, 15],
     ]);
 
     const afterWeights = openSlots(results, new Set(['0.time', '0.weight.alt dumbbell snatch', '0.weight.weighted alt box step-up']));
@@ -609,7 +613,7 @@ describe('a lift already weighed in an earlier part is one tap', () => {
     expect(q.text).toBe('What weight did you use for Kettlebell Snatch?');
     expect(q.slotIds).toEqual([metconId]);
     // The bell row: seven sizes around the practice's 16 kg — one tap, never picked for them.
-    expect(q.panel?.groups[0]).toMatchObject({ control: 'bells', sizes: [6, 8, 12, 16, 20, 24, 28], pair: true, kit: 'per bell', start: {} });
+    expect(q.panel?.groups[0]).toMatchObject({ control: 'bells', sizes: [6, 8, 12, 16, 20, 24, 28], pair: true, measure: 'weight per bell', start: {} });
     // Said the way the board writes a pair.
     expect(panelAnswer(q.panel!, { [`${metconId}:weight`]: 16 }).label).toBe('2 × 16 kg');
   });
@@ -642,6 +646,14 @@ describe('a lift already weighed in an earlier part is one tap', () => {
     expect(carriedLoads(openSlots(afterPractice(), new Set([practiceId])))).toBeNull();
   });
 
+  it('stays off the time\'s card — it is said once the time is in, never asked again', () => {
+    const rs = afterPractice();
+    const timeCard = nextQuestion(openSlots(rs, new Set([practiceId])), rs)!;
+    expect(timeCard.slotIds).toEqual(['1.time']);
+    expect(timeCard.text).not.toContain('weight');
+    expect(carriedLoads(openSlots(rs, new Set([practiceId, '1.time'])))).not.toBeNull();
+  });
+
   it('a weight they tapped Change on is asked, on the bell row', () => {
     const slots = openSlots(afterPractice(), new Set([practiceId, '1.time']));
     expect(carriedLoads(slots, new Set([metconId]))).toBeNull();
@@ -649,6 +661,52 @@ describe('a lift already weighed in an earlier part is one tap', () => {
 });
 
 // VOLT, 2026-10-08: "Back Squat 4 sets, 5th max reps". The chat used to hand this to the form.
+// 2026-12-19: "4 sets of strict press", the reps forgotten. The AI asked a weight and the reps of
+// each set; the app's own rule ("an open count alone in a strength block = a max set") turned
+// that into "your max set: reps @ weight". Whether a block ends on a max set is the AI's to say.
+describe('Tell Wodi — a max set only when the AI asked for one', () => {
+  const press = {
+    name: 'Strict Press',
+    type: 'strength',
+    loggingMode: 'strength',
+    asks: [ask('weight', ['Strict Press']), ask('count', ['Strict Press'], { per: 'set' })],
+    prescription: '4 sets of strict press',
+    rawText: '4 sets of strict press',
+    suggestedSets: 4,
+    movements: [{ name: 'Strict Press', inputType: 'weight', equipment: 'barbell', implementCount: 1, isMaxReps: true, maxMetric: 'reps', countingMode: 'per_round', loadUnit: 'kg' }],
+  } as unknown as ParsedExercise;
+  const fresh = () => [createBlankResult(press, 0, 'strength', 'male', undefined, true, { blankAnswers: true })];
+
+  it('asks the weight and the reps of a set — never a max set the AI didn\'t ask', () => {
+    const results = fresh();
+    const slots = openSlots(results, new Set()).filter((s) => s.asked);
+    expect(slots.map((s) => s.kind)).not.toContain('maxset');
+    expect(slots.map((s) => s.kind)).toEqual(['weight', 'count']);
+  });
+
+  it('saves all four sets as sets — none of them a max set', () => {
+    const saved = toLegacyResult(fresh()[0]);
+    expect(saved.sets).toHaveLength(4);
+    expect(saved.sets.some((set) => set.isMax)).toBe(false);
+  });
+
+  it('the reps they give for a set are saved on every set', () => {
+    let results = fresh();
+    const count = openSlots(results, new Set()).find((s) => s.kind === 'count')!;
+    results = applyAnswer(results, count, answer(count.id, { count: 8 })).results;
+    expect(toLegacyResult(results[0]).sets.map((set) => set.actualReps)).toEqual([8, 8, 8, 8]);
+  });
+
+  it('a different number each set ("8, 8, 6, 6") is saved set by set, and said back the same way', () => {
+    let results = fresh();
+    const count = openSlots(results, new Set()).find((s) => s.kind === 'count')!;
+    const said = answer(count.id, { count: 7, counts: [8, 8, 6, 6] });
+    results = applyAnswer(results, count, said).results;
+    expect(toLegacyResult(results[0]).sets.map((set) => set.actualReps)).toEqual([8, 8, 6, 6]);
+    expect(describeAnswer(count, said)).toContain('8-8-6-6');
+  });
+});
+
 describe('Tell Wodi — a strength block that ends on a max set stays in the chat', () => {
   const squat = {
     name: 'Back Squat',
@@ -683,7 +741,7 @@ describe('Tell Wodi — a strength block that ends on a max set stays in the cha
     const slots = openSlots(results, new Set());
     const q = nextQuestion(slots, results)!;
     const filled = panelAnswer(q.panel!, { '0.weight:weight': 70, '0.weight:weightEnd': 85, '0.maxset:count': 20, '0.maxset:weight': 50 });
-    expect(filled.label).toBe('Working sets 70 → 85 kg · Max set 20 reps @ 50 kg');
+    expect(filled.label).toBe('Back Squat 70 → 85 kg · Max set 20 reps @ 50 kg');
     for (const a of filled.answers) {
       const outcome = applyAnswer(results, slots.find((s) => s.id === a.id)!, a);
       expect(outcome.closed).toBe(true);
@@ -700,7 +758,7 @@ describe('Tell Wodi — a strength block that ends on a max set stays in the cha
     const q = nextQuestion(openSlots(results, new Set()), results)!;
     const filled = panelAnswer(q.panel!, { '0.weight:weight': 80 });
     // The empty box is said, never dropped: the reply is what stays of the card.
-    expect(filled.label).toBe('Working sets 80 kg · Max set —');
+    expect(filled.label).toBe('Back Squat 80 kg · Max set —');
     expect(filled.answers).toEqual([
       { id: '0.weight', ...EMPTY_ANSWER, weight: 80 },
       { id: '0.maxset', ...EMPTY_ANSWER, skipped: true },
@@ -752,7 +810,9 @@ describe('Tell Wodi — the order it asks in', () => {
   it('the bench card starts on last time, says so beside the name, and one tap logs exactly that', () => {
     const rs = fresh();
     const q = nextQuestion(openSlots(rs, new Set()), rs, lastLoads)!;
-    expect(q.panel?.title).toBe('Bench Press');
+    // Titled by its section; the part itself is under it.
+    expect(q.panel?.title).toBe('Strength');
+    expect(q.panel?.meta).toContain('Bench Press');
     expect(q.panel?.groups[0].start).toEqual({ '0.weight:weight': 60, '0.weight:weightEnd': 65 });
     // With last time to start on, the Rx isn't offered too — the card is the one likely answer.
     expect(q.panel?.groups[0].quick).toEqual([]);
@@ -908,7 +968,9 @@ describe('Tell Wodi — fixing an answer already given', () => {
     // Answered: not asked again.
     expect(openSlots(results, closed).some((s) => s.id === '0.time')).toBe(false);
     // Reopened: asked first, even though the result still holds 18:30.
-    const reopened = openSlots(results, new Set(), undefined, undefined, new Set(['0.time']));
+    // The weights were answered with it; only the time is open again.
+    const weights = ['0.weight.alt dumbbell snatch', '0.weight.weighted alt box step-up'];
+    const reopened = openSlots(results, new Set(weights), undefined, undefined, new Set(['0.time']));
     expect(nextQuestion(reopened, results)!.slotIds).toEqual(['0.time']);
   });
 
@@ -995,7 +1057,7 @@ describe('"No weight" — a load the board never weighed', () => {
 
 // SNATCH RUN, 2026-10-18: the press was built 37.5 → 40; the side bends were one kettlebell for
 // all four sets. A strength block builds its barbell, never its accessories.
-describe('in a strength block, only the barbell is start → peak', () => {
+describe('in a strength block, every lift done in sets is start → peak', () => {
   const block = {
     name: '4 Sets Press Strength', type: 'strength', loggingMode: 'strength', suggestedSets: 4,
     asks: [ask('weight', ['Strict Press']), ask('weight', ['Standing Side Bend'])],
@@ -1017,10 +1079,10 @@ describe('in a strength block, only the barbell is start → peak', () => {
     expect(q.placeholder).toBe('Or type each set: 60, 65, 70');
   });
 
-  it('the side bends: one weight for every set', () => {
+  it('the side bends: start and peak too — a kettlebell or dumbbell climbs like a bar', () => {
     const q = card('0.weight.standing side bend');
-    expect(q.panel?.groups[0].fields.map((f) => f.field)).toEqual(['weight']);
-    expect(q.placeholder).toBeUndefined();
+    expect(q.panel?.groups[0].fields.map((f) => f.field)).toEqual(['weight', 'weightEnd']);
+    expect(q.placeholder).toBe('Or type each set: 60, 65, 70');
   });
 });
 
@@ -1038,7 +1100,8 @@ describe('a metcon count on the pad', () => {
     const results = [createBlankResult(stations, 0, 'emom', 'male', undefined, true, { blankAnswers: true })];
     const q = nextQuestion(openSlots(results, new Set()), results);
     const bike = q?.panel?.groups.find((g) => g.title.startsWith('Echo Bike'));
-    expect(bike?.title).toBe('Echo Bike · in total');
+    expect(bike?.title).toBe('Echo Bike');
+    expect(bike?.measure).toBe('cal in total');
     expect(bike?.quick).toEqual([]);
   });
 });
@@ -1112,5 +1175,62 @@ describe('max reps inside timed windows', () => {
   it('one window is a single number, never "each round"', () => {
     const one = { ...slots[0], intervals: undefined };
     expect(readAnswerLocally(one, '8')!.perInterval).toBe(false);
+  });
+});
+
+// 2026-12-22: the deadlift card started on 45 kg — the metcon's deadlifts, saved the same day as a
+// 100 → 117.5 build in sets. Each card starts on the last time the lift was done the same way.
+describe('last time, the same way: in sets for sets, in a metcon for a metcon', () => {
+  const strength = {
+    name: 'Deadlift', type: 'strength', loggingMode: 'strength', suggestedSets: 5,
+    asks: [ask('weight', ['Deadlift'])],
+    movements: [{ name: 'Deadlift', reps: 5, inputType: 'weight', equipment: 'barbell', countingMode: 'per_round' }],
+  } as unknown as ParsedExercise;
+  const metcon = {
+    name: 'Metcon', type: 'wod', loggingMode: 'for_time', prescription: '21-15-9 deadlift, burpees',
+    asks: [ask('weight', ['Deadlift'])],
+    movements: [{ name: 'Deadlift', reps: 45, inputType: 'weight', equipment: 'barbell', countingMode: 'once' }],
+  } as unknown as ParsedExercise;
+  // Saved newest first: the strength part is part 0, the metcon part 1.
+  const history = (rows: unknown[]) => buildLastLoadMap([{
+    id: 'prev', userId: 'u', date: new Date('2026-11-28'), title: 'W', type: 'strength',
+    exercises: [{ type: 'strength', loggingMode: 'strength' }, { type: 'wod', loggingMode: 'for_time' }],
+    workloadBreakdown: { movements: rows },
+  } as unknown as Workout]);
+  const startOn = (part: ParsedExercise, last: ReadonlyMap<string, LastLoad>, mode: ExerciseLoggingMode) => {
+    const workout = { type: part.type, exercises: [part] } as unknown as ParsedWorkout;
+    const rs = initStoryResults(workout, [mode], 'male', undefined, { blankAnswers: true, weightUnit: 'kg' });
+    return nextQuestion(openSlots(rs, new Set()), rs, last)!.panel?.groups[0].start;
+  };
+  const sameDay = history([
+    { name: 'Deadlift', exerciseIndex: 1, totalReps: 45, weight: 45, unit: 'kg' },
+    { name: 'Deadlift', exerciseIndex: 0, totalReps: 25, weight: 100, weightProgression: [100, 105, 110, 117.5], unit: 'kg' },
+  ]);
+
+  it('sets: the build in sets, not the metcon\'s lighter bar the same day', () => {
+    expect(startOn(strength, sameDay, 'strength')).toEqual({ '0.weight:weight': 100, '0.weight:weightEnd': 117.5 });
+  });
+
+  it('a metcon: the metcon\'s bar, not the heavy sets', () => {
+    expect(startOn(metcon, sameDay, 'for_time')).toEqual({ '0.weight.deadlift:weight': 45 });
+    // The other order too: the heavy sets saved after the metcon don't set the metcon's bar.
+    const setsLast = history([
+      { name: 'Deadlift', exerciseIndex: 0, totalReps: 25, weight: 100, weightProgression: [100, 117.5], unit: 'kg' },
+      { name: 'Deadlift', exerciseIndex: 1, totalReps: 45, weight: 45, unit: 'kg' },
+    ]);
+    expect(startOn(metcon, setsLast, 'for_time')).toEqual({ '0.weight.deadlift:weight': 45 });
+  });
+
+  it('sets at one weight throughout still count as sets', () => {
+    const flat = history([
+      { name: 'Deadlift', exerciseIndex: 1, totalReps: 45, weight: 45, unit: 'kg' },
+      { name: 'Deadlift', exerciseIndex: 0, totalReps: 25, weight: 100, unit: 'kg' },
+    ]);
+    expect(startOn(strength, flat, 'strength')).toEqual({ '0.weight:weight': 100, '0.weight:weightEnd': 100 });
+  });
+
+  it('never done that way: the last time at all', () => {
+    expect(startOn(strength, history([{ name: 'Deadlift', exerciseIndex: 1, totalReps: 45, weight: 45, unit: 'kg' }]), 'strength'))
+      .toEqual({ '0.weight:weight': 45, '0.weight:weightEnd': 45 });
   });
 });

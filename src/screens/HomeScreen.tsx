@@ -7,6 +7,7 @@ import { useDeleteSheet } from '../hooks/useDeleteSheet';
 import { usePlannedWorkouts } from '../hooks/usePlannedWorkouts';
 import { useRecapData } from '../hooks/useRecapData';
 import { useRecapDrops } from '../hooks/useRecapDrops';
+import { useRecapSeen } from '../hooks/useRecapSeen';
 import { useWeekSoFarStrip } from '../hooks/useWeekSoFarStrip';
 import { WeekSoFarStrip } from '../components/home/WeekSoFarStrip';
 import { useProfileCompleteness } from '../hooks/useProfileCompleteness';
@@ -71,7 +72,8 @@ export function HomeScreen({
   const [savedSheetOpen, setSavedSheetOpen] = useState(false);
 
   // Last week's recap, plus last month's (or season's) beside it in a new month's first week.
-  const recapDrops = useRecapDrops(weekRecap, monthRecap, seasonRecap);
+  const recapSeen = useRecapSeen();
+  const recapDrops = useRecapDrops(weekRecap, monthRecap, seasonRecap, recapSeen);
   const deleteSheet = useDeleteSheet(deleteWorkout);
   const savedDeleteSheet = useDeleteSheet(deleteSavedWod);
   const { handlers: longPressHandlers, consumeLongPress } = useLongPress<string>(deleteSheet.open);

@@ -1,5 +1,6 @@
 import type { Exercise, ExerciseLoggingMode, ParsedExercise, ParsedMovement, ParsedSection } from '../types';
 import { movementIdentity } from '../data/movementRegistry';
+import type { Ask } from './recipe/types';
 
 /**
  * What a block is actually scored by — read from the block, never from the format name.
@@ -185,8 +186,10 @@ const LOAD_LOGGED_MODES = new Set<ExerciseLoggingMode>(['strength', 'sets']);
  * athlete for their max and the save path silently dropped it. The one number on the page that
  * nobody prescribed was the one number the app threw away.
  *
- * Read from the AI's own stamp first ({@link statesMaxEffort}); the rep-scheme gap and the word
- * "max" are backfill for docs parsed before the schema could say it. Never the reverse.
+ * Since the AI chooses the questions (2026-12-01) it ANSWERS this one: a block ends on a max set
+ * when the AI asked for one (an ask of type 'max_set'), and never otherwise. The shape rules below
+ * only read workouts saved before that — they re-decided what the AI already said, and turned
+ * "4 sets of strict press", reps forgotten, into a max set nobody did (2026-12-19).
  */
 export function hasMaxSet(
   // Structural, like findOpenMovements: the logging screen asks a ParsedExercise and the save
@@ -197,7 +200,9 @@ export function hasMaxSet(
   // that ends in max burpees also leaves a quantity open, but nothing there is a "last set" —
   // its open count is the block's SCORE and resolveBlockScore already owns it.
   if (!LOAD_LOGGED_MODES.has(exercise.loggingMode as ExerciseLoggingMode)) return false;
+  if (exercise.asks) return exercise.asks.some((ask) => ask.type === 'max_set');
 
+  // A workout saved before the AI chose the questions: read from the shape of the block.
   const all = blockMovements(exercise);
   // A movement taken to max is a max SET only when it is a set of its own — never when it is one
   // of the movements done in every set. "4 sets: 5 C2B, 6 good mornings, max dips" is a circuit
@@ -225,8 +230,19 @@ const blockMovements = (exercise: { movements?: ParsedMovement[]; sections?: Par
  * that movement's own, set by set. The chat asks the two differently and the save stores them
  * differently, so both read this one answer.
  */
-export function maxSetMovements(exercise: { movements?: ParsedMovement[]; sections?: ParsedSection[] }): ParsedMovement[] {
+export function maxSetMovements(exercise: { movements?: ParsedMovement[]; sections?: ParsedSection[]; asks?: Ask[] }): ParsedMovement[] {
   const all = blockMovements(exercise);
+  // The AI's max_set asks name the lifts; one naming none is the block's own lift(s).
+  if (exercise.asks) {
+    const covers = exercise.asks.filter((ask) => ask.type === 'max_set').flatMap((ask) => ask.covers.map((name) => name.trim().toLowerCase()));
+    const seen = new Set<string>();
+    return all.filter((m) => {
+      const key = m.name.trim().toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return covers.length === 0 ? exercise.asks!.some((ask) => ask.type === 'max_set') : covers.includes(key);
+    });
+  }
   const sections = exercise.sections ?? [];
   return all.filter((m) => statesMaxEffort(m) && isOwnSet(m, all, sections));
 }

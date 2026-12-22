@@ -75,13 +75,13 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
-  height: 84px;
+  height: 64px;
 }
 
 .stepRound {
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -115,7 +115,7 @@
 .singleNumber,
 .singleEmpty {
   font-family: var(--font-display);
-  font-size: 72px;
+  font-size: 52px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -135,7 +135,7 @@
   flex: none;
   align-self: center;
   width: 3px;
-  height: 52px;
+  height: 40px;
   border-radius: 2px;
   background: var(--wodi-yellow);
   animation: caretBlink 1.1s steps(1) infinite;
@@ -201,7 +201,7 @@
   align-items: baseline;
   gap: 4px;
   font-family: var(--font-display);
-  font-size: 40px;
+  font-size: 34px;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
@@ -227,13 +227,13 @@
   align-items: baseline;
   justify-content: center;
   gap: 6px;
-  height: 66px;
+  height: 52px;
 }
 
 .number,
 .numberEmpty {
   font-family: var(--font-display);
-  font-size: 60px;
+  font-size: 44px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.01em;
@@ -293,7 +293,7 @@
 .weights {
   display: flex;
   gap: 8px;
-  margin: 0 calc(-1 * var(--sp-4)) 10px;
+  margin: 0 calc(-1 * var(--sp-4)) 8px;
   padding: 0 var(--sp-4);
   overflow-x: auto;
   scrollbar-width: none;
@@ -308,23 +308,23 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .chip {
   flex: none;
-  min-width: 56px;
-  height: 46px;
+  min-width: 52px;
+  height: 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0 14px;
+  padding: 0 12px;
   border-radius: 12px;
   background: transparent;
   border: 1px solid rgba(242, 240, 235, 0.22);
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1;
   color: var(--wodi-white);
@@ -360,7 +360,7 @@
     '. . . next'
     '. . . next'
     'dot zero zero skip';
-  grid-auto-rows: 46px;
+  grid-auto-rows: 40px;
   gap: 8px;
 }
 
@@ -377,10 +377,10 @@
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   background: #222428;
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 700;
   color: var(--wodi-white);
   cursor: pointer;
@@ -439,6 +439,20 @@
 }
 
 /* "Type instead" in the header, small: the message box steps back while a number is asked. */
+/* Hide: the pad steps aside and the chat shows in full. */
+.hide {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--wodi-dim);
+  cursor: pointer;
+}
+
 .link {
   flex: none;
   min-height: 32px;

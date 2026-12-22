@@ -179,6 +179,8 @@ export interface MovementResult {
   /** The weight of each set, in order — per_set mode only (see LoadMode). */
   setWeights?: number[];
   reps?: number;
+  /** The reps of each set, in order, when they said a different number for each ("8, 8, 6, 6"); `reps` is their typical set. */
+  setReps?: number[];
   distance?: number;
   distanceUnit?: MeasurementUnit;
   calories?: number;

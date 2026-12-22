@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { isRecapViewed, type RecapData } from './useRecapData';
-
-const DISMISSED_PREFIX = 'wodi_recap_dismissed_';
+import type { RecapData } from './useRecapData';
+import type { RecapSeen } from './useRecapSeen';
 
 /** How long a drop waits on Today: last month's (or season's) for a new month's first week, */
 const BIG_DROP_DAYS = 7;
@@ -35,11 +34,6 @@ export function pickRecapDrops(
   return picked;
 }
 
-function isDismissed(id: string): boolean {
-  if (typeof localStorage === 'undefined') return false;
-  return localStorage.getItem(DISMISSED_PREFIX + id) === '1';
-}
-
 /**
  * The recaps waiting in Today's story slot. A drop leaves when it is opened or put away (×) —
  * then "This week" takes the slot back. Opened recaps stay a tap away on Me.
@@ -48,22 +42,21 @@ export function useRecapDrops(
   weekRecap: RecapData | null,
   monthRecap: RecapData | null,
   seasonRecap: RecapData | null,
+  seen: RecapSeen,
 ): RecapDropsResult {
   // Ids dismissed in THIS session, so a card collapses the moment it's swiped.
   const [dismissedIds, setDismissedIds] = useState<readonly string[]>([]);
 
-  // Re-read localStorage whenever the recaps change rather than once at mount:
-  // workouts arrive after the first render.
   const drops = useMemo<RecapData[]>(
     () => pickRecapDrops(new Date(), weekRecap, monthRecap, seasonRecap)
-      .filter(d => !dismissedIds.includes(d.id) && !isDismissed(d.id) && !isRecapViewed(d)),
-    [weekRecap, monthRecap, seasonRecap, dismissedIds],
+      .filter(d => !dismissedIds.includes(d.id) && !seen.putAway.has(d.id) && !seen.opened.has(d.id)),
+    [weekRecap, monthRecap, seasonRecap, dismissedIds, seen.putAway, seen.opened],
   );
 
   const dismiss = useCallback((id: string) => {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(DISMISSED_PREFIX + id, '1');
+    seen.putAwayRecap(id);
     setDismissedIds(prev => (prev.includes(id) ? prev : [...prev, id]));
-  }, []);
+  }, [seen]);
 
   return { drops, dismiss };
 }

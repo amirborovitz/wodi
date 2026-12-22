@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ParsedWorkout, PlannedWorkout, PosterVibeKey, SavedChat, SavedChatMessage } from '../../types';
 import type { StoryExerciseResult } from '../logging/story/types';
 import { savedParseNeedsReading } from '../../utils/savedParse';
+import { sameMovementName } from '../../utils/movementNameMatch';
+import { aiFailureMessage, reparseWorkoutPart } from '../../services/openai';
 import { readAthleteMessage, type ChatTurn } from '../../services/tellWodiReader';
 import type { AskFn } from './useAskWodi';
 import type { SwapHabit } from '../../services/wodiAgent/athleteHabits';
@@ -10,6 +12,7 @@ import type { ThreadMessage } from '../../services/wodiAgent/threadItems';
 import type { LastLoad, LoggedLoad } from '../../utils/lastLoadHistory';
 import {
   carriedLoads,
+  scaledChips,
   describeAnswer,
   nextQuestion,
   readAnswerLocally,
@@ -20,7 +23,7 @@ import {
   type ChatSlot,
   type SlotAnswer,
 } from './chatQuestions';
-import { EMPTY_SESSION, answeredSlots as answeredSessionSlots, applySessionAnswers, reopenSlots, sessionSlots, startSession, type ChatSessionContext, type ChatSessionState } from './chatSession';
+import { EMPTY_SESSION, answeredSlots as answeredSessionSlots, applySessionAnswers, fixPart, reopenSlots, sessionSlots, startSession, type ChatSessionContext, type ChatSessionState } from './chatSession';
 import { buildLoadSuggestions, type LoadSuggestion } from './loadSuggestions';
 import { routeMessage, routeReading, routeWorkoutWords } from './chatRouting';
 import { boardReading } from '../../services/wodiAgent/boardReading';
@@ -43,7 +46,9 @@ export type FormHandoff = 'typed' | 'chip';
 export interface ChatChipView {
   label: string;
   answers?: SlotAnswer[];
-  action?: 'forms' | 'done' | 'later' | 'remember' | 'not-now' | 'this-board' | 'new-board' | 'not-done' | 'not-yet' | 'nudge' | 'another';
+  action?: 'forms' | 'done' | 'later' | 'remember' | 'not-now' | 'this-board' | 'new-board' | 'not-done' | 'not-yet' | 'nudge' | 'another' | 'edit-board' | 'fix-part';
+  /** A 'fix-part' chip: the part Wodi read wrong (its place on the board); `note` is what they said it was. */
+  fixPart?: number;
   /** A 'forms' chip: which offer of the standard screen this is. */
   handoff?: FormHandoff;
   /** The note a 'remember' chip saves — exactly the words the athlete was shown. */
@@ -185,6 +190,8 @@ export interface TellWodiChat {
   busy: ChatBusy;
   send: (text: string, file?: File | null) => void;
   tapChip: (messageId: string, chip: ChatChipView) => void;
+  /** "Change workout": the words the workout was read from, to put in the message box and change. */
+  editBoard: () => string;
   /** Reopen a kept conversation on its board. */
   resume: (workout: ParsedWorkout, chat: SavedChat) => void;
   /** Ask again what one of my messages answered — a typo is fixed in the chat, not after it. */
@@ -217,6 +224,8 @@ const NOT_YET_CHIP: ChatChipView = { label: 'Not yet', action: 'not-yet' };
 const NUDGE_CHIP: ChatChipView = { label: 'Nudge me if I forget', action: 'nudge' };
 /** A workout Wodi wrote, swapped for a different one. */
 const ANOTHER_CHIP: ChatChipView = { label: 'Something else', action: 'another' };
+/** On every question: the workout as Wodi has it can be changed — its words open in the message box. */
+const EDIT_BOARD_CHIP: ChatChipView = { label: 'Change workout', action: 'edit-board' };
 const NUDGE_REPLY: Record<EnableResult, string> = {
   on: "Done — if it's still here tomorrow morning, I'll nudge you.",
   blocked: 'Your phone has notifications off for Wodi — you can turn them on in its settings.',
@@ -270,6 +279,7 @@ function describeSwap(sub: NonNullable<StoryExerciseResult['movementResults']>[n
   if (!sub) return '';
   const unit = sub.targetUnit === 'distance' ? 'm' : sub.targetUnit === 'calories' ? ' cal' : '';
   const amount = sub.adjustedValue != null ? `, ${sub.adjustedValue}${unit}${sub.targetUnit === 'reps' ? ' reps' : ''} the first time` : '';
+  if (sameMovementName(sub.selectedName, sub.originalName)) return `${sub.selectedName}${amount}`;
   return `${sub.selectedName} instead of ${sub.originalName}${amount}`;
 }
 
@@ -302,6 +312,8 @@ export function useTellWodiChat({
   // The board, its results, and what's been answered — the ONE conversation engine's state
   // (chatSession.ts), the same the ChatGPT plugin keeps between its calls.
   const sessionRef = useRef<ChatSessionState>(EMPTY_SESSION);
+  /** They tapped "Change workout": what they send next is the workout itself, as they want it read. */
+  const editingRef = useRef(false);
   const vibeRef = useRef<PosterVibeKey | null>(null);
   const waitingRef = useRef(false);
   // Where this workout's own conversation starts. Everything before it — the greeting, questions
@@ -476,6 +488,8 @@ export function useTellWodiChat({
     const all: ChatChipView[] = [
       ...question.chips.map((c) => ({ label: c.label, answers: c.answers, ...(c.then ? { then: c.then } : {}) })),
       ...extra,
+      ...scaledChips(slotsNow(), question),
+      EDIT_BOARD_CHIP,
     ];
     // A question on a card offers every other answer on the dock, where the thumb is.
     const cardChips = question.panel ? all : [];
@@ -539,6 +553,8 @@ export function useTellWodiChat({
     }
     setBusy('thinking');
     let planned = false;
+    // Why there's no plan, when it's a limit or an empty AI account — never said as a blip.
+    let failure: string | null = null;
     try {
       // The question was just sent — it goes to Ask Wodi once, as the message, not also as history.
       const recent = recentTurns();
@@ -560,6 +576,7 @@ export function useTellWodiChat({
       }
     } catch (err) {
       console.error('[TellWodi] game plan failed', err);
+      failure = aiFailureMessage(err);
     } finally {
       setBusy(null);
     }
@@ -567,7 +584,7 @@ export function useTellWodiChat({
     if (!planned) {
       push({
         from: 'wodi',
-        text: "I couldn't put a plan together just now — ask me again in a moment.",
+        text: failure ?? "I couldn't put a plan together just now — ask me again in a moment.",
         ...(firstTime ? {} : { chips: [DONE_CHIP] }),
       });
     }
@@ -585,7 +602,12 @@ export function useTellWodiChat({
     }
   };
 
-  const readWords = async (text: string, sentId: string): Promise<void> => {
+  /**
+   * `sawBoard`: the words were written after Wodi showed how it read the board, so they can say
+   * that reading is wrong. Words that gave the board — or were typed before Wodi showed which
+   * board it was — can't: there was no reading yet to be wrong.
+   */
+  const readWords = async (text: string, sentId: string, sawBoard = true): Promise<void> => {
     const workout = sessionRef.current.workout;
     if (!workout) return;
     const slots = slotsNow();
@@ -612,9 +634,30 @@ export function useTellWodiChat({
         recent: recentTurns(),
         message: text,
         notes: callbacks.current.notes,
+        parts: workout.exercises.map((e) => ({ name: e.name, prescription: e.prescription ?? '' })),
+        canFixBoard: sawBoard,
       });
       settleQuestions();
       const route = routeReading(reading);
+      if (route === 'fix-board') {
+        await fixBoard(reading.fixPart, reading.fixNote ?? text);
+        return;
+      }
+      // They said how a part was done where the board left it out: the part is read again with
+      // their words. The message is read once — what else it answered stands on the new reading.
+      if (reading.fixNote && reading.fixPart != null) {
+        const { answers, vibe, remember } = reading;
+        await fixBoard(reading.fixPart, reading.fixNote, async () => {
+          const now = slotsNow();
+          const open = new Set(now.map((s) => s.id));
+          const { closed } = applyAnswers(answers.filter((a) => open.has(a.id)), now);
+          markAnswered(sentId, closed);
+          if (vibe) vibeRef.current = vibe;
+          offerToRemember(remember);
+          askNext();
+        });
+        return;
+      }
       if (route === 'park') {
         // The advice is the answer; a "good luck" line before it is noise.
         offerToRemember(reading.remember);
@@ -646,10 +689,59 @@ export function useTellWodiChat({
       askNext(missed && !reaction ? "Didn't catch that." : undefined);
     } catch (err) {
       console.error('[TellWodi] reading failed', err);
-      push({ from: 'wodi', text: 'My connection dropped for a sec — say that again?' });
+      push({ from: 'wodi', text: aiFailureMessage(err) ?? 'My connection dropped for a sec — say that again?' });
     } finally {
       setBusy(null);
     }
+  };
+
+  /**
+  * They told Wodi it read a part wrong: that part alone is read again, with their words as fact
+  * about the board. Answers on the other parts stay; the fixed part's questions are asked again.
+  * A board of several parts where they didn't say which: Wodi asks, one tap per part.
+  */
+  const fixBoard = async (part: number | null, note: string, then?: () => Promise<void>): Promise<void> => {
+    const workout = sessionRef.current.workout;
+    if (!workout) return;
+    const index = part ?? (workout.exercises.length === 1 ? 0 : null);
+    if (index == null || !workout.exercises[index]) {
+      push({
+        from: 'wodi',
+        text: 'Which part did I get wrong?',
+        chips: workout.exercises.map((e, n) => ({ label: e.name, action: 'fix-part' as const, fixPart: n, note })),
+      });
+      return;
+    }
+    const exercise = workout.exercises[index];
+    const partText = exercise.rawText?.trim() || workout.rawText?.trim();
+    if (!partText) return;
+    // Mid-conversation: Wodi is just replying — 'Reading the board…' is for the workout they gave.
+    setBusy('thinking');
+    let fixedIt = false;
+    try {
+      // Every fix they've given stays with the board, so a second one doesn't undo the first.
+      const athleteNote = [workout.userContext, note].filter(Boolean).join('\n');
+      const reread = await reparseWorkoutPart(partText, exercise.partKind, athleteNote);
+      const fixed = fixPart(sessionRef.current, index, reread, note, sessionContext());
+      if (fixed === sessionRef.current || !fixed.workout) {
+        push({ from: 'wodi', text: "I couldn't read it that way. Say it another way, or tap Fill it in myself.", chips: [STANDARD_SCREEN_CHIP] });
+        return;
+      }
+      sessionRef.current = fixed;
+      callbacks.current.onBoardChanged(fixed.workout);
+      // The part as it reads now — the one they fixed, not the whole board — so they can see the
+      // fix landed before answering it again.
+      const fixedPart = fixed.workout.exercises.slice(index, index + (fixed.workout.exercises.length - workout.exercises.length) + 1);
+      push({ from: 'wodi', text: 'Updated — here it is now.', preview: buildBoardPreview({ ...fixed.workout, title: undefined, exercises: fixedPart }) });
+      fixedIt = true;
+      if (!then) askNext();
+    } catch (err) {
+      console.error('[TellWodi] part re-read failed', err);
+      push({ from: 'wodi', text: aiFailureMessage(err) ?? "I couldn't read that part again — say that again?" });
+    } finally {
+      setBusy(null);
+    }
+    if (fixedIt && then) await then();
   };
 
   /** Something lasting they said — offered, never kept without their tap. */
@@ -694,7 +786,7 @@ export function useTellWodiChat({
       return 'answered';
     } catch (err) {
       console.error('[TellWodi] ask failed', err);
-      push({ from: 'wodi', text: 'My connection dropped for a sec — say that again?', ...(chips.length ? { chips } : {}) });
+      push({ from: 'wodi', text: aiFailureMessage(err) ?? 'My connection dropped for a sec — say that again?', ...(chips.length ? { chips } : {}) });
       return 'answered';
     } finally {
       setBusy(null);
@@ -718,6 +810,11 @@ export function useTellWodiChat({
     }
 
     void (async () => {
+      if (editingRef.current && sessionRef.current.workout && !file) {
+        editingRef.current = false;
+        await readEditedBoard(text, sentId);
+        return;
+      }
       const route = routeMessage({ hasBoard: !!sessionRef.current.workout, hasFile: !!file, text });
       if (route === 'open-form') {
         openStandardScreen('typed');
@@ -743,6 +840,38 @@ export function useTellWodiChat({
   }, [commit, push]);
 
   /**
+   * "Change workout": the words Wodi read the workout from, to change in the message box. What
+   * they send next is read as the workout — exactly as written, nothing kept from the old reading.
+   */
+  const editBoard = useCallback((): string => {
+    editingRef.current = true;
+    return sessionRef.current.workout?.rawText?.trim() ?? '';
+  }, []);
+
+  /**
+   * The workout as they changed it, read in place of the old reading: the same board (saved where
+   * it was), its questions asked from the start. Anything the words also say they did is read too.
+   */
+  const readEditedBoard = async (text: string, sentId: string): Promise<void> => {
+    settleQuestions();
+    setBusy('reading-board');
+    try {
+      openBoard(await callbacks.current.readBoard({ text }));
+    } catch (err) {
+      console.error('[TellWodi] reading the changed workout failed', err);
+      push({ from: 'wodi', text: aiFailureMessage(err) ?? "I couldn't read that. Try once more, or tap Fill it in myself.", chips: [STANDARD_SCREEN_CHIP] });
+      return;
+    } finally {
+      setBusy(null);
+    }
+    const workout = sessionRef.current.workout;
+    if (!workout) return;
+    callbacks.current.onBoardChanged(workout);
+    push({ from: 'wodi', text: 'Changed — here it is now.', preview: buildBoardPreview(workout) });
+    await readWords(text, sentId, false);
+  };
+
+  /**
    * A new board from this message — a photo, or words that are the board and its results at once.
    * `suggested`: Wodi wrote this board for them (create_workout) — they haven't done it, so it's
    * offered to take on or swap, never asked about as a result.
@@ -758,7 +887,7 @@ export function useTellWodiChat({
       openBoard(await callbacks.current.readBoard(file ? { file } : { text }));
     } catch (err) {
       console.error('[TellWodi] board read failed', err);
-      push({ from: 'wodi', text: "I couldn't read that board. Try another photo, or type the workout out." });
+      push({ from: 'wodi', text: aiFailureMessage(err) ?? "I couldn't read that board. Try another photo, or type the workout out." });
       setBusy(null);
       return;
     }
@@ -777,7 +906,7 @@ export function useTellWodiChat({
       });
       return;
     }
-    await readWords(text, sentId);
+    await readWords(text, sentId, false);
   };
 
   /** The workout Wodi just wrote, drawn as its board: take it on, or ask for another. */
@@ -827,7 +956,7 @@ export function useTellWodiChat({
         workout = await callbacks.current.readBoard({ text: pending.board.raw });
       } catch (err) {
         console.error('[TellWodi] reading a saved board again failed', err);
-        push({ from: 'wodi', text: "I couldn't read that board again. Try once more in a moment." });
+        push({ from: 'wodi', text: aiFailureMessage(err) ?? "I couldn't read that board again. Try once more in a moment." });
         setBusy(null);
         return;
       }
@@ -905,6 +1034,10 @@ export function useTellWodiChat({
       void anotherWorkout(said.id);
       return;
     }
+    if (chip.action === 'fix-part') {
+      if (chip.fixPart != null && chip.note) void fixBoard(chip.fixPart, chip.note);
+      return;
+    }
     if (chip.action === 'nudge') {
       void callbacks.current.nudges.turnOn().then((result) => {
         push({ from: 'wodi', text: NUDGE_REPLY[result], chips: [DONE_CHIP] });
@@ -978,7 +1111,7 @@ export function useTellWodiChat({
   useEffect(() => {
     if (!takenBoardWords) return;
     setTakenBoardWords(null);
-    void readWords(takenBoardWords.text, takenBoardWords.sentId);
+    void readWords(takenBoardWords.text, takenBoardWords.sentId, false);
     // readWords reads refs only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [takenBoardWords]);
@@ -996,5 +1129,5 @@ export function useTellWodiChat({
     push({ from: 'wodi', text: "Couldn't save that — check your connection and try again.", chips: [DONE_CHIP] });
   }, [push]);
 
-  return { messages, busy, send, tapChip, resume, changeAnswer, finished, logged, posterReady, saveFailed, hasBoard, placeholder, openPanelId };
+  return { messages, busy, send, tapChip, editBoard, resume, changeAnswer, finished, logged, posterReady, saveFailed, hasBoard, placeholder, openPanelId };
 }

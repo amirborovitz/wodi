@@ -109,6 +109,15 @@ function ConfettiBurst() {
   );
 }
 
+/** Whether a touch began inside something between it and the screen that scrolls sideways. */
+function startsInSideScroller(target: EventTarget, screen: Element): boolean {
+  for (let el = target instanceof Element ? target : null; el && el !== screen; el = el.parentElement) {
+    const overflowX = getComputedStyle(el).overflowX;
+    if ((overflowX === 'auto' || overflowX === 'scroll') && el.scrollWidth > el.clientWidth) return true;
+  }
+  return false;
+}
+
 // ============================================
 // WorkoutScreen — one visual artifact for reward + detail.
 // All computation lives in useCelebrationData; this component only
@@ -135,8 +144,17 @@ export function WorkoutScreen({
   const navDragY = useMotionValue(
     enterFrom === 'bottom' ? window.innerHeight : enterFrom === 'top' ? -window.innerHeight : 0,
   );
-  const navSwipeRef = useRef<{ startX: number; startY: number; startY0: number; time: number; axis: GestureAxis | null } | null>(null);
+  const navSwipeRef = useRef<{
+    startX: number; startY: number; startY0: number; time: number; axis: GestureAxis | null;
+    /** Begun inside a strip that scrolls sideways (the style chips): that strip owns the swipe. */
+    inScroller: boolean;
+  } | null>(null);
   const navExiting = useRef(false);
+  // Swipe right to go back (detail mode): the poster follows the finger and slides off to the
+  // right. On a poster of several parts that only starts from the first part — the swipe right
+  // before it belongs to the parts.
+  const backX = useMotionValue(0);
+  const partRef = useRef(0);
 
   // Entrance animation: slide in from top or bottom on mount
   useEffect(() => {
@@ -180,6 +198,15 @@ export function WorkoutScreen({
 
   // Vertical prev/next swipe only exists in detail mode (reward has no adjacent workouts).
   const isDetail = !isReward;
+  const swipesBack = isDetail && onBack !== undefined;
+
+  // The one way out of a saved poster, for the back button and the swipe alike: it slides away.
+  const leave = async (): Promise<void> => {
+    if (navExiting.current) return;
+    navExiting.current = true;
+    await fmAnimate(backX, window.innerWidth, { duration: 0.22, ease: [0.4, 0, 1, 1] });
+    onBack?.();
+  };
 
   const handleNavTouchStart = (e: React.TouchEvent) => {
     if (!isDetail || navExiting.current) return;
@@ -189,15 +216,21 @@ export function WorkoutScreen({
       startY0: navDragY.get(),
       time: Date.now(),
       axis: null,
+      inScroller: startsInSideScroller(e.target, e.currentTarget),
     };
   };
 
   const handleNavTouchMove = (e: React.TouchEvent) => {
     const swipe = navSwipeRef.current;
     if (!swipe || navExiting.current) return;
+    const dx = e.touches[0].clientX - swipe.startX;
     const dy = e.touches[0].clientY - swipe.startY;
-    swipe.axis ??= lockGestureAxis(e.touches[0].clientX - swipe.startX, dy);
-    // A sideways swipe belongs to the parts carousel — the poster stays put.
+    swipe.axis ??= lockGestureAxis(dx, dy);
+    // Sideways: right from the first part goes back; anything else belongs to the parts.
+    if (swipe.axis === 'x') {
+      if (swipesBack && partRef.current === 0 && !swipe.inScroller) backX.set(Math.max(0, dx));
+      return;
+    }
     if (swipe.axis !== 'y') return;
     // Rubber-band at edges when no adjacent workout exists
     const rawY = swipe.startY0 + dy;
@@ -212,6 +245,14 @@ export function WorkoutScreen({
     const swipe = navSwipeRef.current;
     if (!swipe || navExiting.current) return;
     navSwipeRef.current = null;
+    if (swipe.axis === 'x') {
+      if (!swipesBack || partRef.current !== 0 || swipe.inScroller) return;
+      const dx = e.changedTouches[0].clientX - swipe.startX;
+      const velX = (dx / Math.max(1, Date.now() - swipe.time)) * 1000; // px/s
+      if (dx > window.innerWidth * 0.3 || (dx > 30 && velX > 500)) void leave();
+      else fmAnimate(backX, 0, { type: 'spring', stiffness: 420, damping: 36 });
+      return;
+    }
     if (swipe.axis !== 'y') return;
     const dy = e.changedTouches[0].clientY - swipe.startY;
     const dt = Math.max(1, Date.now() - swipe.time);
@@ -238,8 +279,9 @@ export function WorkoutScreen({
   const showNavArrows = isDetail && (onPrevWorkout !== undefined || onNextWorkout !== undefined);
 
   return (
-    <div
+    <motion.div
       className={`${styles.container} ${styles.containerReward}`}
+      style={isDetail ? { x: backX } : undefined}
       onTouchStart={isDetail ? handleNavTouchStart : undefined}
       onTouchMove={isDetail ? handleNavTouchMove : undefined}
       onTouchEnd={isDetail ? handleNavTouchEnd : undefined}
@@ -256,13 +298,14 @@ export function WorkoutScreen({
         <FaceComponent
           data={celebrationData}
           performOnOpen={performOnOpen}
-          onBack={isReward ? onDone : onBack}
+          onBack={isReward ? onDone : swipesBack ? () => void leave() : undefined}
           onDone={onDone}
           onEdit={isReward ? onEdit : onEditWorkout}
           onPosterCustomizationChange={savePosterCustomization}
           onCorrection={submitCorrection}
           onViewConversation={isDetail && workout?.chat ? () => setShowConversation(true) : undefined}
           onDelete={isDetail && workout ? () => deleteSheet.open(workout.id) : undefined}
+          onPartChange={swipesBack ? (page) => { partRef.current = page; } : undefined}
         />
       </motion.div>
       <DeleteActionSheet
@@ -281,6 +324,6 @@ export function WorkoutScreen({
           />
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }

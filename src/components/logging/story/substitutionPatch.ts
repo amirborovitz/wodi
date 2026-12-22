@@ -119,7 +119,12 @@ export function namedSwap(mr: MovementResult, targetName: string, amount?: numbe
     return name === target || name.includes(target) || target.includes(name);
   });
   const definition = findExerciseDefinition(targetName);
-  const alt: ExerciseAlternative = listed ?? { name: definition?.name ?? targetName.trim(), type: 'equivalent' };
+  // What they said is what they did: the table's name only replaces it when the words ARE that
+  // movement ("echo bike", "singles") — "Banded Pull-up" and "Box Jump, 20 in" keep what made them theirs.
+  const isExactly = definition != null
+    && [definition.name, ...definition.aliases].some((n) => n.toLowerCase() === target);
+  const name = listed?.name.toLowerCase() === target ? listed.name : isExactly ? definition.name : targetName.trim();
+  const alt: ExerciseAlternative = listed ? { ...listed, name } : { name, type: 'equivalent' };
   const defaults = swapDefaults(alt, origin);
   const said = amount != null && amount > 0;
   const targetUnit = said && unit ? unit : defaults.targetUnit;

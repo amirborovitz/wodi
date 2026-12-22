@@ -354,6 +354,8 @@
   min-height: 44px;
   max-height: 120px;
   padding: 11px 16px;
+  /* Grows with what's written — a whole workout opened to change is read and edited in full. */
+  field-sizing: content;
   resize: none;
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 22px;

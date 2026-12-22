@@ -62,16 +62,39 @@ export function lastLoadKey(movementName: string): string {
   return lift ? `${familyLabel.toLowerCase()}|${lift}` : familyLabel.toLowerCase();
 }
 
+/**
+ * The same lift, kept apart by how it was done — in sets (a strength part) or inside a metcon —
+ * beside its plain key. They are different numbers: a 100 → 117.5 deadlift in sets and 45 kg
+ * deadlifts in a chipper are both "last time", and each card wants its own kind.
+ */
+export function lastLoadKeyFor(movementName: string, inSets: boolean): string {
+  return `${lastLoadKey(movementName)}|${inSets ? 'in sets' : 'in a metcon'}`;
+}
+
+/**
+ * Whether a saved row was done in sets: the part it was saved in was a strength part — the AI's own
+ * read of that part. A row from before rows named their part counts as sets only when its weight
+ * was written set by set; otherwise it is left unsorted (null) and only the plain key holds it.
+ */
+function doneInSets(workout: Workout, movement: MovementTotal): boolean | null {
+  const part = movement.exerciseIndex != null ? workout.exercises?.[movement.exerciseIndex] : undefined;
+  if (part) return part.type === 'strength';
+  return (movement.weightProgression?.length ?? 0) > 1 ? true : null;
+}
+
 export function buildLastLoadMap(workouts: Workout[]): Map<string, LastLoad> {
   const last = new Map<string, LastLoad>();
   for (const workout of workouts) {
     if (workout.isTest) continue;
     for (const movement of workout.workloadBreakdown?.movements ?? []) {
-      const key = lastLoadKey(movement.name);
-      if (last.has(key)) continue;
       const load = formatPosterLoad(movement);
       const numbers = loggedNumbers(movement);
-      if (load && numbers) last.set(key, { load, date: getEffectiveWorkoutDate(workout), ...numbers });
+      if (!load || !numbers) continue;
+      const found: WeighedLoad = { load, date: getEffectiveWorkoutDate(workout), ...numbers };
+      const key = lastLoadKey(movement.name);
+      if (!last.has(key)) last.set(key, found);
+      const how = doneInSets(workout, movement);
+      if (how != null && !last.has(lastLoadKeyFor(movement.name, how))) last.set(lastLoadKeyFor(movement.name, how), found);
     }
     // "No weight" leaves nothing in the breakdown — it's kept on the movement it was said about.
     for (const exercise of workout.exercises ?? []) {

@@ -22,7 +22,7 @@ import type { Screen, PlannedWorkout } from './types';
 import type { WorkoutWithStats } from './hooks/useWorkouts';
 import { useAppVersion } from './hooks/useAppVersion';
 import { usePushDevice, usePushLink } from './hooks/useWodiNotifications';
-import { markRecapViewed } from './hooks/useRecapData';
+import { useRecapSeen } from './hooks/useRecapSeen';
 import type { RecapData } from './hooks/useRecapData';
 import { track } from './services/analytics';
 import './styles/variables.css';
@@ -34,6 +34,7 @@ const MAIN_SCREENS: Screen[] = ['home', 'feed', 'history', 'profile', 'settings'
 
 function AppContent() {
   const { user, loading, refreshUser, signOut } = useAuth();
+  const recapSeen = useRecapSeen();
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
   const [homeRingsKey, setHomeRingsKey] = useState(0);
   const [pendingImage, setPendingImage] = useState<File | null>(null);
@@ -50,6 +51,9 @@ function AppContent() {
   const [workoutList, setWorkoutList] = useState<WorkoutWithStats[]>([]);
   const [navDir, setNavDir] = useState<'up' | 'down' | null>(null);
   const [workoutDetailOrigin, setWorkoutDetailOrigin] = useState<'home' | 'history'>('history');
+  // Leaving a poster, the screen it was opened from slides back in from the left as the poster
+  // slides away to the right. Read once, as that screen mounts.
+  const [backFromPoster, setBackFromPoster] = useState(false);
   // A poster opened from the Wodi chat (a past workout it pointed at) sits ON TOP of the chat
   // rather than replacing it: the conversation lives in memory, so leaving the screen lost the
   // board, the game plan and every answer so far. Back closes the poster and the chat is as it was.
@@ -71,7 +75,7 @@ function AppContent() {
   }, [shownScreen]);
 
   const handleOpenRecap = (recapData: RecapData) => {
-    markRecapViewed(recapData);
+    recapSeen.markOpened(recapData.id);
     setPendingRecapData(recapData);
     setCurrentScreen('recap');
   };
@@ -255,7 +259,10 @@ function AppContent() {
         );
       case 'workout-detail': {
         return selectedWorkout ? (
-          renderPoster(selectedWorkout, () => setCurrentScreen(workoutDetailOrigin))
+          renderPoster(selectedWorkout, () => {
+            setBackFromPoster(true);
+            setCurrentScreen(workoutDetailOrigin);
+          })
         ) : (
           <HistoryScreen
             onSelectWorkout={(workout, sortedList) => {
@@ -361,10 +368,17 @@ function AppContent() {
       {/* Screens switch in ONE step. A fade-out-then-fade-in ("wait") left a frame with no screen
           at all, and the docked nav + Today's composer — outside the fade — vanished before the
           old screen finished leaving: both read as a flicker on every tap. Screens that animate
-          their own entrance (a poster sliding in, the chat) still do. */}
-      <div key={currentScreen}>
+          their own entrance (a poster sliding in, the chat) still do. The one entrance here is a
+          slide, never a fade: the screen a poster was opened from, coming back as the poster leaves. */}
+      <motion.div
+        key={currentScreen}
+        initial={backFromPoster ? { x: '-25%' } : false}
+        animate={{ x: 0 }}
+        transition={{ type: 'spring', stiffness: 380, damping: 38 }}
+        onAnimationComplete={() => setBackFromPoster(false)}
+      >
         {renderScreen()}
-      </div>
+      </motion.div>
 
       {/* Bottom Navigation - only on main screens */}
       {showBottomNav && (

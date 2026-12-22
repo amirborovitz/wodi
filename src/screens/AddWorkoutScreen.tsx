@@ -4,7 +4,7 @@ import { buildSavedWorkoutTotals, buildWorkoutDocument, sessionPartnerScope } fr
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ActionMenuSheet, Button, Card } from '../components/ui';
-import { parseWorkoutImage, parseWorkoutSession, reparseWorkoutPart, isRateLimitError, isQuotaExhaustedError, isDailyLimitError } from '../services/openai';
+import { parseWorkoutImage, parseWorkoutSession, reparseWorkoutPart, aiFailureMessage, isRateLimitError } from '../services/openai';
 import { track } from '../services/analytics';
 import type { ExerciseResult } from '../services/workloadFromResults';
 import { resolveSaveTarget } from '../services/saveTarget';
@@ -118,22 +118,10 @@ interface SessionWorkout {
 }
 
 
-// A rate limit says nothing about the board, so the copy must not send the athlete off
-// re-shooting the photo or rewriting the WOD — it clears on its own. Every parse catch site
-// routes through this so there is one place the wait-it-out wording lives. Quota exhaustion
-// arrives as a 429 too but never clears, so it gets its own line — telling someone to wait
-// for a dead API key is worse than saying nothing.
+// A limit or an empty AI account says nothing about the board, so the copy must not send the
+// athlete off re-shooting the photo or rewriting the WOD — aiFailureMessage says what is true.
 function parseFailureMessage(error: unknown, fallback: string): string {
-  if (isDailyLimitError(error)) {
-    return "That's a lot of Wodi for one day — you've hit today's AI limit. Save the WOD; it resets tomorrow.";
-  }
-  if (isQuotaExhaustedError(error)) {
-    return "Wodi's AI credit has run out — this won't fix itself. Save the WOD and check billing.";
-  }
-  if (isRateLimitError(error)) {
-    return 'Too many WODs at once — Wodi hit its AI limit. Nothing wrong with your board: wait 2–3 minutes, then try the same photo again.';
-  }
-  return fallback;
+  return aiFailureMessage(error) ?? fallback;
 }
 
 

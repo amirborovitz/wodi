@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useWorkouts } from '../hooks/useWorkouts';
 import { usePRCount } from '../hooks/usePRCount';
 import { useRecapData } from '../hooks/useRecapData';
+import { useRecapSeen } from '../hooks/useRecapSeen';
 import { useProfileCompleteness } from '../hooks/useProfileCompleteness';
 import { useHomeScreenInstall } from '../hooks/useHomeScreenInstall';
 import { HANDOFF_MIN_WORKOUTS } from '../services/export/coachHandoff';
@@ -32,7 +33,8 @@ export function ProfileScreen({ onNavigateToRecords, onNavigateToSettings, onNav
   const { user } = useAuth();
   const { workouts } = useWorkouts(Number.MAX_SAFE_INTEGER);
   const { prCount } = usePRCount();
-  const { recaps, newRecapIds } = useRecapData(workouts, user?.id, user?.weight);
+  const { opened } = useRecapSeen();
+  const { recaps, newRecapIds } = useRecapData(workouts, user?.id, user?.weight, opened);
   const profile = useProfileCompleteness();
   const homeScreenInstall = useHomeScreenInstall(workouts.length > 0);
   const toast = useToast();
