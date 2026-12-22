@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.5.1 — Delete your account, and Wodi asks how you did it
+
+### Your account, your call
+
+Me → Settings → **Delete account** erases everything Wodi keeps about you — workouts, posters,
+records, photos, the chat — and your sign-in, straight away. The privacy page says so, and there's
+a new support page at wodi.fit/support.html.
+
+### The chat
+
+- Wodi asks how a part was done, in plain words, and the answer cards are smaller and clearer.
+- "Did it differently?" — say any change to a movement your own way, and Wodi takes it.
+- Parts are named the way a coach announces them, and a reply is read once.
+- "Reading the board…" shows only while Wodi is reading the workout you gave it.
+
+### Smaller things
+
+- Weight cards start where you really start.
+- A recap you've opened stays opened on every device.
+- On the installed app, Back and the poster's menu sit below the status bar.
+
 ## v0.5.0 — Ready for the iPhone app, and a Today that reads your week
 
 ### Wodi as an iPhone app
