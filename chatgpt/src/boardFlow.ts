@@ -6,7 +6,7 @@ import { buildBoardPreview, type BoardPreview } from '../../src/components/tellW
 import type { LastLoad } from '../../src/utils/lastLoadHistory';
 import type { LoggedWorkout } from '../../src/services/loggedRecord';
 import { EMPTY_ANSWER, openSlots, pickAnswer, readAnswerLocally, describeAnswer, type ChatChip, type ChatQuestion, type ChatSlot, type SlotAnswer } from '../../src/components/tellWodi/chatQuestions';
-import { CHANGEABLE, answeredSlots, applySessionAnswers, sessionQuestions, sessionSlots, startSession, type ChatSessionContext, type ChatSessionState } from '../../src/components/tellWodi/chatSession';
+import { CHANGEABLE, answeredSlots, applySessionAnswers, fixPart, sessionQuestions, sessionSlots, startSession, type ChatSessionContext, type ChatSessionState } from '../../src/components/tellWodi/chatSession';
 import { buildSavedWorkoutTotals, buildWorkoutDocument, sessionPartnerScope, type SavedWorkoutTotals, type WorkoutDocument } from '../../src/services/savedWorkout';
 
 /**
@@ -78,6 +78,19 @@ const context = (athlete: BoardAthlete): ChatSessionContext => ({
   buildResults: (workout) => boardResults(workout, { sex: athlete.sex, weightUnit: athlete.weightUnit }),
   habits: athlete.habits,
 });
+
+/**
+ * A part read again with the athlete's words — what the board left out, or what it really was —
+ * through the app chat's own engine (chatSession.fixPart). Unchanged when the re-read gave nothing.
+ */
+export function fixBoardPart(state: ChatSessionState, index: number, reread: ParsedWorkout, note: string, athlete: BoardAthlete): ChatSessionState {
+  return fixPart(state, index, reread, note, context(athlete));
+}
+
+/** The ids of the questions Wodi has open on the board now. */
+export function sessionSlotIds(state: ChatSessionState, athlete: BoardAthlete): string[] {
+  return sessionSlots(state, context(athlete)).map((s) => s.id);
+}
 
 /** A board Wodi has just read: blank answers, its first question waiting. */
 export function startBoard(workout: ParsedWorkout, athlete: BoardAthlete): ChatSessionState {
@@ -262,6 +275,8 @@ function fromValues(slot: ChatSlot, input: AnswerInput): SlotAnswer | null {
       case 'swap': return answer.swapTo != null;
       case 'amount': return answer.swapAmount != null;
       case 'clarify': return answer.count != null || answer.seconds != null || answer.choice != null;
+      // How a part was done is never an answer: the part is read again with their words.
+      case 'structure': return false;
     }
   })();
   return fits ? answer : null;

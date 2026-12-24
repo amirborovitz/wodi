@@ -173,6 +173,7 @@ function BoardCard(): React.ReactElement {
               dockHost={dockHost}
               dockHidden={typingAt === askKey}
               onTypeInstead={() => setTypingAt(askKey)}
+              onHide={() => setTypingAt(askKey)}
               onSubmit={(label, answers) => { void send(question, label, answers); }}
             />
           )}

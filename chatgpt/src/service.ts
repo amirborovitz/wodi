@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { FieldValue, Timestamp, type DocumentReference, type Firestore } from 'firebase-admin/firestore';
 import type { Bucket } from '@google-cloud/storage';
 import type { WorkoutWithStats } from '../../src/hooks/useWorkouts';
-import type { ParsedWorkout, PosterSkinId, PersonalRecord, Workout } from '../../src/types/index';
+import type { ParsedWorkout, PosterSkinId, PersonalRecord, Workout, WorkoutPartKind } from '../../src/types/index';
 import { extractNewPRs } from '../../src/services/achievementDetection';
 import { swapHabits } from '../../src/services/wodiAgent/athleteHabits';
 import { buildLastLoadMap } from '../../src/utils/lastLoadHistory';
@@ -12,7 +12,7 @@ import type { PosterRenderer } from './renderer';
 import { reopenLogged } from '../../src/services/loggedRecord';
 import type { ChatSessionState } from '../../src/components/tellWodi/chatSession';
 import {
-  answerBoard, boardTurn, changeableSlots, deserializeBoard, wordsForReader, finishBoard, reopenBoard, serializeBoard, startBoard, BoardNotFinished,
+  answerBoard, boardTurn, changeableSlots, deserializeBoard, fixBoardPart, sessionSlotIds, wordsForReader, finishBoard, reopenBoard, serializeBoard, startBoard, BoardNotFinished,
   type AnswerInput, type CardAnswer, type BoardAthlete, type BoardTurn, type FinishedBoard,
 } from './boardFlow';
 
@@ -36,7 +36,11 @@ const clean = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 /** Reads a board's words into the app's workout — the app's own reader (parseWorkoutSession). */
 export type BoardReader = (text: string, athleteNote?: string) => Promise<ParsedWorkout>;
 /** Reads an athlete's sentence onto Wodi's questions — the app chat's own AI reader (readAthleteMessage). */
-export type WordsReader = (input: { boardText: string; slots: ChatSlot[]; message: string }) => Promise<SlotAnswer[]>;
+export type WordsReader = (input: { boardText: string; slots: ChatSlot[]; message: string; parts: { name: string; prescription: string }[] }) => Promise<WordsReading>;
+/** What the athlete's words answered — and the part they say how it was done (or was), in their words. */
+export interface WordsReading { answers: SlotAnswer[]; fixPart: number | null; fixNote: string | null }
+/** Reads one part again with the athlete's words — the app's reparseWorkoutPart. */
+export type PartReader = (partText: string, kind: WorkoutPartKind | undefined, athleteNote: string) => Promise<ParsedWorkout>;
 
 /** A board being logged from ChatGPT lives this long between the athlete's answers. */
 const DRAFT_HOURS = 24;
@@ -48,7 +52,7 @@ export interface BoardTurnResult extends BoardTurn {
 }
 
 export class WodiService {
-  constructor(private db: Firestore, private bucket: Bucket, private renderer: PosterRenderer, private readBoardText: BoardReader, private readWords: WordsReader) {}
+  constructor(private db: Firestore, private bucket: Bucket, private renderer: PosterRenderer, private readBoardText: BoardReader, private readWords: WordsReader, private readPart: PartReader) {}
 
   /** The athlete as the chat knows them: their column of a women/men pair, their unit, their usual swaps. */
   private async athlete(uid: string): Promise<BoardAthlete> {
@@ -131,12 +135,29 @@ export class WodiService {
     const typed = input.answers ?? [];
     // As in the app: Wodi's exact reader first; words it can't take go to the app's AI reader.
     const { words, slots } = wordsForReader(state, typed, athlete);
-    const read = words.length
-      ? await this.readWords({ boardText: state.workout?.rawText ?? '', slots, message: words.map((w) => w.text ?? w.option).join('\n') })
-      : [];
+    const reading: WordsReading = words.length
+      ? await this.readWords({
+        boardText: state.workout?.rawText ?? '', slots, message: words.map((w) => w.text ?? w.option).join('\n'),
+        parts: (state.workout?.exercises ?? []).map((e) => ({ name: e.name, prescription: e.prescription ?? '' })),
+      })
+      : { answers: [], fixPart: null, fixNote: null };
+    // As in the app: their words say how a part was done (or what it was) — that part is read again
+    // with them, and what else the message answered lands on the new reading.
+    let board = state;
+    let read = reading.answers;
+    if (reading.fixPart != null && reading.fixNote && board.workout) {
+      const part = board.workout.exercises[reading.fixPart];
+      const partText = part?.rawText?.trim() || board.workout.rawText?.trim();
+      if (part && partText) {
+        const note = [board.workout.userContext, reading.fixNote].filter(Boolean).join('\n');
+        board = fixBoardPart(board, reading.fixPart, await this.readPart(partText, part.partKind, note), reading.fixNote, athlete);
+        const open = new Set(sessionSlotIds(board, athlete));
+        read = read.filter((a) => open.has(a.id));
+      }
+    }
     const readIds = new Set(read.map((a) => a.id));
-    const rest = typed.filter((t) => !(words.includes(t) && readIds.has(t.slot_id)));
-    const out = answerBoard(state, rest, athlete, [...(input.card_answers ?? []), ...read]);
+    const rest = typed.filter((t) => !(words.includes(t) && (readIds.has(t.slot_id) || board !== state)));
+    const out = answerBoard(board, rest, athlete, [...(input.card_answers ?? []), ...read]);
     await ref.update({ sessionJson: serializeBoard(out.state) });
     return { board_id: input.board_id, ...boardTurn(out.state, athlete), understood: out.understood, not_understood: out.not_understood };
   }
