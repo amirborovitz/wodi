@@ -568,10 +568,13 @@ function buildDescendingLadderRows(
         || normalizeStampMovementName(movement.originalMovement ?? '') === normalizeStampMovementName(weightedMovement.name),
       )
     : undefined;
-  const loggedWeight = weightedTotal?.weight;
+  // The load the poster's one rule prints — per implement, a pair as "2×16kg", never the summed
+  // figure the breakdown keeps for volume. The athlete's own weight, else the board's Rx.
   const rxWeight = weightedMovement?.rxWeights?.male ?? weightedMovement?.rxWeights?.female;
-  const weight = loggedWeight ?? rxWeight;
-  const unit = weightedTotal?.unit === 'lb' ? 'lb' : movementLoadUnit(weightedMovement);
+  const implementCount = weightedTotal?.implementCount ?? weightedMovement?.implementCount ?? 1;
+  const loadNote = (weightedTotal?.weight ?? 0) > 0
+    ? formatPosterLoad({ ...weightedTotal, implementCount })
+    : rxWeight ? formatLoggedLoad([rxWeight], movementLoadUnit(weightedMovement), implementCount) : '';
 
   // The scheme's own sum — 14+12+10+8+6+4 = 54 — which is the one number a ladder row otherwise
   // never states, even though every other ladder layout prints it. Only claimed when EVERY
@@ -593,11 +596,11 @@ function buildDescendingLadderRows(
   const trackRow: ArtifactRow = {
     primary: reps.join('-'),
     name: names.join(' + ') || exercise.name,
-    loadNote: weight && weight > 0 ? `${weight}${unit}` : undefined,
+    loadNote: loadNote || undefined,
     // totalNote ONLY — never subNote. The poster layer routes a subNote without the word "total"
     // into the Rx-load slot (isRxLoad), which printed "54 each" where the barbell weight belongs.
     totalNote,
-    accent: weight && weight > 0 ? 'yellow' : 'magenta',
+    accent: loadNote ? 'yellow' : 'magenta',
     ladderTrack: { reps, step: completed, complete: true },
   };
 
@@ -3981,7 +3984,12 @@ function buildSectionedStoryMovements(
         const totalReps = mov.reps;
         const personalRepsDisplay = (!isIGUG && isPartner && !isTogether) ? Math.round(totalReps / (teamSize as number)) : totalReps;
         const partnerNote = isPartner && !isIGUG ? (isTogether ? 'together' : `your part ${personalRepsDisplay}`) : undefined;
-        lines.push({ perRound: `${totalReps}`, name, total: rounds > 1 ? `${totalReps * personalRounds} total` : '', color: color ?? 'magenta', weight: actual?.weight ?? rxW ?? undefined, unit: !isBodyweight ? unit : undefined, partnerNote, wasSubstituted, originalMovement, substitutionType, substitutedPerRound });
+        // A story line's weight is the EFFECTIVE one, as the breakdown keeps it (both bells of a
+        // pair); the poster prints it per implement, so the pair count rides with it. The board's Rx
+        // is per implement, so it is made effective the same way.
+        const implementCount = actual?.implementCount ?? mov.implementCount ?? 1;
+        const weight = actual?.weight ?? (rxW ? rxW * implementCount : undefined);
+        lines.push({ perRound: `${totalReps}`, name, total: rounds > 1 ? `${totalReps * personalRounds} total` : '', color: color ?? 'magenta', weight, unit: !isBodyweight ? unit : undefined, ...(implementCount > 1 ? { implementCount } : {}), partnerNote, wasSubstituted, originalMovement, substitutionType, substitutedPerRound });
       }
     }
   }

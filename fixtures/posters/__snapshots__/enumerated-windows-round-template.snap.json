@@ -83,6 +83,7 @@
         "color": "yellow",
         "weight": 45,
         "unit": "kg",
+        "implementCount": 2,
         "wasSubstituted": false
       },
       {
@@ -106,6 +107,7 @@
         "color": "yellow",
         "weight": 45,
         "unit": "kg",
+        "implementCount": 2,
         "wasSubstituted": false
       },
       {
@@ -129,6 +131,7 @@
         "color": "yellow",
         "weight": 45,
         "unit": "kg",
+        "implementCount": 2,
         "wasSubstituted": false
       },
       {
@@ -152,6 +155,7 @@
         "color": "yellow",
         "weight": 45,
         "unit": "kg",
+        "implementCount": 2,
         "wasSubstituted": false
       },
       {
@@ -179,7 +183,7 @@
         "kind": "line",
         "rx": "19-16-13-10 DB / KB Thrusters",
         "load": "2×22.5KG",
-        "mine": "45kg",
+        "mine": "2×22.5kg",
         "team": "",
         "total": "58 total"
       },
@@ -211,7 +215,7 @@
           "kind": "line",
           "rx": "19-16-13-10 DB / KB Thrusters",
           "load": "2×22.5KG",
-          "mine": "45kg",
+          "mine": "2×22.5kg",
           "team": "",
           "total": "58 total"
         },

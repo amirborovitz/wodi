@@ -1,0 +1,254 @@
+{
+  "reward": [
+    {
+      "eyebrow": "FOR TIME",
+      "title": "Blueprint",
+      "blueprint": "3 rounds for time · 14 MIN CAP",
+      "rows": [
+        {
+          "primary": "600-400-200m",
+          "name": "Runs",
+          "totalNote": "1200m total",
+          "mineKey": "Run",
+          "accent": "cyan"
+        },
+        {
+          "primary": "20-15-10",
+          "name": "Twin KB Front Squats",
+          "subNote": "2×16KG",
+          "totalNote": "45 total",
+          "mineKey": "Twin Kettlebell Front Squat",
+          "accent": "yellow"
+        },
+        {
+          "primary": "100-80-60",
+          "name": "Double Unders",
+          "totalNote": "240 total",
+          "mineKey": "Double Under",
+          "accent": "magenta"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    [
+      {
+        "eyebrow": "FOR TIME",
+        "title": "Blueprint",
+        "blueprint": "3 rounds for time · 14 MIN CAP",
+        "rows": [
+          {
+            "primary": "600-400-200m",
+            "name": "Runs",
+            "totalNote": "1200m total",
+            "mineKey": "Run",
+            "accent": "cyan"
+          },
+          {
+            "primary": "20-15-10",
+            "name": "Twin KB Front Squats",
+            "subNote": "2×16KG",
+            "totalNote": "45 total",
+            "mineKey": "Twin Kettlebell Front Squat",
+            "accent": "yellow"
+          },
+          {
+            "primary": "100-80-60",
+            "name": "Double Unders",
+            "totalNote": "240 total",
+            "mineKey": "Double Under",
+            "accent": "magenta"
+          }
+        ]
+      }
+    ]
+  ],
+  "hero": {
+    "value": "12:00",
+    "unit": "MIN",
+    "storyLine": "1.2km run · 45 twin kettlebell front squat · 240 du",
+    "storyMovements": [
+      {
+        "perRound": "",
+        "name": "",
+        "total": "",
+        "sectionHeader": "×1 ROUNDS"
+      },
+      {
+        "perRound": "600m",
+        "name": "Run",
+        "total": "",
+        "color": "cyan",
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "20",
+        "name": "Twin Kettlebell Front Squat",
+        "total": "",
+        "color": "yellow",
+        "weight": 32,
+        "unit": "kg",
+        "implementCount": 2,
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "100",
+        "name": "Double Under",
+        "total": "",
+        "color": "magenta",
+        "unit": "kg",
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "",
+        "name": "",
+        "total": "",
+        "sectionHeader": "×1 ROUNDS"
+      },
+      {
+        "perRound": "400m",
+        "name": "Run",
+        "total": "",
+        "color": "cyan",
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "15",
+        "name": "Twin Kettlebell Front Squat",
+        "total": "",
+        "color": "yellow",
+        "weight": 32,
+        "unit": "kg",
+        "implementCount": 2,
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "80",
+        "name": "Double Under",
+        "total": "",
+        "color": "magenta",
+        "unit": "kg",
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "",
+        "name": "",
+        "total": "",
+        "sectionHeader": "×1 ROUNDS"
+      },
+      {
+        "perRound": "200m",
+        "name": "Run",
+        "total": "",
+        "color": "cyan",
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "10",
+        "name": "Twin Kettlebell Front Squat",
+        "total": "",
+        "color": "yellow",
+        "weight": 32,
+        "unit": "kg",
+        "implementCount": 2,
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "60",
+        "name": "Double Under",
+        "total": "",
+        "color": "magenta",
+        "unit": "kg",
+        "wasSubstituted": false
+      }
+    ],
+    "accentClass": "accentMagenta"
+  },
+  "resultLabel": "MY TIME",
+  "resultValue": "12:00",
+  "posterRows": {
+    "reward": [
+      {
+        "kind": "block",
+        "label": "3 ROUNDS FOR TIME · 14 MIN CAP",
+        "cap": ""
+      },
+      {
+        "kind": "line",
+        "rx": "600-400-200m Runs",
+        "load": "",
+        "mine": "",
+        "team": "",
+        "total": "1200m total"
+      },
+      {
+        "kind": "line",
+        "rx": "20-15-10 Twin KB Front Squats",
+        "load": "2×16KG",
+        "mine": "2×16kg",
+        "team": "",
+        "total": "45 total"
+      },
+      {
+        "kind": "line",
+        "rx": "100-80-60 Double Unders",
+        "load": "",
+        "mine": "",
+        "team": "",
+        "total": "240 total"
+      }
+    ],
+    "pages": [
+      [
+        {
+          "kind": "block",
+          "label": "3 ROUNDS FOR TIME · 14 MIN CAP",
+          "cap": ""
+        },
+        {
+          "kind": "line",
+          "rx": "600-400-200m Runs",
+          "load": "",
+          "mine": "",
+          "team": "",
+          "total": "1200m total"
+        },
+        {
+          "kind": "line",
+          "rx": "20-15-10 Twin KB Front Squats",
+          "load": "2×16KG",
+          "mine": "2×16kg",
+          "team": "",
+          "total": "45 total"
+        },
+        {
+          "kind": "line",
+          "rx": "100-80-60 Double Unders",
+          "load": "",
+          "mine": "",
+          "team": "",
+          "total": "240 total"
+        }
+      ]
+    ]
+  },
+  "partnerSubs": {
+    "reward": null,
+    "pages": [
+      null
+    ]
+  },
+  "pageRepsSchemes": [
+    null
+  ],
+  "pageMaxPractices": [
+    false
+  ],
+  "pageTypes": [
+    "FOR TIME"
+  ],
+  "pageHeroes": null,
+  "pageTitles": [
+    null
+  ]
+}

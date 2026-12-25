@@ -57,12 +57,14 @@ export function PosterThumbnail({ workout, onClick, fullWidth, ep, maxHeightRati
       >
         {payload && <PosterCard payload={payload} maxHeightRatio={maxHeightRatio} />}
       </button>
-      {/* A PR is rare and true — pinned on the poster's corner, where it can't be missed. */}
-      {workout.isPR && <span className={styles.prBadge}>★ PR</span>}
-
       <div className={styles.label}>
         <span className={styles.labelDate}>{relativeLabel}</span>
-        {ep != null && <span className={styles.labelEP}>+{ep} EP</span>}
+        {/* A PR rides on the caption, beside the EP — never on the poster, where it covered the
+            skin's own tag, and sat on whichever page is the cover even when the PR was another part's. */}
+        <span className={styles.labelEnd}>
+          {workout.isPR && <span className={styles.prBadge}>★ PR</span>}
+          {ep != null && <span className={styles.labelEP}>+{ep} EP</span>}
+        </span>
       </div>
     </div>
   );

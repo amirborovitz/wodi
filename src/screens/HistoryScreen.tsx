@@ -10,7 +10,7 @@ import type { WorkoutWithStats } from '../hooks/useWorkouts';
 import styles from './HistoryScreen.module.css';
 
 interface HistoryScreenProps {
-  onSelectWorkout?: (workout: WorkoutWithStats, sortedList: WorkoutWithStats[]) => void;
+  onSelectWorkout?: (workout: WorkoutWithStats) => void;
 }
 
 type GalleryFilter = 'all' | 'pr';
@@ -39,7 +39,7 @@ export function HistoryScreen({ onSelectWorkout }: HistoryScreenProps) {
 
   const handleSelect = (workout: WorkoutWithStats) => {
     if (consumeLongPress()) return;
-    onSelectWorkout?.(workout, workouts);
+    onSelectWorkout?.(workout);
   };
 
   return (

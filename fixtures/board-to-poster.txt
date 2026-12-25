@@ -1144,7 +1144,7 @@ per-movement-ladder-flat-collapse
   page 1 · FOR TIME · hero 12:00 MY TIME
     [3 ROUNDS FOR TIME · 12 MIN CAP]
     50-40-30 Air Squats · 120 total
-    30-20-10 Push Presses · 2×50KG · mine 100kg · 60 total
+    30-20-10 Push Presses · 2×50KG · mine 2×50kg · 60 total
     15 Box Jumps · 45 total
 
 plain-for-time-control

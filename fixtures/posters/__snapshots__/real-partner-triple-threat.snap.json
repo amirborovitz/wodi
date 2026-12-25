@@ -267,6 +267,7 @@
         "color": "yellow",
         "weight": 35,
         "unit": "kg",
+        "implementCount": 2,
         "wasSubstituted": false
       },
       {
@@ -282,6 +283,7 @@
         "color": "yellow",
         "weight": 35,
         "unit": "kg",
+        "implementCount": 2,
         "wasSubstituted": false
       },
       {
@@ -356,7 +358,7 @@
           "implements": 2
         },
         "load": "",
-        "mine": "35kg",
+        "mine": "2×17.5kg",
         "team": "20",
         "isPartnerShare": true
       },
@@ -377,7 +379,7 @@
           "implements": 2
         },
         "load": "",
-        "mine": "35kg",
+        "mine": "2×17.5kg",
         "team": "60",
         "isPartnerShare": true
       },
@@ -447,7 +449,7 @@
             "implements": 2
           },
           "load": "",
-          "mine": "35kg",
+          "mine": "2×17.5kg",
           "team": ""
         },
         {
@@ -467,7 +469,7 @@
             "implements": 2
           },
           "load": "",
-          "mine": "35kg",
+          "mine": "2×17.5kg",
           "team": ""
         },
         {

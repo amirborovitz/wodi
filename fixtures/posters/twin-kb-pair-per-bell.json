@@ -1,0 +1,292 @@
+{
+  "name": "twin-kb-pair-per-bell",
+  "description": "2026-12-25, via ChatGPT. Twin KB front squats @12/20kg (x2); the athlete used 16kg in each hand. The poster must print the pair as 2×16kg — never the summed 32kg nobody lifted on one bell.",
+  "workout": {
+    "rawText": "B. METCON (Medium)\nFor time:\n[600-400-200]m run\n[20-15-10] twin KB’s front squats @12/20kg (x2)\n[100-80-60] double unders / x2 singles\n◁ 14 minutes T.C. ▷",
+    "format": "for_time",
+    "timeCap": 840,
+    "exercises": [
+      {
+        "id": "exercise-0",
+        "name": "Metcon",
+        "type": "wod",
+        "prescription": "For time:\n[600-400-200]m Run\n[20-15-10] Twin Kettlebell Front Squat @12/20kg (x2)\n[100-80-60] Double Under / x2 Single Under\n14 minutes T.C.",
+        "sets": [
+          {
+            "id": "set-summary",
+            "setNumber": 1,
+            "completed": true,
+            "actualReps": 645,
+            "weight": 16,
+            "time": 720
+          }
+        ],
+        "loggingMode": "for_time",
+        "partKind": "metcon",
+        "movements": [
+          {
+            "name": "Run",
+            "equipment": "none",
+            "implementCount": 1,
+            "recipePath": "0.0",
+            "distance": 600,
+            "unit": "m",
+            "inputType": "distance",
+            "isBodyweight": true
+          },
+          {
+            "name": "Twin Kettlebell Front Squat",
+            "equipment": "kettlebell",
+            "implementCount": 2,
+            "recipePath": "0.1",
+            "reps": 20,
+            "rxWeights": {
+              "male": 20,
+              "female": 12,
+              "unit": "kg"
+            },
+            "inputType": "weight",
+            "loadUnit": "kg",
+            "loggedWeights": [
+              16
+            ]
+          },
+          {
+            "name": "Double Under",
+            "equipment": "none",
+            "implementCount": 1,
+            "recipePath": "0.2",
+            "reps": 100,
+            "inputType": "none",
+            "isBodyweight": true
+          },
+          {
+            "name": "Run",
+            "equipment": "none",
+            "implementCount": 1,
+            "recipePath": "1.0",
+            "distance": 400,
+            "unit": "m",
+            "inputType": "distance",
+            "isBodyweight": true
+          },
+          {
+            "name": "Twin Kettlebell Front Squat",
+            "equipment": "kettlebell",
+            "implementCount": 2,
+            "recipePath": "1.1",
+            "reps": 15,
+            "rxWeights": {
+              "male": 20,
+              "female": 12,
+              "unit": "kg"
+            },
+            "inputType": "weight",
+            "loadUnit": "kg",
+            "loggedWeights": [
+              16
+            ]
+          },
+          {
+            "name": "Double Under",
+            "equipment": "none",
+            "implementCount": 1,
+            "recipePath": "1.2",
+            "reps": 80,
+            "inputType": "none",
+            "isBodyweight": true
+          },
+          {
+            "name": "Run",
+            "equipment": "none",
+            "implementCount": 1,
+            "recipePath": "2.0",
+            "distance": 200,
+            "unit": "m",
+            "inputType": "distance",
+            "isBodyweight": true
+          },
+          {
+            "name": "Twin Kettlebell Front Squat",
+            "equipment": "kettlebell",
+            "implementCount": 2,
+            "recipePath": "2.1",
+            "reps": 10,
+            "rxWeights": {
+              "male": 20,
+              "female": 12,
+              "unit": "kg"
+            },
+            "inputType": "weight",
+            "loadUnit": "kg",
+            "loggedWeights": [
+              16
+            ]
+          },
+          {
+            "name": "Double Under",
+            "equipment": "none",
+            "implementCount": 1,
+            "recipePath": "2.2",
+            "reps": 60,
+            "inputType": "none",
+            "isBodyweight": true
+          }
+        ],
+        "sections": [
+          {
+            "sectionType": "rounds",
+            "rounds": 1,
+            "movements": [
+              {
+                "name": "Run",
+                "equipment": "none",
+                "implementCount": 1,
+                "recipePath": "0.0",
+                "distance": 600,
+                "unit": "m",
+                "inputType": "distance",
+                "isBodyweight": true
+              },
+              {
+                "name": "Twin Kettlebell Front Squat",
+                "equipment": "kettlebell",
+                "implementCount": 2,
+                "recipePath": "0.1",
+                "reps": 20,
+                "rxWeights": {
+                  "male": 20,
+                  "female": 12,
+                  "unit": "kg"
+                },
+                "inputType": "weight",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  16
+                ]
+              },
+              {
+                "name": "Double Under",
+                "equipment": "none",
+                "implementCount": 1,
+                "recipePath": "0.2",
+                "reps": 100,
+                "inputType": "none",
+                "isBodyweight": true
+              }
+            ]
+          },
+          {
+            "sectionType": "rounds",
+            "rounds": 1,
+            "movements": [
+              {
+                "name": "Run",
+                "equipment": "none",
+                "implementCount": 1,
+                "recipePath": "1.0",
+                "distance": 400,
+                "unit": "m",
+                "inputType": "distance",
+                "isBodyweight": true
+              },
+              {
+                "name": "Twin Kettlebell Front Squat",
+                "equipment": "kettlebell",
+                "implementCount": 2,
+                "recipePath": "1.1",
+                "reps": 15,
+                "rxWeights": {
+                  "male": 20,
+                  "female": 12,
+                  "unit": "kg"
+                },
+                "inputType": "weight",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  16
+                ]
+              },
+              {
+                "name": "Double Under",
+                "equipment": "none",
+                "implementCount": 1,
+                "recipePath": "1.2",
+                "reps": 80,
+                "inputType": "none",
+                "isBodyweight": true
+              }
+            ]
+          },
+          {
+            "sectionType": "rounds",
+            "rounds": 1,
+            "movements": [
+              {
+                "name": "Run",
+                "equipment": "none",
+                "implementCount": 1,
+                "recipePath": "2.0",
+                "distance": 200,
+                "unit": "m",
+                "inputType": "distance",
+                "isBodyweight": true
+              },
+              {
+                "name": "Twin Kettlebell Front Squat",
+                "equipment": "kettlebell",
+                "implementCount": 2,
+                "recipePath": "2.1",
+                "reps": 10,
+                "rxWeights": {
+                  "male": 20,
+                  "female": 12,
+                  "unit": "kg"
+                },
+                "inputType": "weight",
+                "loadUnit": "kg",
+                "loggedWeights": [
+                  16
+                ]
+              },
+              {
+                "name": "Double Under",
+                "equipment": "none",
+                "implementCount": 1,
+                "recipePath": "2.2",
+                "reps": 60,
+                "inputType": "none",
+                "isBodyweight": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "workloadBreakdown": {
+      "movements": [
+        {
+          "name": "Run",
+          "exerciseIndex": 0,
+          "totalDistance": 1200,
+          "color": "cyan"
+        },
+        {
+          "name": "Twin Kettlebell Front Squat",
+          "exerciseIndex": 0,
+          "totalReps": 45,
+          "weight": 32,
+          "unit": "kg",
+          "implementCount": 2,
+          "color": "yellow"
+        },
+        {
+          "name": "Double Under",
+          "exerciseIndex": 0,
+          "totalReps": 240,
+          "color": "magenta"
+        }
+      ]
+    }
+  }
+}

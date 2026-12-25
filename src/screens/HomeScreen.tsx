@@ -33,7 +33,7 @@ const PULL_REFRESH_TRIGGER = 72;
 interface HomeScreenProps {
   onAddWorkout: () => void;
   onOpenProfile?: () => void;
-  onSelectWorkout?: (workout: WorkoutWithStats, sortedList: WorkoutWithStats[]) => void;
+  onSelectWorkout?: (workout: WorkoutWithStats) => void;
   onLogPlannedWorkout?: (planned: PlannedWorkout) => void;
   onOpenRecap?: (data: RecapData) => void;
   onOpenFeed?: () => void;
@@ -110,7 +110,7 @@ export function HomeScreen({
 
   const handleSelectWorkout = (workout: WorkoutWithStats) => {
     if (consumeLongPress()) return;
-    onSelectWorkout?.(workout, workouts);
+    onSelectWorkout?.(workout);
   };
 
   const handleDeleteSavedWod = (saved: PlannedWorkout) => {

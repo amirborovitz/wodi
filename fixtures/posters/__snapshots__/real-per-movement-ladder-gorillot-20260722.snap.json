@@ -89,6 +89,7 @@
         "color": "yellow",
         "weight": 30,
         "unit": "kg",
+        "implementCount": 2,
         "wasSubstituted": false
       },
       {
@@ -120,6 +121,7 @@
         "color": "yellow",
         "weight": 30,
         "unit": "kg",
+        "implementCount": 2,
         "wasSubstituted": false
       },
       {
@@ -151,6 +153,7 @@
         "color": "yellow",
         "weight": 30,
         "unit": "kg",
+        "implementCount": 2,
         "wasSubstituted": false
       },
       {
@@ -185,7 +188,7 @@
         "kind": "line",
         "rx": "30-20-10 Dumbbell Push Presses",
         "load": "2×15KG",
-        "mine": "30kg",
+        "mine": "2×15kg",
         "team": "",
         "total": "60 total"
       },
@@ -217,7 +220,7 @@
           "kind": "line",
           "rx": "30-20-10 Dumbbell Push Presses",
           "load": "2×15KG",
-          "mine": "30kg",
+          "mine": "2×15kg",
           "team": "",
           "total": "60 total"
         },

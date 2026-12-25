@@ -98,7 +98,7 @@ interface AddWorkoutScreenProps {
   onWorkoutUpdated?: (workout: import('../hooks/useWorkouts').WorkoutWithStats) => void;
   /** A poster card in the Wodi thread was tapped. */
   /** `justLogged`: the chat's celebration — the poster performs itself as it opens. */
-  onOpenWorkout?: (workout: import('../hooks/useWorkouts').WorkoutWithStats, list: import('../hooks/useWorkouts').WorkoutWithStats[], justLogged?: boolean) => void;
+  onOpenWorkout?: (workout: import('../hooks/useWorkouts').WorkoutWithStats, justLogged?: boolean) => void;
   /** A board parked mid-chat was tapped in the thread — reopen its chat. */
   onOpenPlanned?: (planned: import('../types').PlannedWorkout) => void;
   plannedWorkout?: import('../types').PlannedWorkout | null; // A saved board — opens in its chat
@@ -2272,8 +2272,8 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
           chat={tellWodi}
           thread={thread}
           onBack={backOutOfChat}
-          onOpenWorkout={(workout: WorkoutWithStats) => onOpenWorkout?.(workout, allWorkouts)}
-          onCelebrate={(workout: WorkoutWithStats) => onOpenWorkout?.(workout, allWorkouts, true)}
+          onOpenWorkout={(workout: WorkoutWithStats) => onOpenWorkout?.(workout)}
+          onCelebrate={(workout: WorkoutWithStats) => onOpenWorkout?.(workout, true)}
           onOpenPlanned={(planned: PlannedWorkout) => onOpenPlanned?.(planned)}
         />
       )}

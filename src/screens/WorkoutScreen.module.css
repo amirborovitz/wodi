@@ -80,7 +80,7 @@
    Vertical swipe nav (detail mode)
    ============================================ */
 
-/* Nav layer — wraps the poster + arrow hints, animated for vertical swipe */
+/* Wraps the poster: follows a pull down and shrinks as it fades away */
 .navLayer {
   position: absolute;
   inset: 0;
@@ -91,24 +91,3 @@
   will-change: transform;
 }
 
-.navArrowHint {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-  opacity: 0.3;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.navArrowHint svg {
-  width: 22px;
-  height: 22px;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.navArrowHintTop {
-  top: 14px;
-}

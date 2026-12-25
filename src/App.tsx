@@ -48,8 +48,6 @@ function AppContent() {
   const [showRecentWorkoutsOnOpen, setShowRecentWorkoutsOnOpen] = useState(false);
   const [selectedWorkout, setSelectedWorkout] = useState<WorkoutWithStats | null>(null);
   const [editingWorkout, setEditingWorkout] = useState<WorkoutWithStats | null>(null);
-  const [workoutList, setWorkoutList] = useState<WorkoutWithStats[]>([]);
-  const [navDir, setNavDir] = useState<'up' | 'down' | null>(null);
   const [workoutDetailOrigin, setWorkoutDetailOrigin] = useState<'home' | 'history'>('history');
   // Leaving a poster, the screen it was opened from slides back in from the left as the poster
   // slides away to the right. Read once, as that screen mounts.
@@ -89,14 +87,10 @@ function AppContent() {
   };
 
   // A repaired workout goes straight back to its own poster. Home and Gallery unmount during the
-  // edit and refetch on return, so only the two lists this screen owns need the fresh doc — the
-  // swipe order comes from `workoutList`, and re-sorting is unnecessary since a repair can't
-  // change the trained date (that's edited on the poster itself).
+  // edit and refetch on return, so only the poster needs the fresh doc.
   const handleWorkoutUpdated = (workout: WorkoutWithStats) => {
     setSelectedWorkout(workout);
-    setWorkoutList((prev) => prev.map((w) => (w.id === workout.id ? workout : w)));
     setEditingWorkout(null);
-    setNavDir(null);
     setCurrentScreen('workout-detail');
   };
 
@@ -167,30 +161,17 @@ function AppContent() {
   // Check if we should show bottom nav
   const showBottomNav = MAIN_SCREENS.includes(currentScreen);
 
-  // The poster of one workout, swiping through `workoutList` — on its own screen or over the chat.
-  const renderPoster = (workout: WorkoutWithStats, onBack: () => void) => {
-    const selectedIdx = workoutList.findIndex(w => w.id === workout.id);
-    const enterFrom = navDir === 'up' ? 'bottom' : navDir === 'down' ? 'top' : undefined;
-    return (
-      <WorkoutScreen
-        key={workout.id}
-        mode="detail"
-        enterFrom={enterFrom}
-        workout={workout}
-        justLogged={workout.id === justLoggedId}
-        onBack={() => { setNavDir(null); onBack(); }}
-        onEditWorkout={() => handleEditWorkout(workout)}
-        onPrevWorkout={selectedIdx > 0 ? () => {
-          setNavDir('down');
-          setSelectedWorkout(workoutList[selectedIdx - 1]);
-        } : undefined}
-        onNextWorkout={selectedIdx < workoutList.length - 1 ? () => {
-          setNavDir('up');
-          setSelectedWorkout(workoutList[selectedIdx + 1]);
-        } : undefined}
-      />
-    );
-  };
+  // The poster of one workout — on its own screen or over the chat.
+  const renderPoster = (workout: WorkoutWithStats, onBack: () => void) => (
+    <WorkoutScreen
+      key={workout.id}
+      mode="detail"
+      workout={workout}
+      justLogged={workout.id === justLoggedId}
+      onBack={onBack}
+      onEditWorkout={() => handleEditWorkout(workout)}
+    />
+  );
 
   // Render current screen
   const renderScreen = () => {
@@ -202,11 +183,9 @@ function AppContent() {
             // A parked board opened from the thread is a different chat: start it fresh. So is an
             // edit begun from a poster opened over the chat — the screen doesn't change for that.
             key={editingWorkout?.id ?? pendingPlannedWorkout?.id ?? `new-${chatSession}`}
-            onOpenWorkout={(workout, list, justLogged) => {
-              setNavDir(null);
+            onOpenWorkout={(workout, justLogged) => {
               setJustLoggedId(justLogged ? workout.id : null);
               setSelectedWorkout(workout);
-              setWorkoutList(list);
               // Where an edit begun from this poster returns to, once the chat has given way to it.
               setWorkoutDetailOrigin('home');
               setPosterOverChat(true);
@@ -265,9 +244,8 @@ function AppContent() {
           })
         ) : (
           <HistoryScreen
-            onSelectWorkout={(workout, sortedList) => {
+            onSelectWorkout={(workout) => {
               setSelectedWorkout(workout);
-              setWorkoutList(sortedList);
               setWorkoutDetailOrigin('history');
               setCurrentScreen('workout-detail');
             }}
@@ -279,10 +257,8 @@ function AppContent() {
       case 'history':
         return (
           <HistoryScreen
-            onSelectWorkout={(workout, sortedList) => {
-              setNavDir(null);
+            onSelectWorkout={(workout) => {
               setSelectedWorkout(workout);
-              setWorkoutList(sortedList);
               setWorkoutDetailOrigin('history');
               setCurrentScreen('workout-detail');
             }}
@@ -344,10 +320,8 @@ function AppContent() {
           <HomeScreen
             onAddWorkout={openForm}
             onOpenProfile={() => setCurrentScreen('profile')}
-            onSelectWorkout={(workout, sortedList) => {
-              setNavDir(null);
+            onSelectWorkout={(workout) => {
               setSelectedWorkout(workout);
-              setWorkoutList(sortedList);
               setWorkoutDetailOrigin('home');
               setCurrentScreen('workout-detail');
             }}
@@ -368,13 +342,13 @@ function AppContent() {
       {/* Screens switch in ONE step. A fade-out-then-fade-in ("wait") left a frame with no screen
           at all, and the docked nav + Today's composer — outside the fade — vanished before the
           old screen finished leaving: both read as a flicker on every tap. Screens that animate
-          their own entrance (a poster sliding in, the chat) still do. The one entrance here is a
-          slide, never a fade: the screen a poster was opened from, coming back as the poster leaves. */}
+          their own entrance (the chat) still do. The one entrance here is the screen a poster was
+          opened from, fading up as the poster fades away. */}
       <motion.div
         key={currentScreen}
-        initial={backFromPoster ? { x: '-25%' } : false}
-        animate={{ x: 0 }}
-        transition={{ type: 'spring', stiffness: 380, damping: 38 }}
+        initial={backFromPoster ? { opacity: 0, scale: 0.97 } : false}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.32, ease: [0.2, 0.7, 0.3, 1] }}
         onAnimationComplete={() => setBackFromPoster(false)}
       >
         {renderScreen()}
