@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.5.2 — Posters that say what you lifted, and put away with a pull
+
+### Posters
+
+- A pair of bells or dumbbells reads "2×16kg" — never the summed 32kg nobody lifted on one bell.
+- A PR shows on the line under the poster, beside the EP, instead of covering the poster's corner.
+- Pull a poster down to put it away — it follows your finger and fades, and the screen you came
+  from fades back in. Swiping right from the first part does the same. Swiping right on part B
+  goes back to part A. Up and down no longer flip between workouts.
+
+### Wodi in ChatGPT
+
+Wodi in ChatGPT runs the same chat as the app: it asks how a part was done when the board leaves
+it out, and "4 rounds of 6" is read into that part.
+
 ## v0.5.1 — Delete your account, and Wodi asks how you did it
 
 ### Your account, your call
