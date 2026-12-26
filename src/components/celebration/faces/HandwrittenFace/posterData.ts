@@ -13,7 +13,7 @@ import type { ArtifactSection, ArtifactRow, StoryMovementLine, HeroResult, LineP
 import type { Exercise, MovementTotal, Achievement, WorkoutFormat } from '../../../../types';
 // Value import from helpers directly (not the useCelebrationData re-export): the hook module
 // transitively initializes Firebase, which the Node poster-corpus harness must never load.
-import { shouldLogCelebrationDebug, prescribesSingleMovement, buildIntervalSchemeLine, schemeStatesRest, partFormat, abbreviateMovementForPoster } from '../../helpers';
+import { isGenericWorkoutName, shouldLogCelebrationDebug, prescribesSingleMovement, buildIntervalSchemeLine, schemeStatesRest, partFormat, abbreviateMovementForPoster } from '../../helpers';
 import { formatPosterLoad } from '../../posterFormatters';
 import { formatPeakLoadValue, getExercisePeakLoad } from '../../movementResolution';
 import type { PeakLoad } from '../../movementResolution';
@@ -34,6 +34,16 @@ export interface PosterTotal {
 }
 
 export interface PosterWod {
+  /**
+   * How much the shared 9:16 image steps its rows down to fit (content rules §9 steps 1–2):
+   * 1 or absent is full size. Set only by usePosterFrame; the result never takes it.
+   */
+  rowsZoom?: number;
+  /**
+   * The shared 9:16 image needs room (content rules §9 step 0b): the template's decoration shrinks
+   * or goes before any text does — the result's number keeps its size. Set only by usePosterFrame.
+   */
+  compactDecor?: boolean;
   /**
    * Whose side of a "40/60kg" Rx is theirs — known only on the athlete's own workout (never on
    * someone else's poster in the feed), so it states "Rx 60" there and the pair everywhere else.
@@ -79,6 +89,11 @@ export interface PosterWod {
   // This card's own part was done with a partner — the AI's answer for the part, whether or not
   // the board also split the work (isPartnerConfirmed). Says PARTNER in the format pill; nothing else.
   withPartner: boolean;
+  /**
+   * The piece's standout sums, one handwritten line under the last row ("3.6 km on the bike ·
+   * 360 reps", content rules §4). Absent when the rows don't carry their totals.
+   */
+  highlight?: string;
   // A word every row's number would end in ("TOTAL"), said once above the numbers column instead
   // (rules §4). Set only by sayEachFactOnce, which takes the word off the rows at the same time.
   valueHeader?: string;
@@ -119,6 +134,11 @@ export interface PosterBlock {
    * every skin draws it big at the right of the header — the first thing a reader finds.
    */
   repeat?: number;
+  /**
+   * "TOTAL", once, at the right of this header — the header over the first numbers the rows
+   * total (content rules §4). Set only by sayEachFactOnce.
+   */
+  valueHeader?: string;
 }
 
 export interface PosterLine {
@@ -175,15 +195,58 @@ export function posterLineCount(wod: PosterWod): number {
 }
 
 /**
- * The poster with only its first `keepLines` movement rows, the rest folded into one "+N more"
- * row — how a long poster fits a fixed frame (Today's rail, 3:4) and keeps its title and its
- * result. The fold is an ordinary line, so every skin draws it in its own type; the full
- * workout is a tap away. A block header whose rows were all folded goes with them.
+ * The poster folded to `keepLines` movement rows: block middles first into "+N MORE" (content rules §9)
+ * step 3 — how a long poster fits a fixed frame (the shared 9:16 image, Today's rail) and keeps
+ * its title, block headers and result. The fold is an ordinary line, so every skin draws it in
+ * its own type; the full workout is a tap away.
  */
 export function collapsePosterRows(wod: PosterWod, keepLines: number): PosterWod {
   const rows = rowsOf(wod);
   const total = posterLineCount(wod);
   if (keepLines >= total) return wod;
+  // Content rules §9 step 3: fold each block's rows into "+N MORE", the longest block first —
+  // its middle rows go first, then its last, then its first, so a short block can fold to its
+  // header and one line. Block headers, BUY-IN / CASH-OUT and the result never go. Folding h
+  // rows into one "+N MORE" line saves h − 1.
+  const blocks: number[][] = [];
+  rows.forEach((row, i) => {
+    if (row.kind === 'block' || blocks.length === 0) blocks.push([]);
+    if (row.kind === 'line') blocks[blocks.length - 1].push(i);
+  });
+  const hidden = blocks.map(() => 0);
+  const shownIn = (b: number): number => blocks[b].length - hidden[b] + (hidden[b] > 0 ? 1 : 0);
+  let toSave = total - keepLines;
+  while (toSave > 0) {
+    let pick = -1;
+    blocks.forEach((lines, b) => {
+      const canFold = hidden[b] + (hidden[b] === 0 ? 2 : 1) <= lines.length;
+      if (canFold && (pick < 0 || shownIn(b) > shownIn(pick))) pick = b;
+    });
+    if (pick < 0) break;
+    hidden[pick] += hidden[pick] === 0 ? 2 : 1;
+    toSave -= 1;
+  }
+  if (toSave === 0) {
+    // Which rows a block hides, in the order it gives them up: middle, then last, then first.
+    const foldOrder = (lines: number[]): number[] => [...lines.slice(1, -1), ...lines.slice(-1), lines[0]];
+    const skip = new Set<number>();
+    const moreAt = new Map<number, number>();
+    blocks.forEach((lines, b) => {
+      if (hidden[b] === 0) return;
+      const gone = foldOrder(lines).slice(0, hidden[b]);
+      gone.forEach((i) => skip.add(i));
+      moreAt.set(Math.min(...gone), hidden[b]);
+    });
+    const out: PosterRow[] = [];
+    rows.forEach((row, i) => {
+      const folded = moreAt.get(i);
+      if (folded != null) out.push({ kind: 'line', rx: `+${folded} MORE`, load: '', mine: '', team: '' });
+      if (!skip.has(i)) out.push(row);
+    });
+    return { ...wod, _rows: out } as PosterWodInternal;
+  }
+  // Too few rows inside the blocks to fold that far: cut from the end, which still keeps the
+  // title and the result.
   const kept: PosterRow[] = [];
   let lines = 0;
   for (const row of rows) {
@@ -194,7 +257,7 @@ export function collapsePosterRows(wod: PosterWod, keepLines: number): PosterWod
     kept.push(row);
   }
   while (kept.length > 0 && kept[kept.length - 1].kind === 'block') kept.pop();
-  const more: PosterLine = { kind: 'line', rx: `+${total - lines} more`, load: '', mine: '', team: '' };
+  const more: PosterLine = { kind: 'line', rx: `+${total - lines} MORE`, load: '', mine: '', team: '' };
   return { ...wod, _rows: [...kept, more] } as PosterWodInternal;
 }
 
@@ -231,7 +294,8 @@ const CADENCE_TITLE_PATTERNS = [
 
 export function isGenericTitle(title: string): boolean {
   const t = title.trim();
-  return GENERIC_TITLE_PATTERNS.some((p) => p.test(t))
+  return isGenericWorkoutName(t)
+    || GENERIC_TITLE_PATTERNS.some((p) => p.test(t))
     || CADENCE_TITLE_PATTERNS.some((p) => p.test(t));
 }
 
@@ -399,19 +463,28 @@ function isCadenceCoveredByFormat(
   return format !== normalized && format.endsWith(normalized);
 }
 
-/** What the AI called a part, as its badge. */
-const PART_KIND_BADGE: Record<NonNullable<Exercise['partKind']>, string> = {
-  warmup: 'WARM-UP', accessory: 'ACCESSORY', cooldown: 'COOL-DOWN', skill: 'SKILL', metcon: 'METCON', strength: 'STRENGTH',
+/** The kinds the AI can give a part that are also a pill (content rules §1). */
+const PART_KIND_BADGE: Partial<Record<NonNullable<Exercise['partKind']>, string>> = {
+  accessory: 'ACCESSORY', skill: 'SKILL', strength: 'STRENGTH',
 };
+
+/** Weights were part of this work — on the board, or in what the athlete lifted. */
+function partCarriesWeight(exercise: Exercise): boolean {
+  const movements = [...(exercise.movements ?? []), ...(exercise.sections ?? []).flatMap((section) => section.movements ?? [])];
+  return movements.some((movement) => movement.inputType === 'weight' || !!movement.rxWeights?.male || !!movement.rxWeights?.female)
+    || (exercise.sets ?? []).some((set) => (set.weight ?? 0) > 0);
+}
 
 /**
  * Work done in sets on no clock is not strength work for that alone (a core finisher, a mobility
- * block), nor a sibling's FOR TIME: its badge is what the AI says the part is. A part saved
- * before the AI named its kind reads as the exercise type the AI gave it, else as sets.
+ * block), nor a sibling's FOR TIME: its badge is what the AI says the part is — SKILL, ACCESSORY,
+ * STRENGTH. Any other kind has no pill of its own (never METCON, SETS, WARM-UP or COOL-DOWN): such
+ * a part, or one saved before the AI named its kind, is STRENGTH when it moved weights, otherwise
+ * ACCESSORY (content rules §1).
  */
 function setsPartBadge(exercise: Exercise): string {
   const kind = exercise.partKind ?? (exercise.type === 'skill' || exercise.type === 'strength' ? exercise.type : undefined);
-  return kind ? PART_KIND_BADGE[kind] : 'SETS';
+  return (kind && PART_KIND_BADGE[kind]) || (partCarriesWeight(exercise) ? 'STRENGTH' : 'ACCESSORY');
 }
 
 /**
@@ -582,27 +655,9 @@ export function buildFormatLine(data: CelebrationData): string {
 // Sectioned partner sub-line. Counts only sections that render as blocks — the sections
 // array may lead with a rows-less 'Blueprint' header section carrying the format line
 // (see buildPageArtifactSections), which is not a block the athlete sees.
-// Exported for the poster-corpus harness.
-const COUNT_WORDS: Record<number, string> = { 2: 'two', 3: 'three', 4: 'four', 5: 'five' };
-
-export function partnerBlocksSub(
-  sections: CelebrationData['artifactSections'],
-  teamSize?: number,
-): string {
-  const blockCount = sections.filter((section) => section.rows.length > 0).length;
-  const blocks = `${COUNT_WORDS[blockCount] ?? blockCount} blocks`;
-  // "your partner" is singular for a pair only. A team of four has three of them, and calling
-  // them one partner is the same team-of-2 assumption that used to halve their numbers.
-  const squad = !teamSize || teamSize <= 2
-    ? 'you & your partner'
-    : `your team of ${COUNT_WORDS[teamSize] ?? teamSize}`;
-  return `${squad} - ${blocks}`;
-}
-
 function buildSubLine(data: CelebrationData): string {
-  if (data.artifactSections[0]?.partnerDisplayMode === 'sections') {
-    return partnerBlocksSub(data.artifactSections, data.teamSize);
-  }
+  // A partner piece says so in its PARTNER pill; a sub-line restating it ("you & your partner -
+  // 2 blocks") is the pill again plus a count the rows already show (content rules §1, §4).
   if (data.artifactSections[0]?.isPartnerConfirmed) {
     return '';
   }
@@ -655,7 +710,9 @@ function dedupeFormatLine(
     const titleCarriesClock = !!title && title.toUpperCase().includes(`${amrapMinutes} MIN`);
     return titleCarriesClock ? '' : format;
   }
-  return title && format.toUpperCase() === type.toUpperCase() ? '' : format;
+  // With or without a title: the pill already says the format word, and a headline that only
+  // repeats it ("FOR TIME" under FOR TIME) is the same fact twice (content rules §1).
+  return format.toUpperCase() === type.toUpperCase() ? '' : format;
 }
 
 function explicitTimeCapSub(exercise: CelebrationData['exercises'][number] | undefined, rawText?: string): string {
@@ -686,6 +743,16 @@ function stripEstimatedTotals(rows: PosterRow[]): PosterRow[] {
 export function withoutTotalsTheHeroStates(rows: PosterRow[], hero: HeroResult | null | undefined): PosterRow[] {
   if (!hero?.breakdown) return rows;
   return rows.filter((row) => !(row.kind === 'line' && row.roundLabel === 'TOTAL'));
+}
+
+/** The highlight line, unless its sums are estimates or the hero already states them. */
+function posterHighlight(
+  sections: ArtifactSection[],
+  estimated: boolean,
+  hero: HeroResult | null | undefined,
+): Pick<PosterWod, 'highlight'> {
+  const highlight = sections.find((section) => section.highlight)?.highlight;
+  return highlight && !estimated && !hero?.breakdown ? { highlight } : {};
 }
 
 function buildTotals(data: CelebrationData, heroValue: string): PosterTotal[] {
@@ -968,7 +1035,7 @@ export function sectionsToRows(
       // Never emit a block with nothing to show (duplicate title AND no cap) — it renders
       // as a blank spacer row.
       if (label || visibleCap) {
-        rows.push({ kind: 'block', label, cap: isGenericTitle ? '' : visibleCap } satisfies PosterBlock);
+        rows.push({ kind: 'block', label, cap: isGenericTitle ? '' : visibleCap, ...(section.startsPart ? { ruled: true } : {}) } satisfies PosterBlock);
       }
     } else if (!hasStationRows && cap && !capDuplicatesPosterHeader) {
       // No label to print — the title was a bare format word ("For Time"), the clock, or empty —
@@ -992,6 +1059,9 @@ export function sectionsToRows(
       } else {
         rows.push({ kind: 'block', label: '', cap: '', repeat: section.repeat, ruled: true } satisfies PosterBlock);
       }
+    } else if (section.startsPart && rows.length === rowsBeforeSection) {
+      // A single leg: no header, only the divider that sets it apart from the rounds around it.
+      rows.push({ kind: 'block', label: '', cap: '', ruled: true } satisfies PosterBlock);
     }
 
     let nestGroup: string | undefined;
@@ -1424,16 +1494,40 @@ function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null)
     ? { ...row, rx: abbreviateMovementForPoster(row.rx), swapFrom: row.swapFrom && abbreviateMovementForPoster(row.swapFrom) }
     : row));
 
-  // §4: a word every row's number ends in is a column header, said once.
-  const lines = rows.filter((row): row is PosterLine => row.kind === 'line');
-  const valueHeader = lines.length > 1 && lines.every((row) => showsTotalWord(row, wod)) ? 'TOTAL' : undefined;
+  // §4: a word every total ends in is a column header, said once, on the header row above the
+  // first total (a single leg before it states its own amount and has none).
+  const totalled = rows.filter((row): row is PosterLine => row.kind === 'line' && !!row.total);
+  const valueHeader = totalled.length > 1 && totalled.every((row) => showsTotalWord(row, wod)) ? 'TOTAL' : undefined;
   if (valueHeader) {
     rows = rows.map((row) => (row.kind === 'line' && row.total
       ? { ...row, total: row.total.replace(/\s*\btotal\b/i, '').trim() }
       : row));
+    // The header of the block holding the first total; a poster with no headers gets one on top.
+    const first = rows.findIndex((row) => row.kind === 'line' && !!row.total);
+    const header = rows.slice(0, first).map((row) => row.kind).lastIndexOf('block');
+    rows = header >= 0
+      ? rows.map((row) => (row === rows[header] ? { ...row, valueHeader } : row))
+      : [{ kind: 'block', label: '', cap: '', valueHeader }, ...rows];
   }
 
+  // §2.3: with no name, the title is the structure — here, the round blocks' counts as the
+  // blocks draw them ("2 × 12 ROUNDS"). Read off the built rows, so the two cannot disagree.
+  if (!title && !format && !strength) title = roundBlocksTitle(rows);
+
   return { ...wod, title, format, repsScheme, result, valueHeader, _rows: rows };
+}
+
+/**
+ * The structure of a piece made of several round blocks, in its shortest form: "2 × 12 ROUNDS"
+ * when every block goes round the same number of times, "4-3 ROUNDS" when they differ. Null for
+ * a single block, whose count its own header already draws.
+ */
+function roundBlocksTitle(rows: PosterRow[]): string | null {
+  const counts = rows.flatMap((row) => (row.kind === 'block' && row.repeat != null ? [row.repeat] : []));
+  if (counts.length < 2) return null;
+  return counts.every((count) => count === counts[0])
+    ? `${counts.length} × ${counts[0]} ROUNDS`
+    : `${counts.join('-')} ROUNDS`;
 }
 
 /** The format word each pill already says — a title spelling it again says it twice. */
@@ -1563,7 +1657,12 @@ export function buildPosterWodFromPage(
   // used here even when it is too generic to HEADLINE a card ("3 Rounds For Time" is exactly
   // the structure this line exists to state); dedupeFormatLine still drops it if it turns out
   // to say only what the type pill already says.
-  const formatUnderName = wodName ? structureUnderName(wodName, exName) ?? format : format;
+  const underName = wodName ? structureUnderName(wodName, exName) : null;
+  // "METCON" under BODY ARMOR is the AI's generic label, not structure (content rules §2).
+  // Nor is the bare format word it would fall back to ("STRENGTH" beside an ACCESSORY pill).
+  const formatUnderName = wodName
+    ? (underName && !isGenericWorkoutName(underName) ? underName : isGenericWorkoutName(format) ? '' : format)
+    : format;
 
   // Never let the title repeat the format/type string verbatim (e.g. a title that resolved to
   // bare "AMRAP") — matches the de-dup rule already enforced in buildPosterWod. A composed
@@ -1578,9 +1677,6 @@ export function buildPosterWodFromPage(
   // under KICK START). A name too generic to headline ("6 Rounds For Time") never got there, and
   // its block is still the only place it is said.
   const partIsHeadline = title != null && (title === wodName || title === structureName || title === schemeTitle);
-  if (!title && isPartnerPage) {
-    title = section?.partnerDisplayMode === 'sections' ? 'PARTNER WOD' : 'PARTNER METCON';
-  }
   // The per-set reps sequence tells a build-up story ("6-6-5-4-3"). A max test has exactly one
   // number, so the sequence is just the hero repeated in a quieter font.
   const repsScheme = page.isStrength && !isMaxPractice
@@ -1588,7 +1684,6 @@ export function buildPosterWodFromPage(
     : undefined;
 
   const sub = (() => {
-    if (section?.partnerDisplayMode === 'sections') return partnerBlocksSub(data.artifactSections, data.teamSize);
     if (isPartnerPage) return '';
     // Pair-paced pieces state their swap structure ("in pairs · swap each 200m run") — the
     // format is unreadable from the movement rows alone.
@@ -1706,6 +1801,7 @@ export function buildPosterWodFromPage(
     withPartner: isPartnerPage || page.exercise.partnerWorkout === true,
     split,
     rounds,
+    ...posterHighlight(sections, totalsEstimated, heroResult),
     _rows: rows,
   } as PosterWodInternal, page.isStrength && !isMaxPractice ? strengthFactsOf(page.exercise) : null);
 }
@@ -1787,9 +1883,7 @@ export function buildPosterWod(
   const sectionLedger = data.artifactSections[0]?.roundLedger;
   const split: PosterWod['split'] = sectionLedger ? 'rounds' : data.artifactSections[0]?.partnerDisplayMode === 'sections' ? 'sections' : 'reps';
   const rounds = sectionLedger?.rounds;
-  if (!title && isPartnerConfirmed) {
-    title = split === 'sections' ? 'PARTNER WOD' : 'PARTNER METCON';
-  }
+  // No name on the board, no title: "PARTNER WOD" was the PARTNER pill said again (rules §1–2).
 
   // Result
   const strengthTopSet = soloMaxPractice ? null : getSingleStrengthTopSetValue(data);
@@ -1852,6 +1946,7 @@ export function buildPosterWod(
     withPartner: isPartnerConfirmed || data.exercises.some((exercise) => exercise.partnerWorkout === true),
     split,
     rounds,
+    ...posterHighlight(data.artifactSections, totalsEstimated, data.heroResult),
     _rows: rows,
   };
 

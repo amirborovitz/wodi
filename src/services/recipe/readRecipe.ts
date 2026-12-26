@@ -5,10 +5,10 @@
 
 import type { BlockScoreType, ExerciseLoggingMode, MovementEquipment, WorkoutPartKind } from '../../types';
 import {
-  ASK_PER, ASK_TYPES, DISTANCE_UNITS, EQUIPMENT, LOAD_UNITS, LOGGING_MODES, PART_KINDS, QUANTITY_KINDS, SCORES,
+  ASK_PER, ASK_TYPES, BLOCK_ROLES, DISTANCE_UNITS, EQUIPMENT, LOAD_UNITS, LOGGING_MODES, PART_KINDS, QUANTITY_KINDS, SCORES,
 } from './schema';
 import type {
-  Amount, Ask, AskType, DistanceUnit, Load, LoadUnit, PartLogging, PartRecipe, QuantityKind, RecipeBlock,
+  Amount, Ask, AskType, BlockRole, DistanceUnit, Load, LoadUnit, PartLogging, PartRecipe, QuantityKind, RecipeBlock,
   RecipeItem, RecipeMovement, StatedTotal,
 } from './types';
 
@@ -107,8 +107,6 @@ function readMovement(raw: unknown, path: string): RecipeMovement {
   if (m.implements === 1 || m.implements === 2) movement.implements = m.implements;
   if (m.perSide === true) movement.perSide = true;
   if (m.shared === 'split' || m.shared === 'together') movement.shared = m.shared;
-  // Absent on a part read before movements could carry a name (2026-12-26).
-  if (typeof m.label === 'string' && m.label.trim()) movement.label = m.label.trim();
   if (m.alternative != null) {
     const alt = record(m.alternative, `${path}.alternative`);
     movement.alternative = {
@@ -132,6 +130,8 @@ function readBlock(raw: unknown, path: string): RecipeBlock {
   if (clock) block.clock = clock;
   const label = optionalText(b.label, `${path}.label`);
   if (label) block.label = label;
+  // Absent on a part read before blocks carried a role (2026-12-26).
+  if (b.role != null) block.role = oneOf<BlockRole>(BLOCK_ROLES, b.role, `${path}.role`);
   if (b.score != null) block.score = oneOf<BlockScoreType>(SCORES, b.score, `${path}.score`);
   const note = optionalText(b.note, `${path}.note`);
   if (note) block.note = note;

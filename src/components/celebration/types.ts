@@ -189,6 +189,11 @@ export interface LinePart {
 
 export interface ArtifactSection {
   title: string;
+  /**
+   * This section follows other work in a sequence (a leg after rounds, rounds after a leg), so
+   * the poster draws a divider above it (content rules §4).
+   */
+  startsPart?: boolean;
   eyebrow?: string;
   blueprint?: string;
   /**
@@ -210,6 +215,11 @@ export interface ArtifactSection {
   // page's sub so an outside viewer understands the swap format. Built from the relay-flagged
   // pacer movement, never from AI prose.
   structureNote?: string;
+  /**
+   * The piece's standout sums on one line, under its last row ("3.6 km on the bike · 360 reps")
+   * — set on the last section, only when the rows already carry each movement's total.
+   */
+  highlight?: string;
   rows: ArtifactRow[];
   hiddenCount?: number;
   watermark?: string;

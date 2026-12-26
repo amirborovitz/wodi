@@ -2,7 +2,7 @@
   "reward": [
     {
       "title": "Blueprint",
-      "blueprint": "3-2-1 rounds for time",
+      "blueprint": "for time",
       "rows": [],
       "isPartnerConfirmed": false
     },
@@ -51,6 +51,7 @@
     },
     {
       "title": "",
+      "startsPart": true,
       "repeat": 2,
       "rows": [
         {
@@ -94,6 +95,7 @@
     },
     {
       "title": "",
+      "startsPart": true,
       "repeat": 1,
       "rows": [
         {
@@ -137,6 +139,7 @@
     },
     {
       "title": "CASH-OUT",
+      "startsPart": true,
       "rows": [
         {
           "primary": "200 Double Unders / 400 Single Unders",
@@ -187,7 +190,7 @@
     [
       {
         "title": "Blueprint",
-        "blueprint": "3-2-1 rounds for time",
+        "blueprint": "for time",
         "rows": [],
         "isPartnerConfirmed": false
       },
@@ -236,6 +239,7 @@
       },
       {
         "title": "",
+        "startsPart": true,
         "repeat": 2,
         "rows": [
           {
@@ -279,6 +283,7 @@
       },
       {
         "title": "",
+        "startsPart": true,
         "repeat": 1,
         "rows": [
           {
@@ -322,6 +327,7 @@
       },
       {
         "title": "CASH-OUT",
+        "startsPart": true,
         "rows": [
           {
             "primary": "200 Double Unders / 400 Single Unders",
@@ -517,11 +523,6 @@
     "reward": [
       {
         "kind": "block",
-        "label": "3-2-1 ROUNDS FOR TIME",
-        "cap": ""
-      },
-      {
-        "kind": "block",
         "label": "",
         "cap": "",
         "repeat": 3,
@@ -658,7 +659,8 @@
       {
         "kind": "block",
         "label": "CASH-OUT",
-        "cap": ""
+        "cap": "",
+        "ruled": true
       },
       {
         "kind": "line",
@@ -700,11 +702,6 @@
     ],
     "pages": [
       [
-        {
-          "kind": "block",
-          "label": "3-2-1 ROUNDS FOR TIME",
-          "cap": ""
-        },
         {
           "kind": "block",
           "label": "",
@@ -843,7 +840,8 @@
         {
           "kind": "block",
           "label": "CASH-OUT",
-          "cap": ""
+          "cap": "",
+          "ruled": true
         },
         {
           "kind": "line",
@@ -883,12 +881,6 @@
           ]
         }
       ]
-    ]
-  },
-  "partnerSubs": {
-    "reward": null,
-    "pages": [
-      null
     ]
   },
   "pageRepsSchemes": [

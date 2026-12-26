@@ -19,6 +19,9 @@ vi.mock('../../../../context/AuthContext', () => ({
 const { useCelebrationData } = await import('../../../../hooks/useCelebrationData');
 const { buildPosterWodPages, rowsOf } = await import('./posterData');
 const { SKINS } = await import('./skinRegistry');
+const PosterComponents = await import('./PosterComponents');
+type PosterLine = import('./posterData').PosterLine;
+type PosterBlock = import('./posterData').PosterBlock;
 
 interface Sample { key: string; workout: Record<string, unknown> }
 const samples = (JSON.parse(readFileSync('fixtures/poster-rules/samples.json', 'utf8')) as { samples: Sample[] }).samples;
@@ -44,7 +47,9 @@ describe('poster content rules — every fact once', () => {
     const heads = [wod.title ?? '', wod.format, wod.sub, wod.repsScheme ?? '']
       .concat(rowsOf(wod).flatMap((row) => (row.kind === 'block' ? [row.label, row.cap ?? ''] : [])))
       .map(norm)
-      .filter((text) => text.length > 1);
+      // "THEN" joins work done once to the rounds after it, in each part that has both — a
+      // connecting word, not a fact (rule 1 counts meaningful strings).
+      .filter((text) => text.length > 1 && text !== 'then');
     expect(heads.filter((text, i) => heads.indexOf(text) !== i)).toEqual([]);
     // A count the title already holds is not said again under it.
     if (wod.title && wod.format) expect(norm(wod.title).includes(norm(wod.format))).toBe(false);
@@ -145,5 +150,53 @@ describe('poster content rules — "3 RFT" (sample 10)', () => {
     const lines = rowsOf(wod).filter((row) => row.kind === 'line');
     expect(lines.map((row) => row.kind === 'line' && row.rx)).toContain('40 DB Clean & Jerks');
     expect(lines.map((row) => row.kind === 'line' && row.total)).toEqual(['5.40 km', '300', '120', '90', '60', '30 cal']);
+  });
+});
+
+describe('poster content rules — partner 2 × 12 rounds (sample 11, design/poster-partner-9x16.png)', () => {
+  const page = pages.find(({ name }) => name.startsWith('11-'));
+  const wod = page!.wod;
+  const lines = rowsOf(wod).filter((row): row is PosterLine => row.kind === 'line');
+  const { getMovementValueParts } = PosterComponents;
+
+  it('is titled by its structure, with no name on the board', () => {
+    expect(wod.title).toBe('2 × 12 ROUNDS');
+    expect(wod.format).toBe('');
+  });
+
+  it('round rows total their movement over the rounds; single legs state their own amount', () => {
+    expect(lines.map((row) => [row.rx.split(' @ ')[0], row.total ?? null])).toEqual([
+      ['1200m Echo Bike', null],
+      ['5 Shoulder to Overhead', '60'],
+      ['5 Box Jumps', '60'],
+      ['1200m Echo Bike', null],
+      ['5 Power Cleans', '60'],
+      ['5 Burpee over the Bar', '60'],
+      ['1200m Echo Bike', null],
+      ['120 American KB Swings', null],
+    ]);
+  });
+
+  it('says TOTAL once, on the header of the first round block', () => {
+    const headers = rowsOf(wod).filter((row): row is PosterBlock => row.kind === 'block' && !!row.valueHeader);
+    expect(headers).toHaveLength(1);
+    expect(headers[0]).toMatchObject({ valueHeader: 'TOTAL', repeat: 12 });
+  });
+
+  it('puts the weight under the total, and the athlete\'s own Rx only when they scaled', () => {
+    const s2oh = getMovementValueParts(wod, lines[1]);
+    expect([s2oh.team, s2oh.me]).toEqual(['60', '40kg · Rx 60kg']);
+    const swings = getMovementValueParts(wod, lines[7]);
+    expect([swings.team, swings.me]).toEqual(['20kg', 'Rx 24kg']);
+    expect(renderToStaticMarkup(createElement('div', null, swings.movName))).toContain('60 MINE');
+  });
+
+  it('closes with one highlight line of the team\'s sums, in every template', () => {
+    expect(wod.highlight).toBe('3.6 km on the bike · 360 reps');
+    for (const skin of SKINS) {
+      const html = renderToStaticMarkup(createElement(skin.Comp, { wod, vibe: null }));
+      expect(html.split(wod.highlight!).length - 1, skin.id).toBe(1);
+      expect(html.split('>TOTAL<').length - 1, skin.id).toBe(1);
+    }
   });
 });

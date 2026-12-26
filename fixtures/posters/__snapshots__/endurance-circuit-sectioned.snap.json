@@ -2,7 +2,7 @@
   "reward": [
     {
       "title": "Blueprint",
-      "blueprint": "2 parts · 5 rounds each (24 MIN CAP)",
+      "blueprint": "for time (24 MIN CAP)",
       "rows": [],
       "isPartnerConfirmed": false
     },
@@ -40,6 +40,7 @@
     },
     {
       "title": "",
+      "startsPart": true,
       "repeat": 5,
       "rows": [
         {
@@ -113,7 +114,7 @@
     [
       {
         "title": "Blueprint",
-        "blueprint": "2 parts · 5 rounds each (24 MIN CAP)",
+        "blueprint": "for time (24 MIN CAP)",
         "rows": [],
         "isPartnerConfirmed": false
       },
@@ -151,6 +152,7 @@
       },
       {
         "title": "",
+        "startsPart": true,
         "repeat": 5,
         "rows": [
           {
@@ -296,7 +298,7 @@
     "reward": [
       {
         "kind": "block",
-        "label": "2 PARTS · 5 ROUNDS EACH (24 MIN CAP)",
+        "label": "FOR TIME (24 MIN CAP)",
         "cap": ""
       },
       {
@@ -404,7 +406,7 @@
       [
         {
           "kind": "block",
-          "label": "2 PARTS · 5 ROUNDS EACH (24 MIN CAP)",
+          "label": "FOR TIME (24 MIN CAP)",
           "cap": ""
         },
         {
@@ -508,12 +510,6 @@
           ]
         }
       ]
-    ]
-  },
-  "partnerSubs": {
-    "reward": null,
-    "pages": [
-      null
     ]
   },
   "pageRepsSchemes": [

@@ -2,7 +2,7 @@
   "reward": [
     {
       "title": "Blueprint",
-      "blueprint": "2 parts · 4 rounds each",
+      "blueprint": "for time",
       "rows": [],
       "isPartnerConfirmed": false
     },
@@ -40,6 +40,7 @@
     },
     {
       "title": "PART B",
+      "startsPart": true,
       "repeat": 4,
       "rows": [
         {
@@ -109,7 +110,7 @@
     [
       {
         "title": "Blueprint",
-        "blueprint": "2 parts · 4 rounds each",
+        "blueprint": "for time",
         "rows": [],
         "isPartnerConfirmed": false
       },
@@ -147,6 +148,7 @@
       },
       {
         "title": "PART B",
+        "startsPart": true,
         "repeat": 4,
         "rows": [
           {
@@ -280,11 +282,6 @@
     "reward": [
       {
         "kind": "block",
-        "label": "2 PARTS · 4 ROUNDS EACH",
-        "cap": ""
-      },
-      {
-        "kind": "block",
         "label": "PART A",
         "cap": "",
         "repeat": 4,
@@ -320,8 +317,8 @@
         "kind": "block",
         "label": "PART B",
         "cap": "",
-        "repeat": 4,
-        "ruled": true
+        "ruled": true,
+        "repeat": 4
       },
       {
         "kind": "line",
@@ -384,11 +381,6 @@
       [
         {
           "kind": "block",
-          "label": "2 PARTS · 4 ROUNDS EACH",
-          "cap": ""
-        },
-        {
-          "kind": "block",
           "label": "PART A",
           "cap": "",
           "repeat": 4,
@@ -424,8 +416,8 @@
           "kind": "block",
           "label": "PART B",
           "cap": "",
-          "repeat": 4,
-          "ruled": true
+          "ruled": true,
+          "repeat": 4
         },
         {
           "kind": "line",
@@ -484,12 +476,6 @@
           ]
         }
       ]
-    ]
-  },
-  "partnerSubs": {
-    "reward": null,
-    "pages": [
-      null
     ]
   },
   "pageRepsSchemes": [

@@ -38,7 +38,7 @@
         "rows": [
           {
             "primary": "600m",
-            "name": "Run (together)",
+            "name": "Run",
             "mineKey": "Run",
             "accent": "magenta",
             "repeatCount": 1,
@@ -98,7 +98,7 @@
           },
           {
             "primary": "600m",
-            "name": "Run (together)",
+            "name": "Run",
             "mineKey": "Run",
             "accent": "magenta",
             "repeatCount": 1,
@@ -210,7 +210,7 @@
         },
         {
           "kind": "line",
-          "rx": "600m Run (together)",
+          "rx": "600m Run",
           "load": "",
           "mine": "",
           "team": ""
@@ -257,19 +257,12 @@
         },
         {
           "kind": "line",
-          "rx": "600m Run (together)",
+          "rx": "600m Run",
           "load": "",
           "mine": "",
           "team": ""
         }
       ]
-    ]
-  },
-  "partnerSubs": {
-    "reward": null,
-    "pages": [
-      null,
-      null
     ]
   },
   "pageRepsSchemes": [

@@ -35,8 +35,18 @@ if (typeof window !== 'undefined') {
   document.title = 'wodi'
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById('root')!)
+
+// Dev-only poster lab (src/dev/PosterLab.tsx). A build has import.meta.env.DEV false, so this
+// branch and the lab's chunk are dropped from it.
+if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('posterLab')) {
+  void Promise.all([import('./dev/PosterLab'), import('./context/AuthContext')]).then(([{ PosterLab }, { AuthProvider }]) => {
+    root.render(<StrictMode><AuthProvider><PosterLab /></AuthProvider></StrictMode>)
+  })
+} else {
+  root.render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+}

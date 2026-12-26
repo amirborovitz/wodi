@@ -8,7 +8,7 @@ import { BRAND, fD, fB, fM, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
-import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, splitResultValue, heroScoreScale, stationRowChrome , ValueColumnHeader } from './PosterComponents';
+import { AchievementBadge, PosterRows, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, splitResultValue, heroScoreScale, stationRowChrome , ValueColumnHeader, PosterHighlight } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
 import { PosterDate } from './PosterDate';
@@ -114,6 +114,9 @@ function DotMatrixScore({ value }: { value: string }): React.JSX.Element {
 export function SkinStadium({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeLongPress }: SkinStadiumProps): React.JSX.Element {
   const rows = rowsOf(wod);
   const named = !!wod.title;
+  // No name and nothing but the pill's own word: no headline block at all, not an empty one
+  // holding its space (content rules §1, §9).
+  const headline = named ? wod.title : wod.format;
   const subtitle = named ? wod.format : wod.sub;
   const scoreParts = splitResultValue(wod.result.value);
   const scorePrimary = scoreParts.primary;
@@ -156,13 +159,15 @@ export function SkinStadium({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onV
 
         {/* Identity */}
         <div style={{ marginTop: 12 }}>
+          {headline && (
           <div style={{
             fontFamily: fD, fontSize: named ? 26 : 34, fontWeight: 900,
             lineHeight: 1, letterSpacing: '-0.01em',
             whiteSpace: 'normal',
           }}>
-            {named ? wod.title : wod.format}
+            {headline}
           </div>
+          )}
           {(subtitle || (named && wod.sub)) && (
           <div style={{ fontFamily: fD, fontSize: 17, fontWeight: 800, letterSpacing: '0.04em', color: BRAND.yellow, marginTop: 3 }}>
             {subtitle}
@@ -187,19 +192,18 @@ export function SkinStadium({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onV
                 dimColor={LABEL}
                 glow
               />
-            ) : shouldShowPairsLegend(wod, rows) ? (
-              <PairsLegend teamColor="rgba(255,255,255,0.35)" meColor="rgba(255,255,255,0.35)" />
             ) : null
           )}
-          {wod.valueHeader && <ValueColumnHeader label={wod.valueHeader} color={LABEL} />}
+          <PosterRows zoom={wod.rowsZoom}>
           {rows.map((r, i) =>
             r.kind === 'block' ? (
-              <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 12 : 0, marginBottom: 2 }, r.repeat != null)}>
+              <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 12 : 0, marginBottom: 2 }, r.repeat != null && r.ruled !== false)}>
                 {r.label && <span style={{ fontFamily: fD, fontSize: 15, fontWeight: 900, letterSpacing: '0.05em', color: BRAND.yellow, textShadow: GLOW_SOFT }}>{r.label}</span>}
                 {r.cap && <span style={{ fontFamily: fB, fontSize: 10, fontWeight: 700, letterSpacing: '0.05em', color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase' }}>{r.cap}</span>}
                 <BlockHeaderRule ruled={r.ruled && r.repeat == null} color="rgba(245,194,0,0.22)" />
 
-                {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={'rgba(255,255,255,0.6)'} />}
+                {r.repeat != null && <BlockRepeat leading={!r.label} times={r.repeat} labelColor={'rgba(255,255,255,0.6)'} />}
+                {r.valueHeader && <ValueColumnHeader label={r.valueHeader} color={LABEL} />}
                 {r.score && (
                   <span style={{ fontFamily: fH, fontSize: 23, fontWeight: 700, color: BRAND.yellow, textShadow: GLOW_SOFT, transform: 'rotate(-3deg)', display: 'inline-block' }}>
                     {r.score} <span style={{ fontSize: 13, color: LABEL, textShadow: 'none' }}>{r.scoreSub}</span>
@@ -271,6 +275,8 @@ export function SkinStadium({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onV
               );
             })()
           )}
+          {wod.highlight && <PosterHighlight text={wod.highlight} />}
+          </PosterRows>
         </div>
 
         {/* LED hero panel */}

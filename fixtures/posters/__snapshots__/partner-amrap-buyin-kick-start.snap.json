@@ -47,8 +47,8 @@
       "rows": [
         {
           "primary": "14",
-          "name": "Goblet Squats (sync)",
-          "nameWithLoad": "Goblet Squats (sync) @ 17.5kg",
+          "name": "Goblet Squats",
+          "nameWithLoad": "Goblet Squats @ 17.5kg",
           "loadNote": "17.5kg",
           "mineKey": "Goblet Squat",
           "accent": "yellow",
@@ -77,8 +77,8 @@
         },
         {
           "primary": "14",
-          "name": "Goblet Squats (sync)",
-          "nameWithLoad": "Goblet Squats (sync) @ 17.5kg",
+          "name": "Goblet Squats",
+          "nameWithLoad": "Goblet Squats @ 17.5kg",
           "loadNote": "17.5kg",
           "mineKey": "Goblet Squat",
           "accent": "yellow",
@@ -147,8 +147,8 @@
         "rows": [
           {
             "primary": "14",
-            "name": "Goblet Squats (sync)",
-            "nameWithLoad": "Goblet Squats (sync) @ 17.5kg",
+            "name": "Goblet Squats",
+            "nameWithLoad": "Goblet Squats @ 17.5kg",
             "loadNote": "17.5kg",
             "mineKey": "Goblet Squat",
             "accent": "yellow",
@@ -177,8 +177,8 @@
           },
           {
             "primary": "14",
-            "name": "Goblet Squats (sync)",
-            "nameWithLoad": "Goblet Squats (sync) @ 17.5kg",
+            "name": "Goblet Squats",
+            "nameWithLoad": "Goblet Squats @ 17.5kg",
             "loadNote": "17.5kg",
             "mineKey": "Goblet Squat",
             "accent": "yellow",
@@ -311,7 +311,7 @@
       },
       {
         "kind": "line",
-        "rx": "14 Goblet Squats (sync)",
+        "rx": "14 Goblet Squats",
         "load": "",
         "mine": "17.5kg",
         "team": ""
@@ -334,7 +334,7 @@
       },
       {
         "kind": "line",
-        "rx": "14 Goblet Squats (sync)",
+        "rx": "14 Goblet Squats",
         "load": "",
         "mine": "17.5kg",
         "team": ""
@@ -387,7 +387,7 @@
         },
         {
           "kind": "line",
-          "rx": "14 Goblet Squats (sync)",
+          "rx": "14 Goblet Squats",
           "load": "",
           "mine": "17.5kg",
           "team": ""
@@ -410,7 +410,7 @@
         },
         {
           "kind": "line",
-          "rx": "14 Goblet Squats (sync)",
+          "rx": "14 Goblet Squats",
           "load": "",
           "mine": "17.5kg",
           "team": ""
@@ -423,12 +423,6 @@
           "team": ""
         }
       ]
-    ]
-  },
-  "partnerSubs": {
-    "reward": null,
-    "pages": [
-      null
     ]
   },
   "pageRepsSchemes": [

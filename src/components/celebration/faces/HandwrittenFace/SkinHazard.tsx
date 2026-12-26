@@ -7,7 +7,7 @@ import { BRAND, fD, fB, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
-import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome , ValueColumnHeader } from './PosterComponents';
+import { AchievementBadge, PosterRows, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, ResultValue, stationRowChrome , ValueColumnHeader, PosterHighlight } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
 import { PosterDate } from './PosterDate';
@@ -29,6 +29,9 @@ const LABEL = '#A8A49A';
 export function SkinHazard({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeLongPress }: SkinHazardProps): React.JSX.Element {
   const rows = rowsOf(wod);
   const named = !!wod.title;
+  // No name and nothing but the pill's own word: no headline block at all, not an empty one
+  // holding its space (content rules §1, §9).
+  const headline = named ? wod.title : wod.format;
   const subtitle = named ? wod.format : wod.sub;
 
   return (
@@ -56,12 +59,13 @@ export function SkinHazard({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVi
         top: 0,
         left: 0,
         right: 0,
-        height: 14,
+        height: wod.compactDecor ? 10 : 14,
         background: STRIPE_BG,
         borderBottom: '1px solid rgba(245,194,0,0.35)',
       }} />
 
-      <div style={{ position: 'relative', padding: '28px 18px 15px' }}>
+      {/* A crowded 9:16 image gives the decoration's room to the rows first (rules §9 0b). */}
+      <div style={{ position: 'relative', padding: wod.compactDecor ? '20px 18px 12px' : '28px 18px 15px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <FormatTag label={formatPillLabel(wod)} color={BRAND.yellow} />
           <span style={{ flex: 1, height: 2, background: BRAND.yellow, opacity: 0.68 }} />
@@ -71,7 +75,8 @@ export function SkinHazard({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVi
           />
         </div>
 
-        <div style={{ marginTop: 12 }}>
+        <div style={{ marginTop: wod.compactDecor ? 8 : 12 }}>
+          {!wod.compactDecor && (
           <div style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -85,8 +90,10 @@ export function SkinHazard({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVi
             textTransform: 'uppercase',
             transform: 'rotate(-1deg)',
           }}>
-            Hazard logged
+            Hazard cleared
           </div>
+          )}
+          {headline && (
           <div style={{
             marginTop: 6,
             fontFamily: fD,
@@ -97,8 +104,9 @@ export function SkinHazard({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVi
             textTransform: 'uppercase',
             whiteSpace: 'normal',
           }}>
-            {named ? wod.title : wod.format}
+            {headline}
           </div>
+          )}
           {(subtitle || (named && wod.sub)) && (
           <div style={{
             fontFamily: fD,
@@ -134,14 +142,12 @@ export function SkinHazard({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVi
                 pendingColor="rgba(243,241,234,0.16)"
                 dimColor={LABEL}
               />
-            ) : shouldShowPairsLegend(wod, rows) ? (
-              <PairsLegend teamColor={LABEL} meColor={LABEL} />
             ) : null
           )}
-          {wod.valueHeader && <ValueColumnHeader label={wod.valueHeader} color={LABEL} />}
+          <PosterRows zoom={wod.rowsZoom}>
           {rows.map((r, i) =>
             r.kind === 'block' ? (
-              <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 10 : 0, marginBottom: 2 }, r.repeat != null)}>
+              <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 10 : 0, marginBottom: 2 }, r.repeat != null && r.ruled !== false)}>
                 {r.label && (
                   <span style={{ fontFamily: fD, fontSize: 15, fontWeight: 900, letterSpacing: '0.08em', color: BRAND.ink, background: BRAND.yellow, padding: '0 6px 1px' }}>
                     {r.label}
@@ -150,7 +156,8 @@ export function SkinHazard({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVi
                 {r.cap && <span style={{ fontFamily: fB, fontSize: 10, fontWeight: 900, letterSpacing: '0.06em', color: LABEL, textTransform: 'uppercase' }}>{r.cap}</span>}
                 <BlockHeaderRule ruled={r.ruled && r.repeat == null} color="rgba(245,194,0,0.24)" />
 
-                {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={LABEL} />}
+                {r.repeat != null && <BlockRepeat leading={!r.label} times={r.repeat} labelColor={LABEL} />}
+                {r.valueHeader && <ValueColumnHeader label={r.valueHeader} color={LABEL} />}
                 {r.score && (
                   <span style={{ fontFamily: fH, fontSize: 23, fontWeight: 700, color: BRAND.yellow, transform: 'rotate(-3deg)', display: 'inline-block' }}>
                     {r.score} <span style={{ fontSize: 13, color: LABEL }}>{r.scoreSub}</span>
@@ -237,6 +244,8 @@ export function SkinHazard({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVi
               );
             })()
           )}
+          {wod.highlight && <PosterHighlight text={wod.highlight} />}
+          </PosterRows>
         </div>
 
         <div style={{ marginTop: 15, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 8 }}>
@@ -272,7 +281,7 @@ export function SkinHazard({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVi
       <div data-poster-spacer aria-hidden="true" />
 
       {/* Footer — wordmark only. The achievement badge lives on whichever page earned it. */}
-      <div style={{ background: STRIPE_BG, padding: '9px 14px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+      <div style={{ background: STRIPE_BG, padding: wod.compactDecor ? '5px 14px' : '9px 14px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
         <span style={{ background: BRAND.ink, padding: '2px 8px 3px', borderRadius: 999 }}>
           <Wordmark color={BRAND.white} dot={BRAND.yellow} size={17} />
         </span>

@@ -60,6 +60,7 @@
       },
       {
         "title": "B.2",
+        "startsPart": true,
         "blueprint": "AMRAP 6:00",
         "rows": [
           {
@@ -294,13 +295,6 @@
           ]
         }
       ]
-    ]
-  },
-  "partnerSubs": {
-    "reward": null,
-    "pages": [
-      null,
-      null
     ]
   },
   "pageRepsSchemes": [

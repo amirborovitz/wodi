@@ -37,10 +37,11 @@ const data = (exercise: Exercise): CelebrationData => ({
 } as unknown as CelebrationData);
 
 describe('named metcon — the poster headline', () => {
-  it('an unnamed part keeps today\'s card: no headline, the format line, the cap', () => {
+  // No headline repeating the pill: "FOR TIME" under a FOR TIME pill is one fact twice (rules §1).
+  it('an unnamed part: no headline, no format line repeating the pill, the cap', () => {
     const w = buildPosterWodFromPage(data(RUNNING_GRACE), 0);
     expect({ type: w.type, title: w.title, format: w.format, sub: w.sub, rx: w.rx })
-      .toEqual({ type: 'FOR TIME', title: null, format: 'FOR TIME', sub: '12 MIN CAP', rx: null });
+      .toEqual({ type: 'FOR TIME', title: null, format: '', sub: '12 MIN CAP', rx: null });
   });
 
   it('headlines the coach\'s name and drops the structure underneath', () => {

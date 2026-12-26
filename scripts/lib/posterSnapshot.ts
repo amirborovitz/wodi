@@ -18,7 +18,6 @@ import {
   sectionsToRows,
   buildMineMapFromBreakdown,
   buildMineMapFromStory,
-  partnerBlocksSub,
   buildResultLabel,
   buildResultValue,
   buildHeroResultMeta,
@@ -263,15 +262,6 @@ export function buildPosterSnapshot(workout: PosterWorkout): { snapshot: PosterS
     )),
   };
 
-  // Poster header sub-line for sectioned partner artifacts ("you & your partner - N blocks") —
-  // the block count must skip the rows-less Blueprint header section.
-  const partnerSubs = {
-    reward: reward?.[0]?.partnerDisplayMode === 'sections' ? partnerBlocksSub(reward, teamSize) : null,
-    pages: pages.map((sections) =>
-      sections[0]?.partnerDisplayMode === 'sections' ? partnerBlocksSub(sections, teamSize) : null,
-    ),
-  };
-
   // The hero's LABEL, not just its number. Snapshotting the value alone left a blind spot the
   // harness could never catch: a cardio EMOM heroed "10.0" (km) while the label was picked from
   // the workout FORMAT and read "ROUNDS" — a number and a caption that contradicted each other,
@@ -326,7 +316,7 @@ export function buildPosterSnapshot(workout: PosterWorkout): { snapshot: PosterS
     .map((c) => `${c.entry.name}: saved ${c.stored ? `${c.stored.value} ${c.stored.unit}` : 'nothing'}, rows print ${c.rows.value} ${c.rows.unit}`);
 
   return {
-    snapshot: { reward, pages, hero, resultLabel, resultValue, resultMeta, posterRows, partnerSubs, pageRepsSchemes, pageMaxPractices, pageTypes, pageHeroes, pageTitles },
+    snapshot: { reward, pages, hero, resultLabel, resultValue, resultMeta, posterRows, pageRepsSchemes, pageMaxPractices, pageTypes, pageHeroes, pageTitles },
     dropped,
     totalMismatches,
   };
@@ -340,7 +330,6 @@ export interface PosterSnapshot {
   resultValue: string;
   resultMeta: string | undefined;
   posterRows: { reward: PosterRow[] | null; pages: PosterRow[][] };
-  partnerSubs: { reward: string | null; pages: (string | null)[] };
   pageRepsSchemes: (string | undefined)[];
   pageMaxPractices: boolean[];
   pageTypes: string[];

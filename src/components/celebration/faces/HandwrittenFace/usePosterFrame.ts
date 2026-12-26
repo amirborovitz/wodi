@@ -16,6 +16,32 @@ export interface PosterFrame {
   fixedHeight: number | null;
 }
 
+const ZOOM_STEP = 0.04;
+/** Movement rows never go below this at design width (content rules §9 step 2: 13pt at 360). */
+const ROW_MIN_PX = 13;
+
+/**
+ * How far the rows may step down: the size most of the rows' text is set in (the movement
+ * names), brought to ROW_MIN_PX and no further. Read off the rows as drawn, so every template
+ * stops at its own floor.
+ */
+function rowsZoomFloor(card: HTMLElement): number {
+  const rows = card.querySelector<HTMLElement>('[data-poster-rows]');
+  if (!rows) return 1;
+  const count = new Map<number, number>();
+  const walker = document.createTreeWalker(rows, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const el = node.parentElement;
+    const chars = node.textContent?.trim().length ?? 0;
+    if (!el || chars === 0) continue;
+    const px = Number.parseFloat(window.getComputedStyle(el).fontSize);
+    count.set(px, (count.get(px) ?? 0) + chars);
+  }
+  // The declared size, before the rows' own zoom — so the floor is the same at every step.
+  const body = [...count].sort((a, b) => b[1] - a[1])[0]?.[0];
+  return body ? Math.min(1, ROW_MIN_PX / body) : 1;
+}
+
 /**
  * Sizes a poster to its frame: the real skin at its design width, scaled to the frame's width.
  *
@@ -29,10 +55,16 @@ export function usePosterFrame(wod: PosterWod, maxHeightRatio: number | undefine
   const cardRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [frameHeight, setFrameHeight] = useState(0);
-  // How many rows are kept — for THIS poster only; another poster starts whole.
-  const [fold, setFold] = useState<{ wod: PosterWod; keep: number } | null>(null);
-  const keep = fold?.wod === wod ? fold.keep : null;
-  const shown = keep == null ? wod : collapsePosterRows(wod, keep);
+  // How far this poster has stepped down to fit — for THIS poster only; another starts whole.
+  // Content rules §9, in order: the rows step down together (spacing and text with them, never
+  // below ROW_MIN_PX, never the result), and only then do block middles fold into "+N MORE".
+  const [fold, setFold] = useState<{ wod: PosterWod; decor: boolean; zoom: number; keep: number | null } | null>(null);
+  const mine = fold?.wod === wod ? fold : null;
+  const decor = mine?.decor ?? false;
+  const keep = mine?.keep ?? null;
+  const zoom = mine?.zoom ?? 1;
+  const folded = keep == null ? wod : collapsePosterRows(wod, keep);
+  const shown = zoom < 1 || decor ? { ...folded, ...(zoom < 1 ? { rowsZoom: zoom } : {}), ...(decor ? { compactDecor: true } : {}) } : folded;
 
   useLayoutEffect(() => {
     const frame = frameRef.current;
@@ -41,16 +73,31 @@ export function usePosterFrame(wod: PosterWod, maxHeightRatio: number | undefine
     const limit = maxHeightRatio ? POSTER_REFERENCE_WIDTH * maxHeightRatio : Infinity;
 
     const measure = (): void => {
-      // The card's own layout height, at its design width — the scale is a transform.
-      const cardHeight = card.scrollHeight;
+      // The skin's own layout height, at its design width — the scale is a transform. Its box,
+      // not the card's scroll height: a tilted skin (Chalk) pokes its corners a few px past its
+      // box, and counting them read every Chalk poster as too tall and cut it to one row.
+      const skin = card.firstElementChild as HTMLElement | null;
+      const cardHeight = skin?.offsetHeight ?? card.scrollHeight;
       if (frame.clientWidth <= 0 || cardHeight <= 0) return;
       const nextScale = frame.clientWidth / POSTER_REFERENCE_WIDTH;
       setScale(nextScale);
       // A fixed frame is its size whatever the poster — the skin fills it (PosterCard.module.css).
-      setFrameHeight((Number.isFinite(limit) ? limit : cardHeight) * nextScale);
+      // A frame that follows the poster keeps the tilted corners in view.
+      setFrameHeight((Number.isFinite(limit) ? limit : card.scrollHeight) * nextScale);
+      if (cardHeight <= limit + 1) return;
+      // Too tall: one step down, measured again on the next render. Decoration first (§9 0b).
+      if (!decor) {
+        setFold({ wod, decor: true, zoom, keep });
+        return;
+      }
+      const floor = rowsZoomFloor(card);
+      if (keep == null && zoom - ZOOM_STEP >= floor - 0.001) {
+        setFold({ wod, decor, zoom: zoom - ZOOM_STEP, keep: null });
+        return;
+      }
       const kept = keep ?? posterLineCount(wod);
-      // Too tall: one row fewer, measured again on the next render. One row always stays.
-      if (cardHeight > limit + 1 && kept > 1) setFold({ wod, keep: kept - 1 });
+      // One row always stays.
+      if (kept > 1) setFold({ wod, decor, zoom, keep: kept - 1 });
     };
 
     measure();
@@ -68,7 +115,7 @@ export function usePosterFrame(wod: PosterWod, maxHeightRatio: number | undefine
     void document.fonts?.ready.then(() => { if (live) measure(); });
 
     return () => { live = false; ro.disconnect(); };
-  }, [wod, keep, maxHeightRatio, remeasureOn]);
+  }, [wod, decor, keep, zoom, maxHeightRatio, remeasureOn]);
 
   return { frameRef, cardRef, shown, scale, frameHeight, fixedHeight: maxHeightRatio ? POSTER_REFERENCE_WIDTH * maxHeightRatio : null };
 }

@@ -33,6 +33,8 @@ export const ASK_TYPES = [
 ] as const;
 export const ASK_PER = ['round', 'set', 'total'] as const;
 export const SCORES = ['time', 'rounds', 'reps', 'load'] as const;
+/** What a block is within its part (RecipeBlock.role). */
+export const BLOCK_ROLES = ['buy_in', 'cash_out', 'part'] as const;
 export const LOGGING_MODES = [
   'strength', 'for_time', 'amrap', 'amrap_intervals', 'intervals',
   'emom', 'cardio', 'cardio_distance', 'bodyweight', 'sets', 'free',
@@ -66,7 +68,6 @@ const movement = obj({
   perSide: bool,
   shared: nullable(oneOf(['split', 'together'])),
   alternative: nullable(obj({ name: str, kind: oneOf(QUANTITY_KINDS), amount })),
-  label: nullable(str),
 });
 
 export const RECIPE_RESPONSE_SCHEMA: JsonSchema = {
@@ -76,6 +77,7 @@ export const RECIPE_RESPONSE_SCHEMA: JsonSchema = {
       repeatBy: oneOf(['board', 'athlete']),
       clock: nullable(str),
       label: nullable(str),
+      role: nullable(oneOf(BLOCK_ROLES)),
       score: nullable(oneOf(SCORES)),
       note: nullable(str),
       items: { type: 'array', items: { $ref: '#/$defs/item' } },

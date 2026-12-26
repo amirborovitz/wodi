@@ -14,7 +14,7 @@ import { BRAND, fD, fB, fM, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
-import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome , ValueColumnHeader } from './PosterComponents';
+import { AchievementBadge, PosterRows, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, ResultValue, stationRowChrome , ValueColumnHeader, PosterHighlight } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
 import { PosterDate } from './PosterDate';
@@ -56,11 +56,12 @@ function AurumMedallion({ wod }: { wod: PosterWod }): React.JSX.Element {
   const reeded = 'repeating-conic-gradient(#3a2a05 0deg 2.2deg, #171205 2.2deg 4.4deg)';
   const inkStyle: CSSProperties = { color: '#0b0903', textShadow: '0 1.5px 0 rgba(255,241,190,0.6), 0 -1px 1px rgba(0,0,0,0.35)' };
   return (
-    <div style={{ position: 'relative', width: 208, height: 208, margin: '2px auto 0', flexShrink: 0 }}>
+    // On a crowded 9:16 image the medal shrinks to the number plus a small margin (rules §9 0b).
+    <div style={{ position: 'relative', width: wod.compactDecor ? 164 : 208, height: wod.compactDecor ? 164 : 208, margin: '2px auto 0', flexShrink: 0 }}>
       <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', backgroundImage: reeded, boxShadow: '0 14px 30px rgba(0,0,0,0.55), 0 0 0 1px rgba(0,0,0,0.4)' }} />
       <div style={{ position: 'absolute', inset: 7, borderRadius: '50%', backgroundImage: AU_GOLD, boxShadow: 'inset 0 3px 5px rgba(255,255,255,0.5), inset 0 -8px 14px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(0,0,0,0.25)' }}>
       <div style={{ position: 'absolute', inset: 15, borderRadius: '50%', border: '1px solid rgba(58,42,5,0.55)' }} />
-      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '0 19px' }}>
+      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: wod.compactDecor ? '0 8px' : '0 19px' }}>
         <div style={{ ...inkStyle, fontFamily: fB, fontSize: 9, fontWeight: 900, letterSpacing: '0.24em', textShadow: '0 1px 0 rgba(255,241,190,0.55)' }}>{wod.result.label}</div>
         <ResultValue
           value={wod.result.value}
@@ -79,6 +80,9 @@ function AurumMedallion({ wod }: { wod: PosterWod }): React.JSX.Element {
 export function SkinAurum({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeLongPress }: SkinAurumProps): React.JSX.Element {
   const rows = rowsOf(wod);
   const named = !!wod.title;
+  // No name and nothing but the pill's own word: no headline block at all, not an empty one
+  // holding its space (content rules §1, §9).
+  const headline = named ? wod.title : wod.format;
   const subtitle = named ? wod.format : wod.sub;
   const tlen = (wod.title || wod.format || '').length;
   const titleSize = named ? (tlen <= 7 ? 40 : tlen <= 11 ? 33 : tlen <= 15 ? 27 : 22) : 30;
@@ -109,14 +113,16 @@ export function SkinAurum({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
         </div>
 
         <div style={{ marginTop: 13 }}>
+          {headline && (
           <div style={{
             ...gold,
             fontFamily: fD, fontSize: titleSize, fontWeight: 900, lineHeight: 0.98, letterSpacing: '-0.005em',
             textTransform: 'uppercase', whiteSpace: 'normal',
             filter: 'drop-shadow(0 1px 0 rgba(0,0,0,0.5))',
           }}>
-            {named ? wod.title : wod.format}
+            {headline}
           </div>
+          )}
           {(subtitle || (named && wod.sub)) && (
             <div style={{ marginTop: 5 }}>
               {subtitle && (
@@ -145,14 +151,12 @@ export function SkinAurum({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                 pendingColor="rgba(239,233,216,0.14)"
                 dimColor={LABEL}
               />
-            ) : shouldShowPairsLegend(wod, rows) ? (
-              <PairsLegend teamColor={LABEL} meColor={LABEL} />
             ) : null
           )}
-          {wod.valueHeader && <ValueColumnHeader label={wod.valueHeader} color={LABEL} />}
+          <PosterRows zoom={wod.rowsZoom}>
           {rows.map((r, i) =>
             r.kind === 'block' ? (
-              <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 11 : 0, marginBottom: 2 }, r.repeat != null)}>
+              <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 11 : 0, marginBottom: 2 }, r.repeat != null && r.ruled !== false)}>
                 {r.label && (
                   <span style={{ ...gold, fontFamily: fD, fontSize: 15, fontWeight: 900, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
                     {r.label}
@@ -161,7 +165,8 @@ export function SkinAurum({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
                 {r.cap && <span style={{ fontFamily: fM, fontSize: 9.5, color: LABEL, minWidth: 0 }}>{r.cap}</span>}
                 <BlockHeaderRule ruled={r.ruled && r.repeat == null} color="rgba(74,56,10,0.28)" />
 
-                {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={LABEL} />}
+                {r.repeat != null && <BlockRepeat leading={!r.label} times={r.repeat} labelColor={LABEL} />}
+                {r.valueHeader && <ValueColumnHeader label={r.valueHeader} color={LABEL} />}
                 {r.score && (
                   <span style={{ ...gold, fontFamily: fD, fontSize: 19, fontWeight: 900, display: 'inline-block', whiteSpace: 'nowrap', flexShrink: 0 }}>
                     {r.score} <span style={{ fontFamily: fM, fontSize: 10, color: LABEL }}>{r.scoreSub}</span>
@@ -271,6 +276,8 @@ export function SkinAurum({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
               );
             })(),
           )}
+          {wod.highlight && <PosterHighlight text={wod.highlight} />}
+          </PosterRows>
         </div>
 
         {/* the hero — result struck into a gold medallion */}

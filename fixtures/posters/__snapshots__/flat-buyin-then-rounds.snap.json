@@ -20,7 +20,8 @@
       "isPartnerConfirmed": false
     },
     {
-      "title": "THEN",
+      "title": "",
+      "startsPart": true,
       "repeat": 5,
       "rows": [
         {
@@ -93,7 +94,8 @@
         "isPartnerConfirmed": false
       },
       {
-        "title": "THEN",
+        "title": "",
+        "startsPart": true,
         "repeat": 5,
         "rows": [
           {
@@ -194,7 +196,7 @@
       },
       {
         "kind": "block",
-        "label": "THEN",
+        "label": "",
         "cap": "",
         "repeat": 5,
         "ruled": true
@@ -257,7 +259,7 @@
         },
         {
           "kind": "block",
-          "label": "THEN",
+          "label": "",
           "cap": "",
           "repeat": 5,
           "ruled": true
@@ -304,12 +306,6 @@
           ]
         }
       ]
-    ]
-  },
-  "partnerSubs": {
-    "reward": null,
-    "pages": [
-      null
     ]
   },
   "pageRepsSchemes": [

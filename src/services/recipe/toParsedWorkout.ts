@@ -15,7 +15,7 @@ import type {
   ExerciseType, ParsedExercise, ParsedMovement, ParsedSection, ParsedWorkout, ScoreType,
   WorkoutFormat, WorkoutType,
 } from '../../types';
-import type { Amount, PartRecipe, RecipeBlock, RecipeMovement, QuantityKind } from './types';
+import type { Amount, PartRecipe, RecipeBlock, RecipeItem, RecipeMovement, QuantityKind } from './types';
 import { recipeIndex, type RecipePath } from './totals';
 
 const childPath = (path: RecipePath, index: number): RecipePath => (path === '' ? String(index) : `${path}.${index}`);
@@ -214,41 +214,59 @@ function shapeOf(part: PartRecipe): Shape {
     return { sets: timesOf(body), movements: flatten(body, path, 1) };
   }
 
-  // Work before, between and after the repeated blocks, each where the board put it. Loose work
-  // is done once, there — never named by its position ("buy-in", "cash-out", "1 round"): the
-  // recipe says none of that, so neither does the translation.
+  // Work before, between and after the repeated blocks, each where the board put it. What a
+  // stretch IS — a buy-in, a cash-out, one of the parts the board sets apart — is the AI's
+  // answer (block.role); work it gave no role is just done once, there, and named nothing.
   const sections: ParsedSection[] = [];
-  let loose: ParsedMovement[] = [];
-  let run: { block: RecipeBlock; path: RecipePath }[] = [];
-  // The board's own name for it, when the AI kept one ("Buy-in"), rides on its first movement.
-  let looseLabel: string | undefined;
-  const closeLoose = (): void => {
-    if (loose.length === 0) return;
-    sections.push({ sectionType: 'once', movements: loose, ...(looseLabel ? { label: looseLabel } : {}) });
-    loose = [];
-    looseLabel = undefined;
-  };
-  const closeRun = (): void => {
-    sections.push(...runSections(run));
-    run = [];
-  };
-  body.items.forEach((item, index) => {
-    const itemPath = childPath(path, index);
-    if ('movement' in item) {
-      closeRun();
-      // A named stretch starts its own section, even straight after other work done once.
-      if (item.movement.label) {
-        closeLoose();
-        looseLabel = item.movement.label;
+  let partCount = 0;
+  const walk = (items: RecipeItem[], basePath: RecipePath, part?: number): void => {
+    const inPart = (section: ParsedSection): ParsedSection => (part != null ? { ...section, part } : section);
+    let loose: ParsedMovement[] = [];
+    let run: { block: RecipeBlock; path: RecipePath }[] = [];
+    const closeLoose = (): void => {
+      if (loose.length > 0) sections.push(inPart({ sectionType: 'once', movements: loose }));
+      loose = [];
+    };
+    const closeRun = (): void => {
+      sections.push(...runSections(run).map(inPart));
+      run = [];
+    };
+    items.forEach((item, index) => {
+      const itemPath = childPath(basePath, index);
+      if ('movement' in item) {
+        closeRun();
+        loose.push(toMovement(item.movement, itemPath, 1));
+        return;
       }
-      loose.push(toMovement(item.movement, itemPath, 1));
-      return;
-    }
+      const { block } = item;
+      if (block.role === 'buy_in' || block.role === 'cash_out') {
+        closeRun();
+        closeLoose();
+        sections.push(roleSection(block, itemPath, block.role));
+        return;
+      }
+      if (block.role === 'part' && part == null) {
+        closeRun();
+        closeLoose();
+        const n = partCount++;
+        // A part done once that holds blocks of its own is its own stretch of sections; a part
+        // that repeats, or holds only movements, is one section. Its name rides on its first.
+        if (timesOf(block) === 1 && block.repeatBy === 'board' && block.items.some((inner) => 'block' in inner)) {
+          const first = sections.length;
+          walk(block.items, itemPath, n);
+          if (block.label && sections[first]) sections[first] = { ...sections[first], label: block.label };
+        } else {
+          sections.push({ ...blockSection({ block, path: itemPath }), part: n });
+        }
+        return;
+      }
+      closeLoose();
+      run.push({ block, path: itemPath });
+    });
+    closeRun();
     closeLoose();
-    run.push({ block: item.block, path: itemPath });
-  });
-  closeRun();
-  closeLoose();
+  };
+  walk(body.items, path);
 
   // The part's sets are its set list's: a part that is ONLY a set list is that lift in sets, and
   // a part that holds one beside other work ("5-5-4-4-3, 3 x 15 pull-aparts in between") keeps
@@ -261,6 +279,16 @@ function shapeOf(part: PartRecipe): Shape {
     sections,
     movements: sections.flatMap((section) => section.movements),
     ...(schemes.length === 1 ? { repsPerSet: scheme.repsPerSet } : {}),
+  };
+}
+
+/** A block the AI calls a buy-in or a cash-out: done as many times as it says (once, as a rule). */
+function roleSection(block: RecipeBlock, path: RecipePath, role: 'buy_in' | 'cash_out'): ParsedSection {
+  return {
+    sectionType: role,
+    ...(timesOf(block) > 1 ? { rounds: timesOf(block) } : {}),
+    movements: flatten(block, path, 1),
+    ...(block.label ? { label: block.label } : {}),
   };
 }
 

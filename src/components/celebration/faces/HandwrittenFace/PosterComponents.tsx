@@ -6,7 +6,7 @@ import React, { useContext } from 'react';
 import { getLadderRungValue } from '../../../../utils/ladderRungs';
 import { BRAND, VIBE, LIGHT_VIBE, fD, fB, fH, fM } from './brand';
 import type { VibeKey } from './brand';
-import type { PosterWod, PosterLine, PosterRow, PosterHeroScore } from './posterData';
+import type { PosterWod, PosterLine, PosterHeroScore } from './posterData';
 import type { RxLoad } from '../../types';
 import { PosterDateContext } from './posterDateContext';
 
@@ -192,13 +192,29 @@ export function ResultValue({
  * whole premise of showing its own score.
  */
 /**
- * "TOTAL", once, above the numbers column — instead of at the end of every row (rules §4). Right-
- * aligned so it sits over the numbers; the skin passes the label colour it already uses for loads.
+ * "TOTAL", once, above the numbers column — instead of at the end of every row (rules §4). Drawn
+ * at the right end of the header row over the first totals, so it sits over the numbers; the skin
+ * passes the label colour it already uses for loads.
  */
 export function ValueColumnHeader({ label, color }: { label: string; color: string }): React.JSX.Element {
   return (
-    <div style={{ ...loadVoice(color), fontSize: 9.5, fontWeight: 700, letterSpacing: '0.16em', textAlign: 'right', marginBottom: 1 }}>
+    <span style={{ ...loadVoice(color), fontSize: 9.5, fontWeight: 700, letterSpacing: '0.16em', marginLeft: 'auto', flexShrink: 0 }}>
       {label}
+    </span>
+  );
+}
+
+/**
+ * The piece's standout sums under the last row ("3.6 km on the bike · 360 reps", rules §4): one
+ * handwritten line on a strip of tape. The skin passes its tape and ink when yellow on yellow
+ * would not read (rules §7).
+ */
+export function PosterHighlight({ text, tape = BRAND.yellow, ink = BRAND.onYellow }: { text: string; tape?: string; ink?: string }): React.JSX.Element {
+  return (
+    <div style={{ marginTop: 12 }}>
+      <span style={{ display: 'inline-block', maxWidth: '100%', background: tape, color: ink, fontFamily: fH, fontSize: 21, fontWeight: 700, lineHeight: 1.1, padding: '3px 10px 4px', transform: 'rotate(-1.5deg)' }}>
+        {text}
+      </span>
     </div>
   );
 }
@@ -222,6 +238,8 @@ export function partHeaderChrome(base: React.CSSProperties, isPart: boolean): Re
 interface BlockRepeatProps {
   times: number;
   labelColor: string;
+  /** No label beside it: the count leads the row ("12× ROUNDS") instead of sitting at the right. */
+  leading?: boolean;
 }
 
 /**
@@ -230,9 +248,9 @@ interface BlockRepeatProps {
  * the piece, so it is drawn to be found first (owner's design, 2026-11-28); lighter than a filled
  * chip (2026-11-29), so the score stays the loudest yellow on the card. The same on every skin.
  */
-export function BlockRepeat({ times, labelColor }: BlockRepeatProps): React.JSX.Element {
+export function BlockRepeat({ times, labelColor, leading }: BlockRepeatProps): React.JSX.Element {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'flex-end', gap: 5, flexShrink: 0, whiteSpace: 'nowrap' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'flex-end', gap: 5, flexShrink: 0, whiteSpace: 'nowrap', ...(leading ? { order: -1, marginRight: 'auto' } : {}) }}>
       {/* The yellow is UNDER the number, never behind it: light ink crossing a yellow band read at
           1.5:1 on the dark cards (rules §7: no text on a decorative shape). */}
       <span style={{ fontFamily: fD, fontSize: 40, fontWeight: 900, lineHeight: 0.85, letterSpacing: '-0.02em', color: 'inherit', borderBottom: `5px solid ${BRAND.yellow}`, padding: '0 3px 2px' }}>
@@ -382,6 +400,22 @@ export function getMovementValueParts(wod: PosterWod, r: PosterLine): MovementVa
     };
   }
 
+  // A partner share: the row states the team's number, and the athlete's share sits as a small
+  // line under the movement's name ("120 American KB Swings" / "60 MINE") — the value column
+  // keeps what is theirs alone, the weight (content rules §4). No TEAM | ME columns.
+  if (r.team && r.isPartnerShare) {
+    const own = getMovementValueParts(wod, { ...r, team: '', isPartnerShare: false });
+    return {
+      ...own,
+      movName: (
+        <>
+          {own.movName}
+          <span style={{ display: 'block', fontSize: '0.78em', fontWeight: 700, letterSpacing: '0.06em', lineHeight: 1.3 }}>{r.team} MINE</span>
+        </>
+      ),
+    };
+  }
+
   if (r.team) {
     return {
       movName: movLabel,
@@ -402,9 +436,17 @@ export function getMovementValueParts(wod: PosterWod, r: PosterLine): MovementVa
   // "value + weight" pair. `single` only ever holds one string, so without this the weight
   // silently wins and the total is dropped.
   const mineIsWeight = !!r.mine && /(kg|lb)\b/i.test(r.mine);
+  // The board's prescription written on the row ("16 KB Swings @ 12/20kg"), and the athlete's own
+  // side of it when the poster knows it ("Rx 60"), else the pair.
+  const boardLoad = /^(.*?)\s*@\s*(.+)$/.exec(movName);
+  const boardRx = boardLoad ? ownRx(r.rxLoad, wod.athleteSex) ?? boardLoad[2] : undefined;
+  // "Rx 60" goes under the athlete's weight only when they went off the board: "16kg / Rx 12/20kg"
+  // says "scaled", "20kg / Rx 12/20kg" says nothing new.
+  const offBoard = mineIsWeight && boardRx != null && !loadIsOneOf(r.mine, boardRx);
   if (mineIsWeight && total) {
     return {
-      movName: movLabel,
+      // The weight sits under the total ("60" / "40kg · Rx 60"), never on the name as well.
+      movName: boardLoad ? withSwap(boardLoad[1], r.swapFrom) : movLabel,
       isStrength: false,
       strengthValue: null,
       team: total,
@@ -413,7 +455,7 @@ export function getMovementValueParts(wod: PosterWod, r: PosterLine): MovementVa
       // so it speaks in the computed voice: handwriting means "I logged this", and a total
       // wearing it is exactly what made "58 TOTAL" read as a number the athlete wrote down.
       teamVoice: 'computed',
-      me: r.mine,
+      me: offBoard ? `${r.mine} · Rx ${boardRx}` : r.mine,
       meIsLoad: true,
       single: null,
       total,
@@ -423,20 +465,15 @@ export function getMovementValueParts(wod: PosterWod, r: PosterLine): MovementVa
   }
 
   // The weight sits on its movement's own line, at the right: the athlete's weight is the value,
-  // and the board's prescription moves under it — only when the athlete went off it, since
-  // "16kg / Rx 12/20kg" says "scaled" and "20kg / Rx 12/20kg" says nothing new. Read off the row's
-  // own text, so every layout that writes "16 KB Swings @ 12/20kg" beside a logged weight gets it.
-  const boardLoad = /^(.*?)\s*@\s*(.+)$/.exec(movName);
+  // and the board's prescription moves under it when they went off it. Read off the row's own
+  // text, so every layout that writes "16 KB Swings @ 12/20kg" beside a logged weight gets it.
   if (mineIsWeight && boardLoad) {
-    // The athlete's own side of the pair when the poster knows it ("Rx 60"), else the pair.
-    const rx = ownRx(r.rxLoad, wod.athleteSex) ?? boardLoad[2];
-    const offBoard = !loadIsOneOf(r.mine, rx);
     return {
       movName: withSwap(boardLoad[1], r.swapFrom),
       isStrength: false,
       strengthValue: null,
       team: offBoard ? r.mine : null,
-      me: offBoard ? `Rx ${rx}` : null,
+      me: offBoard ? `Rx ${boardRx}` : null,
       meIsLoad: true,
       single: offBoard ? null : r.mine,
       total,
@@ -485,6 +522,15 @@ export function getMovementValueParts(wod: PosterWod, r: PosterLine): MovementVa
  * longest word, so an over-long value column pushed its own tail clean off the right edge of
  * the card instead of taking the space back from the name.
  */
+/**
+ * The movement rows and block headers of a poster, as one unit the shared 9:16 image can step
+ * down (content rules §9 steps 1–2): spacing and text shrink together, the title and the result
+ * stay as they are. usePosterFrame reads the rows' text size through data-poster-rows.
+ */
+export function PosterRows({ zoom, children }: { zoom: number | undefined; children: React.ReactNode }): React.JSX.Element {
+  return <div data-poster-rows style={zoom && zoom < 1 ? { zoom } : undefined}>{children}</div>;
+}
+
 export function stationRowChrome(
   base: React.CSSProperties,
   isStation: boolean | undefined,
@@ -499,14 +545,6 @@ export function stationRowChrome(
     padding,
     ...(hairline ? { borderTop: `1px solid ${hairline}` } : {}),
   };
-}
-
-export function shouldShowPairsLegend(wod: PosterWod, rows: PosterRow[]): boolean {
-  if (!wod.isPartnerConfirmed || wod.split === 'rounds') return false;
-  // Only a row carrying a real partner share earns the header. The team/me slots are also reused
-  // for "total + load" on ordinary rows, and gating on their mere presence put a TEAM|ME label
-  // over a barbell weight and a rep total that had nothing to do with either athlete.
-  return rows.some((row) => row.kind === 'line' && !!row.isPartnerShare && !!row.team);
 }
 
 // ─── Ladder track ───────────────────────────────────────────────────────────
@@ -903,36 +941,3 @@ export function VibeStamp({ vibe, scale = 1, color, surface = 'dark' }: VibeStam
   );
 }
 
-interface PairsLegendProps {
-  /** Left label ("Team") color — the section's dim/quiet token. */
-  teamColor: string;
-  /** Right label ("Me") color — matches whatever color each skin already used for its old bare
-   * "Me" label, so this is a drop-in replacement, not a restyle. */
-  meColor: string;
-  variant?: 'default' | 'chalk';
-}
-
-/**
- * split:'reps' partner header — names both scopes (TEAM = the shared prescription on the left,
- * ME = personal share on the right) so the left column doesn't read as unlabeled. Replaces each
- * skin's old bare "Me" span when wod.split === 'reps'. Both labels share the same quiet weight;
- * the personal number's prominence comes from the value below, not the label itself.
- */
-export function PairsLegend({ teamColor, meColor, variant = 'default' }: PairsLegendProps): React.JSX.Element {
-  const isChalk = variant === 'chalk';
-  const labelStyle = (color: string): React.CSSProperties => ({
-    fontFamily: isChalk ? fH : fB,
-    fontSize: isChalk ? 20 : 12.5,
-    fontWeight: isChalk ? 700 : 800,
-    letterSpacing: isChalk ? 0 : '0.14em',
-    color,
-    textTransform: 'uppercase',
-    lineHeight: 1,
-  });
-  return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: isChalk ? 4 : 3 }}>
-      <span style={labelStyle(teamColor)}>Team</span>
-      <span style={labelStyle(meColor)}>Me</span>
-    </div>
-  );
-}

@@ -118,6 +118,7 @@ board-buyin-cashout-mile
     [3×]
     15 Deadlifts @ 100/70kg · mine 50kg
     15 Handstand Push-ups
+    []
     1 mile Run
     3.2km Run · 45 Deadlifts · 45 HSPU
 
@@ -686,11 +687,11 @@ board-two-pieces-rest-between
     total: Bike · 40 cal
   POSTER
   page 1 · FOR TIME · hero 20:00 MY TIME
-    [2 PARTS · 2 ROUNDS EACH]
     [2×]
     400m Run
     21 American KB Swings
     12 Pull-ups
+    []
     Rest
     [2×]
     20 CAL Bike
@@ -813,17 +814,18 @@ into-connected-emom-complex
     4 × 2 Push Press · mine 50kg · 8 total
     4 × 2 Push Jerk · mine 50kg · 8 total
   page 2 · FOR TIME · hero 20:00 MIN
-    [3-2 ROUNDS FOR TIME (20 MIN CAP)]
     300m Run
     [3×]
     20 Russian KB Swings
     15 Goblet Squats
     10 Toes to Bar
+    []
     300m Run
     [2×]
     20 Russian KB Swings
     15 Goblet Squats
     10 Toes to Bar
+    []
     300m Run
     20 Russian KB Swings
     15 Goblet Squats
@@ -873,6 +875,7 @@ ladder-321-tiered-rounds
     24 Alt Dumbbell Snatches @ 17.5kg · mine 50kg
     24 Weighted Step-ups @ 17.5kg · mine 50kg
     24 Toes to Bar
+    []
     200 Double Unders / 400 Single Unders
     5.4km Echo Bike · 72 Alt DB Snatches · 72 Weighted Step-ups · 72 T2B · 200 DU
 
@@ -901,7 +904,7 @@ lettered-blocks-one-score
     total: Echo Bike · 60 cal
   POSTER
   page 1 · FOR TIME · hero 40:00 MY TIME
-    [3 PARTS · 10 ROUNDS EACH (40 MIN CAP)]
+    [FOR TIME (40 MIN CAP)]
     [10× · PART A]
     4 Burpees
     6 Air Squats
@@ -1001,13 +1004,13 @@ palindrome-partner-chipper
     50m Kettlebell Front Rack Carry · mine 50kg each · 150 m total
   page 2 · FOR TIME · hero 30:00 MIN
     [For time (30 MIN CAP)]
-    600m Run (together)
+    600m Run
     80 Kettlebell Clean and Jerks · mine 50kg each · team 40
     60 Box Jump Overs · team 30
     40 Bar Muscle-ups · team 20 · 20 total
     60 Box Jump Overs · team 30
     80 Kettlebell Clean and Jerks · mine 50kg each · team 40
-    600m Run (together)
+    600m Run
 
 partner-bike-goal-side-job
   SAVED
@@ -1023,6 +1026,7 @@ partner-bike-goal-side-job
   page 1 · FOR TIME · hero 40:00 OUR TIME
     [FOR TIME (40 MIN CAP)]
     20 km Echo Bike · team 10.00km
+    []
     10 Wall Balls @ 9/6kg · mine 9kg · team 5
     10 Burpees · team 5
 
@@ -1092,9 +1096,10 @@ partner-work-while-hold
   POSTER
   page 1 · FOR TIME · hero 20:00 OUR TIME
     [3×]
-    21 Thrusters @ 43/30kg · mine 50kg
-    21 Bar Facing Burpees
-    Plank (together)
+    21 Thrusters @ 43/30kg · mine 50kg · 63 total
+    21 Bar Facing Burpees · 63 total
+    []
+    Plank
 
 partner-ygig-split-chipper
   SAVED

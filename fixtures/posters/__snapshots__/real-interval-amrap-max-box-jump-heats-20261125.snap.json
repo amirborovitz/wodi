@@ -84,6 +84,7 @@
       },
       {
         "title": "CASH-OUT",
+        "startsPart": true,
         "rows": [
           {
             "primary": "1200m Echo Bike",
@@ -271,7 +272,8 @@
         {
           "kind": "block",
           "label": "CASH-OUT",
-          "cap": ""
+          "cap": "",
+          "ruled": true
         },
         {
           "kind": "line",
@@ -281,13 +283,6 @@
           "team": ""
         }
       ]
-    ]
-  },
-  "partnerSubs": {
-    "reward": null,
-    "pages": [
-      null,
-      null
     ]
   },
   "pageRepsSchemes": [

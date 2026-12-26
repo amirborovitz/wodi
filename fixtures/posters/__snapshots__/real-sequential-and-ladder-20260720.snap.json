@@ -33,12 +33,12 @@
     [
       {
         "title": "Blueprint",
-        "blueprint": "3-2-1 rounds for time (20 MIN CAP)",
+        "blueprint": "for time (20 MIN CAP)",
         "rows": [],
         "isPartnerConfirmed": false
       },
       {
-        "title": "BUY-IN",
+        "title": "",
         "rows": [
           {
             "primary": "300m Run",
@@ -51,7 +51,8 @@
         "isPartnerConfirmed": false
       },
       {
-        "title": "THEN",
+        "title": "",
+        "startsPart": true,
         "repeat": 3,
         "rows": [
           {
@@ -87,7 +88,8 @@
         "isPartnerConfirmed": false
       },
       {
-        "title": "BUY-IN",
+        "title": "",
+        "startsPart": true,
         "rows": [
           {
             "primary": "300m Run",
@@ -100,7 +102,8 @@
         "isPartnerConfirmed": false
       },
       {
-        "title": "THEN",
+        "title": "",
+        "startsPart": true,
         "repeat": 2,
         "rows": [
           {
@@ -136,7 +139,8 @@
         "isPartnerConfirmed": false
       },
       {
-        "title": "BUY-IN",
+        "title": "",
+        "startsPart": true,
         "rows": [
           {
             "primary": "300m Run",
@@ -149,7 +153,8 @@
         "isPartnerConfirmed": false
       },
       {
-        "title": "THEN",
+        "title": "",
+        "startsPart": true,
         "repeat": 1,
         "rows": [
           {
@@ -323,12 +328,7 @@
       [
         {
           "kind": "block",
-          "label": "3-2-1 ROUNDS FOR TIME (20 MIN CAP)",
-          "cap": ""
-        },
-        {
-          "kind": "block",
-          "label": "BUY-IN",
+          "label": "FOR TIME (20 MIN CAP)",
           "cap": ""
         },
         {
@@ -340,7 +340,7 @@
         },
         {
           "kind": "block",
-          "label": "THEN",
+          "label": "",
           "cap": "",
           "repeat": 3,
           "ruled": true
@@ -378,8 +378,9 @@
         },
         {
           "kind": "block",
-          "label": "BUY-IN",
-          "cap": ""
+          "label": "",
+          "cap": "",
+          "ruled": true
         },
         {
           "kind": "line",
@@ -390,7 +391,7 @@
         },
         {
           "kind": "block",
-          "label": "THEN",
+          "label": "",
           "cap": "",
           "repeat": 2,
           "ruled": true
@@ -428,8 +429,9 @@
         },
         {
           "kind": "block",
-          "label": "BUY-IN",
-          "cap": ""
+          "label": "",
+          "cap": "",
+          "ruled": true
         },
         {
           "kind": "line",
@@ -440,7 +442,7 @@
         },
         {
           "kind": "block",
-          "label": "THEN",
+          "label": "",
           "cap": "",
           "repeat": 1,
           "ruled": true
@@ -503,13 +505,6 @@
           ]
         }
       ]
-    ]
-  },
-  "partnerSubs": {
-    "reward": null,
-    "pages": [
-      null,
-      null
     ]
   },
   "pageRepsSchemes": [

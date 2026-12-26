@@ -121,7 +121,9 @@ export function checkRowTotals(workout: RowCheckInput): WorkoutRowCheck {
     const scoped = movementsForParts(stored, [exercise], [index]);
     const sections = buildPageArtifactSections(exercise, scoped, isStrengthPagePart(exercise), rawText, teamSize);
     for (const row of sections.flatMap((section) => section.rows ?? [])) {
-      const quantity = parseTotalNote(row.totalNote);
+      // A partner row's total is the team's (content rules §4); the athlete's own part of it — the
+      // number the saved breakdown holds — is the share under the name ("35 MINE").
+      const quantity = parseTotalNote(row.teamShare && row.totalNote ? row.teamShare : row.totalNote);
       if (!quantity) continue;
       const matches = matchRow(row.mineKey, row.name, row.totalNote ?? '', scoped);
       if (!matches) {

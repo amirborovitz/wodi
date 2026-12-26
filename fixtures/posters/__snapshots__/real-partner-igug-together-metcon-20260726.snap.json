@@ -9,7 +9,7 @@
         "rows": [
           {
             "primary": "1200m",
-            "name": "Echo Bike (together)",
+            "name": "Echo Bike",
             "mineKey": "Run",
             "substitutedFrom": "Run",
             "accent": "magenta",
@@ -185,7 +185,7 @@
         },
         {
           "kind": "line",
-          "rx": "1200m Echo Bike (together)",
+          "rx": "1200m Echo Bike",
           "swapFrom": "Run",
           "load": "",
           "mine": "",
@@ -256,13 +256,6 @@
       ]
     ]
   },
-  "partnerSubs": {
-    "reward": null,
-    "pages": [
-      null,
-      null
-    ]
-  },
   "pageRepsSchemes": [
     null,
     null
@@ -273,7 +266,7 @@
   ],
   "pageTypes": [
     "FOR TIME",
-    "SETS"
+    "STRENGTH"
   ],
   "pageHeroes": [
     "32:00 MIN",

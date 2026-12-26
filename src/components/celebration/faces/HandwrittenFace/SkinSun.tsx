@@ -10,7 +10,7 @@ import { BRAND, fD, fB, fM } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
 import { rowsOf } from './posterData';
-import { AchievementBadge, BlockRepeat, partHeaderChrome, loadVoice, computedVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, PairsLegend, shouldShowPairsLegend, ResultValue, stationRowChrome , ValueColumnHeader } from './PosterComponents';
+import { AchievementBadge, PosterRows, BlockRepeat, partHeaderChrome, loadVoice, computedVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, ResultValue, stationRowChrome , ValueColumnHeader, PosterHighlight } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
 import { PosterDate } from './PosterDate';
@@ -40,6 +40,9 @@ const valueStyle: React.CSSProperties = {
 export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeLongPress }: SkinSunProps): React.JSX.Element {
   const rows = rowsOf(wod);
   const named = !!wod.title;
+  // No name and nothing but the pill's own word: no headline block at all, not an empty one
+  // holding its space (content rules §1, §9).
+  const headline = named ? wod.title : wod.format;
   const subtitle = named ? wod.format : wod.sub;
 
   return (
@@ -68,12 +71,14 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
 
         {/* Identity — big and stacked, but still well under the result. */}
         <div style={{ marginTop: 16, maxWidth: '78%' }}>
+          {headline && (
           <div style={{
             fontFamily: fD, fontSize: named ? 36 : 40, fontWeight: 900, lineHeight: 0.9,
             letterSpacing: '-0.01em', textTransform: 'uppercase', whiteSpace: 'normal',
           }}>
-            {named ? wod.title : wod.format}
+            {headline}
           </div>
+          )}
           {(subtitle || (named && wod.sub)) && (
             <div style={{ fontFamily: fM, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: LABEL, marginTop: 6 }}>
               {subtitle}
@@ -93,19 +98,18 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
                 dimColor={LABEL}
                 glow={false}
               />
-            ) : shouldShowPairsLegend(wod, rows) ? (
-              <PairsLegend teamColor={LABEL} meColor={LABEL} />
             ) : null
           )}
-          {wod.valueHeader && <ValueColumnHeader label={wod.valueHeader} color={LABEL} />}
+          <PosterRows zoom={wod.rowsZoom}>
           {rows.map((r, i) =>
             r.kind === 'block' ? (
-              <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 12 : 0, marginBottom: 2 }, r.repeat != null)}>
+              <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 12 : 0, marginBottom: 2 }, r.repeat != null && r.ruled !== false)}>
                 {r.label && <span style={{ fontFamily: fD, fontSize: 15, fontWeight: 900, letterSpacing: '0.06em' }}>{r.label}</span>}
                 {r.cap && <span style={{ fontFamily: fB, fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', color: LABEL, textTransform: 'uppercase' }}>{r.cap}</span>}
                 <BlockHeaderRule ruled={r.ruled && r.repeat == null} color={RULE} />
 
-                {r.repeat != null && <BlockRepeat times={r.repeat} labelColor={LABEL} />}
+                {r.repeat != null && <BlockRepeat leading={!r.label} times={r.repeat} labelColor={LABEL} />}
+                {r.valueHeader && <ValueColumnHeader label={r.valueHeader} color={LABEL} />}
                 {r.score && (
                   <span style={valueStyle}>
                     {r.score} <span style={{ fontSize: 13, color: LABEL }}>{r.scoreSub}</span>
@@ -177,6 +181,8 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
               );
             })()
           )}
+          {wod.highlight && <PosterHighlight text={wod.highlight} />}
+          </PosterRows>
         </div>
 
         {/* Result — the loudest thing on the card, flanked by the vibe stamp. */}

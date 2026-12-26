@@ -77,12 +77,13 @@ export interface RecipeMovement {
   shared?: Shared;
   /** A board-offered option ("50 DU / 80 singles"). */
   alternative?: { name: string; kind: QuantityKind; amount: Amount };
-  /**
-   * The board's own name for the work done once that starts at this movement ("Buy-in"), outside
-   * the repeated blocks. A block carries its own name in RecipeBlock.label.
-   */
-  label?: string;
 }
+
+/**
+ * What a block is within its part, in the AI's words: work done once before the main work, once
+ * after it, or one of several stretches the board sets apart and does one after another.
+ */
+export type BlockRole = 'buy_in' | 'cash_out' | 'part';
 
 export interface RecipeBlock {
   /** How many times the block is done. Absent when the athlete's score decides (AMRAP). */
@@ -92,6 +93,8 @@ export interface RecipeBlock {
   clock?: string;
   /** The board's own name for the block ("A", "Min 2", "Station B"). Display only. */
   label?: string;
+  /** What the block is in its part (the AI's answer, written or not on the board). */
+  role?: BlockRole;
   /** Set only when the board scores this block on its own (A/B/C AMRAPs, one score each). */
   score?: BlockScoreType;
   note?: string;

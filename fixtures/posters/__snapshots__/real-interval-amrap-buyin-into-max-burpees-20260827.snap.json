@@ -54,7 +54,8 @@
         "isPartnerConfirmed": false
       },
       {
-        "title": "THEN",
+        "title": "",
+        "startsPart": true,
         "rows": [
           {
             "primary": "Max Burpees Over the Bar",
@@ -224,8 +225,9 @@
         },
         {
           "kind": "block",
-          "label": "THEN",
-          "cap": ""
+          "label": "",
+          "cap": "",
+          "ruled": true
         },
         {
           "kind": "line",
@@ -235,13 +237,6 @@
           "team": ""
         }
       ]
-    ]
-  },
-  "partnerSubs": {
-    "reward": null,
-    "pages": [
-      null,
-      null
     ]
   },
   "pageRepsSchemes": [

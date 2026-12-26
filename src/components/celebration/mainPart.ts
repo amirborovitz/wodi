@@ -76,8 +76,11 @@ const POSTER_RANK: Record<WorkoutPartKind, number> = { metcon: 0, strength: 1, s
  * it used to open the deck ahead of the metcon because it wasn't strength and came first.
  */
 export function orderPosterParts(parts: readonly Exercise[]): Exercise[] {
-  return parts
-    .map((part, index) => ({ part, index, kind: posterPartKind(part) }))
+  const ranked = parts.map((part, index) => ({ part, index, kind: posterPartKind(part) }));
+  // Warm-up and cool-down stay in the workout's details, off the posters (content rules §1) —
+  // unless the board is nothing else, when they are the only work there is to show.
+  const trained = ranked.filter(({ kind }) => kind !== 'warmup' && kind !== 'cooldown');
+  return (trained.length > 0 ? trained : ranked)
     .sort((a, b) => POSTER_RANK[a.kind] - POSTER_RANK[b.kind]
       // Two metcons: the later one on the board leads (owner, 2026-11-19). A class builds to the
       // WOD — what comes before it on the board is the warm-up, the practice, the strength —

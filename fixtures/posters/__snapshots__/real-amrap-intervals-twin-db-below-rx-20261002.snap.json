@@ -41,7 +41,8 @@
         "isPartnerConfirmed": false
       },
       {
-        "title": "THEN",
+        "title": "",
+        "startsPart": true,
         "rows": [
           {
             "primary": "6 Dumbbell Thrusters / Kettlebell Thrusters @ 2x12.5/20kg",
@@ -189,8 +190,9 @@
         },
         {
           "kind": "block",
-          "label": "THEN",
-          "cap": ""
+          "label": "",
+          "cap": "",
+          "ruled": true
         },
         {
           "kind": "line",
@@ -235,13 +237,6 @@
           ]
         }
       ]
-    ]
-  },
-  "partnerSubs": {
-    "reward": null,
-    "pages": [
-      null,
-      null
     ]
   },
   "pageRepsSchemes": [

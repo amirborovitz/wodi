@@ -614,10 +614,10 @@ export interface ParsedMovement {
 }
 
 /**
- * What a section of a piece is. 'once' — work done one time, where the board put it (the run
- * between two blocks, the swings at the end): what a recipe's loose work is. 'buy_in' /
- * 'cash_out' are kept for workouts saved before 2026-12-26, when the translation named loose
- * work by its position — the recipe never says either word.
+ * What a section of a piece is. 'once' — work done one time, where the board put it, that the AI
+ * did not call a buy-in or a cash-out. 'buy_in' / 'cash_out' — the AI's answer (recipe block
+ * role). Workouts saved 2026-11-20 → 2026-12-26 may carry them from a translation that guessed
+ * them by position.
  */
 export type ParsedSectionType = 'once' | 'buy_in' | 'rounds' | 'cash_out';
 
@@ -640,6 +640,9 @@ export interface ParsedSection {
   // Board-written label for this block ("A", "B", "AMRAP - C", "Min 1"). Display only —
   // never parsed for structure. Drives the poster's block header.
   label?: string;
+  // Which of the part's stretches this section belongs to (0, 1, 2…), when the AI says the board
+  // sets the work apart into parts. A part's name, if the board gave one, is on its first section.
+  part?: number;
   // The block is ONE set list of its movements, a number per set as the board wrote it
   // ("5-5-4-4-3"); `rounds` is its length. Set by the recipe translation only.
   repsPerSet?: number[];

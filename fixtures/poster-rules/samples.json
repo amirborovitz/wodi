@@ -2152,6 +2152,598 @@
         ],
         "userId": "athlete"
       }
+    },
+    {
+      "key": "11-partner-2x12-buyin-cashout",
+      "workout": {
+        "durationSeconds": 1560,
+        "partnerWorkout": true,
+        "posterSkin": "slab",
+        "createdAt": "2026-12-26T08:43:42.382Z",
+        "duration": 26,
+        "difficultyLevel": 8,
+        "format": "for_time",
+        "sets": 1,
+        "teamSize": 2,
+        "workloadBreakdown": {
+          "grandTotalVolume": 3728,
+          "grandTotalDistance": 3600,
+          "grandTotalReps": 216,
+          "movements": [
+            {
+              "totalReps": 60,
+              "color": "yellow",
+              "weight": 20,
+              "unit": "kg",
+              "exerciseIndex": 1,
+              "name": "American Kettlebell Swing"
+            },
+            {
+              "exerciseIndex": 1,
+              "unit": "kg",
+              "name": "Shoulder to Overhead",
+              "totalReps": 30,
+              "weight": 40,
+              "color": "yellow"
+            },
+            {
+              "name": "Box Jump",
+              "totalReps": 30,
+              "color": "magenta",
+              "exerciseIndex": 1
+            },
+            {
+              "exerciseIndex": 1,
+              "weight": 40,
+              "name": "Power Clean",
+              "totalReps": 30,
+              "unit": "kg",
+              "color": "yellow"
+            },
+            {
+              "totalReps": 30,
+              "name": "Burpee over the Bar",
+              "color": "magenta",
+              "exerciseIndex": 1
+            },
+            {
+              "totalReps": 16,
+              "color": "yellow",
+              "name": "Alternating Cossack Squat",
+              "exerciseIndex": 0
+            },
+            {
+              "name": "90/90 Transition with Heel Click",
+              "exerciseIndex": 0,
+              "totalReps": 12,
+              "color": "magenta"
+            },
+            {
+              "color": "yellow",
+              "exerciseIndex": 0,
+              "unit": "kg",
+              "totalReps": 8,
+              "name": "Jefferson Curl",
+              "weight": 16
+            },
+            {
+              "exerciseIndex": 0,
+              "color": "yellow",
+              "weight": 16,
+              "totalTime": 20,
+              "unit": "kg",
+              "name": "Jefferson Curl Hold"
+            },
+            {
+              "color": "magenta",
+              "originalMovement": "Run",
+              "sharedLabel": "together",
+              "together": true,
+              "name": "Echo Bike",
+              "totalDistance": 3600,
+              "exerciseIndex": 1,
+              "unit": "m",
+              "wasSubstituted": true
+            }
+          ]
+        },
+        "date": "2026-12-26T08:43:41.238Z",
+        "title": "METCON",
+        "partnerFactor": 0.5,
+        "type": "for_time",
+        "status": "completed",
+        "rawText": "GORILLOT - FIT FOR LIFE\nWOD (גן / שבת)\nMetcon\nA. BODY ARMOR - Hip\n2 sets:\n4 Jefferson Curl + 10 sec hold\n8 alt' Cossack Squat (max R.O.M)\n6 \"90/90\" transitions + heel click\n\nA. METCON (Long)\nFor time, In pairs:\n400m run (together), into:\n12 rounds, I go you go - full round (6 each):\n5 Shoulder to Overhead @40/60kg\n5 Box Jump\n400m run (together), into:\n12 rounds, I go you go - full round (6 each):\n5 Power Clean @40/60kg\n5 Burpee over the Bar\n400m run (together), into:\n120 A.KB Swing @16/24kg",
+        "exercises": [
+          {
+            "sets": [
+              {
+                "actualReps": 18,
+                "completed": true,
+                "id": "set-0",
+                "setNumber": 1,
+                "weight": 16
+              },
+              {
+                "weight": 16,
+                "id": "set-1",
+                "setNumber": 2,
+                "completed": true,
+                "actualReps": 18
+              }
+            ],
+            "rounds": 2,
+            "id": "exercise-0",
+            "partKind": "accessory",
+            "partnerWorkout": false,
+            "prescription": "A. BODY ARMOR - Hip\n2 sets:\n4 Jefferson Curl + 10 sec hold\n8 alt' Cossack Squat (max R.O.M)\n6 \"90/90\" transitions + heel click",
+            "isSecondary": true,
+            "asks": [
+              {
+                "type": "weight",
+                "question": "What weight did you use for the Jefferson curls?",
+                "optional": false,
+                "covers": [
+                  "Jefferson Curl",
+                  "Jefferson Curl Hold"
+                ]
+              }
+            ],
+            "movements": [
+              {
+                "equipment": "barbell",
+                "recipePath": "0",
+                "loggedWeights": [
+                  16
+                ],
+                "name": "Jefferson Curl",
+                "loadUnit": "kg",
+                "reps": 4,
+                "inputType": "weight",
+                "scoreEntryMode": "per_round",
+                "implementCount": 1
+              },
+              {
+                "name": "Jefferson Curl Hold",
+                "loggedWeights": [
+                  16
+                ],
+                "equipment": "barbell",
+                "loadUnit": "kg",
+                "implementCount": 1,
+                "time": 10,
+                "recipePath": "1",
+                "inputType": "weight"
+              },
+              {
+                "inputType": "none",
+                "implementCount": 1,
+                "isBodyweight": true,
+                "recipePath": "2",
+                "reps": 8,
+                "scoreEntryMode": "per_round",
+                "equipment": "none",
+                "name": "Alternating Cossack Squat"
+              },
+              {
+                "reps": 6,
+                "scoreEntryMode": "per_round",
+                "equipment": "none",
+                "implementCount": 1,
+                "recipePath": "3",
+                "isBodyweight": true,
+                "name": "90/90 Transition with Heel Click",
+                "inputType": "none"
+              }
+            ],
+            "wodName": "BODY ARMOR - Hip",
+            "name": "Metcon",
+            "loggingMode": "sets",
+            "type": "wod"
+          },
+          {
+            "name": "METCON",
+            "partnerSplit": "reps",
+            "type": "wod",
+            "partKind": "metcon",
+            "prescription": "For time, in pairs:\n400m run (together), into:\n12 rounds, I go you go - full round (6 each):\n5 Shoulder to Overhead @40/60kg\n5 Box Jump\n400m run (together), into:\n12 rounds, I go you go - full round (6 each):\n5 Power Clean @40/60kg\n5 Burpee over the Bar\n400m run (together), into:\n120 A.KB Swing @16/24kg",
+            "sets": [
+              {
+                "time": 1560,
+                "weight": 33.33,
+                "id": "set-summary",
+                "actualReps": 140,
+                "setNumber": 1,
+                "completed": true
+              }
+            ],
+            "partnerWorkout": true,
+            "loggingMode": "for_time",
+            "activeShare": 0.5,
+            "sections": [
+              {
+                "movements": [
+                  {
+                    "unit": "m",
+                    "name": "Echo Bike",
+                    "inputType": "distance",
+                    "implementCount": 1,
+                    "equipment": "none",
+                    "distance": 1200,
+                    "scoreEntryMode": "per_round",
+                    "substitution": {
+                      "targetUnit": "distance",
+                      "distanceMultiplier": 3,
+                      "originalPrescription": {
+                        "distance": 400
+                      },
+                      "adjustedValue": 1200,
+                      "selectedName": "Echo Bike",
+                      "originalValue": 400,
+                      "substitutionType": "equivalent",
+                      "originalName": "Run"
+                    },
+                    "recipePath": "0",
+                    "calories": 0,
+                    "together": true,
+                    "isBodyweight": true,
+                    "sharedLabel": "together",
+                    "reps": 0
+                  }
+                ],
+                "sectionType": "once",
+                "part": 0
+              },
+              {
+                "movements": [
+                  {
+                    "implementCount": 1,
+                    "scoreEntryMode": "per_round",
+                    "rxWeights": {
+                      "male": 60,
+                      "female": 40,
+                      "unit": "kg"
+                    },
+                    "name": "Shoulder to Overhead",
+                    "equipment": "barbell",
+                    "loggedWeights": [
+                      40
+                    ],
+                    "recipePath": "1.0",
+                    "inputType": "weight",
+                    "reps": 5
+                  },
+                  {
+                    "recipePath": "1.1",
+                    "equipment": "none",
+                    "name": "Box Jump",
+                    "isBodyweight": true,
+                    "inputType": "none",
+                    "implementCount": 1,
+                    "scoreEntryMode": "per_round",
+                    "reps": 5
+                  }
+                ],
+                "sectionType": "rounds",
+                "rounds": 12,
+                "part": 0
+              },
+              {
+                "sectionType": "once",
+                "movements": [
+                  {
+                    "scoreEntryMode": "per_round",
+                    "distance": 1200,
+                    "reps": 0,
+                    "together": true,
+                    "calories": 0,
+                    "recipePath": "2",
+                    "implementCount": 1,
+                    "inputType": "distance",
+                    "substitution": {
+                      "originalPrescription": {
+                        "distance": 400
+                      },
+                      "distanceMultiplier": 3,
+                      "selectedName": "Echo Bike",
+                      "originalName": "Run",
+                      "originalValue": 400,
+                      "adjustedValue": 1200,
+                      "targetUnit": "distance",
+                      "substitutionType": "equivalent"
+                    },
+                    "equipment": "none",
+                    "name": "Echo Bike",
+                    "unit": "m",
+                    "isBodyweight": true,
+                    "sharedLabel": "together"
+                  }
+                ],
+                "part": 1
+              },
+              {
+                "rounds": 12,
+                "sectionType": "rounds",
+                "movements": [
+                  {
+                    "implementCount": 1,
+                    "recipePath": "3.0",
+                    "equipment": "barbell",
+                    "scoreEntryMode": "per_round",
+                    "rxWeights": {
+                      "unit": "kg",
+                      "female": 40,
+                      "male": 60
+                    },
+                    "name": "Power Clean",
+                    "loggedWeights": [
+                      40
+                    ],
+                    "reps": 5,
+                    "inputType": "weight",
+                    "loadUnit": "kg"
+                  },
+                  {
+                    "equipment": "none",
+                    "reps": 5,
+                    "recipePath": "3.1",
+                    "inputType": "none",
+                    "isBodyweight": true,
+                    "scoreEntryMode": "per_round",
+                    "implementCount": 1,
+                    "name": "Burpee over the Bar"
+                  }
+                ],
+                "part": 1
+              },
+              {
+                "sectionType": "once",
+                "movements": [
+                  {
+                    "together": true,
+                    "inputType": "distance",
+                    "calories": 0,
+                    "reps": 0,
+                    "sharedLabel": "together",
+                    "recipePath": "4",
+                    "substitution": {
+                      "selectedName": "Echo Bike",
+                      "targetUnit": "distance",
+                      "adjustedValue": 1200,
+                      "originalName": "Run",
+                      "originalPrescription": {
+                        "distance": 400
+                      },
+                      "originalValue": 400,
+                      "distanceMultiplier": 3,
+                      "substitutionType": "equivalent"
+                    },
+                    "equipment": "none",
+                    "isBodyweight": true,
+                    "distance": 1200,
+                    "implementCount": 1,
+                    "unit": "m",
+                    "name": "Echo Bike",
+                    "scoreEntryMode": "per_round"
+                  },
+                  {
+                    "name": "American Kettlebell Swing",
+                    "equipment": "kettlebell",
+                    "implementCount": 1,
+                    "scoreEntryMode": "per_round",
+                    "recipePath": "5",
+                    "loggedWeights": [
+                      20
+                    ],
+                    "rxWeights": {
+                      "male": 24,
+                      "female": 16,
+                      "unit": "kg"
+                    },
+                    "loadUnit": "kg",
+                    "inputType": "weight",
+                    "reps": 120
+                  }
+                ],
+                "part": 2
+              }
+            ],
+            "id": "exercise-1",
+            "asks": [
+              {
+                "question": "What was your finish time?",
+                "type": "time",
+                "optional": false,
+                "covers": []
+              },
+              {
+                "type": "weight",
+                "question": "What weight did you use for the shoulder to overhead?",
+                "covers": [
+                  "Shoulder to Overhead"
+                ],
+                "optional": false
+              },
+              {
+                "type": "weight",
+                "question": "What weight did you use for the power cleans?",
+                "covers": [
+                  "Power Clean"
+                ],
+                "optional": false
+              },
+              {
+                "question": "What kettlebell weight did you use?",
+                "covers": [
+                  "American Kettlebell Swing"
+                ],
+                "type": "weight",
+                "optional": false
+              }
+            ],
+            "movements": [
+              {
+                "implementCount": 1,
+                "recipePath": "0",
+                "substitution": {
+                  "selectedName": "Echo Bike",
+                  "adjustedValue": 1200,
+                  "originalName": "Run",
+                  "targetUnit": "distance",
+                  "substitutionType": "equivalent",
+                  "originalPrescription": {
+                    "distance": 400
+                  },
+                  "distanceMultiplier": 3,
+                  "originalValue": 400
+                },
+                "name": "Echo Bike",
+                "unit": "m",
+                "isBodyweight": true,
+                "scoreEntryMode": "per_round",
+                "distance": 1200,
+                "inputType": "distance",
+                "reps": 0,
+                "together": true,
+                "sharedLabel": "together",
+                "calories": 0,
+                "equipment": "none"
+              },
+              {
+                "recipePath": "1.0",
+                "loggedWeights": [
+                  40
+                ],
+                "rxWeights": {
+                  "male": 60,
+                  "female": 40,
+                  "unit": "kg"
+                },
+                "equipment": "barbell",
+                "reps": 5,
+                "name": "Shoulder to Overhead",
+                "inputType": "weight",
+                "scoreEntryMode": "per_round",
+                "implementCount": 1
+              },
+              {
+                "inputType": "none",
+                "name": "Box Jump",
+                "implementCount": 1,
+                "recipePath": "1.1",
+                "scoreEntryMode": "per_round",
+                "equipment": "none",
+                "isBodyweight": true,
+                "reps": 5
+              },
+              {
+                "recipePath": "2",
+                "sharedLabel": "together",
+                "scoreEntryMode": "per_round",
+                "reps": 0,
+                "substitution": {
+                  "adjustedValue": 1200,
+                  "originalPrescription": {
+                    "distance": 400
+                  },
+                  "originalName": "Run",
+                  "selectedName": "Echo Bike",
+                  "distanceMultiplier": 3,
+                  "targetUnit": "distance",
+                  "originalValue": 400,
+                  "substitutionType": "equivalent"
+                },
+                "name": "Echo Bike",
+                "distance": 1200,
+                "unit": "m",
+                "equipment": "none",
+                "isBodyweight": true,
+                "together": true,
+                "implementCount": 1,
+                "calories": 0,
+                "inputType": "distance"
+              },
+              {
+                "equipment": "barbell",
+                "name": "Power Clean",
+                "rxWeights": {
+                  "male": 60,
+                  "female": 40,
+                  "unit": "kg"
+                },
+                "implementCount": 1,
+                "scoreEntryMode": "per_round",
+                "loadUnit": "kg",
+                "recipePath": "3.0",
+                "inputType": "weight",
+                "loggedWeights": [
+                  40
+                ],
+                "reps": 5
+              },
+              {
+                "name": "Burpee over the Bar",
+                "isBodyweight": true,
+                "implementCount": 1,
+                "recipePath": "3.1",
+                "inputType": "none",
+                "scoreEntryMode": "per_round",
+                "reps": 5,
+                "equipment": "none"
+              },
+              {
+                "recipePath": "4",
+                "scoreEntryMode": "per_round",
+                "unit": "m",
+                "name": "Echo Bike",
+                "reps": 0,
+                "distance": 1200,
+                "sharedLabel": "together",
+                "isBodyweight": true,
+                "inputType": "distance",
+                "substitution": {
+                  "selectedName": "Echo Bike",
+                  "originalValue": 400,
+                  "originalName": "Run",
+                  "adjustedValue": 1200,
+                  "substitutionType": "equivalent",
+                  "originalPrescription": {
+                    "distance": 400
+                  },
+                  "distanceMultiplier": 3,
+                  "targetUnit": "distance"
+                },
+                "equipment": "none",
+                "together": true,
+                "calories": 0,
+                "implementCount": 1
+              },
+              {
+                "rxWeights": {
+                  "unit": "kg",
+                  "male": 24,
+                  "female": 16
+                },
+                "loggedWeights": [
+                  20
+                ],
+                "equipment": "kettlebell",
+                "name": "American Kettlebell Swing",
+                "inputType": "weight",
+                "reps": 120,
+                "recipePath": "5",
+                "implementCount": 1,
+                "scoreEntryMode": "per_round",
+                "loadUnit": "kg"
+              }
+            ]
+          }
+        ],
+        "isPR": false,
+        "timeCap": null,
+        "updatedAt": "2026-12-26T08:43:42.382Z",
+        "id": "WiY16B",
+        "userId": "athlete"
+      }
     }
   ]
 }

@@ -19,8 +19,9 @@ Describe the part as nested blocks. A block means "do these items <repeat> times
 - Rotations (min 1 / min 2 / min 3, stations A/B/C, alternating stations) = one block holding one full cycle, repeated by the number of cycles.
 - Work done between sets or after each set is written where it happens, with its own count ("in between, 3 sets of 10" = repeat 3 { 10 }; "15 box jumps after each set" = inside each set's block).
 - Work done once before or after the repeats sits outside them.
+- role: what a block is within the part — "buy_in": work done once before the main work; "cash_out": work done once after it; "part": one of several stretches the board sets apart (letters, bullets, spacing or a line between them) and does one after another. Decide from how the work is laid out and done, whether or not the board writes the word. Work done once that is a buy-in or a cash-out is a block of 1 with that role; a part holds its own work, nested as the board nests it. Null for every other block.
 - Work partners do at the same time (one runs while the other works, one rides while the other does a set) is sibling blocks, each repeated as far as the athletes get — never one inside the other.
-- label: the board's own name for a block ("A", "Min 2", "Station B"), else null. Work done once outside the blocks that the board names carries that name on its first movement; every other movement's label is null.
+- label: the board's own name for a block ("A", "Min 2", "Station B"), else null.
 - score: only on a block the board scores on its own (A / B / C AMRAPs, each with its own score) — what that block's result is counted in — or, when a part has several blocks repeated as far as the athletes get, on the one the part's score counts ("score = total rounds" of the AMRAP, not the runner's laps). Null on every other block.
 
 MOVEMENTS

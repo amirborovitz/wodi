@@ -31,7 +31,7 @@
         "title": "",
         "rows": [
           {
-            "primary": "900m Echo Bike (together)",
+            "primary": "900m Echo Bike",
             "name": "",
             "mineKey": "Echo Bike",
             "suppressMine": true,
@@ -55,9 +55,10 @@
       },
       {
         "title": "",
+        "startsPart": true,
         "rows": [
           {
-            "primary": "900m Echo Bike (together)",
+            "primary": "900m Echo Bike",
             "name": "",
             "mineKey": "Echo Bike",
             "suppressMine": true,
@@ -81,9 +82,10 @@
       },
       {
         "title": "",
+        "startsPart": true,
         "rows": [
           {
-            "primary": "900m Echo Bike (together)",
+            "primary": "900m Echo Bike",
             "name": "",
             "mineKey": "Echo Bike",
             "suppressMine": true,
@@ -107,9 +109,10 @@
       },
       {
         "title": "",
+        "startsPart": true,
         "rows": [
           {
-            "primary": "900m Echo Bike (together)",
+            "primary": "900m Echo Bike",
             "name": "",
             "mineKey": "Echo Bike",
             "suppressMine": true,
@@ -215,7 +218,7 @@
         },
         {
           "kind": "line",
-          "rx": "900m Echo Bike (together)",
+          "rx": "900m Echo Bike",
           "load": "",
           "mine": "",
           "team": ""
@@ -234,8 +237,14 @@
           "isPartnerShare": true
         },
         {
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "ruled": true
+        },
+        {
           "kind": "line",
-          "rx": "900m Echo Bike (together)",
+          "rx": "900m Echo Bike",
           "load": "",
           "mine": "",
           "team": ""
@@ -254,8 +263,14 @@
           "isPartnerShare": true
         },
         {
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "ruled": true
+        },
+        {
           "kind": "line",
-          "rx": "900m Echo Bike (together)",
+          "rx": "900m Echo Bike",
           "load": "",
           "mine": "",
           "team": ""
@@ -274,8 +289,14 @@
           "isPartnerShare": true
         },
         {
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "ruled": true
+        },
+        {
           "kind": "line",
-          "rx": "900m Echo Bike (together)",
+          "rx": "900m Echo Bike",
           "load": "",
           "mine": "",
           "team": ""
@@ -289,13 +310,6 @@
           "isPartnerShare": true
         }
       ]
-    ]
-  },
-  "partnerSubs": {
-    "reward": null,
-    "pages": [
-      null,
-      "you & your partner - four blocks"
     ]
   },
   "pageRepsSchemes": [

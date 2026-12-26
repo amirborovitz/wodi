@@ -32,7 +32,7 @@
         "repeat": 14,
         "rows": [
           {
-            "primary": "5 Twin KB Snatches @ 2x20kg · 70 total",
+            "primary": "5 Twin KB Snatches @ 2x20kg",
             "name": "",
             "mineKey": "Twin KB Snatch",
             "rxLoad": {
@@ -42,10 +42,11 @@
               "implements": 2
             },
             "teamShare": "35",
-            "accent": "yellow"
+            "accent": "yellow",
+            "totalNote": "70 total"
           },
           {
-            "primary": "5 Twin KB Shoulder to Overhead @ 2x20kg · 70 total",
+            "primary": "5 Twin KB Shoulder to Overhead @ 2x20kg",
             "name": "",
             "mineKey": "Twin Kettlebell Shoulder to Overhead",
             "rxLoad": {
@@ -55,15 +56,17 @@
               "implements": 2
             },
             "teamShare": "35",
-            "accent": "yellow"
+            "accent": "yellow",
+            "totalNote": "70 total"
           },
           {
-            "primary": "5 Burpee Box Jumps · 70 total",
+            "primary": "5 Burpee Box Jumps",
             "name": "",
             "mineKey": "Burpee Box Jump",
             "suppressMine": true,
             "teamShare": "35",
-            "accent": "magenta"
+            "accent": "magenta",
+            "totalNote": "70 total"
           }
         ],
         "isPartnerConfirmed": true,
@@ -71,6 +74,7 @@
       },
       {
         "title": "CASH-OUT",
+        "startsPart": true,
         "rows": [
           {
             "primary": "400m Farmer Carry",
@@ -82,7 +86,8 @@
           }
         ],
         "isPartnerConfirmed": true,
-        "partnerDisplayMode": "sections"
+        "partnerDisplayMode": "sections",
+        "highlight": "210 reps"
       }
     ]
   ],
@@ -172,7 +177,7 @@
         },
         {
           "kind": "line",
-          "rx": "5 Twin KB Snatches @ 2x20kg · 70 total",
+          "rx": "5 Twin KB Snatches @ 2x20kg",
           "rxLoad": {
             "female": 20,
             "male": 20,
@@ -182,11 +187,12 @@
           "load": "",
           "mine": "2×20kg",
           "team": "35",
-          "isPartnerShare": true
+          "isPartnerShare": true,
+          "total": "70 total"
         },
         {
           "kind": "line",
-          "rx": "5 Twin KB Shoulder to Overhead @ 2x20kg · 70 total",
+          "rx": "5 Twin KB Shoulder to Overhead @ 2x20kg",
           "rxLoad": {
             "female": 20,
             "male": 20,
@@ -196,20 +202,23 @@
           "load": "",
           "mine": "2×20kg",
           "team": "35",
-          "isPartnerShare": true
+          "isPartnerShare": true,
+          "total": "70 total"
         },
         {
           "kind": "line",
-          "rx": "5 Burpee Box Jumps · 70 total",
+          "rx": "5 Burpee Box Jumps",
           "load": "",
           "mine": "",
           "team": "35",
-          "isPartnerShare": true
+          "isPartnerShare": true,
+          "total": "70 total"
         },
         {
           "kind": "block",
           "label": "CASH-OUT",
-          "cap": ""
+          "cap": "",
+          "ruled": true
         },
         {
           "kind": "line",
@@ -220,13 +229,6 @@
           "isPartnerShare": true
         }
       ]
-    ]
-  },
-  "partnerSubs": {
-    "reward": null,
-    "pages": [
-      null,
-      "you & your partner - two blocks"
     ]
   },
   "pageRepsSchemes": [
