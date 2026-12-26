@@ -613,7 +613,13 @@ export interface ParsedMovement {
   recipeFold?: number;
 }
 
-export type ParsedSectionType = 'buy_in' | 'rounds' | 'cash_out';
+/**
+ * What a section of a piece is. 'once' — work done one time, where the board put it (the run
+ * between two blocks, the swings at the end): what a recipe's loose work is. 'buy_in' /
+ * 'cash_out' are kept for workouts saved before 2026-12-26, when the translation named loose
+ * work by its position — the recipe never says either word.
+ */
+export type ParsedSectionType = 'once' | 'buy_in' | 'rounds' | 'cash_out';
 
 // How ONE block of a piece is scored. Mirrors StoryExerciseResult['freeScoreType'] so a single
 // tagged value covers "5 rounds", "3:42" and "top set @60kg" without a field per shape.
@@ -628,8 +634,8 @@ export interface BlockResult {
 }
 
 export interface ParsedSection {
-  sectionType: ParsedSectionType;  // buy-in, working rounds block, or cash-out
-  rounds?: number;                 // how many times this block is repeated (default 1 for buy_in/cash_out)
+  sectionType: ParsedSectionType;  // work done once, or a repeated block (legacy: buy-in / cash-out)
+  rounds?: number;                 // how many times this block is repeated (default 1 for work done once)
   movements: ParsedMovement[];     // movements in this block (per round for "rounds" sections)
   // Board-written label for this block ("A", "B", "AMRAP - C", "Min 1"). Display only —
   // never parsed for structure. Drives the poster's block header.

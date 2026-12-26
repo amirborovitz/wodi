@@ -399,6 +399,35 @@ function isCadenceCoveredByFormat(
   return format !== normalized && format.endsWith(normalized);
 }
 
+/** What the AI called a part, as its badge. */
+const PART_KIND_BADGE: Record<NonNullable<Exercise['partKind']>, string> = {
+  warmup: 'WARM-UP', accessory: 'ACCESSORY', cooldown: 'COOL-DOWN', skill: 'SKILL', metcon: 'METCON', strength: 'STRENGTH',
+};
+
+/**
+ * Work done in sets on no clock is not strength work for that alone (a core finisher, a mobility
+ * block), nor a sibling's FOR TIME: its badge is what the AI says the part is. A part saved
+ * before the AI named its kind reads as the exercise type the AI gave it, else as sets.
+ */
+function setsPartBadge(exercise: Exercise): string {
+  const kind = exercise.partKind ?? (exercise.type === 'skill' || exercise.type === 'strength' ? exercise.type : undefined);
+  return kind ? PART_KIND_BADGE[kind] : 'SETS';
+}
+
+/**
+ * THE badge a carousel page wears ("FOR TIME", "EMOM", "ACCESSORY"). Exported so the poster
+ * harness pins this one decision rather than a copy of it.
+ */
+export function posterPageBadge(exercise: Exercise, sessionFormat: WorkoutFormat | undefined): string {
+  // A practice scored by a max test is neither a format nor a load story, so neither the
+  // session's format nor "STRENGTH" describes it; and not "PRACTICE" — the title says so.
+  if (isMaxEffortPractice(exercise)) return 'SKILL';
+  const format = posterPageFormat(exercise, sessionFormat);
+  if (format === 'free') return 'WOD';
+  if (format === 'strength') return setsPartBadge(exercise);
+  return mapFormatToType(format);
+}
+
 export function mapFormatToType(format: string | undefined): string {
   switch (format) {
     case 'for_time':        return 'FOR TIME';
@@ -1458,17 +1487,8 @@ export function buildPosterWodFromPage(
   // This page's own piece decides its format, never the whole workout's — see posterPageFormat.
   const exFmt: string = posterPageFormat(page.exercise, data.workoutFormat);
 
-  // A practice scored by a max test is neither a format nor a load story, so neither the
-  // session's format ("FOR TIME", inherited from a sibling metcon) nor "STRENGTH" describes it.
-  // It also must not read "PRACTICE" — the title already says so, and the tag exists to add what
-  // the title can't.
   const isMaxPractice = isMaxEffortPractice(page.exercise);
-
-  // Map to display label via the same canonical mapping the summary card uses
-  // (mapFormatToType) — 'free' is the one label it doesn't cover.
-  const type = isMaxPractice
-    ? 'SKILL'
-    : exFmt === 'free' ? 'WOD' : mapFormatToType(exFmt as Parameters<typeof mapFormatToType>[0]);
+  const type = posterPageBadge(page.exercise, data.workoutFormat);
 
   // 'amrap' and 'amrap_intervals' are both displayed as "AMRAP" everywhere else in this function
   // (the type tag above, mapFormatToType, resultLabel below) — duration extraction must treat

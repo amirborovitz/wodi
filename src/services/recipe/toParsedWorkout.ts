@@ -214,17 +214,19 @@ function shapeOf(part: PartRecipe): Shape {
     return { sets: timesOf(body), movements: flatten(body, path, 1) };
   }
 
-  // Work before, between and after the repeated blocks, each where the board put it.
-  const firstBlock = body.items.findIndex((item) => 'block' in item);
-  const lastBlock = body.items.length - 1 - [...body.items].reverse().findIndex((item) => 'block' in item);
+  // Work before, between and after the repeated blocks, each where the board put it. Loose work
+  // is done once, there — never named by its position ("buy-in", "cash-out", "1 round"): the
+  // recipe says none of that, so neither does the translation.
   const sections: ParsedSection[] = [];
   let loose: ParsedMovement[] = [];
   let run: { block: RecipeBlock; path: RecipePath }[] = [];
-  const closeLoose = (index: number): void => {
+  // The board's own name for it, when the AI kept one ("Buy-in"), rides on its first movement.
+  let looseLabel: string | undefined;
+  const closeLoose = (): void => {
     if (loose.length === 0) return;
-    const sectionType = index <= firstBlock ? 'buy_in' : index > lastBlock ? 'cash_out' : 'rounds';
-    sections.push({ sectionType, ...(sectionType === 'rounds' ? { rounds: 1 } : {}), movements: loose });
+    sections.push({ sectionType: 'once', movements: loose, ...(looseLabel ? { label: looseLabel } : {}) });
     loose = [];
+    looseLabel = undefined;
   };
   const closeRun = (): void => {
     sections.push(...runSections(run));
@@ -234,14 +236,19 @@ function shapeOf(part: PartRecipe): Shape {
     const itemPath = childPath(path, index);
     if ('movement' in item) {
       closeRun();
+      // A named stretch starts its own section, even straight after other work done once.
+      if (item.movement.label) {
+        closeLoose();
+        looseLabel = item.movement.label;
+      }
       loose.push(toMovement(item.movement, itemPath, 1));
       return;
     }
-    closeLoose(index);
+    closeLoose();
     run.push({ block: item.block, path: itemPath });
   });
   closeRun();
-  closeLoose(body.items.length);
+  closeLoose();
 
   // The part's sets are its set list's: a part that is ONLY a set list is that lift in sets, and
   // a part that holds one beside other work ("5-5-4-4-3, 3 x 15 pull-aparts in between") keeps
@@ -352,7 +359,8 @@ export function recipeToExercise(part: PartRecipe, partText: string): ParsedExer
   };
 }
 
-const FORMAT_BY_MODE: Record<ParsedExercise['loggingMode'] & string, WorkoutFormat> = {
+/** THE format each of the AI's logging modes means — the save and every poster page read this. */
+export const FORMAT_BY_MODE: Record<ParsedExercise['loggingMode'] & string, WorkoutFormat> = {
   strength: 'strength', sets: 'strength', bodyweight: 'strength',
   for_time: 'for_time', cardio: 'for_time', cardio_distance: 'for_time', free: 'for_time',
   amrap: 'amrap', amrap_intervals: 'amrap_intervals', intervals: 'intervals', emom: 'emom',

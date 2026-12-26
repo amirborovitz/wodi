@@ -165,6 +165,8 @@ function getPrescribedTripDistance(mr: MovementResult): number {
 
 // Human-readable labels for section types
 function sectionLabel(type: ParsedSectionType, rounds: number): string {
+  // Work done once has no name of its own — only the divider shows where it sits.
+  if (type === 'once') return '';
   if (type === 'buy_in') return 'Buy-in';
   if (type === 'cash_out') return 'Cash-out';
   return `${rounds} round${rounds !== 1 ? 's' : ''}`;

@@ -75,7 +75,7 @@
       {
         "eyebrow": "WOD",
         "title": "Core Cash Out",
-        "blueprint": "2 rounds",
+        "blueprint": "2 sets",
         "rows": [
           {
             "primary": "",
@@ -236,7 +236,7 @@
         {
           "kind": "block",
           "label": "",
-          "cap": "2 rounds"
+          "cap": "2 sets"
         },
         {
           "kind": "line",
@@ -273,7 +273,7 @@
   ],
   "pageTypes": [
     "FOR TIME",
-    "FOR TIME"
+    "SETS"
   ],
   "pageHeroes": [
     "32:00 MIN",

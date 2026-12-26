@@ -61,6 +61,7 @@ import { blockCadence, formatCadenceClock } from '../../utils/blockClock';
 import { exerciseLoadUnit, movementLoadUnit, rxLoadUnit } from '../../utils/loadUnits';
 import { readRepsDisplay } from '../../utils/repsDisplay';
 import { boardNest, type BoardNest } from '../../services/recipe/boardNumbers';
+import { FORMAT_BY_MODE } from '../../services/recipe/toParsedWorkout';
 import { isCoreTabataBlock, coreTabataDoseSeconds, doseMinutes, TABATA_PROTOCOL_LABEL } from '../../utils/coreTabata';
 import { namesAPair, stripMovementRolePrefix } from '../../utils/movementNameMatch';
 import { boardDistanceLabel, movementMetres } from '../../utils/distanceUnits';
@@ -776,21 +777,11 @@ export function getRewardVibeLabel(
 
 // Logging modes that name a workout format directly. cardio/cardio_distance/bodyweight/sets/
 // free don't map to one — those fall through to the text/type inference below.
-const LOGGING_MODE_FORMATS: Partial<Record<NonNullable<Exercise['loggingMode']>, WorkoutFormat>> = {
-  strength: 'strength',
-  for_time: 'for_time',
-  amrap: 'amrap',
-  amrap_intervals: 'amrap_intervals',
-  intervals: 'intervals',
-  emom: 'emom',
-};
-
 export function inferWorkoutFormatForExercise(ex: Exercise, globalFormat?: WorkoutFormat): WorkoutFormat | undefined {
-  // The AI's per-exercise loggingMode is authoritative when it names a format — the text
-  // regexes below (including the partner→intervals heuristic) are fallbacks for legacy data
-  // saved before loggingMode existed. Trust the AI over regex.
-  const modeFormat = ex.loggingMode ? LOGGING_MODE_FORMATS[ex.loggingMode] : undefined;
-  if (modeFormat) return modeFormat;
+  // The AI's loggingMode is the answer — it is answered on every part, so neither a regex nor
+  // the session's format (a sibling metcon's FOR TIME) may stand in for it. The text regexes
+  // below are only for parts saved before loggingMode existed.
+  if (ex.loggingMode) return FORMAT_BY_MODE[ex.loggingMode];
   const rx = normalizeIntervalNotation(`${ex.name || ''} ${ex.prescription || ''}`).toLowerCase();
   if (ex.type === 'strength') return 'strength';
   if (/\b(?:teams?\s+of|i\s*go\s*y(?:ou|o?u?)\s*go|igug|partner|in\s+pairs?)\b/i.test(rx)) return 'intervals';
@@ -1788,6 +1779,11 @@ function buildProgressiveChipperRows(
     } else if (section.sectionType === 'cash_out') {
       const { movement, weight, parts } = formatProgressiveMovementData(movements, new Set(), false);
       rows.push({ roundLabel: 'CASH-OUT', name: 'cash-out', primary: movement, subNote: weight, accent: 'yellow', parts });
+    } else if (section.sectionType === 'once') {
+      // Done once, where the board put it: only a name the board wrote, and never a round.
+      const { movement, weight, parts } = formatProgressiveMovementData(movements, new Set(), false);
+      const label = formatPartLabel(section);
+      rows.push({ ...(label ? { roundLabel: label } : {}), name: 'once', primary: movement, subNote: weight, accent: 'yellow', parts });
     } else {
       const isFirst = roundIndex === 1;
       const isLast = roundIndex === totalRounds;
@@ -2329,7 +2325,7 @@ function formatSectionRowTotal(movement: ParsedMovement, rounds: number): string
 // as an undifferentiated list with the prefix printed as part of the movement's name
 // ("1000m Buy-In: Row") and no header to say the row happened once.
 
-function movementStructuralRole(movement: ParsedMovement): ParsedSectionType {
+function movementStructuralRole(movement: ParsedMovement): Exclude<ParsedSectionType, 'once'> {
   if (movement.role === 'buy_in' || /^Buy-In:/i.test(movement.name)) return 'buy_in';
   if (movement.role === 'cash_out' || /^Cash-Out:/i.test(movement.name)) return 'cash_out';
   return 'rounds';
@@ -3202,7 +3198,10 @@ export function buildPageArtifactSections(
       blueprint = [rounds ? `${rounds} rounds` : null, timingLabel].filter(Boolean).join(' · ');
     }
   } else if (!isStrength && repeatCount && repeatCount > 1) {
-    const forTime = /for\s*time|\brft\b/i.test(exerciseOnlyText);
+    // For time, and done in sets, are the AI's answers (loggingMode); the text is read only on
+    // parts saved before it gave one.
+    const forTime = exercise.loggingMode ? exercise.loggingMode === 'for_time' : /for\s*time|\brft\b/i.test(exerciseOnlyText);
+    const doneInSets = !!exercise.loggingMode && FORMAT_BY_MODE[exercise.loggingMode] === 'strength';
     const descScheme = forTime ? parseForTimeRepScheme(exercise, rawText) : undefined;
     const pageCadence = !forTime ? extractEveryXCadence(exerciseOnlyText) : undefined;
     // An interval AMRAP says its scheme in the title line ("2:00 ON / 2:00 OFF × 4"), so this
@@ -3230,7 +3229,7 @@ export function buildPageArtifactSections(
       // work, totals on the right. A recipe-read board states its nested repeat on the rows
       // ("2 ROUNDS"); an older doc has only the text, so its "2 rounds of" hint stays here.
       : pageCadence ? (prescribedMovements.some((m) => boardNest(m)) ? 'Each round' : formatNestedRoundBlueprint('Each round', exercise))
-      : `${repeatCount} rounds`;
+      : `${repeatCount} ${doneInSets ? 'sets' : 'rounds'}`;
     const blueprintParts = [
       blueprintStructure,
       timeCapLabel ? `(${timeCapLabel})` : null,
@@ -3364,11 +3363,12 @@ export function buildPageArtifactSections(
   // the round movements and the round count could only be read off the format line above.
   const pageStructuralSections = deriveStructuralSections(exercise);
   const pageRoundSectionsCount = pageStructuralSections.filter((s) => s.sectionType === 'rounds').length;
-  const pageHasOnceOnlySection = pageStructuralSections
-    .some((s) => s.sectionType === 'buy_in' || s.sectionType === 'cash_out');
+  const pageHasOnceOnlySection = pageStructuralSections.some((s) => s.sectionType !== 'rounds');
   const pageIsSectionedForTime = !isStrength
     && (pageRoundSectionsCount > 1 || (pageHasOnceOnlySection && pageStructuralSections.length > 1))
-    && /for\s*time|\brft\b/i.test(exercisePartnerScopedText);
+    // Whether it is for time is the AI's answer (loggingMode); the text is read only on parts
+    // saved before the AI gave one.
+    && (exercise.loggingMode ? exercise.loggingMode === 'for_time' : /for\s*time|\brft\b/i.test(exercisePartnerScopedText));
   // The same board, scored in rounds: a buy-in (or cash-out) wrapping ONE AMRAP. Listed flat, the
   // buy-in read as one more movement of the AMRAP and nothing said what repeats — THRUST,
   // 2026-10-02: "200m run, into AMRAP: thrusters, box jumps" every 3:00 window looked like a
@@ -3927,12 +3927,14 @@ function buildSectionedStoryMovements(
     const isPartnerSection = teamSize && teamSize > 1;
     const isIGUG = isPartnerSection && section.sectionType === 'rounds' && rounds > 1;
     const personalRounds = isIGUG ? Math.round(rounds / (teamSize as number)) : rounds;
-    const headerLabel = section.sectionType === 'buy_in' ? 'BUY-IN'
+    // Work done once is headed only by a name the board gave it; it is not a round.
+    const headerLabel = section.sectionType === 'once' ? (formatPartLabel(section) || undefined)
+      : section.sectionType === 'buy_in' ? 'BUY-IN'
       : section.sectionType === 'cash_out' ? 'CASH-OUT'
       : isIGUG ? `×${rounds} ROUNDS (${personalRounds} each)`
       : `×${rounds} ROUNDS`;
 
-    lines.push({ perRound: '', name: '', total: '', sectionHeader: headerLabel });
+    if (headerLabel) lines.push({ perRound: '', name: '', total: '', sectionHeader: headerLabel });
 
     for (const mov of section.movements) {
       const actual = findMovementTotal(movements, mov.name, exerciseIndex);

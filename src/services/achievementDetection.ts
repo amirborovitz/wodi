@@ -114,6 +114,12 @@ const ACCESSORY_UNLESS_BARBELL_PATTERNS = [
  * legacy docs saved before parts carried one.
  */
 function liftsCountInPart(exercise: Exercise, title: string, anyPartNamed: boolean): boolean {
+  // The AI says what the part is. Only strength work is an attempt at a load; prep, accessory or
+  // skill work done on a barbell (a Jefferson curl in a mobility block) is not. The guesses below
+  // are for parts saved before the AI named a part's kind.
+  // A board's own name for a part counts only on a metcon — Grace's load is the point of Grace;
+  // "Body Armor – Hip" is a name too, on mobility work.
+  if (exercise.partKind) return exercise.partKind === 'strength' || (exercise.partKind === 'metcon' && !!exercise.wodName?.trim());
   if (isPureStrengthExercise(exercise)) return true;
   if (anyPartNamed) return !!exercise.wodName?.trim();
   return !!matchBenchmarkName(title);

@@ -66,6 +66,7 @@ const movement = obj({
   perSide: bool,
   shared: nullable(oneOf(['split', 'together'])),
   alternative: nullable(obj({ name: str, kind: oneOf(QUANTITY_KINDS), amount })),
+  label: nullable(str),
 });
 
 export const RECIPE_RESPONSE_SCHEMA: JsonSchema = {

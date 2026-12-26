@@ -77,6 +77,11 @@ export interface RecipeMovement {
   shared?: Shared;
   /** A board-offered option ("50 DU / 80 singles"). */
   alternative?: { name: string; kind: QuantityKind; amount: Amount };
+  /**
+   * The board's own name for the work done once that starts at this movement ("Buy-in"), outside
+   * the repeated blocks. A block carries its own name in RecipeBlock.label.
+   */
+  label?: string;
 }
 
 export interface RecipeBlock {

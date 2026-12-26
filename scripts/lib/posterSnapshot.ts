@@ -26,8 +26,7 @@ import {
   schemeTitleOver,
   withoutTotalsTheHeroStates,
   isGenericTitle,
-  posterPageFormat,
-  mapFormatToType,
+  posterPageBadge,
 } from '../../src/components/celebration/faces/HandwrittenFace/posterData';
 import { hasStructuralCorrection } from '../../src/components/celebration/corrections';
 import { isMaxEffortPractice } from '../../src/components/celebration/mainPart';
@@ -310,15 +309,7 @@ export function buildPosterSnapshot(workout: PosterWorkout): { snapshot: PosterS
   // nothing else in this harness reaches it: `resultLabel` above goes through buildResultLabel,
   // which takes the SESSION format, so a page inheriting a sibling's format looked identical to
   // a page reading its own. A tabata cash-out shipped tagged FOR TIME straight through that gap.
-  const pageTypes = exercises.map((exercise) => {
-    // The page builder's own two exceptions, mirrored so this records the badge the athlete
-    // sees. A max practice reads SKILL (already pinned by pageMaxPractices above) and a flat
-    // 'free' part reads WOD — mapFormatToType covers neither.
-    if (isMaxEffortPractice(exercise)) return 'SKILL';
-    const format = posterPageFormat(exercise, displayFormat);
-    if (format === 'free') return 'WOD';
-    return mapFormatToType(format as Parameters<typeof mapFormatToType>[0]);
-  });
+  const pageTypes = exercises.map((exercise) => posterPageBadge(exercise, displayFormat));
 
   // Checked against the PAGE sections (the per-part artifact), which is where a part's full
   // movement list is meant to land. Each page maps 1:1 to exercises by index.

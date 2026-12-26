@@ -192,3 +192,27 @@ describe('extractNewPRs — high-rep sets are volume, not maxes', () => {
     expect(extract(noReps)).toHaveLength(1);
   });
 });
+
+// What a part IS is the AI's answer: a barbell lift in work it calls prep, accessory or skill —
+// a Jefferson curl in a mobility block — was never an attempt at a heavier lift.
+describe('extractNewPRs — only work the AI calls strength earns a lift record', () => {
+  it('counts a lift in a part the AI calls strength', () => {
+    expect(extract({ ...strengthExercise('Back Squat', [100], 'barbell', 5), partKind: 'strength' })).toHaveLength(1);
+  });
+
+  it.each(['warmup', 'accessory', 'skill', 'cooldown'] as const)('never counts a lift in a part the AI calls %s', (partKind) => {
+    expect(extract({ ...strengthExercise('Jefferson Curl', [16], 'barbell', 4), partKind })).toHaveLength(0);
+  });
+
+  it('still counts the load of a named workout the AI calls a metcon', () => {
+    const grace = { ...strengthExercise('Clean and Jerk', [60], 'barbell', 1), type: 'wod' as const, partKind: 'metcon' as const, wodName: 'Grace' };
+    expect(extract(grace)).toHaveLength(1);
+  });
+});
+
+describe('extractNewPRs — a named part that is not a metcon', () => {
+  it('never counts a lift in accessory work the board names ("Body Armor – Hip")', () => {
+    const bodyArmor = { ...strengthExercise('Jefferson Curl', [16], 'barbell', 4), type: 'wod' as const, partKind: 'accessory' as const, wodName: 'BODY ARMOR - Hip' };
+    expect(extract(bodyArmor)).toHaveLength(0);
+  });
+});

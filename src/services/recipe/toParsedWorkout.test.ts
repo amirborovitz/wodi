@@ -77,19 +77,45 @@ describe('a recipe on the logging screens', () => {
     expect(ex.suggestedRepsPerSet).toBeUndefined();
   });
 
-  it('puts a buy-in and a cash-out where the board wrote them', () => {
+  // Work outside the repeated blocks is done once, where the board put it. The recipe never says
+  // "buy-in" or "cash-out", so the translation never calls it that: naming work by its position
+  // turned a run between two blocks into a "1 round" block and invented a buy-in and a cash-out
+  // on a board that wrote neither (Gorillot, 2026-12-26).
+  it('keeps work done once where the board wrote it, named nothing the board did not name', () => {
+    const run = { movement: { name: 'Run', kind: 'distance' as const, amount: { value: 400 }, equipment: 'none' as const } };
     const rft = part([
-      { movement: { name: 'Run', kind: 'distance', amount: { value: 600 }, equipment: 'none' } },
-      block(8, [mv('Push Jerk', 8, { equipment: 'barbell' }), mv('Toes to Bar', 8)]),
-      { movement: { name: 'Run', kind: 'distance', amount: { value: 600 }, equipment: 'none' } },
+      run,
+      block(12, [mv('Shoulder to Overhead', 5, { equipment: 'barbell' }), mv('Box Jump', 5)]),
+      run,
+      block(12, [mv('Power Clean', 5, { equipment: 'barbell' }), mv('Burpee over the Bar', 5)]),
+      run,
+      mv('Kettlebell Swing', 120, { equipment: 'kettlebell' }),
     ], { mode: 'for_time' });
     const ex = recipeToExercise(rft, 'text');
     expect(ex.sections?.map((s) => [s.sectionType, s.rounds, s.movements.map((m) => m.name)])).toEqual([
-      ['buy_in', undefined, ['Run']],
-      ['rounds', 8, ['Push Jerk', 'Toes to Bar']],
-      ['cash_out', undefined, ['Run']],
+      ['once', undefined, ['Run']],
+      ['rounds', 12, ['Shoulder to Overhead', 'Box Jump']],
+      ['once', undefined, ['Run']],
+      ['rounds', 12, ['Power Clean', 'Burpee over the Bar']],
+      ['once', undefined, ['Run', 'Kettlebell Swing']],
     ]);
-    expect(ex.movements?.map((m) => m.recipePath)).toEqual(['0', '1.0', '1.1', '2']);
+    expect(ex.movements?.map((m) => m.recipePath)).toEqual(['0', '1.0', '1.1', '2', '3.0', '3.1', '4', '5']);
+  });
+
+  // The AI keeps the board's own name for work done once on that work's first movement. A block
+  // done one time can't carry it: the last step of a 3-2-1 ladder is one too.
+  it('work the board names and does once keeps the board\'s name', () => {
+    const named = part([
+      mv('Run', 1609, { label: 'Buy-in' }),
+      block(3, [mv('Deadlift', 15, { equipment: 'barbell' }), mv('Handstand Push-up', 15)]),
+      mv('Run', 1609, { label: 'Cash-out' }),
+    ], { mode: 'for_time' });
+    const ex = recipeToExercise(named, 'text');
+    expect(ex.sections?.map((s) => [s.sectionType, s.rounds, s.label, s.movements.map((m) => m.name)])).toEqual([
+      ['once', undefined, 'Buy-in', ['Run']],
+      ['rounds', 3, undefined, ['Deadlift', 'Handstand Push-up']],
+      ['once', undefined, 'Cash-out', ['Run']],
+    ]);
   });
 
   it('keeps the rounds of an AMRAP the athlete\'s', () => {

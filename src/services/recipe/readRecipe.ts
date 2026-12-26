@@ -107,6 +107,8 @@ function readMovement(raw: unknown, path: string): RecipeMovement {
   if (m.implements === 1 || m.implements === 2) movement.implements = m.implements;
   if (m.perSide === true) movement.perSide = true;
   if (m.shared === 'split' || m.shared === 'together') movement.shared = m.shared;
+  // Absent on a part read before movements could carry a name (2026-12-26).
+  if (typeof m.label === 'string' && m.label.trim()) movement.label = m.label.trim();
   if (m.alternative != null) {
     const alt = record(m.alternative, `${path}.alternative`);
     movement.alternative = {

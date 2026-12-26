@@ -41,8 +41,8 @@ bare-movement-station-emom
     total: Burpee · 50 reps
     total: Echo Bike · 50 cal
   POSTER
-  page 1 · EMOM · hero 120 M
-    [3 rounds]
+  page 1 · ACCESSORY · hero 50 KG
+    [3 sets]
     6 Kettlebell Windmills · mine 50kg · 36 total
     20m Suitcase Carry · mine 50kg · 120 m total
     40s Weighted Plank Hold · mine 50kg
@@ -102,24 +102,22 @@ board-buyin-cashout-mile
   SAVED
   part 1 · 3 RFT · for_time
     sets 1 · did 90 · kg 50
-    [buy_in]
+    [once]
     - 1mi · Run
     [rounds · ×3]
     - 15 · Deadlift · lifted 50
     - 15 · Handstand Push-up
-    [cash_out]
+    [once]
     - 1mi · Run
     total: Deadlift · 45 reps · @ 50 kg
     total: Handstand Push-up · 45 reps
     total: Run · 3219 m
   POSTER
   page 1 · FOR TIME · hero 20:00 MY TIME
-    [BUY-IN]
     1 mile Run
-    [3× · THEN]
+    [3×]
     15 Deadlifts @ 100/70kg · mine 50kg
     15 Handstand Push-ups
-    [CASH-OUT]
     1 mile Run
     3.2km Run · 45 Deadlifts · 45 HSPU
 
@@ -134,7 +132,7 @@ board-carries-and-holds
     total: Farmer Carry · 120 m · @ 100
     total: L-sit Hold
   POSTER
-  page 1 · STRENGTH · hero 50kg TOP SET
+  page 1 · ACCESSORY · hero 50kg TOP SET
     40m Farmer Carry · mine 50kg each · 120 m total
     30s L-sit Hold
     10 Single-arm Kettlebell Presses · mine 50kg · 60 total
@@ -362,6 +360,7 @@ board-intervals-for-time-each-set
     total: Run · 2000 m
   POSTER
   page 1 · INTERVALS · hero 20:00 ROUNDS
+    [5 rounds]
     400m Run · 2.00 km total
     15 American Kettlebell Swings · mine 50kg · 75 total
 
@@ -545,7 +544,7 @@ board-strength-build-heavy-single
   SAVED
   part 1 · Back Squat · strength
     sets 1 · did 4 · kg 50
-    [buy_in]
+    [once]
     - 1 · Back Squat · lifted 50
     [rounds · ×2]
     - 3 · Back Squat · lifted 50
@@ -611,7 +610,7 @@ board-team-of-3-relay
     total: Box Jump Over · 60 reps
   POSTER
   page 1 · FOR TIME · hero 20:00 OUR TIME
-    [6 rounds]
+    [6 rounds for time]
     10 Front Squats · mine 50kg · 60 total
     10 Box Jump Overs · 60 total
 
@@ -638,8 +637,8 @@ board-team-of-5-30rft-6-each
     total: Touch-and-Go Clean and Jerk · 36 reps · @ 50 kg
     total: Echo Bike · 60 cal
   POSTER
-  page 1 · FOR TIME · hero 62 REPS
-    [2 rounds]
+  page 1 · ACCESSORY · hero 62 REPS
+    [2 sets]
     10-12 Banded Scapular Push-ups · 22 total
     10 Seated Shoulder External Rotations · 40 total
     45s Sleeper (CR) Stretch
@@ -672,7 +671,7 @@ board-two-pieces-rest-between
     - 400m · Run
     - 21 · American Kettlebell Swing · lifted 50
     - 12 · Pull-up
-    [rounds · ×1]
+    [once]
     - Rest
     [rounds · ×2]
     - 20 cal · Bike
@@ -687,14 +686,17 @@ board-two-pieces-rest-between
     total: Bike · 40 cal
   POSTER
   page 1 · FOR TIME · hero 20:00 MY TIME
-    [2 rounds]
-    400m Run · 800 m total
-    21 American Kettlebell Swings · mine 50kg · 42 total
-    12 Pull-ups · 24 total
-    3 min Rest
-    20 CAL Bike · 40 cal total
-    15 Wall Balls · mine 50kg · 30 total
-    10 Burpees · 20 total
+    [2 PARTS · 2 ROUNDS EACH]
+    [2×]
+    400m Run
+    21 American KB Swings
+    12 Pull-ups
+    Rest
+    [2×]
+    20 CAL Bike
+    15 Wall Balls
+    10 Burpees
+    800m Run · 42 American KB Swings · 24 Pull-ups · 40 cal Bike · 30 Wall Balls · 20 Burpees
 
 board-two-scored-metcons
   SAVED
@@ -784,19 +786,19 @@ into-connected-emom-complex
     total: Push Jerk · 8 reps · @ 50 kg
   part 2 · For Time, 20 min cap · for_time
     sets 1 · did 135 · kg 50
-    [buy_in]
+    [once]
     - 300m · Run
     [rounds · ×3]
     - 20 · Russian Kettlebell Swing · lifted 50
     - 15 · Goblet Squat · lifted 50
     - 10 · Toes to Bar
-    [rounds · ×1]
+    [once]
     - 300m · Run
     [rounds · ×2]
     - 20 · Russian Kettlebell Swing · lifted 50
     - 15 · Goblet Squat · lifted 50
     - 10 · Toes to Bar
-    [cash_out]
+    [once]
     - 300m · Run
     - 20 · Russian Kettlebell Swing · lifted 50
     - 15 · Goblet Squat · lifted 50
@@ -811,20 +813,17 @@ into-connected-emom-complex
     4 × 2 Push Press · mine 50kg · 8 total
     4 × 2 Push Jerk · mine 50kg · 8 total
   page 2 · FOR TIME · hero 20:00 MIN
-    [3-1-2 ROUNDS FOR TIME (20 MIN CAP)]
-    [BUY-IN]
+    [3-2 ROUNDS FOR TIME (20 MIN CAP)]
     300m Run
-    [3× · THEN]
+    [3×]
     20 Russian KB Swings
     15 Goblet Squats
     10 Toes to Bar
-    [1×]
     300m Run
     [2×]
     20 Russian KB Swings
     15 Goblet Squats
     10 Toes to Bar
-    [CASH-OUT]
     300m Run
     20 Russian KB Swings
     15 Goblet Squats
@@ -850,7 +849,7 @@ ladder-321-tiered-rounds
     - 24 · Alt Dumbbell Snatch · lifted 50
     - 24 · Weighted Step-up · lifted 50
     - 24 · Toes to Bar
-    [cash_out]
+    [once]
     - 200 · Double Under
     total: Double Under · 200 reps
     total: Alt Dumbbell Snatch · 72 reps · @ 50 kg
@@ -874,7 +873,6 @@ ladder-321-tiered-rounds
     24 Alt Dumbbell Snatches @ 17.5kg · mine 50kg
     24 Weighted Step-ups @ 17.5kg · mine 50kg
     24 Toes to Bar
-    [CASH-OUT]
     200 Double Unders / 400 Single Unders
     5.4km Echo Bike · 72 Alt DB Snatches · 72 Weighted Step-ups · 72 T2B · 200 DU
 
@@ -971,7 +969,7 @@ pair-paced-amrap
     200m Run
     6 Thruster @ 35/50kg · mine 50kg · 15 total
     6 Burpee · 15 total
-  page 3 · AMRAP · hero 2 ROUNDS
+  page 3 · ACCESSORY · hero 34 REPS
     15-20 Tibialis Raises · 34 total
     25-30 Single Arm Plank Hold
 
@@ -997,8 +995,8 @@ palindrome-partner-chipper
     total: Bar Muscle-up · 20 reps
     total: Run · 1200 m
   POSTER
-  page 1 · FOR TIME · hero 90 REPS
-    [3 rounds]
+  page 1 · ACCESSORY · hero 50 KG
+    [3 sets]
     30 Russian Twists · 90 total
     50m Kettlebell Front Rack Carry · mine 50kg each · 150 m total
   page 2 · FOR TIME · hero 30:00 MIN
@@ -1015,7 +1013,7 @@ partner-bike-goal-side-job
   SAVED
   part 1 · Team of 2 For Time · for_time
     sets 1 · did 20 · kg 50
-    [buy_in]
+    [once]
     - 20km · Echo Bike
     [rounds]
     - 10 · Wall Ball · lifted 50
@@ -1024,9 +1022,7 @@ partner-bike-goal-side-job
   POSTER
   page 1 · FOR TIME · hero 40:00 OUR TIME
     [FOR TIME (40 MIN CAP)]
-    [BUY-IN]
     20 km Echo Bike · team 10.00km
-    [THEN]
     10 Wall Balls @ 9/6kg · mine 9kg · team 5
     10 Burpees · team 5
 
@@ -1061,7 +1057,7 @@ partner-synchro-together
     total: Run · 1000 m
   POSTER
   page 1 · FOR TIME · hero 20:00 OUR TIME
-    [5 rounds]
+    [5 rounds for time]
     10 Burpees · 50 total
     20 Sit-ups · 100 total
     200m Run · 1.00 km total
@@ -1089,7 +1085,7 @@ partner-work-while-hold
     [rounds · ×3]
     - 21 · Thruster · lifted 50
     - 21 · Bar Facing Burpee
-    [cash_out]
+    [once]
     - Plank
     total: Thruster · 23 reps · @ 50 kg
     total: Bar Facing Burpee · 23 reps
@@ -1098,7 +1094,6 @@ partner-work-while-hold
     [3×]
     21 Thrusters @ 43/30kg · mine 50kg
     21 Bar Facing Burpees
-    [CASH-OUT]
     Plank (together)
 
 partner-ygig-split-chipper
