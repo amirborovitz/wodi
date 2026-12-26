@@ -19,7 +19,7 @@ export type SignInFailureReason = 'cancelled' | 'blocked' | 'wrong_code' | 'expi
 
 interface AnalyticsEvents {
   /** A screen came up — including the sign-in page and onboarding, before there's an account. */
-  screen_view: { screen_name: Screen | 'login' | 'onboarding' };
+  screen_view: { screen_name: Screen | 'login' | 'onboarding' | 'workout-detail' };
 
   /** Tapped a sign-in button — before anything can go wrong. */
   sign_in_tapped: { method: SignInMethod };
