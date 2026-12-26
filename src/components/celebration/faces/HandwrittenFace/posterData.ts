@@ -13,7 +13,7 @@ import type { ArtifactSection, ArtifactRow, StoryMovementLine, HeroResult, LineP
 import type { Exercise, MovementTotal, Achievement, WorkoutFormat } from '../../../../types';
 // Value import from helpers directly (not the useCelebrationData re-export): the hook module
 // transitively initializes Firebase, which the Node poster-corpus harness must never load.
-import { isGenericWorkoutName, shouldLogCelebrationDebug, prescribesSingleMovement, buildIntervalSchemeLine, schemeStatesRest, partFormat, abbreviateMovementForPoster } from '../../helpers';
+import { shouldLogCelebrationDebug, prescribesSingleMovement, buildIntervalSchemeLine, schemeStatesRest, partFormat, abbreviateMovementForPoster } from '../../helpers';
 import { formatPosterLoad } from '../../posterFormatters';
 import { formatPeakLoadValue, getExercisePeakLoad } from '../../movementResolution';
 import type { PeakLoad } from '../../movementResolution';
@@ -294,8 +294,7 @@ const CADENCE_TITLE_PATTERNS = [
 
 export function isGenericTitle(title: string): boolean {
   const t = title.trim();
-  return isGenericWorkoutName(t)
-    || GENERIC_TITLE_PATTERNS.some((p) => p.test(t))
+  return GENERIC_TITLE_PATTERNS.some((p) => p.test(t))
     || CADENCE_TITLE_PATTERNS.some((p) => p.test(t));
 }
 
@@ -463,28 +462,19 @@ function isCadenceCoveredByFormat(
   return format !== normalized && format.endsWith(normalized);
 }
 
-/** The kinds the AI can give a part that are also a pill (content rules §1). */
-const PART_KIND_BADGE: Partial<Record<NonNullable<Exercise['partKind']>, string>> = {
-  accessory: 'ACCESSORY', skill: 'SKILL', strength: 'STRENGTH',
+/** What the AI called a part, as its badge. */
+const PART_KIND_BADGE: Record<NonNullable<Exercise['partKind']>, string> = {
+  warmup: 'WARM-UP', accessory: 'ACCESSORY', cooldown: 'COOL-DOWN', skill: 'SKILL', metcon: 'METCON', strength: 'STRENGTH',
 };
-
-/** Weights were part of this work — on the board, or in what the athlete lifted. */
-function partCarriesWeight(exercise: Exercise): boolean {
-  const movements = [...(exercise.movements ?? []), ...(exercise.sections ?? []).flatMap((section) => section.movements ?? [])];
-  return movements.some((movement) => movement.inputType === 'weight' || !!movement.rxWeights?.male || !!movement.rxWeights?.female)
-    || (exercise.sets ?? []).some((set) => (set.weight ?? 0) > 0);
-}
 
 /**
  * Work done in sets on no clock is not strength work for that alone (a core finisher, a mobility
- * block), nor a sibling's FOR TIME: its badge is what the AI says the part is — SKILL, ACCESSORY,
- * STRENGTH. Any other kind has no pill of its own (never METCON, SETS, WARM-UP or COOL-DOWN): such
- * a part, or one saved before the AI named its kind, is STRENGTH when it moved weights, otherwise
- * ACCESSORY (content rules §1).
+ * block), nor a sibling's FOR TIME: its badge is what the AI says the part is. A part saved
+ * before the AI named its kind reads as the exercise type the AI gave it, else as sets.
  */
 function setsPartBadge(exercise: Exercise): string {
   const kind = exercise.partKind ?? (exercise.type === 'skill' || exercise.type === 'strength' ? exercise.type : undefined);
-  return (kind && PART_KIND_BADGE[kind]) || (partCarriesWeight(exercise) ? 'STRENGTH' : 'ACCESSORY');
+  return kind ? PART_KIND_BADGE[kind] : 'SETS';
 }
 
 /**
@@ -979,6 +969,8 @@ export function sectionsToRows(
   // information and becomes wallpaper — the reader learned it on line one.
   const swapsStated = new Set<string>();
 
+  // Whether a leg or round block is already on the poster: the first one opens it ruled.
+  let pieceDrawn = false;
   for (const section of sections) {
     const rowsBeforeSection = rows.length;
     const isDuplicateTitle =
@@ -1052,17 +1044,21 @@ export function sectionsToRows(
     // A part that goes round always heads its rows, even with no name to print: its count IS
     // the header. Added to whichever header the section produced, or as one of its own.
     if (section.repeat != null) {
+      // Ruled when it opens the poster or a new part; a round block that a leg leads into
+      // ("400m run, into: 12 rounds") belongs to that leg's part and sits under it unruled.
+      const opensPart = !pieceDrawn || section.startsPart === true;
       const opened = rows.length > 0 && rows[rows.length - 1].kind === 'block' ? rows[rows.length - 1] as PosterBlock : undefined;
       if (opened && rows.length > rowsBeforeSection) {
         opened.repeat = section.repeat;
-        opened.ruled = true;
+        if (opensPart) opened.ruled = true;
       } else {
-        rows.push({ kind: 'block', label: '', cap: '', repeat: section.repeat, ruled: true } satisfies PosterBlock);
+        rows.push({ kind: 'block', label: '', cap: '', repeat: section.repeat, ...(opensPart ? { ruled: true } : {}) } satisfies PosterBlock);
       }
     } else if (section.startsPart && rows.length === rowsBeforeSection) {
       // A single leg: no header, only the divider that sets it apart from the rounds around it.
       rows.push({ kind: 'block', label: '', cap: '', ruled: true } satisfies PosterBlock);
     }
+    if (section.rows.length > 0) pieceDrawn = true;
 
     let nestGroup: string | undefined;
     for (const row of section.rows) {
@@ -1510,24 +1506,7 @@ function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null)
       : [{ kind: 'block', label: '', cap: '', valueHeader }, ...rows];
   }
 
-  // §2.3: with no name, the title is the structure — here, the round blocks' counts as the
-  // blocks draw them ("2 × 12 ROUNDS"). Read off the built rows, so the two cannot disagree.
-  if (!title && !format && !strength) title = roundBlocksTitle(rows);
-
   return { ...wod, title, format, repsScheme, result, valueHeader, _rows: rows };
-}
-
-/**
- * The structure of a piece made of several round blocks, in its shortest form: "2 × 12 ROUNDS"
- * when every block goes round the same number of times, "4-3 ROUNDS" when they differ. Null for
- * a single block, whose count its own header already draws.
- */
-function roundBlocksTitle(rows: PosterRow[]): string | null {
-  const counts = rows.flatMap((row) => (row.kind === 'block' && row.repeat != null ? [row.repeat] : []));
-  if (counts.length < 2) return null;
-  return counts.every((count) => count === counts[0])
-    ? `${counts.length} × ${counts[0]} ROUNDS`
-    : `${counts.join('-')} ROUNDS`;
 }
 
 /** The format word each pill already says — a title spelling it again says it twice. */
@@ -1657,12 +1636,7 @@ export function buildPosterWodFromPage(
   // used here even when it is too generic to HEADLINE a card ("3 Rounds For Time" is exactly
   // the structure this line exists to state); dedupeFormatLine still drops it if it turns out
   // to say only what the type pill already says.
-  const underName = wodName ? structureUnderName(wodName, exName) : null;
-  // "METCON" under BODY ARMOR is the AI's generic label, not structure (content rules §2).
-  // Nor is the bare format word it would fall back to ("STRENGTH" beside an ACCESSORY pill).
-  const formatUnderName = wodName
-    ? (underName && !isGenericWorkoutName(underName) ? underName : isGenericWorkoutName(format) ? '' : format)
-    : format;
+  const formatUnderName = wodName ? structureUnderName(wodName, exName) ?? format : format;
 
   // Never let the title repeat the format/type string verbatim (e.g. a title that resolved to
   // bare "AMRAP") — matches the de-dup rule already enforced in buildPosterWod. A composed

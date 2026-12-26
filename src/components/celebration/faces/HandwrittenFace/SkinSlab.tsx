@@ -98,10 +98,10 @@ export function SkinSlab({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
           <PosterRows zoom={wod.rowsZoom}>
           {rows.map((r, i) =>
             r.kind === 'block' ? (
-              <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 12 : 0, marginBottom: 2 }, r.repeat != null && r.ruled !== false)}>
+              <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 12 : 0, marginBottom: 2 }, r)}>
                 {r.label && <span style={{ fontFamily: fD, fontSize: 15, fontWeight: 900, letterSpacing: '0.05em', color: BRAND.yellow }}>{r.label}</span>}
                 {r.cap && <span style={{ fontFamily: fB, fontSize: 10, fontWeight: 700, letterSpacing: '0.05em', color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase' }}>{r.cap}</span>}
-                <BlockHeaderRule ruled={r.ruled && r.repeat == null} color="rgba(245,194,0,0.22)" />
+                <BlockHeaderRule ruled={r.ruled && r.repeat == null && !!(r.label || r.cap)} color="rgba(245,194,0,0.22)" />
 
                 {r.repeat != null && <BlockRepeat leading={!r.label} times={r.repeat} labelColor={'rgba(255,255,255,0.6)'} />}
                 {r.valueHeader && <ValueColumnHeader label={r.valueHeader} color={LABEL} />}

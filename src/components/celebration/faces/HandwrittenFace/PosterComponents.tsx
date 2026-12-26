@@ -6,7 +6,7 @@ import React, { useContext } from 'react';
 import { getLadderRungValue } from '../../../../utils/ladderRungs';
 import { BRAND, VIBE, LIGHT_VIBE, fD, fB, fH, fM } from './brand';
 import type { VibeKey } from './brand';
-import type { PosterWod, PosterLine, PosterHeroScore } from './posterData';
+import type { PosterWod, PosterLine, PosterHeroScore, PosterBlock } from './posterData';
 import type { RxLoad } from '../../types';
 import { PosterDateContext } from './posterDateContext';
 
@@ -226,12 +226,15 @@ export function BlockHeaderRule({ ruled, color }: { ruled?: boolean; color: stri
 }
 
 /**
- * A part's header row: a heavy rule across the card above it, so each part reads as its own
- * block — not one more line of a long list. Drawn in the skin's own text colour (currentColor),
- * so one rule fits every skin. Rows that aren't parts keep the skin's own header style.
+ * A header row that opens a part: a heavy rule across the card above it, so each part reads as
+ * its own block — not one more line of a long list. Drawn in the skin's own text colour
+ * (currentColor), so one rule fits every skin. A part opens on its round count ("12×") or, when a
+ * leg leads it ("400m run, into: 12 rounds"), on the bare divider above that leg — so the leg
+ * and its rounds sit together under one line. Rows that aren't parts keep the skin's own header style.
  */
-export function partHeaderChrome(base: React.CSSProperties, isPart: boolean): React.CSSProperties {
-  if (!isPart) return base;
+export function partHeaderChrome(base: React.CSSProperties, block: PosterBlock): React.CSSProperties {
+  const opensPart = block.ruled === true && (block.repeat != null || (!block.label && !block.cap));
+  if (!opensPart) return base;
   return { ...base, alignItems: 'center', borderTop: '2px solid currentColor', paddingTop: 8, marginTop: 14, marginBottom: 4 };
 }
 

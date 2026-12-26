@@ -92,10 +92,10 @@ export function SkinFlare({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVib
           <PosterRows zoom={wod.rowsZoom}>
           {rows.map((r, i) =>
             r.kind === 'block' ? (
-              <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 12 : 0, marginBottom: 2 }, r.repeat != null && r.ruled !== false)}>
+              <div key={i} style={partHeaderChrome({ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: i ? 12 : 0, marginBottom: 2 }, r)}>
                 {r.label && <span style={{ fontFamily: fD, fontSize: 15, fontWeight: 900, letterSpacing: '0.05em' }}>{r.label}</span>}
                 {r.cap && <span style={{ fontFamily: fB, fontSize: 10, fontWeight: 700, letterSpacing: '0.05em', color: LABEL, textTransform: 'uppercase' }}>{r.cap}</span>}
-                <BlockHeaderRule ruled={r.ruled && r.repeat == null} color="rgba(0,0,0,0.18)" />
+                <BlockHeaderRule ruled={r.ruled && r.repeat == null && !!(r.label || r.cap)} color="rgba(0,0,0,0.18)" />
 
                 {r.repeat != null && <BlockRepeat leading={!r.label} times={r.repeat} labelColor={LABEL} />}
                 {r.valueHeader && <ValueColumnHeader label={r.valueHeader} color={LABEL} />}

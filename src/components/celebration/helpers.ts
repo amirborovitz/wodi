@@ -2461,8 +2461,11 @@ function buildMultiSectionForTimeSections(
         ? 'CASH-OUT'
         // A leg has no header; a round block shows the board's name when it has a real one.
         : isLeg ? '' : formatPartLabel(section);
-    // A divider between the pieces of the sequence: above every leg and round block after the first.
-    const startsPart = previousSection != null;
+    // A divider between the pieces of the sequence. When the AI read the board as parts
+    // ("400m run, into: 12 rounds…" three times), a line sits only where a new part begins — the
+    // leg that leads into its rounds stays with them. With no parts, every piece is its own.
+    const startsPart = previousSection != null
+      && (section.part == null && previousSection.part == null ? true : section.part !== previousSection.part);
     previousSection = section;
     // This athlete's own number for the row, in either partner shape.
     //
@@ -2655,18 +2658,9 @@ function pieceHighlight(worked: WorkedMovement[], amounts: Array<MovementQuantit
  * name: the count is drawn big beside the heading (`repeat`), and printing it again in words says
  * "3× · X3 ROUNDS".
  */
-/**
- * Words that label a workout or a block without naming it (content rules §2): METCON, WOD,
- * PART 1, BLOCK A… — even when the AI wrote them as the name. Treated as no name, wherever a
- * name would print: the title, the line under it, a block's header. THE one list.
- */
-export function isGenericWorkoutName(name: string): boolean {
-  return /^(?:metcon|wod|workout|strength|conditioning|(?:part|block)\s*(?:\d+|[a-z])?)$/i.test(name.trim().replace(/[.:)]+$/, ''));
-}
-
 function formatPartLabel(section: ParsedSection): string {
   const label = section.label?.trim().toUpperCase().replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ');
-  if (!label || isGenericWorkoutName(label)) return '';
+  if (!label) return '';
   // "X3", "X3 ROUNDS", "3X", "3 ROUNDS" — never a bare "3", which is a part number.
   const count = /^(?:X\s*(\d+)(?:\s*ROUNDS?)?|(\d+)\s*(?:X|ROUNDS?|RDS?))$/.exec(label);
   const statedRounds = count ? Number(count[1] ?? count[2]) : undefined;

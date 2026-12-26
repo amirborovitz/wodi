@@ -159,8 +159,8 @@ describe('poster content rules — partner 2 × 12 rounds (sample 11, design/pos
   const lines = rowsOf(wod).filter((row): row is PosterLine => row.kind === 'line');
   const { getMovementValueParts } = PosterComponents;
 
-  it('is titled by its structure, with no name on the board', () => {
-    expect(wod.title).toBe('2 × 12 ROUNDS');
+  it('makes up no title of its own — titles come only from the board', () => {
+    expect(wod.title ?? null).not.toBe('2 × 12 ROUNDS');
     expect(wod.format).toBe('');
   });
 
@@ -175,6 +175,28 @@ describe('poster content rules — partner 2 × 12 rounds (sample 11, design/pos
       ['1200m Echo Bike', null],
       ['120 American KB Swings', null],
     ]);
+  });
+
+  it('draws a line only between the board\'s three parts — each "run, into" stays with what it leads into', () => {
+    // Board: three times "400m run (together), into:" the next work. The AI reads three parts;
+    // the poster rules a line above parts 2 and 3, never between a leg and its own rounds.
+    const shape = rowsOf(wod).map((row) => (row.kind === 'line'
+      ? row.rx.split(' @ ')[0]
+      : row.ruled ? '----' : row.repeat ? `${row.repeat}×` : null)).filter(Boolean);
+    expect(shape).toEqual([
+      '1200m Echo Bike', '12×', '5 Shoulder to Overhead', '5 Box Jumps',
+      '----', '1200m Echo Bike', '12×', '5 Power Cleans', '5 Burpee over the Bar',
+      '----', '1200m Echo Bike', '120 American KB Swings',
+    ]);
+  });
+
+  it('every template draws exactly the two part lines — above the 2nd and 3rd bike, never above a 12×', () => {
+    for (const skin of SKINS) {
+      const html = renderToStaticMarkup(createElement(skin.Comp, { wod, vibe: null }));
+      expect(html.split('border-top:2px solid currentColor').length - 1, skin.id).toBe(2);
+      const ruledRows = html.split('<div').filter((chunk) => chunk.includes('border-top:2px solid currentColor'));
+      expect(ruledRows.filter((chunk) => chunk.includes('12×')), skin.id).toEqual([]);
+    }
   });
 
   it('says TOTAL once, on the header of the first round block', () => {
