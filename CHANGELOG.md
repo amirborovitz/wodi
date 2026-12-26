@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.5.3 — Put a poster away and you are right where you left it
+
+### Posters
+
+- A poster opens on top of the screen you tapped it from — Today, the Gallery or the chat — and
+  fades in. Pull it away and it fades off onto that screen exactly as you left it: same spot in
+  the list, nothing reloading.
+- Delete a poster and it is gone from Today and the Gallery at once.
+
 ## v0.5.2 — Posters that say what you lifted, and put away with a pull
 
 ### Posters
