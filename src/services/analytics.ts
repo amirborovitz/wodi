@@ -1,5 +1,6 @@
-import { getAnalytics, isSupported, logEvent, setUserId, type Analytics } from 'firebase/analytics';
+import { getAnalytics, isSupported, logEvent, setUserId, setUserProperties, type Analytics } from 'firebase/analytics';
 import app from './firebase';
+import { currentSurface } from '../utils/arrival';
 import type { Screen, WorkoutFormat } from '../types';
 
 /**
@@ -80,7 +81,13 @@ const env = (import.meta as ImportMeta & { env?: Record<string, string | boolean
 const analyticsReady: Promise<Analytics | null> =
   env?.VITE_FIREBASE_MEASUREMENT_ID && !env.DEV
     ? isSupported()
-        .then((ok) => (ok ? getAnalytics(app) : null))
+        .then((ok) => {
+          if (!ok) return null;
+          const analytics = getAnalytics(app);
+          // GA files the Wodi iPhone app as plain Safari; this user property tells them apart.
+          setUserProperties(analytics, { app_surface: currentSurface() });
+          return analytics;
+        })
         .catch(() => null)
     : Promise.resolve(null);
 

@@ -1,4 +1,5 @@
 import type { Exercise, ParsedWorkout, PosterVibeKey, SavedChat, User, WorkloadBreakdown } from '../types';
+import type { Surface } from '../utils/arrival';
 import { sideOfSex } from './recipe/loggedTotals';
 import { buildSavedExercises } from './buildSavedExercises';
 import { assignMovementColors } from './workloadCalculation';
@@ -157,6 +158,13 @@ export interface WorkoutDocumentMeta {
   /** The conversation the workout was logged in, when there was one. */
   chat?: SavedChat | null;
 }
+
+/**
+ * Where a workout was first saved: one of the app's surfaces (utils/arrival.ts) or the
+ * ChatGPT plugin. Stamped by the writer on create only, beside createdAt — an edit made
+ * somewhere else never changes it.
+ */
+export type SavedOn = Surface | 'chatgpt';
 
 /** The saved workout document every way of logging writes (see buildWorkoutDocument). */
 export interface WorkoutDocument {

@@ -115,6 +115,8 @@ export async function createOAuth(db: Firestore, auth: Auth, options: OAuthOptio
       consent.addOIDCScope(requested.filter(scope => ['openid', 'email', 'profile', 'offline_access'].includes(scope)).join(' '));
       consent.addResourceScope(resource, requested.filter(scope => SCOPES.includes(scope)).join(' '));
       const grantId = await consent.save();
+      // So the owner can see who uses Wodi through ChatGPT (src/utils/arrival.ts keeps the rest).
+      await db.doc(`users/${identity.uid}`).set({ chatgptConnectedAt: new Date() }, { merge: true });
       const redirectTo = await provider.interactionResult(req, res, { login: { accountId: identity.uid, remember: true }, consent: { grantId } }, { mergeWithLastSubmission: false });
       res.json({ redirectTo });
     } catch (error) { res.status(400).json({ error: error instanceof Error && /Open www|Sign in/.test(error.message) ? error.message : 'Unable to connect. Sign in again and retry.' }); }

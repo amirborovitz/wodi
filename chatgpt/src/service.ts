@@ -9,6 +9,7 @@ import { buildLastLoadMap } from '../../src/utils/lastLoadHistory';
 import { byNewestTrained, parseSourceDate } from '../../src/utils/workoutDate';
 import type { ChatSlot, SlotAnswer } from '../../src/components/tellWodi/chatQuestions';
 import type { PosterRenderer } from './renderer';
+import type { SavedOn } from '../../src/services/savedWorkout';
 import { reopenLogged } from '../../src/services/loggedRecord';
 import type { ChatSessionState } from '../../src/components/tellWodi/chatSession';
 import {
@@ -213,7 +214,7 @@ export class WodiService {
         tx.set(ref, written, { merge: true });
       } else {
         // Same as a new poster in the app before the athlete picks a favourite.
-        tx.create(ref, { ...written, posterSkin: 'sun', integrationSource: 'chatgpt', createdAt: now });
+        tx.create(ref, { ...written, posterSkin: 'sun', savedOn: 'chatgpt' satisfies SavedOn, createdAt: now });
         tx.delete(draft.ref);
       }
       if (recordDocs) {

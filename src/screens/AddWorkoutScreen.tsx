@@ -1,6 +1,7 @@
 import { analyzeExerciseMetric, getExerciseLoggingMode, type ExerciseInputType } from '../services/exerciseLoggingMode';
 import { reopenLogged } from '../services/loggedRecord';
-import { buildSavedWorkoutTotals, buildWorkoutDocument, sessionPartnerScope } from '../services/savedWorkout';
+import { buildSavedWorkoutTotals, buildWorkoutDocument, sessionPartnerScope, type SavedOn } from '../services/savedWorkout';
+import { currentSurface } from '../utils/arrival';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ActionMenuSheet, Button, Card } from '../components/ui';
@@ -1611,6 +1612,7 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
       const workoutCreateData = {
         ...workoutBase,
         posterSkin: favoriteSkin.favorite,
+        savedOn: currentSurface() satisfies SavedOn,
         createdAt: serverTimestamp(),
       };
 

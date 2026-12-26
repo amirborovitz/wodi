@@ -18,11 +18,13 @@ import {
 } from 'firebase/auth';
 import { FirebaseError } from 'firebase/app';
 import { httpsCallable } from 'firebase/functions';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { arrayUnion, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { auth, googleProvider, appleProvider, db, storage, functions } from '../services/firebase';
 import { removeUndefined } from '../utils/firestoreUtils';
 import { isHomeScreenApp } from '../utils/homeScreenApp';
+import { currentSurface, storedArrival } from '../utils/arrival';
+import { deviceCountry } from '../utils/country';
 import { askAppToSignIn, credentialFromAppResult, isInWodiApp } from '../utils/wodiApp';
 import { primeProfile, upsertPublicProfile } from '../services/feed/publicProfile';
 import { toPublicProfile } from '../services/feed/types';
@@ -229,6 +231,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const newUser = buildNewUserFromFirebase(fbUser);
       await withRetry(() => setDoc(userRef, removeUndefined({
         ...newUser,
+        // Where they came from and what they signed up on (utils/arrival.ts). Written once.
+        arrival: storedArrival() ?? null,
+        surfaces: [currentSurface()],
+        country: deviceCountry(),
         createdAt: serverTimestamp(),
         lastLoginAt: serverTimestamp(),
       })));
@@ -262,6 +268,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const fromHomeScreen = isHomeScreenApp();
     setDoc(userRef, {
       lastLoginAt: serverTimestamp(),
+      // Every surface this account has used: iPhone app, home-screen icon, phone or computer browser.
+      surfaces: arrayUnion(currentSurface()),
+      // Accounts made before the country was kept get it on their next visit; set once, never moved.
+      ...(data.country ? {} : removeUndefined({ country: deviceCountry() })),
       ...(fromHomeScreen ? { addedToHomeScreen: true } : {}),
     }, { merge: true }).catch(() => {});
 

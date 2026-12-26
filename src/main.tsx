@@ -3,6 +3,10 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { loadMovementRegistry } from './services/movementRegistryService'
+import { rememberArrival } from './utils/arrival'
+
+// Note where this visitor came from before anything rewrites the URL (utils/arrival.ts).
+rememberArrival()
 
 // Warm the movement registry at boot. Importing the service already installs the
 // bundled seed synchronously, so this only upgrades it to the Firestore copy —
