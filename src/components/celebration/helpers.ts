@@ -65,6 +65,7 @@ import { FORMAT_BY_MODE } from '../../services/recipe/toParsedWorkout';
 import { isCoreTabataBlock, coreTabataDoseSeconds, doseMinutes, TABATA_PROTOCOL_LABEL } from '../../utils/coreTabata';
 import { namesAPair, stripMovementRolePrefix } from '../../utils/movementNameMatch';
 import { boardDistanceLabel, movementMetres } from '../../utils/distanceUnits';
+import { wasReadAsRecipe } from '../../services/recipe/wasReadAsRecipe';
 
 
 // Prescription↔breakdown joins live in movementResolution.ts; re-exported here because
@@ -99,6 +100,14 @@ export function shouldLogCelebrationDebug(): boolean {
 // ─── Round / prescription helpers ────────────────────────────────────────────
 
 export function getPrescribedRoundCount(exercises: Exercise[], rawText?: string): number | undefined {
+  // Parts read as a recipe have answered this — the AI's set count — so the words are not read:
+  // a session's text also holds its sibling parts' numbers, and "x 6" from one part landed on
+  // another's poster. Several parts give one count only when they agree.
+  if (exercises.length > 0 && exercises.every(wasReadAsRecipe)) {
+    const answered = new Set(exercises.map((exercise) => exercise.suggestedSets).filter((n): n is number => typeof n === 'number' && n > 1));
+    if (answered.size === 1) return [...answered][0];
+    return athleteRoundCount(exercises);
+  }
   const candidates = [
     rawText,
     ...exercises.flatMap((exercise) => [exercise.name, exercise.prescription]),
@@ -110,6 +119,11 @@ export function getPrescribedRoundCount(exercises: Exercise[], rawText?: string)
   if (rftMatch) return parseInt(rftMatch[1], 10);
   const roundsForTimeMatch = normalized.match(/\b(\d+)\s*rounds?\s+for\s+time\b/i);
   if (roundsForTimeMatch) return parseInt(roundsForTimeMatch[1], 10);
+  return athleteRoundCount(exercises);
+}
+
+/** The rounds the athlete logged, when every part that has some agrees. */
+function athleteRoundCount(exercises: Exercise[]): number | undefined {
   const exerciseRounds = exercises
     .map((exercise) => exercise.rounds)
     .filter((rounds): rounds is number => typeof rounds === 'number' && rounds > 0);
@@ -119,6 +133,11 @@ export function getPrescribedRoundCount(exercises: Exercise[], rawText?: string)
 }
 
 export function getPrescriptionRepeatCount(exercise: Exercise): number | undefined {
+  // A part read as a recipe answered this (see getPrescribedRoundCount); its words are not read.
+  if (wasReadAsRecipe(exercise)) {
+    if (exercise.suggestedSets && exercise.suggestedSets > 1) return exercise.suggestedSets;
+    return loggedRepeatCount(exercise);
+  }
   const text = `${exercise.name || ''} ${exercise.prescription || ''}`.replace(/\s+/g, ' ');
   const setsMatch = text.match(/\b(\d+)\s*sets?\b/i);
   if (setsMatch) return parseInt(setsMatch[1], 10);
@@ -128,6 +147,11 @@ export function getPrescriptionRepeatCount(exercise: Exercise): number | undefin
   if (rftMatch) return parseInt(rftMatch[1], 10);
   const roundsMatch = text.match(/\b(\d+)\s*rounds?\b/i);
   if (roundsMatch) return parseInt(roundsMatch[1], 10);
+  return loggedRepeatCount(exercise);
+}
+
+/** A part's set list, or what the athlete logged against it. */
+function loggedRepeatCount(exercise: Exercise): number | undefined {
   if (exercise.suggestedRepsPerSet && exercise.suggestedRepsPerSet.length > 0) {
     return exercise.suggestedRepsPerSet.length;
   }

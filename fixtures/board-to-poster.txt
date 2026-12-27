@@ -648,8 +648,8 @@ board-team-of-5-30rft-6-each
     4 Strict Press · mine 50kg · 16 total
     4 Chin-up · 16 total
   page 3 · FOR TIME · hero 22:00 MIN
-    [30 ROUNDS FOR TIME · 30 rounds for time (22 MIN CAP)]
-    2 CAL Echo Bike · 60 cal total
+    [30 ROUNDS FOR TIME · 6 rounds for time (22 MIN CAP)]
+    10 CAL Echo Bike · 60 cal total
     6 Touch-and-Go Clean and Jerks · mine 50kg · 36 total
 
 board-tempo-strength

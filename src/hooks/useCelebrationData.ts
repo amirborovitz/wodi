@@ -23,6 +23,7 @@ import type {
   WorkoutFormat,
 } from '../types';
 import type { RewardData } from '../types';
+import { withPrescribedSets } from '../services/loggedRecord';
 import type {
   ArtifactSection,
   HeroResult,
@@ -376,7 +377,9 @@ export function useCelebrationData(
   // ── Basic normalisation ───────────────────────────────────────────────────
 
   const exercises = useMemo((): Exercise[] => {
-    const base = isReward ? (rewardData?.exercises ?? []) : (workout?.exercises ?? []);
+    const base = isReward
+      ? (rewardData?.exercises ?? [])
+      : withPrescribedSets(workout?.exercises ?? [], workout?.loggedJson);
     if (!verbatimMode) return base;
     return base.map((ex) => (ex.rawText?.trim() ? { ...ex, loggingMode: 'free' as const } : ex));
   }, [isReward, rewardData?.exercises, workout?.exercises, verbatimMode]);
@@ -680,16 +683,10 @@ export function useCelebrationData(
     return count + (exercise.movements?.length ?? 0);
   }, 0);
 
-  const chipperSourceText = [
-    workoutFormat ?? '',
-    workout?.format ?? '',
-    rewardData?.workoutSummary?.format ?? '',
-    rawText ?? '',
-    ...exercises.map((ex) => `${ex.name ?? ''} ${ex.prescription ?? ''}`),
-  ].join(' ');
-
-  const hasForTimePrescription =
-    /for\s*time|\brft\b|\b\d+\s*rounds?\s+for\s+time\b/i.test(chipperSourceText);
+  // Each part's format is the AI's answer (inferWorkoutFormatForExercise reads its loggingMode;
+  // only parts saved before that existed fall back to their words) — never "for time" found
+  // anywhere in the session's text, which a sibling part could have written.
+  const hasForTimePrescription = exercises.some((ex) => inferWorkoutFormatForExercise(ex, workoutFormat) === 'for_time');
 
   const isChipper =
     !verbatimMode

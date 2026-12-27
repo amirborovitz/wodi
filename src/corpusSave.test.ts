@@ -59,7 +59,6 @@ const POSTER_DROPS_KNOWN = [
   'board-five-three-one-and-metcon — part 1 Front Squat: 1 not on its line',
   'board-strength-build-heavy-single — part 1 Back Squat: 1 not on its line',
   'board-team-of-5-30rft-6-each — part 3 Echo Bike: 8 not on its line',
-  'board-team-of-5-30rft-6-each — part 3 Echo Bike: 10 not on its line',
   'board-tempo-strength — part 1 Strict Press: 6 not on its line',
   'board-two-pieces-rest-between — part 1 Rest: 180 not on its line',
   'board-wendler-531-plus — part 1 Deadlift: 5 not on its line',

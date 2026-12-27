@@ -335,9 +335,12 @@ export interface Exercise {
   // total with no round structure. Meaningless unless partnerWorkout is true.
   partnerSplit?: 'reps' | 'rounds';
   // This athlete's personal round count when partnerSplit === 'rounds' (e.g. 6 of "12 RFT, 6
-  // each"). Distinct from the pre-save-only ParsedExercise.suggestedSets, which never survives
-  // into the saved Exercise — this is the value the poster's round ledger actually reads.
+  // each"). Distinct from suggestedSets below, which is the board's (the TEAM's) count — this is
+  // the athlete's share, and the value the poster's round ledger reads.
   personalRounds?: number;
+  // The AI's set count — how many times the board says to do it ("5 rounds", "4 sets"). Kept on parts
+  // read as a recipe, where it is the poster's only source for that (services/recipe/wasReadAsRecipe).
+  suggestedSets?: number;
   /**
    * On a partner or team part: the share of the clock each athlete is actually working — one at a
    * time in a team of 4 ≈ 0.25, overlapping turns more, side by side the whole time 1. The AI's

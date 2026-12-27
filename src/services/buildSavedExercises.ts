@@ -1,4 +1,5 @@
 import type { Exercise, ExerciseSet, ParsedMovement, MovementSubstitution } from '../types';
+import { wasReadAsRecipe } from './recipe/wasReadAsRecipe';
 import type { LegacyExerciseResult } from '../components/logging/story/legacyResult';
 import { getMovementKeys, movementLookup } from '../utils/movementKeys';
 import { resolveLoggedQuantity } from '../utils/tierScaling';
@@ -328,6 +329,10 @@ export function buildSavedExercises(results: LegacyExerciseResult[]): { builtExe
         personalRounds: result.exercise.personalRounds,
       }),
       ...(result.exercise.activeShare != null && { activeShare: result.exercise.activeShare }),
+      // The AI's set count — how many times the board says to do it. On a part read as a recipe it
+      // is the poster's only source for "5 rounds" (services/recipe/wasReadAsRecipe); older parts
+      // never answered it, and their posters keep reading the board.
+      ...(wasReadAsRecipe(result.exercise) && result.exercise.suggestedSets != null && { suggestedSets: result.exercise.suggestedSets }),
       ...(result.exercise.intervalCount != null && { intervalCount: result.exercise.intervalCount }),
       ...(result.exercise.workDuration != null && { workDuration: result.exercise.workDuration }),
       ...(result.exercise.restDuration != null && { restDuration: result.exercise.restDuration }),
