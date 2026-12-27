@@ -215,48 +215,58 @@ function shapeOf(part: PartRecipe): Shape {
   }
 
   // Work before, between and after the repeated blocks, each where the board put it. What a
-  // stretch IS — a buy-in, a cash-out — is the AI's answer (block.role); work it gave no role is
-  // just done once, there, and named nothing. Which section of the part each piece is in is the
-  // AI's answer too (item.section): pieces of one section stay together, and a new one starts a
-  // new stretch even where the work would otherwise run on.
+  // stretch IS — a buy-in, a cash-out, one of the parts the board sets apart — is the AI's
+  // answer (block.role); work it gave no role is just done once, there, and named nothing.
   const sections: ParsedSection[] = [];
-  const partOf = partsOf(body.items);
-  let current: number | undefined;
-  const inPart = (section: ParsedSection): ParsedSection => (current != null ? { ...section, part: current } : section);
-  let loose: ParsedMovement[] = [];
-  let run: { block: RecipeBlock; path: RecipePath }[] = [];
-  const closeLoose = (): void => {
-    if (loose.length > 0) sections.push(inPart({ sectionType: 'once', movements: loose }));
-    loose = [];
-  };
-  const closeRun = (): void => {
-    sections.push(...runSections(run).map(inPart));
-    run = [];
-  };
-  body.items.forEach((item, index) => {
-    const itemPath = childPath(path, index);
-    if (partOf[index] !== current) {
-      closeRun();
+  let partCount = 0;
+  const walk = (items: RecipeItem[], basePath: RecipePath, part?: number): void => {
+    const inPart = (section: ParsedSection): ParsedSection => (part != null ? { ...section, part } : section);
+    let loose: ParsedMovement[] = [];
+    let run: { block: RecipeBlock; path: RecipePath }[] = [];
+    const closeLoose = (): void => {
+      if (loose.length > 0) sections.push(inPart({ sectionType: 'once', movements: loose }));
+      loose = [];
+    };
+    const closeRun = (): void => {
+      sections.push(...runSections(run).map(inPart));
+      run = [];
+    };
+    items.forEach((item, index) => {
+      const itemPath = childPath(basePath, index);
+      if ('movement' in item) {
+        closeRun();
+        loose.push(toMovement(item.movement, itemPath, 1));
+        return;
+      }
+      const { block } = item;
+      if (block.role === 'buy_in' || block.role === 'cash_out') {
+        closeRun();
+        closeLoose();
+        sections.push(roleSection(block, itemPath, block.role));
+        return;
+      }
+      if (block.role === 'part' && part == null) {
+        closeRun();
+        closeLoose();
+        const n = partCount++;
+        // A part done once that holds blocks of its own is its own stretch of sections; a part
+        // that repeats, or holds only movements, is one section. Its name rides on its first.
+        if (timesOf(block) === 1 && block.repeatBy === 'board' && block.items.some((inner) => 'block' in inner)) {
+          const first = sections.length;
+          walk(block.items, itemPath, n);
+          if (block.label && sections[first]) sections[first] = { ...sections[first], label: block.label };
+        } else {
+          sections.push({ ...blockSection({ block, path: itemPath }), part: n });
+        }
+        return;
+      }
       closeLoose();
-      current = partOf[index];
-    }
-    if ('movement' in item) {
-      closeRun();
-      loose.push(toMovement(item.movement, itemPath, 1));
-      return;
-    }
-    const { block } = item;
-    if (block.role === 'buy_in' || block.role === 'cash_out') {
-      closeRun();
-      closeLoose();
-      sections.push(inPart(roleSection(block, itemPath, block.role)));
-      return;
-    }
+      run.push({ block, path: itemPath });
+    });
+    closeRun();
     closeLoose();
-    run.push({ block, path: itemPath });
-  });
-  closeRun();
-  closeLoose();
+  };
+  walk(body.items, path);
 
   // The part's sets are its set list's: a part that is ONLY a set list is that lift in sets, and
   // a part that holds one beside other work ("5-5-4-4-3, 3 x 15 pull-aparts in between") keeps
@@ -270,17 +280,6 @@ function shapeOf(part: PartRecipe): Shape {
     movements: sections.flatMap((section) => section.movements),
     ...(schemes.length === 1 ? { repsPerSet: scheme.repsPerSet } : {}),
   };
-}
-
-/**
- * The AI's section numbers for the pieces at the top of a recipe, as 0, 1, 2… in the order the
- * sections first appear. A part it reads as one section — or answered for no piece — has none.
- */
-function partsOf(items: RecipeItem[]): Array<number | undefined> {
-  const seen: number[] = [];
-  for (const item of items) if (item.section != null && !seen.includes(item.section)) seen.push(item.section);
-  if (seen.length < 2) return items.map(() => undefined);
-  return items.map((item) => (item.section != null ? seen.indexOf(item.section) : undefined));
 }
 
 /** A block the AI calls a buy-in or a cash-out: done as many times as it says (once, as a rule). */

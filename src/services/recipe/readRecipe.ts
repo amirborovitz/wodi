@@ -140,10 +140,8 @@ function readBlock(raw: unknown, path: string): RecipeBlock {
 
 function readItem(raw: unknown, path: string): RecipeItem {
   const item = record(raw, path);
-  const section = optionalNumber(item.section, `${path}.section`);
-  const inSection = section != null ? { section } : {};
-  if (item.movement != null) return { movement: readMovement(item.movement, `${path}.movement`), ...inSection };
-  if (item.block != null) return { block: readBlock(item.block, `${path}.block`), ...inSection };
+  if (item.movement != null) return { movement: readMovement(item.movement, `${path}.movement`) };
+  if (item.block != null) return { block: readBlock(item.block, `${path}.block`) };
   throw new RecipeShapeError(path, 'neither a movement nor a block');
 }
 

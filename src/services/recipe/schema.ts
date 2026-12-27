@@ -34,7 +34,7 @@ export const ASK_TYPES = [
 export const ASK_PER = ['round', 'set', 'total'] as const;
 export const SCORES = ['time', 'rounds', 'reps', 'load'] as const;
 /** What a block is within its part (RecipeBlock.role). */
-export const BLOCK_ROLES = ['buy_in', 'cash_out'] as const;
+export const BLOCK_ROLES = ['buy_in', 'cash_out', 'part'] as const;
 export const LOGGING_MODES = [
   'strength', 'for_time', 'amrap', 'amrap_intervals', 'intervals',
   'emom', 'cardio', 'cardio_distance', 'bodyweight', 'sets', 'free',
@@ -85,7 +85,6 @@ export const RECIPE_RESPONSE_SCHEMA: JsonSchema = {
     item: obj({
       movement: nullable(movement),
       block: nullable({ $ref: '#/$defs/block' }),
-      section: nullable(int),
     }),
   },
   ...obj({
