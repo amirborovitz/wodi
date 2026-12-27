@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.6.0 — Posters that say what the board says
+
+### Posters
+
+- An interval piece states its whole clock: "0:30 ON / 0:15 OFF × 6", rest included.
+- Holds on a fixed clock show the time you held, added up ("TIME ON 3:00"), never a finish time.
+- The medal's label always names the number under it.
+- A named partner WOD shows its clock ("25:00") under the name, the same as a solo one.
+- Round counts come from how Wodi read the board, so one part's numbers never land on another part.
+- Clear, one-line content rules: every fact once, parts top to bottom, a 9:16 fit.
+
+### Wodi
+
+- An interval part on a fixed clock (":40 on / :20 off") no longer asks for a time on every window; a race with rest between efforts keeps its timer.
+- "Same as…" on the weight card only offers a weight from the same kind of kit.
+- A poster opened from the chat closes back onto the chat; fixing a poster's workout brings the poster back after.
+
+### ChatGPT
+
+- New store text: "Every WOD has a story."
+
 ## v0.5.3 — Put a poster away and you are right where you left it
 
 ### Posters
