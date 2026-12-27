@@ -21,6 +21,7 @@ import { WeekDropPage } from './components/recap/WeekDropPage';
 import type { Screen, PlannedWorkout } from './types';
 import type { WorkoutWithStats } from './hooks/useWorkouts';
 import { useAppVersion } from './hooks/useAppVersion';
+import { useScreenNav, type OpenPoster, type PosterOrigin } from './hooks/useScreenNav';
 import { usePushDevice, usePushLink } from './hooks/useWodiNotifications';
 import { useRecapSeen } from './hooks/useRecapSeen';
 import type { RecapData } from './hooks/useRecapData';
@@ -35,7 +36,12 @@ const MAIN_SCREENS: Screen[] = ['home', 'feed', 'history', 'profile', 'settings'
 function AppContent() {
   const { user, loading, refreshUser, signOut } = useAuth();
   const recapSeen = useRecapSeen();
-  const [currentScreen, setCurrentScreen] = useState<Screen>('home');
+  // Screens and saved posters: one owner (useScreenNav), so where a poster opens and closes to
+  // can't drift between the ways in.
+  const [nav, dispatchNav] = useScreenNav();
+  const currentScreen = nav.screen;
+  const go = (screen: Screen): void => dispatchNav({ type: 'go', screen });
+  const editingWorkout = nav.editing?.workout ?? null;
   const [homeRingsKey, setHomeRingsKey] = useState(0);
   const [pendingImage, setPendingImage] = useState<File | null>(null);
   // Add Workout opens on the Tell Wodi chat rather than the capture step.
@@ -46,18 +52,6 @@ function AppContent() {
   // A fresh chat each time a board is left for later — the board it was on now waits in the thread.
   const [chatSession, setChatSession] = useState(0);
   const [showRecentWorkoutsOnOpen, setShowRecentWorkoutsOnOpen] = useState(false);
-  const [selectedWorkout, setSelectedWorkout] = useState<WorkoutWithStats | null>(null);
-  const [editingWorkout, setEditingWorkout] = useState<WorkoutWithStats | null>(null);
-  const [workoutDetailOrigin, setWorkoutDetailOrigin] = useState<'home' | 'history'>('history');
-  // Leaving a poster, the screen it was opened from slides back in from the left as the poster
-  // slides away to the right. Read once, as that screen mounts.
-  const [backFromPoster, setBackFromPoster] = useState(false);
-  // A poster opened from the Wodi chat (a past workout it pointed at) sits ON TOP of the chat
-  // rather than replacing it: the conversation lives in memory, so leaving the screen lost the
-  // board, the game plan and every answer so far. Back closes the poster and the chat is as it was.
-  const [posterOverChat, setPosterOverChat] = useState(false);
-  // The workout the chat just logged and opened as its celebration — its poster performs itself.
-  const [justLoggedId, setJustLoggedId] = useState<string | null>(null);
   const [pendingRecapData, setPendingRecapData] = useState<RecapData | null>(null);
   // Installed from the home screen there is no browser chrome and so no reload
   // gesture; this is the app's only route onto a newer deploy.
@@ -67,7 +61,8 @@ function AppContent() {
   const needsOnboarding = user?.onboardingComplete === false;
   // The screen actually in front of them: a visitor who hasn't signed in is on the sign-in page, not
   // Home. Nothing is sent while the account is still loading.
-  const shownScreen = loading ? null : !user ? 'login' : needsOnboarding ? 'onboarding' : currentScreen;
+  // A saved poster counts as its own screen ('workout-detail'), whichever screen it covers.
+  const shownScreen = loading ? null : !user ? 'login' : needsOnboarding ? 'onboarding' : nav.poster ? 'workout-detail' : currentScreen;
   useEffect(() => {
     if (shownScreen) track('screen_view', { screen_name: shownScreen });
   }, [shownScreen]);
@@ -75,43 +70,35 @@ function AppContent() {
   const handleOpenRecap = (recapData: RecapData) => {
     recapSeen.markOpened(recapData.id);
     setPendingRecapData(recapData);
-    setCurrentScreen('recap');
+    go('recap');
   };
-  const handleEditWorkout = (workout: WorkoutWithStats) => {
-    setPosterOverChat(false);
-    setEditingWorkout(workout);
+  const handleEditWorkout = () => {
     setPendingImage(null);
     setShowRecentWorkoutsOnOpen(false);
     setStartInChat(false);
-    setCurrentScreen('add-workout');
+    dispatchNav({ type: 'editPoster' });
   };
 
   // A repaired workout goes straight back to its own poster. Home and Gallery unmount during the
   // edit and refetch on return, so only the poster needs the fresh doc.
-  const handleWorkoutUpdated = (workout: WorkoutWithStats) => {
-    setSelectedWorkout(workout);
-    setEditingWorkout(null);
-    setCurrentScreen('workout-detail');
-  };
+  const handleWorkoutUpdated = (workout: WorkoutWithStats) => dispatchNav({ type: 'finishEdit', workout });
 
   // Today's ways in — shared by the Wodi message, the empty poster card and the docked composer.
   const openForm = (): void => {
-    setEditingWorkout(null);
     setPendingImage(null);
     setPendingPlannedWorkout(null);
     setShowRecentWorkoutsOnOpen(false);
     setStartInChat(false);
-    setCurrentScreen('add-workout');
+    go('add-workout');
   };
 
   /** The Wodi thread — with a board photo already sent, when given. */
   const openWodi = (photo: File | null = null): void => {
-    setEditingWorkout(null);
     setPendingImage(photo);
     setPendingPlannedWorkout(null);
     setShowRecentWorkoutsOnOpen(false);
     setStartInChat(true);
-    setCurrentScreen('add-workout');
+    go('add-workout');
   };
 
   // A tapped notification opens the thread; where nudges are on, this phone's push address stays fresh.
@@ -124,8 +111,7 @@ function AppContent() {
     setPendingImage(null);
     setShowRecentWorkoutsOnOpen(false);
     setStartInChat(false);
-    setEditingWorkout(null);
-    setCurrentScreen('add-workout');
+    go('add-workout');
   };
 
   // Loading state
@@ -161,17 +147,19 @@ function AppContent() {
   // Check if we should show bottom nav
   const showBottomNav = MAIN_SCREENS.includes(currentScreen);
 
-  // The poster of one workout — on its own screen or over the chat.
-  const renderPoster = (workout: WorkoutWithStats, onBack: () => void) => (
+  // The poster on show, on top of the screen it was opened from.
+  const renderPoster = (poster: OpenPoster) => (
     <WorkoutScreen
-      key={workout.id}
+      key={poster.workout.id}
       mode="detail"
-      workout={workout}
-      justLogged={workout.id === justLoggedId}
-      onBack={onBack}
-      onEditWorkout={() => handleEditWorkout(workout)}
+      workout={poster.workout}
+      justLogged={poster.justLogged}
+      onBack={() => dispatchNav({ type: 'closePoster' })}
+      onEditWorkout={handleEditWorkout}
     />
   );
+  const openPoster = (from: PosterOrigin) => (workout: WorkoutWithStats, justLogged?: boolean): void =>
+    dispatchNav({ type: 'openPoster', workout, from, justLogged });
 
   // Render current screen
   const renderScreen = () => {
@@ -183,13 +171,7 @@ function AppContent() {
             // A parked board opened from the thread is a different chat: start it fresh. So is an
             // edit begun from a poster opened over the chat — the screen doesn't change for that.
             key={editingWorkout?.id ?? pendingPlannedWorkout?.id ?? `new-${chatSession}`}
-            onOpenWorkout={(workout, justLogged) => {
-              setJustLoggedId(justLogged ? workout.id : null);
-              setSelectedWorkout(workout);
-              // Where an edit begun from this poster returns to, once the chat has given way to it.
-              setWorkoutDetailOrigin('home');
-              setPosterOverChat(true);
-            }}
+            onOpenWorkout={openPoster('chat')}
             onOpenPlanned={(planned) => handleLogPlannedWorkout(planned, false)}
             onLeaveBoard={() => {
               setChatSession((n) => n + 1);
@@ -199,27 +181,25 @@ function AppContent() {
               setPendingImage(null);
               setShowRecentWorkoutsOnOpen(false);
               setStartInChat(false);
-              setEditingWorkout(null);
               setPendingPlannedWorkout(null);
-              setCurrentScreen(editingWorkout ? 'workout-detail' : 'home');
+              if (editingWorkout) dispatchNav({ type: 'finishEdit' });
+              else go('home');
             }}
             // A saved board that was just logged is cleared by the save itself (clearWaitingBoard).
             onWorkoutCreated={() => {
               setPendingImage(null);
               setShowRecentWorkoutsOnOpen(false);
               setStartInChat(false);
-              setEditingWorkout(null);
               setPendingPlannedWorkout(null);
               setHomeRingsKey((prev) => prev + 1);
-              setCurrentScreen('home');
+              go('home');
             }}
             onSavedForLater={() => {
               setPendingImage(null);
               setShowRecentWorkoutsOnOpen(false);
               setStartInChat(false);
-              setEditingWorkout(null);
               setPendingPlannedWorkout(null);
-              setCurrentScreen('home');
+              go('home');
             }}
             onWorkoutUpdated={handleWorkoutUpdated}
             initialImage={pendingImage}
@@ -229,57 +209,32 @@ function AppContent() {
             plannedFromToday={plannedFromToday}
             startInChat={startInChat}
           />
-          {posterOverChat && selectedWorkout && (
-            <div className={styles.posterOverChat}>
-              {renderPoster(selectedWorkout, () => { setPosterOverChat(false); setJustLoggedId(null); })}
-            </div>
-          )}
           </>
         );
-      case 'workout-detail': {
-        return selectedWorkout ? (
-          renderPoster(selectedWorkout, () => {
-            setBackFromPoster(true);
-            setCurrentScreen(workoutDetailOrigin);
-          })
-        ) : (
-          <HistoryScreen
-            onSelectWorkout={(workout) => {
-              setSelectedWorkout(workout);
-              setWorkoutDetailOrigin('history');
-              setCurrentScreen('workout-detail');
-            }}
-          />
-        );
-      }
       case 'feed':
         return <FeedScreen />;
       case 'history':
         return (
           <HistoryScreen
-            onSelectWorkout={(workout) => {
-              setSelectedWorkout(workout);
-              setWorkoutDetailOrigin('history');
-              setCurrentScreen('workout-detail');
-            }}
+            onSelectWorkout={openPoster('history')}
           />
         );
       case 'profile':
         return (
           <ProfileScreen
-            onNavigateToRecords={() => setCurrentScreen('records')}
-            onNavigateToSettings={() => setCurrentScreen('settings')}
-            onNavigateToProfile={() => setCurrentScreen('profile-settings')}
-            onOpenHandoff={() => setCurrentScreen('handoff')}
-            onOpenChase={() => setCurrentScreen('chase')}
+            onNavigateToRecords={() => go('records')}
+            onNavigateToSettings={() => go('settings')}
+            onNavigateToProfile={() => go('profile-settings')}
+            onOpenHandoff={() => go('handoff')}
+            onOpenChase={() => go('chase')}
             onOpenRecap={handleOpenRecap}
           />
         );
       case 'settings':
         return (
           <SettingsScreen
-            onBack={() => setCurrentScreen('profile')}
-            onNavigateToProfile={() => setCurrentScreen('profile-settings')}
+            onBack={() => go('profile')}
+            onNavigateToProfile={() => go('profile-settings')}
             onSignOut={signOut}
             user={user}
           />
@@ -289,23 +244,23 @@ function AppContent() {
       case 'profile-settings':
         return (
           <ProfileSettingsScreen
-            onBack={() => setCurrentScreen('profile')}
-            onOpenSettings={() => setCurrentScreen('settings')}
+            onBack={() => go('profile')}
+            onOpenSettings={() => go('settings')}
           />
         );
       case 'records':
         return (
           <RecordsScreen
-            onBack={() => setCurrentScreen('profile')}
+            onBack={() => go('profile')}
           />
         );
       case 'chase':
-        return <ChaseScreen onBack={() => setCurrentScreen('profile')} />;
+        return <ChaseScreen onBack={() => go('profile')} />;
       case 'handoff':
-        return <CoachHandoffScreen onBack={() => setCurrentScreen('profile')} />;
+        return <CoachHandoffScreen onBack={() => go('profile')} />;
       case 'recap': {
         if (!pendingRecapData) return null;
-        const closeRecap = () => { setPendingRecapData(null); setCurrentScreen('home'); };
+        const closeRecap = () => { setPendingRecapData(null); go('home'); };
         // One route, one pending recap — the scope decides which face renders it.
         // A week is too thin for the card deck, so it gets the single page instead.
         return pendingRecapData.scope === 'week' ? (
@@ -319,16 +274,12 @@ function AppContent() {
         return (
           <HomeScreen
             onAddWorkout={openForm}
-            onOpenProfile={() => setCurrentScreen('profile')}
-            onSelectWorkout={(workout) => {
-              setSelectedWorkout(workout);
-              setWorkoutDetailOrigin('home');
-              setCurrentScreen('workout-detail');
-            }}
+            onOpenProfile={() => go('profile')}
+            onSelectWorkout={openPoster('home')}
             onLogPlannedWorkout={(planned) => handleLogPlannedWorkout(planned, true)}
             onOpenRecap={handleOpenRecap}
-            onOpenFeed={SOCIAL_FEED_ON ? () => setCurrentScreen('feed') : undefined}
-            onOpenGallery={() => setCurrentScreen('history')}
+            onOpenFeed={SOCIAL_FEED_ON ? () => go('feed') : undefined}
+            onOpenGallery={() => go('history')}
             ringsKey={homeRingsKey}
           />
         );
@@ -342,23 +293,16 @@ function AppContent() {
       {/* Screens switch in ONE step. A fade-out-then-fade-in ("wait") left a frame with no screen
           at all, and the docked nav + Today's composer — outside the fade — vanished before the
           old screen finished leaving: both read as a flicker on every tap. Screens that animate
-          their own entrance (the chat) still do. The one entrance here is the screen a poster was
-          opened from, fading up as the poster fades away. */}
-      <motion.div
-        key={currentScreen}
-        initial={backFromPoster ? { opacity: 0, scale: 0.97 } : false}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.32, ease: [0.2, 0.7, 0.3, 1] }}
-        onAnimationComplete={() => setBackFromPoster(false)}
-      >
+          their own entrance (the chat) still do. */}
+      <div key={currentScreen}>
         {renderScreen()}
-      </motion.div>
+      </div>
 
       {/* Bottom Navigation - only on main screens */}
       {showBottomNav && (
         <BottomNav
           currentScreen={currentScreen}
-          onNavigate={(screen) => setCurrentScreen(screen)}
+          onNavigate={(screen) => go(screen)}
           accessory={currentScreen === 'home' ? (
             <TodayComposer
               onTellWodi={() => openWodi()}
@@ -366,6 +310,15 @@ function AppContent() {
             />
           ) : undefined}
         />
+      )}
+
+      {/* A saved poster sits ON TOP of the screen it was opened from — Today, the Gallery or the
+          chat — and that screen stays mounted underneath, exactly as it was. Pulling the poster
+          away fades it to show the real screen behind it; nothing reloads or jumps to the top. */}
+      {nav.poster && (
+        <div className={styles.posterOver}>
+          {renderPoster(nav.poster)}
+        </div>
       )}
     </>
   );

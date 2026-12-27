@@ -789,7 +789,6 @@ export type Screen =
   | 'history'
   | 'settings'
   | 'profile-settings'
-  | 'workout-detail'
   | 'profile'
   | 'records'
   | 'recap'
