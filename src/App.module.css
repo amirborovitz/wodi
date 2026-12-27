@@ -1,11 +1,12 @@
-/* A poster opened from the Wodi chat, covering it. The chat stays mounted underneath — scroll
-   position and all — so this layer scrolls on its own instead of the page. Above the chat's
-   fixed screen (z-index 10). No background of its own: the poster paints the screen, so a swipe
-   back slides it away over the chat itself. */
-.posterOverChat {
+/* A saved poster, covering the screen it was opened from (Today, the Gallery, the chat). That screen
+   stays mounted underneath, scroll position and all, so this layer scrolls on its own instead of the
+   page. Above the docked nav and Today's composer (z-sticky) and the chat's fixed screen. No
+   background of its own: the poster paints the screen, so as it is pulled away and fades, the screen
+   underneath shows through. */
+.posterLayer {
   position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: var(--z-modal);
   overflow-y: auto;
   overscroll-behavior: contain;
 }

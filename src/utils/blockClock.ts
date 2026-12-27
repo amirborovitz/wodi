@@ -1,4 +1,5 @@
 import type { Exercise, ParsedExercise } from '../types';
+import { wasReadAsRecipe, type ReadablePart } from '../services/recipe/wasReadAsRecipe';
 
 /**
  * How long a block occupies the clock.
@@ -136,7 +137,7 @@ type CadenceFields = Partial<Pick<
   'intervalSeconds' | 'intervalRestSeconds' | 'intervalCount' | 'name' | 'prescription' | 'rawText' | 'loggingMode'
   // Legacy only — see backfillFromCumulative. Never a source when the window fields are present.
   | 'workDuration' | 'restDuration'
->>;
+>> & ReadablePart;
 
 /**
  * Board notation, read off the text. LEGACY DOCS ONLY — see {@link BlockCadence}.
@@ -270,6 +271,12 @@ export function blockCadence(
   if (exercise.loggingMode === 'amrap' && exercise.workDuration && exercise.workDuration > 0) {
     return { workSeconds: exercise.workDuration };
   }
+
+  // A part read as a recipe has ANSWERED the clock: no work window means the board has none — a
+  // race with rest between efforts, not a cadence. Reading "EMOM" or "every" off its words would
+  // overrule that answer. The board's text is read only for parts saved before the AI gave these
+  // fields.
+  if (wasReadAsRecipe(exercise)) return undefined;
 
   return backfillRestFromCumulative(exercise, readCadenceFromText(exercise, scopedText));
 }

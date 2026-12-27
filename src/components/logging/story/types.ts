@@ -16,6 +16,7 @@ import { hasSameMovementsEveryRound, ladderTiers } from '../../../utils/sectionS
 import { isRowErgName, matchesNamePattern } from '../../../utils/movementNameMatch';
 import { parseTimeCapSeconds } from '../../../utils/timeCap';
 import { isCoreTabataBlock } from '../../../utils/coreTabata';
+import { blockCadence } from '../../../utils/blockClock';
 import { asksImplementCount } from './implementQuestion';
 import { boardNumbers } from '../../../services/recipe/boardNumbers';
 
@@ -340,11 +341,6 @@ const LOGGING_MODE_TO_KIND: Record<ExerciseLoggingMode, ExerciseKind> = {
 
 export function loggingModeToKind(mode: ExerciseLoggingMode): ExerciseKind {
   return LOGGING_MODE_TO_KIND[mode] ?? 'note';
-}
-
-function isFixedCadenceInterval(exercise: ParsedExercise): boolean {
-  const text = `${exercise.name || ''} ${exercise.prescription || ''}`.replace(/\s+/g, ' ');
-  return /\b(?:emom|e\d+mom|every\s+\d+(?::\d{2})?\s*(?:min(?:ute)?s?)?)\b/i.test(text);
 }
 
 const BUILDING_LOAD_CUE =
@@ -810,7 +806,12 @@ export function createBlankResult(
     ? teamSize
     : undefined;
   const baseKind = getDurationOverrideKind(exercise) ?? loggingModeToKind(loggingMode);
-  const cadenceKind = loggingMode === 'intervals' && baseKind === 'score_time' && isFixedCadenceInterval(exercise)
+  // An intervals part on a FIXED clock has nothing to time — the clock decided every window — so
+  // it takes the interval screen. One repeated with rest between efforts is a race each time and
+  // keeps the time screen. Which one it is, is the AI's clock answer (utils/blockClock), never
+  // whether the board happened to write "EMOM" or "every": ":40 on / :20 off" is a fixed clock
+  // without either word, and "EMOM style, for time, rest 1:00" is a race that uses one.
+  const cadenceKind = loggingMode === 'intervals' && baseKind === 'score_time' && blockCadence(exercise)
     ? 'intervals'
     : baseKind;
   // A strength block logs as a lift whatever clock it runs on: the clock is scheduling, it belongs

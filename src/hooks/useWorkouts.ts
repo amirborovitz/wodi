@@ -105,10 +105,18 @@ interface UseWorkoutsOptions {
  * THE way a saved workout is deleted — the lists (through `useWorkouts`) and the poster's own menu
  * both come here, so a delete always takes its records with it. Resolves false if the write failed.
  */
+/**
+ * Sent once a workout is deleted, wherever that happened. A poster opened over Today or the Gallery
+ * is deleted from the poster itself, while the screen underneath stays mounted with its list — so
+ * every list drops the workout on this, the way POSTER_CUSTOMIZATION_EVENT keeps them current.
+ */
+export const WORKOUT_REMOVED_EVENT = 'wodi:workout-removed';
+
 export async function removeWorkout(userId: string, workoutId: string): Promise<boolean> {
   try {
     await deleteDoc(doc(db, 'workouts', workoutId));
     track('workout_deleted', {});
+    window.dispatchEvent(new CustomEvent<string>(WORKOUT_REMOVED_EVENT, { detail: workoutId }));
     // The records this session set have to go with it, or the Records screen keeps showing a
     // best that no longer has a workout behind it. Deliberately not awaited into the result:
     // the workout IS gone, and reporting the delete as failed over a leftover record row would
@@ -281,16 +289,23 @@ export function useWorkouts(maxCount = 50, options: UseWorkoutsOptions = {}): Us
       });
     };
 
+    const handleRemoved = (event: Event): void => {
+      const workoutId = (event as CustomEvent<string>).detail;
+      setWorkouts((prev) => prev.filter((w) => w.id !== workoutId));
+    };
+
     window.addEventListener(POSTER_CUSTOMIZATION_EVENT, handlePosterCustomization);
-    return () => window.removeEventListener(POSTER_CUSTOMIZATION_EVENT, handlePosterCustomization);
+    window.addEventListener(WORKOUT_REMOVED_EVENT, handleRemoved);
+    return () => {
+      window.removeEventListener(POSTER_CUSTOMIZATION_EVENT, handlePosterCustomization);
+      window.removeEventListener(WORKOUT_REMOVED_EVENT, handleRemoved);
+    };
   }, []);
 
   const deleteWorkout = async (workoutId: string): Promise<boolean> => {
     if (!user) return false;
-    const deleted = await removeWorkout(user.id, workoutId);
-    // Remove from local state immediately for instant feedback
-    if (deleted) setWorkouts(prev => prev.filter(w => w.id !== workoutId));
-    return deleted;
+    // removeWorkout announces the delete; every list, this one included, drops it on that.
+    return removeWorkout(user.id, workoutId);
   };
 
   const setWorkoutTest = async (workoutId: string, isTest: boolean): Promise<boolean> => {
