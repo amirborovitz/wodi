@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "wodi",
   "version": "1.5.0",
-  "description": "Turn a CrossFit whiteboard photo into a fun workout poster and quickly log your results with Wodi.",
+  "description": "Turn a CrossFit whiteboard photo into a fun workout poster and keep your results with Wodi.",
   "author": {
     "name": "Wodi",
     "email": "amir@storybitts.com",
@@ -21,7 +21,7 @@
       "interface": {
         "displayName": "Wodi",
         "shortDescription": "Every WOD has a story",
-        "longDescription": "Your first pull-up. The round you nearly skipped. The friend who got you through those last five burpees. Every WOD has a story. Share a photo of your CrossFit whiteboard or paste the workout, then tell Wodi how it went. Wodi turns your effort into a fun poster you can share. A few quick answers log your reps, weights and times so you can look back at your progress and personal records. Try it here in ChatGPT or at https://www.wodi.fit.",
+        "longDescription": "Your first pull-up. The round you nearly skipped. The friend who got you through those last five burpees. Every WOD has a story. Share a photo of your CrossFit whiteboard or paste the workout, then tell Wodi how it went. Wodi turns your effort into a fun poster you can share. A few quick answers keep your reps, weights and times so you can look back at your progress and personal records. Try it here in ChatGPT or at https://www.wodi.fit.",
         "developerName": "Wodi",
         "capabilities": [
           "Read your workout board and ask what you did",
