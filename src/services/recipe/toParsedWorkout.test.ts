@@ -8,6 +8,8 @@ const mv = (name: string, value: number, extra: Partial<RecipeMovement> = {}): R
 const block = (repeat: number | undefined, items: RecipeItem[], extra: Partial<RecipeBlock> = {}): RecipeItem => ({
   block: { repeat, repeatBy: repeat == null ? 'athlete' : 'board', items, ...extra },
 });
+/** The AI's answer to "which section of this part is this in?", on a piece at the top of the recipe. */
+const inPart = (n: number, item: RecipeItem): RecipeItem => ({ ...item, section: n });
 const part = (items: RecipeItem[], logging: PartLogging, extra: Partial<PartRecipe> = {}): PartRecipe => ({
   title: 'Part', kind: 'metcon', prescription: 'as written', logging,
   recipe: { repeat: 1, repeatBy: 'board', items }, totals: [], asks: [], ...extra,
@@ -102,7 +104,7 @@ describe('a recipe on the logging screens', () => {
     expect(ex.movements?.map((m) => m.recipePath)).toEqual(['0', '1.0', '1.1', '2', '3.0', '3.1', '4', '5']);
   });
 
-  // What a stretch of work IS — a buy-in, a cash-out, one of the parts the board sets apart — is
+  // What a stretch of work IS — a buy-in, a cash-out — is
   // the AI's answer (block.role), whether or not the board writes the word. The app translates.
   it('a buy-in and a cash-out are the AI\'s, with the board\'s own name when it wrote one', () => {
     const rft = part([
@@ -119,14 +121,16 @@ describe('a recipe on the logging screens', () => {
     expect(ex.movements?.map((m) => m.recipePath)).toEqual(['0.0', '1.0', '1.1', '2.0']);
   });
 
-  // GORILLOT, 2026-12-26: three groups set apart by bullets, none of them named — the AI makes each
-  // a part. Inside a part, the run is done once and the rounds are rounds, in the board's order.
-  it('parts the board sets apart stay apart, each holding its own work in order', () => {
-    const run = mv('Run', 400);
+  // GORILLOT, 2026-12-26: "400m run, into: 12 rounds…" three times, written as one flat column.
+  // The AI is asked only which part of the workout each piece is in; the app groups by its answer.
+  it('groups the work by the part the AI says each piece is in, in the board\'s order', () => {
     const rft = part([
-      block(1, [run, block(12, [mv('Shoulder to Overhead', 5, { equipment: 'barbell' }), mv('Box Jump', 5)])], { role: 'part' }),
-      block(1, [run, block(12, [mv('Power Clean', 5, { equipment: 'barbell' }), mv('Burpee over the Bar', 5)])], { role: 'part' }),
-      block(1, [run, mv('Kettlebell Swing', 120, { equipment: 'kettlebell' })], { role: 'cash_out' }),
+      inPart(1, mv('Run', 400)),
+      inPart(1, block(12, [mv('Shoulder to Overhead', 5, { equipment: 'barbell' }), mv('Box Jump', 5)])),
+      inPart(2, mv('Run', 400)),
+      inPart(2, block(12, [mv('Power Clean', 5, { equipment: 'barbell' }), mv('Burpee over the Bar', 5)])),
+      inPart(3, mv('Run', 400)),
+      inPart(3, mv('Kettlebell Swing', 120, { equipment: 'kettlebell' })),
     ], { mode: 'for_time' });
     const ex = recipeToExercise(rft, 'text');
     expect(ex.sections?.map((s) => [s.sectionType, s.rounds, s.part, s.movements.map((m) => m.name)])).toEqual([
@@ -134,20 +138,28 @@ describe('a recipe on the logging screens', () => {
       ['rounds', 12, 0, ['Shoulder to Overhead', 'Box Jump']],
       ['once', undefined, 1, ['Run']],
       ['rounds', 12, 1, ['Power Clean', 'Burpee over the Bar']],
-      ['cash_out', undefined, undefined, ['Run', 'Kettlebell Swing']],
+      ['once', undefined, 2, ['Run', 'Kettlebell Swing']],
     ]);
-    expect(ex.movements?.map((m) => m.recipePath)).toEqual(['0.0', '0.1.0', '0.1.1', '1.0', '1.1.0', '1.1.1', '2.0', '2.1']);
   });
 
   it('a part the board names keeps its name, and a part that repeats is its rounds', () => {
     const ex = recipeToExercise(part([
-      block(3, [mv('Thruster', 10, { equipment: 'barbell' })], { role: 'part', label: 'A' }),
-      block(2, [mv('Pull-up', 8)], { role: 'part', label: 'B' }),
+      inPart(1, block(3, [mv('Thruster', 10, { equipment: 'barbell' })], { label: 'A' })),
+      inPart(2, block(2, [mv('Pull-up', 8)], { label: 'B' })),
     ], { mode: 'for_time' }), 'text');
     expect(ex.sections?.map((s) => [s.sectionType, s.rounds, s.part, s.label])).toEqual([
       ['rounds', 3, 0, 'A'],
       ['rounds', 2, 1, 'B'],
     ]);
+  });
+
+  it('a workout the AI reads as one part has no parts', () => {
+    const ex = recipeToExercise(part([
+      inPart(1, mv('Run', 400)),
+      inPart(1, block(3, [mv('Thruster', 10, { equipment: 'barbell' })])),
+      inPart(1, mv('Run', 400)),
+    ], { mode: 'for_time' }), 'text');
+    expect(ex.sections?.map((s) => s.part)).toEqual([undefined, undefined, undefined]);
   });
 
   it('keeps the rounds of an AMRAP the athlete\'s', () => {

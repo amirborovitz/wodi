@@ -79,11 +79,8 @@ export interface RecipeMovement {
   alternative?: { name: string; kind: QuantityKind; amount: Amount };
 }
 
-/**
- * What a block is within its part, in the AI's words: work done once before the main work, once
- * after it, or one of several stretches the board sets apart and does one after another.
- */
-export type BlockRole = 'buy_in' | 'cash_out' | 'part';
+/** What a block is within its part, in the AI's words: work done once before the main work, or once after it. */
+export type BlockRole = 'buy_in' | 'cash_out';
 
 export interface RecipeBlock {
   /** How many times the block is done. Absent when the athlete's score decides (AMRAP). */
@@ -101,7 +98,13 @@ export interface RecipeBlock {
   items: RecipeItem[];
 }
 
-export type RecipeItem = { movement: RecipeMovement } | { block: RecipeBlock };
+export type RecipeItem = ({ movement: RecipeMovement } | { block: RecipeBlock }) & {
+  /**
+   * Which section of its part this piece is in (1, 2, 3…) — the AI's plain answer, asked with no
+   * definition. Read on the pieces at the top of the recipe; absent on a part read before it was asked.
+   */
+  section?: number;
+};
 
 /** The AI's own statement of how much of one movement one athlete does. */
 export interface StatedTotal {
