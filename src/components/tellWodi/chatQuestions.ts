@@ -1262,6 +1262,8 @@ export interface ChatPanelGroup {
    * "1724" for 17:24. All answered on the dock's pad (usePanelDock).
    */
   control: 'weight' | 'bells' | 'boxes' | 'clock';
+  /** What a weight is lifted on (barbell, dumbbell, kettlebell…), when the board says. */
+  kit?: string;
   /** A `bells` load's sizes, lightest first — seven around the likeliest bell (utils/stepGrid weightRow). */
   sizes?: number[];
   /** A pair — the answer is per bell, said "2 × 16 kg". */
@@ -1497,6 +1499,7 @@ function weightGroup(slot: ChatSlot, name: string, unit: string, title: string, 
   return {
     title,
     control: bells ? 'bells' : 'weight',
+    ...(slot.equipment ? { kit: slot.equipment } : {}),
     // Centered on the likeliest bell — last time's, the one an earlier part used, the board's —
     // so it is one tap; never picked for them.
     ...(bells ? {
