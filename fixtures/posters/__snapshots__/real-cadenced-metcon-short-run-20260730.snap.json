@@ -84,6 +84,7 @@
   "hero": {
     "value": "80",
     "unit": "REPS",
+    "formatLine": "5 × EVERY 3:00",
     "storyLine": "40 touch-and-go power clean · 40 box jump · 1.0km run",
     "storyMovements": [
       {

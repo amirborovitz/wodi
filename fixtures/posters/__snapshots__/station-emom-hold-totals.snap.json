@@ -80,6 +80,7 @@
   "hero": {
     "value": "72",
     "unit": "REPS",
+    "formatLine": "12 × EVERY 1:00",
     "storyLine": "36 thruster · 36 burpee",
     "storyMovements": [
       {

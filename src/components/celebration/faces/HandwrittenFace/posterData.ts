@@ -323,10 +323,16 @@ function isSchemeTitle(title: string): boolean {
  * headline, "Running GRACE - 3 RFT" under RUNNING GRACE). Printing that verbatim says the name
  * twice, one line apart. So the name is taken out and what remains is the structure ("7 ROUNDS"),
  * which is the whole job of this line. Null when nothing but the name was there to say.
+ *
+ * And only STRUCTURE: the block's name is used when it is a scheme in the coach's spelling
+ * ("3 Rounds For Time"). A heading that merely labels the block — "Partner WOD", "Metcon",
+ * whatever a box writes — says nothing about the clock, so the line falls back to the format
+ * built from the AI's answer. Printing that heading is how "PARTNER WOD" took the place of
+ * "25 MIN". Decided by isSchemeTitle's subtraction, not by a list of headings to skip.
  */
 function structureUnderName(wodName: string, exName: string | null): string | null {
   if (!exName || exName === wodName) return null;
-  if (!exName.includes(wodName)) return exName;
+  if (!exName.includes(wodName)) return isSchemeTitle(exName) ? exName : null;
   const stripped = exName
     .replace(wodName, ' ')
     // The connectors a block name hangs on the workout's name: "7 ROUNDS OF Cindy", "Fran - 21-15-9".
@@ -334,7 +340,7 @@ function structureUnderName(wodName: string, exName: string | null): string | nu
     .replace(/\bOF\b\s*$|^\s*\bOF\b/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  return stripped.length >= 3 ? stripped : null;
+  return stripped.length >= 3 && isSchemeTitle(stripped) ? stripped : null;
 }
 
 /**
@@ -579,12 +585,7 @@ export function buildFormatLine(data: CelebrationData): string {
   if (data.artifactSections[0]?.partnerDisplayMode === 'sections') {
     return 'FOR TIME';
   }
-  // Confirmed-partner workouts: trust the artifact blueprint over independent format guesses.
-  if (data.artifactSections[0]?.isPartnerConfirmed) {
-    const sectionBlueprint = data.artifactSections[0]?.blueprint;
-    // A clocked piece's scheme comes from the one producer; its caption only describes the rows.
-    if (sectionBlueprint) return (buildIntervalSchemeLine(data.exercises[0]) ?? sectionBlueprint).toUpperCase();
-  }
+  // A partner card states its structure by the same steps as a solo one (see buildPosterWodFromPage).
 
   // Prefer heroResult.formatLine if it looks meaningful
   if (data.heroResult?.formatLine) {
@@ -666,13 +667,17 @@ function buildSubLine(data: CelebrationData): string {
 }
 
 /**
- * This exercise's own prescribed AMRAP duration, in minutes — extracted ONLY from its own
- * rawText/prescription/name (never the shared workout-level rawText), so in a multi-part
- * workout a sibling block's duration can never bleed onto this one's poster page. Mirrors
- * extractTimeCap's AMRAP pattern in workoutPostProcessor.ts, scoped per-exercise.
+ * This exercise's own AMRAP clock, in minutes — this part's, never the session's, so a sibling
+ * block's duration can never bleed onto this one's page.
+ *
+ * The AI's answer first: a single AMRAP's work window IS its clock, and the parse states it
+ * (`workDuration`). The board text is read only for docs saved without it. Reading the text
+ * first missed "25 min. AMRAP" — one full stop — and the poster lost its clock.
  */
 function extractAmrapMinutes(exercise: CelebrationData['exercises'][number] | undefined): number | undefined {
   if (!exercise) return undefined;
+  const clockMinutes = exercise.loggingMode === 'amrap' && exercise.workDuration ? exercise.workDuration / 60 : 0;
+  if (Number.isInteger(clockMinutes) && clockMinutes > 0) return clockMinutes;
   const source = `${exercise.rawText ?? ''} ${exercise.prescription ?? ''} ${exercise.name ?? ''}`;
   const match = source.match(/(\d+)\s*min(?:ute)?s?\s*amrap/i) ?? source.match(/amrap\s*(\d+)\s*min/i);
   return match ? parseInt(match[1], 10) : undefined;
@@ -777,36 +782,42 @@ export function buildResultLabel(
   // those numbers must never be.
   isScoreboard = false,
 ): string {
-  // The label follows the hero's unit before falling back to the format — a fallback hero
-  // (EP when no time was logged, calories on a cardio EMOM) must never sit under "MY TIME".
-  if (heroUnit === 'REPS') return isPartner ? 'OUR REPS' : 'TOTAL REPS';
-  // "EP" alone doesn't survive a screenshot — a stranger needs to read it as a score.
-  if (heroUnit === 'EP') return 'EFFORT';
-  if (heroUnit === 'CAL') return 'CALORIES';
-  // Distance heroes were missing here, so a cardio EMOM's "3.0" (km) sat under the format's
-  // "ROUNDS" — a label that contradicted the poster's own "3.00 KM TOTAL" row beside it and
-  // read as a wrong round count. Any unit the hero can produce must be handled BEFORE the
-  // format switch, which knows the workout's shape but not what was actually measured.
-  if (heroUnit === 'KM' || heroUnit === 'M') return 'DISTANCE';
-  if (heroUnit === 'KG') return 'TOP SET';
-  if (heroUnit === 'KG PR') return 'PR';
-  // An open-count hero names its own score: the movement the board declined to prescribe
-  // ("BURPEES" over 46). That name is whatever the coach wrote, so it can't be enumerated the
-  // way the units above are — but every enumerable unit has now been handled, leaving only the
-  // clock's own measures below. Falling through to the format switch is what printed "TOTAL
-  // ROUNDS" over a burpee count on a board whose rounds were prescribed.
-  if (heroUnit && heroUnit !== 'MIN' && heroUnit !== 'ROUNDS') {
-    return isPartner ? `OUR ${heroUnit}` : heroUnit;
+  const ours = (mine: string, team: string): string => (isPartner ? team : mine);
+  // Rounds across several AMRAP windows are a SUM, and say so; one clock's rounds are just rounds.
+  const rounds = ours(format === 'amrap_intervals' && !isScoreboard ? 'TOTAL ROUNDS' : 'ROUNDS', 'OUR ROUNDS');
+  // THE LABEL NAMES THE NUMBER UNDER IT. The hero already says what it measured (its unit); the
+  // format only knows the workout's shape. So the unit decides, every unit, and the format speaks
+  // only for a hero that carries none. Deciding the clock units by format is what printed
+  // "ROUNDS" over a 0:30 time, as "TOTAL ROUNDS" over a burpee count and "ROUNDS" over 3.0 km
+  // had been before it — each fixed one unit at a time. One rule, no list to fall behind.
+  switch (heroUnit) {
+    case 'REPS':  return ours('TOTAL REPS', 'OUR REPS');
+    // "EP" alone doesn't survive a screenshot — a stranger needs to read it as a score.
+    case 'EP':    return 'EFFORT';
+    case 'CAL':   return 'CALORIES';
+    case 'KM':
+    case 'M':     return 'DISTANCE';
+    case 'KG':
+    case 'LB':    return 'TOP SET';
+    case 'KG PR': return 'PR';
+    case 'MIN':   return ours('MY TIME', 'OUR TIME');
+    case 'ROUNDS': return rounds;
+    case undefined:
+    case '':
+      break;
+    // An open-count hero names its own score: the movement the board declined to prescribe
+    // ("BURPEES" over 46) — whatever the coach wrote, so it can't be listed above.
+    default:      return ours(heroUnit, `OUR ${heroUnit}`);
   }
   switch (format) {
-    case 'for_time':        return isPartner ? 'OUR TIME' : 'MY TIME';
+    case 'for_time':        return ours('MY TIME', 'OUR TIME');
     case 'amrap':
     case 'amrap_intervals':
-      return isPartner ? 'OUR ROUNDS' : isScoreboard ? 'ROUNDS' : 'TOTAL ROUNDS';
-    case 'strength':        return 'TOP SET';
     case 'emom':
-    case 'intervals':       return 'ROUNDS';
-    default:                return isPartner ? 'OUR RESULT' : 'MY RESULT';
+    case 'intervals':       return rounds;
+    case 'strength':        return 'TOP SET';
+    case 'free':            return ours('MY SCORE', 'OUR SCORE');
+    default:                return ours('MY RESULT', 'OUR RESULT');
   }
 }
 
@@ -1598,13 +1609,10 @@ export function buildPosterWodFromPage(
   const isPartnerPage = !!section?.isPartnerConfirmed;
 
   const format = (() => {
-    // Partner pages: trust the artifact blueprint (already split-aware) over an independent
-    // format guess, for the same reason buildPosterWod does — see that function's comment.
-    // A clocked piece states its scheme from the one producer, like every other page: its block
-    // caption describes the rows ("Each round"), not the clock.
-    if (isPartnerPage && section?.blueprint) {
-      return (buildIntervalSchemeLine(page.exercise) ?? section.blueprint).toUpperCase();
-    }
+    // A partner page states its structure by the same steps as a solo one. It used to take the
+    // block's caption instead, which on a partner AMRAP is just the part's name ("PARTNER WOD")
+    // — so who you trained with decided whether the card said how long the clock ran. The pill
+    // already says PARTNER; this line is the clock.
     // Station pages: the title already carries the interval clock ("[2:00/1:00] × 6") — pair
     // it with the station descriptor instead of a formatLine restating AMRAP.
     if (stationClock) return 'alt. stations';
@@ -1691,38 +1699,8 @@ export function buildPosterWodFromPage(
     // A max is not a total. "TOTAL REPS" over a single tested set both misstates what the number
     // is and reads as a second, different fact beside the row that already says "Max Toes to Bar".
     if (isMaxPractice) return prescribesUnbrokenMax(page.exercise) ? 'MAX UNBROKEN' : 'MAX REPS';
-    // The label follows the hero's unit before the format, same rule as buildResultLabel —
-    // a fallback hero (EP when no time was logged) must never sit under "MY TIME".
-    if (heroResult?.unit === 'REPS') return isPartnerPage ? 'OUR REPS' : 'TOTAL REPS';
-    if (heroResult?.unit === 'EP') return 'EP';
-    if (heroResult?.unit === 'CAL') return 'CALORIES';
-    // Same gap as buildResultLabel: without these, a distance or weight hero inherits the
-    // format's label and contradicts its own number.
-    if (heroResult?.unit === 'KM' || heroResult?.unit === 'M') return 'DISTANCE';
-    if (heroResult?.unit === 'KG') return 'TOP SET';
-    if (heroResult?.unit === 'KG PR') return 'PR';
-    // Free part: the label follows whichever score type the athlete picked.
-    if (exFmt === 'free') {
-      switch (heroResult?.unit) {
-        case 'MIN':    return isPartnerPage ? 'OUR TIME' : 'MY TIME';
-        case 'ROUNDS': return isPartnerPage ? 'OUR ROUNDS' : 'ROUNDS';
-        case 'KG':     return 'TOP SET';
-        default:       return isPartnerPage ? 'OUR SCORE' : 'MY SCORE';
-      }
-    }
-    // Same rule as buildResultLabel: a hero that names its own score outranks the format. A
-    // page whose block leaves one movement open is scored in that movement, not in rounds.
-    const openUnit = heroResult?.unit;
-    if (openUnit && !['MIN', 'ROUNDS', 'REPS', 'EP', 'CAL', 'KM', 'M', 'KG', 'KG PR'].includes(openUnit)) {
-      return isPartnerPage ? `OUR ${openUnit}` : openUnit;
-    }
-    switch (exFmt) {
-      case 'for_time': return isPartnerPage ? 'OUR TIME' : 'MY TIME';
-      case 'amrap': case 'amrap_intervals': return isPartnerPage ? 'OUR ROUNDS' : 'ROUNDS';
-      case 'strength': return 'TOP SET';
-      case 'emom': case 'intervals': return 'ROUNDS';
-      default: return isPartnerPage ? 'OUR RESULT' : 'RESULT';
-    }
+    // Everything else is the one label rule a session card uses too: the number names itself.
+    return buildResultLabel(exFmt, isPartnerPage, heroResult?.unit, !!heroResult?.blockScores?.length);
   })();
   const resultValue = strengthTopSet ?? buildResultValue(heroResult, resultLabel);
   // Station pages: the interval clock in the title already states the cap, so the AMRAP note is

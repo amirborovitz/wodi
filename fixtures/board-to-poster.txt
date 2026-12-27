@@ -65,7 +65,7 @@ board-amrap-cal-row-gendered
     total: Box Jump · 45 reps
     total: Row · 75 cal
   POSTER
-  page 1 · AMRAP · hero 5 TOTAL ROUNDS
+  page 1 · AMRAP · hero 5 ROUNDS
     15 CAL Row · 75 cal total
     12 American Kettlebell Swings · mine 50kg · 60 total
     9 Box Jumps · 45 total
@@ -360,7 +360,7 @@ board-intervals-for-time-each-set
     total: American Kettlebell Swing · 75 reps · @ 50 kg
     total: Run · 2000 m
   POSTER
-  page 1 · INTERVALS · hero 20:00 ROUNDS
+  page 1 · INTERVALS · hero 20:00 MY TIME
     [5 rounds]
     400m Run · 2.00 km total
     15 American Kettlebell Swings · mine 50kg · 75 total
@@ -431,7 +431,7 @@ board-named-benchmark-only
     total: Push-up · 50 reps
     total: Pull-up · 25 reps
   POSTER
-  page 1 · AMRAP · hero 5 TOTAL ROUNDS
+  page 1 · AMRAP · hero 5 ROUNDS
     5 Pull-ups · 25 total
     10 Push-ups · 50 total
     15 Air Squats · 75 total
@@ -968,7 +968,7 @@ pair-paced-amrap
     [4 sets]
     Front Squat · mine 50kg · 12 total
   page 2 · AMRAP · hero 5 ROUNDS
-    [5 ROUNDS · 12:00 EACH]
+    [5 ROUNDS]
     200m Run
     6 Thruster @ 35/50kg · mine 50kg · 15 total
     6 Burpee · 15 total
@@ -1043,7 +1043,7 @@ partner-runner-amrap
     total: Pull-up · 13 reps
   POSTER
   page 1 · AMRAP · hero 5 OUR ROUNDS
-    [5 ROUNDS · 1 STATIONS]
+    [5 ROUNDS]
     400m Run
     5 Pull-up · 13 total
     10 Push-up · 25 total

@@ -1,0 +1,246 @@
+{
+  "name": "real-partner-amrap-interval-holds-20261224",
+  "description": "First outside athlete (another gym), saved through Wodi in ChatGPT. Skill: :30 work/:15 rest x 6 tuck holds; Partner WOD \"Criptmas!\" 25-min AMRAP, 1 works/1 rests, two synchronized movements. The AI read it right; the poster printed \"6 × EVERY 0:30\" (rest dropped), \"ROUNDS 0:30\" (the first prescribed hold as a finish time) and \"PARTNER WOD\" where the clock belongs. Pins: the interval line from the AI clock fields, a time-on medal, and a partner AMRAP that states its clock.",
+  "workout": {
+    "title": "Partner WOD",
+    "format": "amrap",
+    "type": "amrap",
+    "rawText": "Thursday, December 24, 2026 Warm Up: 400m of cardio Rock-paper-scissors Strength/Skill: :30 wk/:15 rest x 6 • tuck hold on rig Partner WOD: Criptmas! 12 of ea. movement 25 min. AMRAP 1 works/1 rests S snatches alt DB A air squats - synchronized N Navy seal burpees T 1 arm DB thruster A Ab FlutterKicks - synchronized RX 50/35 Int. 45/30 Sc 40/25 ↓",
+    "teamSize": 2,
+    "partnerWorkout": true,
+    "partnerFactor": 0.5,
+    "exercises": [
+      {
+        "id": "exercise-0",
+        "asks": [],
+        "intervalCount": 6,
+        "intervalRestSeconds": 15,
+        "intervalSeconds": 30,
+        "isSecondary": true,
+        "loggingMode": "intervals",
+        "movements": [
+          {
+            "equipment": "none",
+            "implementCount": 1,
+            "inputType": "none",
+            "isBodyweight": true,
+            "name": "Tuck Hold on rig",
+            "recipePath": "0",
+            "time": 30
+          }
+        ],
+        "name": "Strength/Skill",
+        "partKind": "skill",
+        "partnerWorkout": false,
+        "prescription": ":30 work/:15 rest x 6 • Tuck Hold on rig",
+        "rawText": "Strength/Skill: :30 work/:15 rest x 6 • Tuck Hold on rig",
+        "restDuration": 15,
+        "sets": [
+          {
+            "completed": true,
+            "id": "set-0",
+            "setNumber": 1,
+            "time": 30
+          },
+          {
+            "completed": true,
+            "id": "set-1",
+            "setNumber": 2,
+            "time": 30
+          },
+          {
+            "completed": true,
+            "id": "set-2",
+            "setNumber": 3,
+            "time": 30
+          },
+          {
+            "completed": true,
+            "id": "set-3",
+            "setNumber": 4,
+            "time": 30
+          },
+          {
+            "completed": true,
+            "id": "set-4",
+            "setNumber": 5,
+            "time": 30
+          },
+          {
+            "completed": true,
+            "id": "set-5",
+            "setNumber": 6,
+            "time": 30
+          }
+        ],
+        "type": "skill",
+        "workDuration": 180
+      },
+      {
+        "id": "exercise-1",
+        "activeShare": 0.5,
+        "asks": [
+          {
+            "covers": [],
+            "optional": false,
+            "question": "How many rounds and reps did your team get?",
+            "type": "rounds_reps"
+          },
+          {
+            "covers": [
+              "Alternating Dumbbell Snatch",
+              "1 Arm Dumbbell Thruster"
+            ],
+            "optional": false,
+            "question": "What dumbbell weight did you use?",
+            "type": "weight"
+          }
+        ],
+        "loggingMode": "amrap",
+        "movements": [
+          {
+            "scoreEntryMode": "per_round",
+            "reps": 12,
+            "implementCount": 1,
+            "equipment": "dumbbell",
+            "inputType": "weight",
+            "loggedWeights": [
+              45
+            ],
+            "name": "Alternating Dumbbell Snatch",
+            "recipePath": "0",
+            "rxWeights": {
+              "female": 35,
+              "male": 50,
+              "unit": "lb"
+            }
+          },
+          {
+            "scoreEntryMode": "per_round",
+            "reps": 12,
+            "implementCount": 1,
+            "equipment": "none",
+            "inputType": "none",
+            "isBodyweight": true,
+            "name": "Air Squat",
+            "recipePath": "1",
+            "sharedLabel": "together",
+            "together": true
+          },
+          {
+            "scoreEntryMode": "per_round",
+            "reps": 12,
+            "implementCount": 1,
+            "equipment": "none",
+            "inputType": "none",
+            "isBodyweight": true,
+            "name": "Navy Seal Burpee",
+            "recipePath": "2"
+          },
+          {
+            "scoreEntryMode": "per_round",
+            "reps": 12,
+            "implementCount": 1,
+            "equipment": "dumbbell",
+            "inputType": "weight",
+            "loadUnit": "lb",
+            "loggedWeights": [
+              45
+            ],
+            "name": "1 Arm Dumbbell Thruster",
+            "recipePath": "3",
+            "rxWeights": {
+              "female": 35,
+              "male": 50,
+              "unit": "lb"
+            }
+          },
+          {
+            "scoreEntryMode": "per_round",
+            "reps": 12,
+            "implementCount": 1,
+            "equipment": "none",
+            "inputType": "none",
+            "isBodyweight": true,
+            "name": "Ab Flutter Kick",
+            "recipePath": "4",
+            "sharedLabel": "together",
+            "together": true
+          }
+        ],
+        "name": "Partner WOD",
+        "partKind": "metcon",
+        "partnerSplit": "reps",
+        "partnerWorkout": true,
+        "prescription": "Partner WOD: Criptmas! 12 of each movement 25 min. AMRAP 1 works/1 rests S Alternating Dumbbell Snatch A Air Squat - synchronized N Navy Seal Burpee T 1 Arm Dumbbell Thruster A Ab Flutter Kick - synchronized RX 50/35 Int. 45/30 Sc 40/25 ↓",
+        "rawText": "Partner WOD: Criptmas! 12 of each movement 25 min. AMRAP 1 works/1 rests S Alternating Dumbbell Snatch A Air Squat - synchronized N Navy Seal Burpee T 1 Arm Dumbbell Thruster A Ab Flutter Kick - synchronized RX 50/35 Int. 45/30 Sc 40/25 ↓",
+        "rounds": 10,
+        "sets": [
+          {
+            "actualReps": 600,
+            "completed": true,
+            "id": "set-summary",
+            "setNumber": 1,
+            "weight": 45
+          }
+        ],
+        "type": "wod",
+        "wodName": "Criptmas!",
+        "workDuration": 1500
+      }
+    ],
+    "workloadBreakdown": {
+      "grandTotalReps": 420,
+      "grandTotalVolume": 2449,
+      "movements": [
+        {
+          "color": "yellow",
+          "exerciseIndex": 1,
+          "name": "Air Squat",
+          "sharedLabel": "together",
+          "together": true,
+          "totalReps": 120
+        },
+        {
+          "color": "magenta",
+          "exerciseIndex": 1,
+          "name": "Ab Flutter Kick",
+          "sharedLabel": "together",
+          "together": true,
+          "totalReps": 120
+        },
+        {
+          "color": "yellow",
+          "exerciseIndex": 1,
+          "name": "Alternating Dumbbell Snatch",
+          "totalReps": 60,
+          "unit": "lb",
+          "weight": 45
+        },
+        {
+          "color": "magenta",
+          "exerciseIndex": 1,
+          "name": "Navy Seal Burpee",
+          "totalReps": 60
+        },
+        {
+          "color": "yellow",
+          "exerciseIndex": 1,
+          "name": "1 Arm Dumbbell Thruster",
+          "totalReps": 60,
+          "unit": "lb",
+          "weight": 45
+        },
+        {
+          "color": "magenta",
+          "exerciseIndex": 0,
+          "name": "Tuck Hold on rig",
+          "totalTime": 180
+        }
+      ]
+    },
+    "durationSeconds": 1755,
+    "duration": 29,
+    "sourceDate": "2026-12-24"
+  }
+}

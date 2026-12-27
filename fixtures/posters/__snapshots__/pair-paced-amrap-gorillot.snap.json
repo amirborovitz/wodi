@@ -163,7 +163,7 @@
     ],
     "accentClass": "accentMagenta"
   },
-  "resultLabel": "TOTAL ROUNDS",
+  "resultLabel": "ROUNDS",
   "resultValue": "8",
   "posterRows": {
     "reward": null,

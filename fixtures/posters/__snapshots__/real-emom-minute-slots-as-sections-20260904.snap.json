@@ -98,6 +98,7 @@
   "hero": {
     "value": "140",
     "unit": "REPS",
+    "formatLine": "16 × EVERY 1:00",
     "storyLine": "60 box jump · 48 push-up · 32 deadlift",
     "storyMovements": [
       {

@@ -133,7 +133,7 @@ export interface BlockCadence {
 /** Structural and all-optional, so a parsed exercise, a saved one, or a bare stub all fit. */
 type CadenceFields = Partial<Pick<
   ParsedExercise & Exercise,
-  'intervalSeconds' | 'intervalRestSeconds' | 'intervalCount' | 'name' | 'prescription' | 'rawText'
+  'intervalSeconds' | 'intervalRestSeconds' | 'intervalCount' | 'name' | 'prescription' | 'rawText' | 'loggingMode'
   // Legacy only — see backfillFromCumulative. Never a source when the window fields are present.
   | 'workDuration' | 'restDuration'
 >>;
@@ -222,6 +222,11 @@ function readCadenceFromText(exercise: CadenceFields, scopedText?: string): Bloc
     };
   }
 
+  // "4 sets Every 1:30: 2 Clean and Jerks" — the clock stated, its repeat written as sets (or not
+  // at all). The window alone is still true; the count stays unknown rather than borrowed.
+  const everyBare = text.match(/\bevery\s+(\d{1,2}:\d{2})\b/i);
+  if (everyBare) return { workSeconds: clockSeconds(everyBare[1]) };
+
   return undefined;
 }
 
@@ -257,6 +262,13 @@ export function blockCadence(
       ...(typeof rest === 'number' && rest > 0 ? { restSeconds: rest } : {}),
       ...(typeof count === 'number' && count > 0 ? { count } : {}),
     };
+  }
+
+  // The model said this is ONE clock — a plain AMRAP — and its work window IS that clock. Reading
+  // the board here instead turned a partner rotation, "AMRAP 1 works/1 rests", into a one-minute
+  // clock on a 25-minute piece. The text is read only for a doc saved without the window.
+  if (exercise.loggingMode === 'amrap' && exercise.workDuration && exercise.workDuration > 0) {
+    return { workSeconds: exercise.workDuration };
   }
 
   return backfillRestFromCumulative(exercise, readCadenceFromText(exercise, scopedText));

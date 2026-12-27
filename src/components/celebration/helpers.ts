@@ -2921,10 +2921,16 @@ export function buildIntervalSchemeLine(
    * block carries it, the scheme line leaves it off ("1:00 ON / 1:00 OFF", not "… × 5").
    */
   countsOnBlocks: readonly number[] = [],
+  /**
+   * The piece's window count when it isn't one block's: sequential blocks share one clock, so
+   * "4 + 4" is 8 windows — the rows below carry the per-block split.
+   */
+  windowCount?: number,
 ): string | undefined {
   const scheme = blockCadence(exercise, scopedText);
   if (!scheme) return undefined;
-  const count = scheme.count && scheme.count > 1 && !countsOnBlocks.includes(scheme.count) ? scheme.count : undefined;
+  const windows = windowCount ?? scheme.count;
+  const count = windows && windows > 1 && !countsOnBlocks.includes(windows) ? windows : undefined;
   const clock = formatCadenceClock(scheme.workSeconds);
   // An EMOM-style piece's clock is a START cadence — a new round begins every 3:00 — and the
   // board says so with "every". Written as "3:00 × 4" it reads as four 3-minute efforts.
@@ -2940,18 +2946,6 @@ export function buildIntervalSchemeLine(
 /** Whether the interval notation of this piece states its rest ("… / 1:00 OFF"). */
 export function schemeStatesRest(exercise: Exercise | undefined): boolean {
   return !!blockCadence(exercise)?.restSeconds;
-}
-
-/**
- * The start clock as the scheme line writes it ("3:00") — the parse's own window first, the
- * prescription text only for docs saved before it had one. The format line and the composed
- * title must spell the clock the same way, or "4 × EVERY 03:00" sits under "4 × EVERY 3:00".
- */
-function startClockOf(exercise: Exercise | undefined): string | undefined {
-  const window = exercise?.intervalSeconds;
-  if (window && window > 0) return formatCadenceClock(window);
-  const text = normalizeIntervalNotation(exercise?.prescription || '');
-  return text.match(/every\s+(\d+:\d+)/i)?.[1] || text.match(/(\d+:\d+)\s*min/i)?.[1];
 }
 
 /** The part's clock starts each round (EMOM, intervals) rather than bounding a work window (AMRAP × N). */
@@ -3248,12 +3242,15 @@ export function buildPageArtifactSections(
       // `rounds` is the SCORE: 720/15 and 240/15 printed "0:48 work / 0:16 rest" over a board
       // that says three minutes on, one minute off. No divisor would have fixed it — a cadence
       // is read, never derived (see utils/blockClock.ts).
-      const cadence = blockCadence(exercise, exerciseOnlyText);
+      // Only a clock that REPEATS has a window per station. One clock over the whole piece (a
+      // plain AMRAP's 16:00) is not "16:00 each".
+      const clock = blockCadence(exercise, exerciseOnlyText);
+      const cadence = clock && (clock.count || clock.restSeconds) ? clock : undefined;
       const workLabel = cadence ? formatCadenceClock(cadence.workSeconds) : undefined;
       const restLabel = cadence?.restSeconds ? formatCadenceClock(cadence.restSeconds) : undefined;
       const timingLabel = workLabel
         ? (restLabel ? `${workLabel} work / ${restLabel} rest` : `${workLabel} each`)
-        : `${stationCount} stations`;
+        : stationCount > 1 ? `${stationCount} stations` : null;
       blueprint = [rounds ? `${rounds} rounds` : null, timingLabel].filter(Boolean).join(' · ');
     }
   } else if (!isStrength && repeatCount && repeatCount > 1) {
@@ -4131,22 +4128,16 @@ function buildFormatLine(format: string | undefined, exercises: Exercise[], _dur
     }
   } else if (format === 'amrap') {
     return undefined;
-  } else if (format === 'emom') {
+  } else if (format === 'emom' || format === 'intervals') {
     const ex = exercises[0];
-    // Sequential blocks run one after another on the same clock, so the piece's interval count is
-    // the SUM of the blocks' set counts (4 + 4 = 8) — the rows below carry the per-block split.
-    // `sets.length` and `rounds` each hold ONE block's count, contradicting those rows.
-    // The count is WINDOWS on the clock, which the parse states as `intervalCount`. Saved sets are
-    // not windows: "every 3:00 × 5, 2 rounds of…" logs a set per round, and read "10 × every 3:00".
-    const intervalSets = (hasSequentialBlocks(ex) ? sequentialBlockSetCount(ex) : 0) || ex?.intervalCount || ex?.sets?.length || 0;
-    const intervalTime = startClockOf(ex);
-    if (intervalSets > 0 && intervalTime) base = `${intervalSets} × every ${intervalTime}`;
-    else return undefined;
-  } else if (format === 'intervals') {
-    const ex = exercises[0];
-    const intervalSets = (hasSequentialBlocks(ex) ? sequentialBlockSetCount(ex) : 0) || ex?.intervalCount || ex?.sets?.length || ex?.rounds || 0;
-    const intervalTime = startClockOf(ex);
-    if (intervalSets > 0 && intervalTime) base = `${intervalSets} × every ${intervalTime}`;
+    // The clock in the card's one notation (buildIntervalSchemeLine), read from the AI's own clock
+    // fields: "10 × EVERY 1:00" only when a new round starts each window, "0:30 ON / 0:15 OFF × 6"
+    // when the board rests between. These two formats used to write their own "N × every X",
+    // which took the work window for the whole cycle and dropped the rest the AI had read
+    // (":30 work / :15 rest × 6" printed "6 × every 0:30"). The count is WINDOWS on the clock —
+    // never saved sets or rounds, which count something else.
+    const line = buildIntervalSchemeLine(ex, undefined, [], (hasSequentialBlocks(ex) ? sequentialBlockSetCount(ex) : 0) || undefined);
+    if (line) base = line;
     else return undefined;
   } else if (format === 'for_time') {
     const ex = exercises[0];
@@ -4579,10 +4570,15 @@ export function computeHeroResult(
   const metconEx = findMetconExercise(exercises);
   const metconTime = metconEx.sets.find((s) => s.completed && s.time && s.time > 0)?.time;
   const anyTime = exercises.flatMap((ex) => ex.sets).find((s) => s.completed && s.time && s.time > 0)?.time;
-  const cadenceText = [rawText, ...exercises.flatMap((ex) => [ex.name, ex.prescription])].filter(Boolean).join(' ');
-  const isFixedCadence = /\b(?:emom|e\d+mom|every\s+\d+(?::\d{2})?\s*(?:min(?:ute)?s?)?)\b/i.test(cadenceText);
-  const prescribedCadenceRounds = isFixedCadence ? getPrescribedRoundCount(exercises, rawText) : undefined;
-  const isForTimeFormat = format === 'for_time' || (format === 'intervals' && !prescribedCadenceRounds);
+  // Whether the piece runs on a fixed clock is the AI's answer, from the one owner of "what clock
+  // does this run on" (blockCadence: the parse's intervalSeconds/intervalCount; board text only
+  // backfills docs saved before those fields). This used to search the board for the words
+  // "EMOM"/"every", so ":30 work / :15 rest × 6" — a clock the AI had read — counted as a race,
+  // and the first prescribed 30-second hold was printed as the athlete's finish time.
+  const pieceClock = exercises.map((ex) => blockCadence(ex)).find((c) => c !== undefined);
+  // ROUNDS, not windows: a station EMOM's 12 minutes are 4 rounds of 3 (utils/blockClock.ts).
+  const prescribedCadenceRounds = pieceClock ? getPrescribedRoundCount(exercises, rawText) : undefined;
+  const isForTimeFormat = format === 'for_time' || (format === 'intervals' && !pieceClock);
   // The exercise's OWN loggingMode outranks the session format: a session whose primary part
   // is a secondary skill EMOM stamps format 'emom', but the poster's main part can still be a
   // for_time metcon with a logged finish time — that time IS the hero (parts are standalone).
@@ -4635,7 +4631,7 @@ export function computeHeroResult(
 
   // Whether this piece runs on a fixed clock (EMOM or a cadenced "every X:XX x N" interval) —
   // the same set of formats the rep/rounds branch below handles.
-  const isCadencedPiece = format === 'emom' || (format === 'intervals' && !!prescribedCadenceRounds);
+  const isCadencedPiece = format === 'emom' || (format === 'intervals' && !!pieceClock);
   // Does the work actually CONTAIN cardio (distance or calories)? This must be about the
   // movements, not the format label: gating it on `format === 'emom'` meant a cadenced
   // *intervals* piece with a bike/row leg looked cardio-free, so the rep hero fired and buried
@@ -4650,7 +4646,7 @@ export function computeHeroResult(
   // Fixed-cadence EMOM/intervals: the score is never a finish time — and the rounds are
   // prescribed, not earned (everyone who finishes an EMOM 15 did its rounds). The athlete's
   // counted work inside the windows is the interesting number; rounds only when nothing counted.
-  if ((format === 'emom' || (format === 'intervals' && prescribedCadenceRounds)) && !aerobicOutranksReps) {
+  if (isCadencedPiece && !aerobicOutranksReps) {
     const ex0 = exercises[0];
     const prescribedRounds =
       prescribedCadenceRounds ??
@@ -4666,6 +4662,19 @@ export function computeHeroResult(
       return {
         value: `${emomReps}`,
         unit: 'REPS',
+        formatLine, storyLine,
+        storyMovements: buildStory(prescribedRounds || 1),
+        accentClass: 'accentMagenta',
+      };
+    }
+    // Work counted in TIME — holds, efforts done for a time — is the same kind of number as the
+    // reps above: what was done inside the windows, added up ("TIME ON 3:00" over six 0:30
+    // holds). Never a finish time: nobody raced a clock that was fixed before they started.
+    const workSecondsOn = hasCardioWork ? 0 : movements.reduce((sum, m) => sum + (m.totalTime || 0), 0);
+    if (workSecondsOn > 0) {
+      return {
+        value: fmtTimeSocial(workSecondsOn),
+        unit: 'TIME ON',
         formatLine, storyLine,
         storyMovements: buildStory(prescribedRounds || 1),
         accentClass: 'accentMagenta',

@@ -1,0 +1,232 @@
+{
+  "reward": null,
+  "pages": [
+    [
+      {
+        "eyebrow": "WOD",
+        "title": "Strength/Skill",
+        "blueprint": "6 rounds",
+        "rows": [
+          {
+            "primary": "30s",
+            "name": "Tuck Hold on rig",
+            "mineKey": "Tuck Hold on rig",
+            "accent": "cyan",
+            "repeatCount": 6
+          }
+        ],
+        "hiddenCount": 0,
+        "isPartnerConfirmed": false
+      }
+    ],
+    [
+      {
+        "eyebrow": "WOD",
+        "title": "Partner WOD",
+        "rows": [
+          {
+            "primary": "12",
+            "name": "Alternating Dumbbell Snatches",
+            "nameWithLoad": "Alternating Dumbbell Snatches @ 45lb",
+            "loadNote": "45lb",
+            "subNote": "60 total",
+            "totalNote": "60 total",
+            "mineKey": "Alternating Dumbbell Snatch",
+            "accent": "yellow",
+            "repeatCount": 10,
+            "partnerSplit": "reps"
+          },
+          {
+            "primary": "12",
+            "name": "Air Squats",
+            "subNote": "120 total",
+            "totalNote": "120 total",
+            "mineKey": "Air Squat",
+            "accent": "yellow",
+            "repeatCount": 10,
+            "partnerSplit": "reps",
+            "suppressMine": true
+          },
+          {
+            "primary": "12",
+            "name": "Navy Seal Burpees",
+            "subNote": "60 total",
+            "totalNote": "60 total",
+            "mineKey": "Navy Seal Burpee",
+            "accent": "magenta",
+            "repeatCount": 10,
+            "partnerSplit": "reps"
+          },
+          {
+            "primary": "12",
+            "name": "1 Arm Dumbbell Thrusters",
+            "nameWithLoad": "1 Arm Dumbbell Thrusters @ 45lb",
+            "loadNote": "45lb",
+            "subNote": "60 total",
+            "totalNote": "60 total",
+            "mineKey": "1 Arm Dumbbell Thruster",
+            "accent": "yellow",
+            "repeatCount": 10,
+            "partnerSplit": "reps"
+          },
+          {
+            "primary": "12",
+            "name": "Ab Flutter Kicks",
+            "subNote": "120 total",
+            "totalNote": "120 total",
+            "mineKey": "Ab Flutter Kick",
+            "accent": "magenta",
+            "repeatCount": 10,
+            "partnerSplit": "reps",
+            "suppressMine": true
+          }
+        ],
+        "hiddenCount": 0,
+        "isPartnerConfirmed": true
+      }
+    ]
+  ],
+  "hero": {
+    "value": "10",
+    "unit": "ROUNDS",
+    "formatLine": "AMRAP + 1 min AMRAP · In Pairs",
+    "storyLine": "120 air squat · 120 ab flutter kick · 60 alternating dumbbell snatch · 60 navy seal burpee · 60 1 arm dumbbell thruster",
+    "storyMovements": [
+      {
+        "perRound": "",
+        "name": "",
+        "total": "",
+        "sectionHeader": "STRENGTH/SKILL",
+        "sectionColor": "magenta"
+      },
+      {
+        "perRound": "",
+        "name": "",
+        "total": "",
+        "sectionHeader": "PARTNER WOD",
+        "sectionColor": "magenta"
+      },
+      {
+        "perRound": "12",
+        "name": "Alternating Dumbbell Snatch",
+        "total": "60 total",
+        "color": "yellow",
+        "weight": 45,
+        "unit": "lb"
+      },
+      {
+        "perRound": "12",
+        "name": "Air Squat",
+        "total": "120 total",
+        "color": "yellow",
+        "unit": "kg"
+      },
+      {
+        "perRound": "12",
+        "name": "Navy Seal Burpee",
+        "total": "60 total",
+        "color": "magenta",
+        "unit": "kg"
+      },
+      {
+        "perRound": "12",
+        "name": "1 Arm Dumbbell Thruster",
+        "total": "60 total",
+        "color": "yellow",
+        "weight": 45,
+        "unit": "lb"
+      },
+      {
+        "perRound": "12",
+        "name": "Ab Flutter Kick",
+        "total": "120 total",
+        "color": "magenta",
+        "unit": "kg"
+      }
+    ],
+    "accentClass": "accentMagenta"
+  },
+  "resultLabel": "ROUNDS",
+  "resultValue": "10",
+  "posterRows": {
+    "reward": null,
+    "pages": [
+      [
+        {
+          "kind": "block",
+          "label": "",
+          "cap": "6 rounds"
+        },
+        {
+          "kind": "line",
+          "rx": "30s Tuck Hold on rig",
+          "load": "",
+          "mine": "",
+          "team": ""
+        }
+      ],
+      [
+        {
+          "kind": "line",
+          "rx": "12 Alternating Dumbbell Snatches",
+          "load": "",
+          "mine": "45lb",
+          "team": "",
+          "total": "60 total"
+        },
+        {
+          "kind": "line",
+          "rx": "12 Air Squats",
+          "load": "",
+          "mine": "",
+          "team": "",
+          "total": "120 total"
+        },
+        {
+          "kind": "line",
+          "rx": "12 Navy Seal Burpees",
+          "load": "",
+          "mine": "",
+          "team": "",
+          "total": "60 total"
+        },
+        {
+          "kind": "line",
+          "rx": "12 1 Arm Dumbbell Thrusters",
+          "load": "",
+          "mine": "45lb",
+          "team": "",
+          "total": "60 total"
+        },
+        {
+          "kind": "line",
+          "rx": "12 Ab Flutter Kicks",
+          "load": "",
+          "mine": "",
+          "team": "",
+          "total": "120 total"
+        }
+      ]
+    ]
+  },
+  "pageRepsSchemes": [
+    null,
+    null
+  ],
+  "pageMaxPractices": [
+    false,
+    false
+  ],
+  "pageTypes": [
+    "INTERVALS",
+    "AMRAP"
+  ],
+  "pageHeroes": [
+    "3:00 TIME ON",
+    "10 ROUNDS"
+  ],
+  "pageTitles": [
+    "STRENGTH/SKILL",
+    "CRIPTMAS!"
+  ]
+}

@@ -89,6 +89,7 @@
     "value": "10.0",
     "unit": "KM",
     "subtitle": "ECHO BIKE",
+    "formatLine": "10 × EVERY 3:15",
     "storyLine": "200 russian kettlebell swing · 150 goblet squat · 10.0km echo bike",
     "storyMovements": [
       {

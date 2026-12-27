@@ -149,7 +149,7 @@
     "accentClass": "accentMagenta",
     "amrapNarrative": "+ some change"
   },
-  "resultLabel": "TOTAL ROUNDS",
+  "resultLabel": "ROUNDS",
   "resultValue": "9",
   "posterRows": {
     "reward": null,
