@@ -133,7 +133,7 @@ export interface BlockCadence {
 /** Structural and all-optional, so a parsed exercise, a saved one, or a bare stub all fit. */
 type CadenceFields = Partial<Pick<
   ParsedExercise & Exercise,
-  'intervalSeconds' | 'intervalRestSeconds' | 'intervalCount' | 'name' | 'prescription' | 'rawText'
+  'intervalSeconds' | 'intervalRestSeconds' | 'intervalCount' | 'name' | 'prescription' | 'rawText' | 'recipe'
   // Legacy only — see backfillFromCumulative. Never a source when the window fields are present.
   | 'workDuration' | 'restDuration'
 >>;
@@ -222,6 +222,11 @@ function readCadenceFromText(exercise: CadenceFields, scopedText?: string): Bloc
     };
   }
 
+  // "4 sets Every 1:30: 2 Clean and Jerks" — the clock stated, its repeat written as sets (or not
+  // at all). The window alone is still true; the count stays unknown rather than borrowed.
+  const everyBare = text.match(/\bevery\s+(\d{1,2}:\d{2})\b/i);
+  if (everyBare) return { workSeconds: clockSeconds(everyBare[1]) };
+
   return undefined;
 }
 
@@ -258,6 +263,12 @@ export function blockCadence(
       ...(typeof count === 'number' && count > 0 ? { count } : {}),
     };
   }
+
+  // A part read as a recipe has ANSWERED the clock: no work window means the board has none — a
+  // race with rest between efforts, not a cadence. Reading "EMOM" or "every" off its words would
+  // overrule that answer. The board's text is read only for parts saved before the AI gave these
+  // fields.
+  if (exercise.recipe) return undefined;
 
   return backfillRestFromCumulative(exercise, readCadenceFromText(exercise, scopedText));
 }
