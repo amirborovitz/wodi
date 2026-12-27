@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "wodi",
   "version": "1.5.0",
-  "description": "Your CrossFit training buddy: reads your board, remembers your training, makes your poster. Full app at https://www.wodi.fit.",
+  "description": "Turn a CrossFit whiteboard photo into a fun workout poster and quickly log your results with Wodi.",
   "author": {
     "name": "Wodi",
     "email": "amir@storybitts.com",
@@ -20,8 +20,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Wodi",
-        "shortDescription": "Your CrossFit training buddy",
-        "longDescription": "Wodi is your CrossFit training buddy. Share your workout board and Wodi reads it, asks what you did, remembers your weights and records, and makes your workout poster. The full app is at https://www.wodi.fit: open it to upload your workout board and follow the guided flow. Prefer to stay in ChatGPT? Upload a photo of your board or paste the workout text, and Wodi guides you one movement at a time, then shows your poster right here.",
+        "shortDescription": "Every WOD has a story",
+        "longDescription": "Your first pull-up. The round you nearly skipped. The friend who got you through those last five burpees. Every WOD has a story. Share a photo of your CrossFit whiteboard or paste the workout, then tell Wodi how it went. Wodi turns your effort into a fun poster you can share. A few quick answers log your reps, weights and times so you can look back at your progress and personal records. Try it here in ChatGPT or at https://www.wodi.fit.",
         "developerName": "Wodi",
         "capabilities": [
           "Read your workout board and ask what you did",
@@ -41,7 +41,7 @@
         "logoDark": "./assets/wodi-icon.png",
         "defaultPrompt": [
           "How do I get started with Wodi?",
-          "Here is my workout board. Guide me through it.",
+          "Here is my board. Help me turn today's WOD into a poster.",
           "Show my recent Wodi workouts."
         ],
         "category": "Healthcare"

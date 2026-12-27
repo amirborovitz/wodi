@@ -1,9 +1,8 @@
-/* A saved poster, covering the screen it was opened from (Today, the Gallery, the chat). That screen
-   stays mounted underneath, scroll position and all, so this layer scrolls on its own instead of the
-   page. Above the docked nav and Today's composer (z-sticky) and the chat's fixed screen. No
-   background of its own: the poster paints the screen, so as it is pulled away and fades, the screen
-   underneath shows through. */
-.posterLayer {
+/* A saved poster, covering the screen it was opened from (Today, the Gallery, the chat). That
+   screen stays mounted underneath — scroll position and all — so this layer scrolls on its own
+   instead of the page. Above the bottom nav and Today's composer. No background of its own: the
+   poster paints the screen, so pulling it away fades it out over the real screen behind. */
+.posterOver {
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);

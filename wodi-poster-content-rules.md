@@ -12,7 +12,7 @@ A poster has fixed slots, and each kind of fact has exactly one home:
 
 | Slot | Holds | Never holds |
 | --- | --- | --- |
-| **Type pill** | The format: FOR TIME · AMRAP · EMOM · INTERVALS · STRENGTH · plus PARTNER as a second pill when it applies | Anything else |
+| **Type pill** | What the session is: FOR TIME · AMRAP · EMOM · INTERVALS · STRENGTH · ACCESSORY · MOBILITY · SKILL · plus PARTNER as a second pill when it applies. Never a format the session doesn't have (no FOR TIME without a time). Never "METCON", "SETS", "WARM-UP" or "COOL-DOWN": a metcon part takes its format's pill; a part with no kind is STRENGTH if it has weights, otherwise ACCESSORY | Anything else |
 | **Title** | The workout's **name** (see 2) | The format again, the rep scheme when the rows show it |
 | **Subtitle** | Only information that appears **nowhere else** on the poster (see 3) | A rewording of the title or the pill; anything you can count from the rows |
 | **Movement rows** | Each movement, its reps, its weight / distance / calories | The workout name; the structure already in the title |
@@ -31,10 +31,12 @@ Real cases this rule removes:
 - "(together)" on every movement → one PARTNER pill instead
 - "3 RFT" title + FOR TIME pill + "3 ROUNDS" subtitle
 
+**Warm-up and cool-down parts are left off the poster.** They stay in the workout details. If a whole session is mobility, the board reader should tag it with a mobility kind so the pill reads MOBILITY (a reader change, separate from posters).
+
 ## 2. How the title is chosen
 
 Use the first that exists:
-1. **The workout's given name** from the board or the user ("Endurance", "Gorillot – Fit for Life", "Fran").
+1. **The workout's given name** from the board or the user ("Endurance", "Gorillot – Fit for Life", "Fran"). **Generic words are not names**, even when the AI assigned them: METCON, WOD, WORKOUT, STRENGTH, CONDITIONING, PART 1, BLOCK A. Treat them as no name. The same goes for block labels: a generic label is dropped, and the block shows only its round count.
 2. **Single-movement workouts** (most strength sessions): the movement name ("BENCH PRESS"). The rep scheme goes to the subtitle, not the title.
 3. **Otherwise, the structure** in its shortest form ("4 × EVERY 3:00", "1:00 ON / 1:00 OFF", "18 MIN AMRAP"). In that case the round count is not repeated in a block header.
 
@@ -57,6 +59,14 @@ Show a subtitle only if it says something that is nowhere else on the poster. Go
 - **Progressions:** a weight that changes across sets reads "45 → 65 kg". Rep schemes read "10-8-6-4-3".
 - **Single-movement posters** (title = movement name): the row doesn't repeat the name. It shows what the title and subtitle don't, e.g. "5 sets · 45 → 65 kg", or per-set weights if they were logged.
 - Groups: rows sit under their **block header** ("PART A 4×", "EACH MINUTE ON 5×", "CASH-OUT"). One block → no "PART A" label.
+- **Block header = one row**, never a row that is half empty: either a label on the left and the count on the right ("PART A · 12×"), or, with no label, the count on the left ("12× ROUNDS").
+- **Totals.** In a round block, each row's numbers column shows that movement's **total across all rounds** ("5 Shoulder to Overhead" in 12 rounds → **60**), in the template's number style, with the weight and Rx small underneath ("40 kg · Rx 60"). The column header **TOTAL** appears once, above the first block's numbers. For partner workouts the total is the **team total**; the athlete's own share, when known, goes under the movement name ("60 MINE"). A single leg shows no total (the row already says it: "1200m Echo Bike"), only its weight if it has one.
+- **Highlight line (optional, one line).** Under the last row, one handwritten-style line may add the workout's standout sums: repeated distance and total reps ("3.6 km on the bike · 360 reps"). It replaces any "TOTAL" row listing every movement again. Counts are team totals on partner posters.
+- **Round blocks vs single legs.** A **round block** (movements repeated N times) has a header with its count: "12× ROUNDS" (plus a real label like "PART A" only if the board names the parts). A **single leg** (a movement done once, like a 1200m bike between blocks) is a plain row with a divider above it, no header, and is **never placed inside a round block**: inside the block it would read as done every round. No "THEN" labels; order is top to bottom.
+- **BUY-IN / CASH-OUT** labels only for the simple shape: one single leg, then the rounds, then one single leg. In a longer sequence (leg → rounds → leg → rounds → leg), the legs are plain rows.
+- **Sanity check (belongs to the board reader, a separate change):** multiply each block's movements by its round count. If a total is impossible for the result (12 × 1200m bike in 26 minutes), the structure was read wrong and the reader should re-check the board before the poster is made. The poster itself doesn't do this check.
+- **Partner shares:** when the athlete did part of a team total, show the team number in the row and their share as a small line under the movement name ("120 American KB Swings" / "60 MINE"). No "TEAM / ME" column headers.
+- **No raw parser text on a poster.** Fragments like "you & your partner - 1 blocks", leftover brackets or notes from the board never appear. If a string can't be placed in a slot, it's dropped from the poster (it can stay in the workout details).
 - Long lists follow the carousel cut rules: keep title and hero, collapse the middle with "+N MORE".
 - **Fixed numbers column.** The right-hand column (totals, weights) has a fixed width and never moves or gets cut. When a row is too long, **the movement name wraps** to a second line; numbers and units never wrap, shrink or run off the card. Nothing may ever extend past the card edge.
 - **A word that repeats on every row becomes a column header.** If every row ends in "TOTAL", show "TOTAL" once, small, above the numbers column, and the rows show only "5.40 KM", "300", "120". Same for "REPS", "KG" when every row uses it.
@@ -89,6 +99,10 @@ Show a subtitle only if it says something that is nowhere else on the poster. Go
 - Small text (date, labels, units, Rx, breakdown) uses the template's "label" color that passes 4.5:1 on its background. No light grey on cream, no yellow on yellow.
 - Units next to big numbers ("kg", "KM", "EP") are bold, at least about 40% of the number's size, in the label color.
 
+## 7b. Template copy
+
+- Stamps and decorative words follow the voice rules: **never "log/logged"** (tagline is "Frame the win"). Hazard's stamp reads **"HAZARD CLEARED"**.
+
 ## 8. Layout
 
 - Content is laid out from the top; the hero sits close to the rows. No large empty gap between the rows and the hero: if the card is taller than the content, the extra space goes **below** the hero, above the footer, or the template adds its decoration there.
@@ -96,9 +110,26 @@ Show a subtitle only if it says something that is nowhere else on the poster. Go
 
 ---
 
-## 9. Test before shipping a template change
+## 9. Fitting 9:16
 
-Render **every template** with each of these sample workouts and check rules 1–8:
+Every poster is **9:16** (360 × 640 at 1×, exported 1080 × 1920): the shareable Story size. The template measures the content at normal size; if it doesn't fit, it steps down **in this order** and stops as soon as it fits:
+
+| Step | What changes | Limit |
+| --- | --- | --- |
+| 0. Clean up | Apply rules 1–4: remove duplicates, one-row block headers, short movement names, drop parser text | |
+| 0b. Shrink decoration | The template's decoration gets smaller or goes: Aurum's medal shrinks to the result number plus a small margin (or becomes a flat badge), Hazard's stripe bands go down to about 12px, the cream template with the yellow corner circle (the bench press poster, Dec 12) shrinks its circle and moves it clear of all text; a template with no decoration (e.g. Press, flat background) skips this step | The result's number keeps its size; decoration may disappear entirely before any text shrinks |
+| 1. Tighten | Row padding and the gap between blocks down to about 60% | Never under 6pt between rows |
+| 2. Smaller text | Rows, block headers and title step down together | Rows ≥ 13pt at 360pt width; title ≥ 26pt |
+| 3. Cut | Collapse each block's middle rows into "+N MORE", the longest block first | Never cut the title, block headers, BUY-IN / CASH-OUT or the result |
+
+- **The result never shrinks** at any step.
+- **Count every line:** block headers and BUY-IN / CASH-OUT labels are rows too. Rough guide: up to ~8 lines normal, 9–12 compact (steps 1–2), 13+ cut (step 3).
+- **In-app poster view** may scroll and show everything. The **shared image** always fits 9:16; step 3 applies only there.
+- Space left over goes **below the result**, above the footer. Never a big gap between the rows and the result.
+
+## 10. Test before shipping a template change
+
+Render **every template** with each of these sample workouts and check rules 1–9:
 
 1. For Time, named ("Endurance"), 2 parts × 4 rounds, scaled weight
 2. AMRAP, unnamed, partner, with a cash-out and an estimated count
@@ -110,6 +141,7 @@ Render **every template** with each of these sample workouts and check rules 1�
 8. A long chipper (15 movements) to test the cut and title fitting
 9. A very long workout name to test title fitting
 10. "3 RFT" with a long movement name ("40 Single Dumbbell Clean and Jerks"): abbreviation duplicate, numbers column overflow, repeated "TOTAL"
+11. Partner WOD: bike → 12 rounds → bike → 12 rounds → bike → swings: single legs between round blocks (not inside them), partner share, no parser text, fits 9:16
 
 For each render, list any string that appears twice (rule 1). The list must be empty.
 
@@ -142,4 +174,22 @@ For each render, list any string that appears twice (rule 1). The list must be e
 - Hero: MY TIME **29:00** (rule 5)
 
 Add this workout to the test list in section 9: it catches the abbreviation duplicate, the overflowing numbers column and the repeated "TOTAL".
+
+## Example: Partner WOD (Dec 26), fitting 9:16
+
+**Before:** pills FOR TIME · PARTNER · title "PARTNER WOD" · subtitle "2 PARTS · 12 ROUNDS EACH" followed by a stray "you & your partner - 1 blocks" · "TEAM / ME" headers · an unlabeled bike row before the parts · "12× ROUNDS" alone on its own row (twice) · "(together)" on three rows · "120 American KB Swings @ 16/24kg" with "60 / 20kg" · card about 1:2, taller than a Story.
+
+**After** (design image: `design/poster-partner-9x16.png`):
+- Pills: FOR TIME · PARTNER (rule 1; "PARTNER WOD" title and "(together)" removed)
+- Title: **2 × 12 ROUNDS** (rule 2; no subtitle, it would repeat the title)
+- 1200m Echo Bike (single leg)
+- **12× ROUNDS** (TOTAL header) · 5 Shoulder to Overhead **60** / 40 kg · Rx 60 · 5 Box Jumps **60**
+- 1200m Echo Bike (single leg)
+- **12× ROUNDS** · 5 Power Cleans **60** / 40 kg · Rx 60 · 5 Burpees over the Bar **60**
+- 1200m Echo Bike (single leg)
+- 120 American KB Swings / 60 MINE · 20 kg / Rx 24 (single leg; not labeled CASH-OUT because the workout is a longer sequence)
+- Highlight line: "3.6 km on the bike · 360 reps"
+- Result: OUR TIME **26:00**
+- 11 lines → fits 9:16 without shrinking anything.
+- An earlier version of this example put the bike legs inside the 12× blocks, which reads as 12 bike legs per block (14.4 km in 26 minutes). That was wrong; the sanity check in rule 4 catches it.
 

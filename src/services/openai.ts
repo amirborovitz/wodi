@@ -8,6 +8,7 @@ import { crossCheckTotals, type TotalsDisagreement } from './recipe/totals';
 import { recipeToParsedWorkout } from './recipe/toParsedWorkout';
 import type { PartRecipe } from './recipe/types';
 import { recordTotalsOverruled } from './parseAudit';
+import { PART_SECTIONS_SCHEMA, partSectionsQuestion, sectionedPartText } from './recipe/partSections';
 
 /**
  * The model that reads every workout — the photo, then each part's structure. One place, so a
@@ -119,7 +120,7 @@ export async function parseWorkoutImage(base64Image: string): Promise<ParsedWork
     // The board's text is the segmented parts themselves — stage 1 transcribes and splits in one
     // read, so there is no separate verbatim transcription to fall back on.
     const boardText = segmented.parts.map((part) => part.text).join('\n\n');
-    return await structureSegments(boardText, segmented, 'IMAGE');
+    return await structureSegments(boardText, segmented, 'IMAGE', undefined, base64Image);
   } catch (error) {
     console.error('Error parsing workout image:', error);
     throw error;
@@ -396,6 +397,8 @@ async function structureSegments(
   segmented: SegmentedWorkout,
   sourceLabel: 'TEXT' | 'IMAGE',
   athleteNote?: string,
+  /** The board's photo, when the parse came from one: each part's sections are read off it. */
+  photo?: string,
 ): Promise<ParsedWorkout> {
   console.info('[SEGMENT]', {
     title: segmented.title,
@@ -404,7 +407,7 @@ async function structureSegments(
 
   if (segmented.parts.length === 1) {
     const part = segmented.parts[0];
-    const parsed = await structurePart(part, sourceLabel, athleteNote, segmented.title);
+    const parsed = await structurePart(part, sourceLabel, athleteNote, segmented.title, photo);
     return {
       ...parsed,
       rawText: originalText,
@@ -422,7 +425,7 @@ async function structureSegments(
   // athlete to re-shoot the same board in a couple of minutes.
   const startedAt = performance.now();
   const partParses = await Promise.all(
-    segmented.parts.map((part) => structurePart(part, sourceLabel, athleteNote, segmented.title)),
+    segmented.parts.map((part) => structurePart(part, sourceLabel, athleteNote, segmented.title, photo)),
   );
   console.info(`[TIMING] structured ${segmented.parts.length} parts in parallel: ${Math.round(performance.now() - startedAt)}ms`);
   return mergeSegmentedParses(originalText, segmented, partParses);
@@ -481,13 +484,43 @@ async function readPartRecipe(
   return { ...kept, unresolvedTotals: issues };
 }
 
-/** One part, read as a recipe and translated for today's logging screens. */
+/**
+ * How one part of a photographed board divides into its sections, as the AI sees them on the
+ * photo — one plain question, no definition (see recipe/partSections.ts). The part's text with
+ * its sections headed, or undefined: one section, or no answer worth using. Never fatal — the
+ * part is then read as it was typed.
+ */
+async function readPartSections(text: string, photo: string): Promise<string | undefined> {
+  const lines = text.split('\n');
+  if (lines.length < 2) return undefined;
+  try {
+    const response = await completeParse({
+      parts: [{ type: 'text', text: partSectionsQuestion(lines) }, { type: 'image', mimeType: 'image/jpeg', base64: photo }],
+      schema: PART_SECTIONS_SCHEMA,
+      maxOutputTokens: 600,
+      cacheKey: 'wodi-sections',
+    });
+    console.info(`\n${AI_RAW_RULE}\n🤖 AI-RAW · PART SECTIONS\n${AI_RAW_RULE}\n${response.text}\n${AI_RAW_RULE}`);
+    return sectionedPartText(lines, JSON.parse(response.text));
+  } catch (error) {
+    if (isRateLimitError(error)) throw error;
+    console.warn('[SECTIONS] could not read the part\'s sections — reading it as typed', error);
+    return undefined;
+  }
+}
+
+/**
+ * One part, read as a recipe and translated for today's logging screens. `sectioned` is the
+ * same part with its sections headed, when the photo showed them: the recipe reads that, and
+ * the part keeps its own text.
+ */
 async function readPart(
   text: string,
   sourceLabel: 'TEXT' | 'IMAGE',
   context: RecipeContext,
+  sectioned?: string,
 ): Promise<ParsedWorkout> {
-  const recipe = await readPartRecipe(text, sourceLabel, context);
+  const recipe = await readPartRecipe(sectioned ?? text, sourceLabel, context);
   const parsed = recipeToParsedWorkout(recipe, text);
   return {
     ...parsed,
@@ -510,11 +543,13 @@ async function structurePart(
   sourceLabel: 'TEXT' | 'IMAGE',
   athleteNote?: string,
   sessionTitle?: string,
+  photo?: string,
 ): Promise<ParsedWorkout> {
   const label = part.label ?? '?';
+  const sectioned = photo ? await readPartSections(part.text, photo) : undefined;
   for (let attempt = 0; attempt <= STRUCTURE_RETRY_DELAYS_MS.length; attempt++) {
     try {
-      const parsed = await readPart(part.text, sourceLabel, { athleteNote, sessionTitle });
+      const parsed = await readPart(part.text, sourceLabel, { athleteNote, sessionTitle }, sectioned);
       if (parsed.exercises.some((exercise) => (exercise.movements?.length ?? 0) > 0)) return parsed;
       if (attempt >= 1) {
         console.warn(`[SEGMENT] part ${label} structured empty twice — keeping it as a free part`);

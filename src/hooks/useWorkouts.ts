@@ -101,22 +101,22 @@ interface UseWorkoutsOptions {
   includeTests?: boolean;
 }
 
+/** Said on window when a workout is deleted, so every list still on screen drops it at once. */
+export const WORKOUT_REMOVED_EVENT = 'wodi:workout-removed';
+
 /**
  * THE way a saved workout is deleted — the lists (through `useWorkouts`) and the poster's own menu
  * both come here, so a delete always takes its records with it. Resolves false if the write failed.
  */
-/**
- * Sent once a workout is deleted, wherever that happened. A poster opened over Today or the Gallery
- * is deleted from the poster itself, while the screen underneath stays mounted with its list — so
- * every list drops the workout on this, the way POSTER_CUSTOMIZATION_EVENT keeps them current.
- */
-export const WORKOUT_REMOVED_EVENT = 'wodi:workout-removed';
-
 export async function removeWorkout(userId: string, workoutId: string): Promise<boolean> {
   try {
     await deleteDoc(doc(db, 'workouts', workoutId));
     track('workout_deleted', {});
-    window.dispatchEvent(new CustomEvent<string>(WORKOUT_REMOVED_EVENT, { detail: workoutId }));
+    // A poster deleted from its own menu sits over a list that stays mounted beneath it (Today,
+    // the Gallery): that list hears it here rather than reloading when the poster closes.
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent<string>(WORKOUT_REMOVED_EVENT, { detail: workoutId }));
+    }
     // The records this session set have to go with it, or the Records screen keeps showing a
     // best that no longer has a workout behind it. Deliberately not awaited into the result:
     // the workout IS gone, and reporting the delete as failed over a leftover record row would
@@ -291,7 +291,7 @@ export function useWorkouts(maxCount = 50, options: UseWorkoutsOptions = {}): Us
 
     const handleRemoved = (event: Event): void => {
       const workoutId = (event as CustomEvent<string>).detail;
-      setWorkouts((prev) => prev.filter((w) => w.id !== workoutId));
+      setWorkouts((prev) => prev.filter((workout) => workout.id !== workoutId));
     };
 
     window.addEventListener(POSTER_CUSTOMIZATION_EVENT, handlePosterCustomization);
@@ -304,7 +304,7 @@ export function useWorkouts(maxCount = 50, options: UseWorkoutsOptions = {}): Us
 
   const deleteWorkout = async (workoutId: string): Promise<boolean> => {
     if (!user) return false;
-    // removeWorkout announces the delete; every list, this one included, drops it on that.
+    // The list drops it through WORKOUT_REMOVED_EVENT, the same as a delete from the poster.
     return removeWorkout(user.id, workoutId);
   };
 

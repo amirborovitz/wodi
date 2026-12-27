@@ -113,6 +113,18 @@ const isWeightField = (field: ChatPanelField | null | undefined): boolean => fie
 /** A load answered as one weight — the kind a card asks one after another, a move at a time. */
 const isOneWeight = (g: ChatPanelGroup): boolean => g.fields.length === 1 && g.fields[0].field === 'weight';
 
+/**
+ * The one-weight answer before this one on the card that this one may start on ("Same as …"):
+ * the one just before, when it is lifted on the same kind of kit. A barbell's weight says nothing
+ * about a kettlebell's.
+ */
+export function weightBeforeOf(groups: ChatPanelGroup[], groupIndex: number): ChatPanelGroup | undefined {
+  const here = groups[groupIndex];
+  if (!here || !isOneWeight(here)) return undefined;
+  const before = groups.slice(0, groupIndex).filter(isOneWeight).at(-1);
+  return before && before.kit === here.kit ? before : undefined;
+}
+
 function convert(value: number, from: LoadUnit, to: LoadUnit): number {
   if (from === to) return value;
   return to === 'kg' ? value * KG_PER_LB : value / KG_PER_LB;
@@ -160,7 +172,7 @@ function groupTitle(group: ChatPanelGroup, state: PanelDraftState): string {
  * never jumps and the card above stays where the athlete left it. A weight is picked from the
  * seven the kit comes in around the likeliest one (last time, else the board's Rx, else where the
  * kit usually sits), nudged with −/+, or typed on the pad — always there, for the weight no chip
- * holds. Each weight after the first of a card starts on the one before ("Same as …"), so the
+ * holds. Each weight after the first of a card starts on the one before on the same kit ("Same as …"), so the
  * usual answer is one tap on Next. The card fills in live, and any line jumps back.
  */
 export function usePanelDock(panel: ChatPanel, onSubmit: (reply: PanelReply) => void): PanelDock {
@@ -177,17 +189,12 @@ export function usePanelDock(panel: ChatPanel, onSubmit: (reply: PanelReply) => 
 
   const steps = stepsOf(panel);
   const step = steps[Math.min(active, steps.length - 1)];
-  const weightGroups = panel.groups.map((g, index) => ({ g, index })).filter(({ g }) => isOneWeight(g));
 
   const valueIn = (s: PanelDraftState, g: ChatPanelGroup): number | undefined => {
     const v = s.values[panelFieldKey(g.fields[0])];
     return v != null && v > 0 ? v : undefined;
   };
-  /** The one-weight group before this one on the card, when this is one too. */
-  const weightBefore = (groupIndex: number): ChatPanelGroup | undefined => {
-    const at = weightGroups.findIndex(({ index }) => index === groupIndex);
-    return at > 0 ? weightGroups[at - 1].g : undefined;
-  };
+  const weightBefore = (groupIndex: number): ChatPanelGroup | undefined => weightBeforeOf(panel.groups, groupIndex);
   /** `g` set to the weight of the one before it, in its unit. */
   const sameAsBefore = (s: PanelDraftState, g: ChatPanelGroup, before: ChatPanelGroup): PanelDraftState => {
     const value = valueIn(s, before);
