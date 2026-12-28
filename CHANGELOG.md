@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.1 — Your totals in your box's units
+
+### Recaps
+
+- Your week, month and season say how much you moved in the unit your boards are written in — an lb box reads "5,399 lb moved", not kg.
+
 ## v0.6.0 — Posters that say what the board says
 
 ### Posters
