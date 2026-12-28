@@ -4,12 +4,18 @@ import {
   query,
   where,
   getDocs,
+  getDocsFromCache,
+  limit,
+  orderBy,
   deleteDoc,
   doc,
   setDoc,
   updateDoc,
   increment,
   Timestamp,
+  type Query,
+  type QueryDocumentSnapshot,
+  type QuerySnapshot,
 } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { track } from '../services/analytics';
@@ -99,6 +105,13 @@ interface UseWorkoutsOptions {
    * they can be found and deleted) should opt in.
    */
   includeTests?: boolean;
+  /**
+   * Only workouts saved on or after this moment — for a screen that reads a recent window, so it
+   * never waits on the whole history. Omitted: every workout.
+   */
+  since?: Date;
+  /** With `since`: when the window holds fewer workouts than this, the newest this many too. */
+  atLeast?: number;
 }
 
 /** Said on window when a workout is deleted, so every list still on screen drops it at once. */
@@ -129,8 +142,139 @@ export async function removeWorkout(userId: string, workoutId: string): Promise<
   }
 }
 
+interface WorkoutDocs {
+  docs: QueryDocumentSnapshot[];
+  prDocs: QueryDocumentSnapshot[];
+}
+
+/** Reads from the server (`getDocs`) or from the phone's copy (`getDocsFromCache`). */
+type Read = (q: Query) => Promise<QuerySnapshot>;
+
+/**
+ * The athlete's saved workouts and records: all of them, or those saved since `since`, topped up
+ * with the newest `atLeast` when the window holds fewer — someone back from a long break still
+ * sees their last posters.
+ */
+async function readWorkouts(read: Read, userId: string, since: Date | undefined, atLeast: number): Promise<WorkoutDocs> {
+  const ref = collection(db, 'workouts');
+  const mine = where('userId', '==', userId);
+  const prRead = read(query(collection(db, 'personalRecords'), where('userId', '==', userId)));
+  if (!since) {
+    const [snapshot, prSnapshot] = await Promise.all([read(query(ref, mine)), prRead]);
+    return { docs: snapshot.docs, prDocs: prSnapshot.docs };
+  }
+  // Filtered on the day a workout was SAVED, which is never before the day it was trained, so
+  // every workout trained since `since` is in the answer; the few trained earlier and saved
+  // late come along too, and the readers file them by the trained day.
+  const [snapshot, prSnapshot] = await Promise.all([
+    read(query(ref, mine, where('date', '>=', Timestamp.fromDate(since)), orderBy('date', 'desc'))),
+    prRead,
+  ]);
+  if (snapshot.size >= atLeast) return { docs: snapshot.docs, prDocs: prSnapshot.docs };
+  const newest = await read(query(ref, mine, orderBy('date', 'desc'), limit(atLeast)));
+  const seen = new Set(snapshot.docs.map((d) => d.id));
+  return { docs: [...snapshot.docs, ...newest.docs.filter((d) => !seen.has(d.id))], prDocs: prSnapshot.docs };
+}
+
+/** Saved workouts as the app reads them, with their records, newest trained first. */
+function toWorkouts(
+  { docs, prDocs }: WorkoutDocs,
+  includeTests: boolean,
+  maxCount: number,
+): WorkoutWithStats[] {
+  const prWorkoutIds = new Set(
+    prDocs
+      .map((doc) => doc.data().workoutId as string | undefined)
+      .filter((id): id is string => Boolean(id))
+  );
+  const prAchievementsByWorkoutId = new Map<string, Achievement[]>();
+  prDocs.forEach((prDoc) => {
+    const pr = prDoc.data();
+    const workoutId = pr.workoutId as string | undefined;
+    const movement = pr.movement as string | undefined;
+    const weight = pr.weight as number | undefined;
+    if (!workoutId || !movement || !weight) return;
+    const achievement: Achievement = {
+      type: 'pr',
+      title: 'New PR!',
+      subtitle: `${weight}kg ${movement}`,
+      movement,
+      value: weight,
+      icon: 'trophy',
+    };
+    const existing = prAchievementsByWorkoutId.get(workoutId) || [];
+    existing.push(achievement);
+    prAchievementsByWorkoutId.set(workoutId, existing);
+  });
+
+  return docs
+    .map((doc) => {
+      const data = doc.data();
+      const prAchievements = prAchievementsByWorkoutId.get(doc.id) || [];
+      const achievements = (data.achievements as Achievement[] | undefined) || prAchievements;
+      const heroAchievement = (data.heroAchievement as Achievement | undefined) || achievements[0];
+      const isPR = Boolean(data.isPR || data.hasPR || data.pr || prWorkoutIds.has(doc.id) || achievements.some(a => a.type === 'pr'));
+
+      const workout: Workout = {
+        id: doc.id,
+        userId: data.userId,
+        date: data.date instanceof Timestamp ? data.date.toDate() : new Date(data.date),
+        sourceDate: typeof data.sourceDate === 'string' ? data.sourceDate : undefined,
+        title: data.title,
+        type: data.type as WorkoutType,
+        stationRotation: data.stationRotation === true ? true : undefined,
+        imageUrl: data.imageUrl,
+        partnerWorkout: data.partnerWorkout,
+        partnerFactor: data.partnerFactor,
+        teamSize: data.teamSize,
+        partnerNames: Array.isArray(data.partnerNames) ? (data.partnerNames as string[]) : undefined,
+        workloadBreakdown: data.workloadBreakdown,
+        status: data.status,
+        exercises: data.exercises || [],
+        scores: data.scores,
+        duration: data.duration,
+        durationSeconds: typeof data.durationSeconds === 'number' ? data.durationSeconds : undefined,
+        notes: data.notes,
+        rawText: data.rawText || undefined,
+        userContext: typeof data.userContext === 'string' ? data.userContext : undefined,
+        corrections: Array.isArray(data.corrections) ? (data.corrections as string[]) : undefined,
+        timeCap: data.timeCap,
+        format: data.format,
+        // Container fields — the edit path rebuilds the original parse from these; nothing
+        // renders them. See workoutToParsedWorkout.
+        containerRounds: typeof data.containerRounds === 'number' ? data.containerRounds : undefined,
+        sets: typeof data.sets === 'number' ? data.sets : undefined,
+        intervalTime: typeof data.intervalTime === 'number' ? data.intervalTime : undefined,
+        feelRating: data.feelRating,
+        difficultyLevel: typeof data.difficultyLevel === 'number' ? data.difficultyLevel : undefined,
+        posterSkin: data.posterSkin as PosterSkinId | undefined,
+        posterVibe: data.posterVibe as PosterVibeKey | undefined,
+        posterSticker: data.posterSticker as PosterSticker | undefined,
+        posterVibeOffset: data.posterVibeOffset as PosterVibeOffset | undefined,
+        heroAchievement,
+        achievements,
+        isPR,
+        isTest: data.isTest === true,
+        // The Tell Wodi conversation it was logged in — the poster's "View conversation".
+        ...(data.chat ? { chat: data.chat as SavedChat } : {}),
+        createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toDate() : new Date(data.createdAt),
+        updatedAt: data.updatedAt instanceof Timestamp ? data.updatedAt.toDate() : new Date(data.updatedAt),
+      };
+
+      const stats = calculateWorkoutStats(workout);
+      return { ...workout, ...stats, isPR };
+    })
+    // Keep the most recently TRAINED workouts — the cap has to be applied after
+    // the real-date sort, or a late-logged old board would displace a newer one.
+    .filter((w) => w.status === 'completed')
+    .filter((w) => includeTests || !w.isTest)
+    .sort(byNewestTrained)
+    .slice(0, maxCount);
+}
+
 export function useWorkouts(maxCount = 50, options: UseWorkoutsOptions = {}): UseWorkoutsResult {
-  const { includeTests = false } = options;
+  const { includeTests = false, since, atLeast = 0 } = options;
+  const sinceMs = since?.getTime();
   const { user } = useAuth();
   const [workouts, setWorkouts] = useState<WorkoutWithStats[]>([]);
   const [loading, setLoading] = useState(true);
@@ -147,111 +291,15 @@ export function useWorkouts(maxCount = 50, options: UseWorkoutsOptions = {}): Us
       setLoading(true);
       setError(null);
 
-      const workoutsRef = collection(db, 'workouts');
-      // Simple query - just filter by userId, then filter/sort in JS
-      // This avoids needing a composite Firestore index
-      const q = query(
-        workoutsRef,
-        where('userId', '==', user.id)
-      );
+      // The phone's copy first, so the screen draws at once; the server's answer then replaces it.
+      // An empty copy says nothing (a new phone, or one that was cleared): keep waiting for the server.
+      const cached = await readWorkouts(getDocsFromCache, user.id, since, atLeast).catch(() => null);
+      if (cached && cached.docs.length > 0) {
+        setWorkouts(toWorkouts(cached, includeTests, maxCount));
+        setLoading(false);
+      }
 
-      const prsRef = collection(db, 'personalRecords');
-      const prQuery = query(
-        prsRef,
-        where('userId', '==', user.id)
-      );
-
-      const [snapshot, prSnapshot] = await Promise.all([getDocs(q), getDocs(prQuery)]);
-      const prWorkoutIds = new Set(
-        prSnapshot.docs
-          .map((doc) => doc.data().workoutId as string | undefined)
-          .filter((id): id is string => Boolean(id))
-      );
-      const prAchievementsByWorkoutId = new Map<string, Achievement[]>();
-      prSnapshot.docs.forEach((prDoc) => {
-        const pr = prDoc.data();
-        const workoutId = pr.workoutId as string | undefined;
-        const movement = pr.movement as string | undefined;
-        const weight = pr.weight as number | undefined;
-        if (!workoutId || !movement || !weight) return;
-        const achievement: Achievement = {
-          type: 'pr',
-          title: 'New PR!',
-          subtitle: `${weight}kg ${movement}`,
-          movement,
-          value: weight,
-          icon: 'trophy',
-        };
-        const existing = prAchievementsByWorkoutId.get(workoutId) || [];
-        existing.push(achievement);
-        prAchievementsByWorkoutId.set(workoutId, existing);
-      });
-
-      const fetchedWorkouts: WorkoutWithStats[] = snapshot.docs
-        .map((doc) => {
-          const data = doc.data();
-          const prAchievements = prAchievementsByWorkoutId.get(doc.id) || [];
-          const achievements = (data.achievements as Achievement[] | undefined) || prAchievements;
-          const heroAchievement = (data.heroAchievement as Achievement | undefined) || achievements[0];
-          const isPR = Boolean(data.isPR || data.hasPR || data.pr || prWorkoutIds.has(doc.id) || achievements.some(a => a.type === 'pr'));
-
-          const workout: Workout = {
-            id: doc.id,
-            userId: data.userId,
-            date: data.date instanceof Timestamp ? data.date.toDate() : new Date(data.date),
-            sourceDate: typeof data.sourceDate === 'string' ? data.sourceDate : undefined,
-            title: data.title,
-            type: data.type as WorkoutType,
-            stationRotation: data.stationRotation === true ? true : undefined,
-            imageUrl: data.imageUrl,
-            partnerWorkout: data.partnerWorkout,
-            partnerFactor: data.partnerFactor,
-            teamSize: data.teamSize,
-            partnerNames: Array.isArray(data.partnerNames) ? (data.partnerNames as string[]) : undefined,
-            workloadBreakdown: data.workloadBreakdown,
-            status: data.status,
-            exercises: data.exercises || [],
-            scores: data.scores,
-            duration: data.duration,
-            durationSeconds: typeof data.durationSeconds === 'number' ? data.durationSeconds : undefined,
-            notes: data.notes,
-            rawText: data.rawText || undefined,
-            userContext: typeof data.userContext === 'string' ? data.userContext : undefined,
-            corrections: Array.isArray(data.corrections) ? (data.corrections as string[]) : undefined,
-            timeCap: data.timeCap,
-            format: data.format,
-            // Container fields — the edit path rebuilds the original parse from these; nothing
-            // renders them. See workoutToParsedWorkout.
-            containerRounds: typeof data.containerRounds === 'number' ? data.containerRounds : undefined,
-            sets: typeof data.sets === 'number' ? data.sets : undefined,
-            intervalTime: typeof data.intervalTime === 'number' ? data.intervalTime : undefined,
-            feelRating: data.feelRating,
-            difficultyLevel: typeof data.difficultyLevel === 'number' ? data.difficultyLevel : undefined,
-            posterSkin: data.posterSkin as PosterSkinId | undefined,
-            posterVibe: data.posterVibe as PosterVibeKey | undefined,
-            posterSticker: data.posterSticker as PosterSticker | undefined,
-            posterVibeOffset: data.posterVibeOffset as PosterVibeOffset | undefined,
-            heroAchievement,
-            achievements,
-            isPR,
-            isTest: data.isTest === true,
-            // The Tell Wodi conversation it was logged in — the poster's "View conversation".
-            ...(data.chat ? { chat: data.chat as SavedChat } : {}),
-            createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toDate() : new Date(data.createdAt),
-            updatedAt: data.updatedAt instanceof Timestamp ? data.updatedAt.toDate() : new Date(data.updatedAt),
-          };
-
-          const stats = calculateWorkoutStats(workout);
-          return { ...workout, ...stats, isPR };
-        })
-        // Keep the most recently TRAINED workouts — the cap has to be applied after
-        // the real-date sort, or a late-logged old board would displace a newer one.
-        .filter((w) => w.status === 'completed')
-        .filter((w) => includeTests || !w.isTest)
-        .sort(byNewestTrained)
-        .slice(0, maxCount);
-
-      setWorkouts(fetchedWorkouts);
+      setWorkouts(toWorkouts(await readWorkouts(getDocs, user.id, since, atLeast), includeTests, maxCount));
     } catch (err) {
       console.error('Error fetching workouts:', err);
       setError(err instanceof Error ? err : new Error('Failed to fetch workouts'));
@@ -262,7 +310,7 @@ export function useWorkouts(maxCount = 50, options: UseWorkoutsOptions = {}): Us
 
   useEffect(() => {
     fetchWorkouts();
-  }, [user?.id]);
+  }, [user?.id, sinceMs, atLeast]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
