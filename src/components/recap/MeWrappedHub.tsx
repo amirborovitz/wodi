@@ -90,7 +90,7 @@ function WrappedHero({ data, isNew, sharing, onOpen, onShare }: HeroProps): Reac
               <div className={styles.heroFallback} style={{ fontFamily: fD }}>{data.tagline}</div>
             )}
             <div className={styles.heroMeta} style={{ fontFamily: fB }}>
-              {data.workouts} workouts · {data.tonnage.toLocaleString()} kg moved
+              {data.workouts} workouts · {data.tonnage.toLocaleString()} {data.tonnageUnit} moved
             </div>
           </div>
           <div className={styles.heroPrint}>

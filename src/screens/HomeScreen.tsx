@@ -67,7 +67,7 @@ export function HomeScreen({
     { since: todayWindowStart(new Date()), atLeast: GALLERY_MAX },
   );
   const { planned, deleteSavedWod } = usePlannedWorkouts();
-  const { weekRecap, monthRecap, seasonRecap, weekSoFar } = useRecapData(workouts, user?.id, user?.weight);
+  const { weekRecap, monthRecap, seasonRecap, weekSoFar } = useRecapData(workouts, user?.id, user?.weight, undefined, user?.weightUnit);
   const weekStrip = useWeekSoFarStrip(weekSoFar);
   const profile = useProfileCompleteness();
   // Waits for the first logged workout, so the ask comes after the athlete has seen a poster.

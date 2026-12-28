@@ -236,7 +236,7 @@ export function buildWeekPosterData(data: RecapData): WeekPosterData {
   // because two brag lines is a paragraph.
   const brag =
     data.tonnage > 0
-      ? `${data.tonnage.toLocaleString()} kg — ${data.tonnageComp}`
+      ? `${data.tonnage.toLocaleString()} ${data.tonnageUnit} — ${data.tonnageComp}`
       : (data.aerobic?.compare ?? null);
 
   const body = bodyWorked(data.bodyAreas, MAX_BODY_ROWS);

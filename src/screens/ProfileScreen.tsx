@@ -34,7 +34,7 @@ export function ProfileScreen({ onNavigateToRecords, onNavigateToSettings, onNav
   const { workouts } = useWorkouts(Number.MAX_SAFE_INTEGER);
   const { prCount } = usePRCount();
   const { opened } = useRecapSeen();
-  const { recaps, newRecapIds } = useRecapData(workouts, user?.id, user?.weight, opened);
+  const { recaps, newRecapIds } = useRecapData(workouts, user?.id, user?.weight, opened, user?.weightUnit);
   const profile = useProfileCompleteness();
   const homeScreenInstall = useHomeScreenInstall(workouts.length > 0);
   const toast = useToast();

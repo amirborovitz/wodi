@@ -10,10 +10,11 @@
  * a number nobody wrote (poster truth standard), and a logging screen that labels 135 as "kg"
  * asks the athlete to confirm a lift they never did.
  *
- * Conversion happens in exactly ONE place: the kg-denominated math boundary. `totalVolume` /
- * EP divide by the athlete's bodyweight in kg, so an lb load must become kg before it lands
- * in a volume sum — otherwise an lb gym's EP runs ~2.2x hot. Use `toKg()` there and nowhere
- * else.
+ * Conversion happens at the kg-denominated math boundary, both ways. `totalVolume` / EP divide
+ * by the athlete's bodyweight in kg, so an lb load must become kg before it lands in a volume
+ * sum (`toKg()`) — otherwise an lb gym's EP runs ~2.2x hot. And a total that was summed in kg
+ * is shown back in the unit the boards were written in (`fromKg()` + `periodLoadUnit()`):
+ * an lb box's athlete never reads their own volume in kg.
  */
 
 export type LoadUnit = 'kg' | 'lb';
@@ -26,6 +27,11 @@ const LB_PER_KG = 2.20462;
  */
 export function toKg(value: number, unit: LoadUnit | undefined): number {
   return unit === 'lb' ? value / LB_PER_KG : value;
+}
+
+/** A kg total shown back in `unit` — the inverse of `toKg()`, for summed totals only. */
+export function fromKg(kg: number, unit: LoadUnit): number {
+  return unit === 'lb' ? kg * LB_PER_KG : kg;
 }
 
 /** Narrow an untrusted/optional unit string to a LoadUnit. Anything not 'lb' is kg. */
@@ -81,7 +87,12 @@ export function movementLoadUnit(movement: UnitBearer | undefined): LoadUnit {
  * poster rows use anyway.
  */
 export function exerciseLoadUnit(exercise: LoadUnitSource | undefined): LoadUnit {
-  if (!exercise) return 'kg';
+  return statedLoadUnit(exercise) ?? 'kg';
+}
+
+/** The unit an exercise's loads are written in, when anything in it states one. */
+function statedLoadUnit(exercise: LoadUnitSource | undefined): LoadUnit | undefined {
+  if (!exercise) return undefined;
 
   const stated = [
     ...(exercise.buyIn ?? []),
@@ -90,5 +101,25 @@ export function exerciseLoadUnit(exercise: LoadUnitSource | undefined): LoadUnit
     ...(exercise.cashOut ?? []),
   ].find((movement) => movement.loadUnit || movement.rxWeights?.unit);
 
-  return stated ? movementLoadUnit(stated) : asLoadUnit(exercise.loadUnit ?? exercise.rxWeights?.unit);
+  if (stated) return movementLoadUnit(stated);
+  const own = exercise.loadUnit ?? exercise.rxWeights?.unit;
+  return own ? asLoadUnit(own) : undefined;
+}
+
+/**
+ * The unit a total over several workouts is shown in: the unit their boards were written in.
+ * Boards that disagree (or say nothing) fall back to the athlete's own unit, else kg.
+ */
+export function periodLoadUnit(
+  workouts: ReadonlyArray<{ exercises?: ReadonlyArray<LoadUnitSource> }>,
+  athleteUnit?: LoadUnit,
+): LoadUnit {
+  const units = new Set<LoadUnit>();
+  for (const workout of workouts) {
+    for (const exercise of workout.exercises ?? []) {
+      const unit = statedLoadUnit(exercise);
+      if (unit) units.add(unit);
+    }
+  }
+  return units.size === 1 ? [...units][0] : (athleteUnit ?? 'kg');
 }
