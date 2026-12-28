@@ -71,7 +71,6 @@ export interface UserProfileUpdate {
   /** The whole list, written at once — see services/wodiAgent/athleteNotes.ts. */
   wodiNotes?: WodiNote[];
   recapsOpened?: string[];
-  recapsPutAway?: string[];
   skinOrder?: string[];
   /** The unit the athlete lifts in — see User.weightUnit. */
   weightUnit?: 'kg' | 'lb';
@@ -304,7 +303,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       addedToHomeScreen: data.addedToHomeScreen === true || fromHomeScreen,
       wodiNotes: readWodiNotes(data.wodiNotes),
       recapsOpened: readIds(data.recapsOpened),
-      recapsPutAway: readIds(data.recapsPutAway),
       // Kept as stored; orderSkins drops any skin that no longer exists.
       skinOrder: readSkinOrder(data.skinOrder, data.favoriteSkin),
       weightUnit: data.weightUnit === 'lb' || data.weightUnit === 'kg' ? data.weightUnit : undefined,

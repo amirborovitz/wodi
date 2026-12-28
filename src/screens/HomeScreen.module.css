@@ -150,17 +150,21 @@
   gap: 12px;
 }
 
-/* The recap banner, between the header and the posters. */
-/* The story slot above the posters: one recap banner, or "This week". */
-.storySlot {
-  margin-bottom: 16px;
+/* The recap banner, between the header and "This week". */
+.recapSlot {
+  margin-bottom: 12px;
 }
 
-/* Two recaps waiting: month + week side by side, in the same slot. */
+/* Two recaps on Today: month + week side by side. */
 .recapPair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* "This week", under the recaps, above the posters it is made of. */
+.weekSlot {
   margin-bottom: 16px;
 }
 

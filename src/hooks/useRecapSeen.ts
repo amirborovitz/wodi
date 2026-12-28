@@ -7,10 +7,7 @@ const KEEP = 24;
 export interface RecapSeen {
   /** Recaps the athlete has opened, on any device. */
   opened: ReadonlySet<string>;
-  /** Recaps put away from Today with ×, on any device. */
-  putAway: ReadonlySet<string>;
   markOpened: (id: string) => void;
-  putAwayRecap: (id: string) => void;
 }
 
 /**
@@ -21,19 +18,12 @@ export interface RecapSeen {
 export function useRecapSeen(): RecapSeen {
   const { user, updateUserProfile } = useAuth();
   const openedIds = user?.recapsOpened;
-  const putAwayIds = user?.recapsPutAway;
   const opened = useMemo(() => new Set(openedIds ?? []), [openedIds]);
-  const putAway = useMemo(() => new Set(putAwayIds ?? []), [putAwayIds]);
 
   const markOpened = useCallback((id: string) => {
     if (!user || opened.has(id)) return;
     void updateUserProfile({ recapsOpened: [id, ...(openedIds ?? [])].slice(0, KEEP) }).catch(() => {});
   }, [user, opened, openedIds, updateUserProfile]);
 
-  const putAwayRecap = useCallback((id: string) => {
-    if (!user || putAway.has(id)) return;
-    void updateUserProfile({ recapsPutAway: [id, ...(putAwayIds ?? [])].slice(0, KEEP) }).catch(() => {});
-  }, [user, putAway, putAwayIds, updateUserProfile]);
-
-  return { opened, putAway, markOpened, putAwayRecap };
+  return { opened, markOpened };
 }

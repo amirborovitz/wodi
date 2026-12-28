@@ -1,22 +1,21 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { RecapData } from './useRecapData';
-import type { RecapSeen } from './useRecapSeen';
 
-/** How long a drop waits on Today: last month's (or season's) for a new month's first week, */
-const BIG_DROP_DAYS = 7;
-/** last week's for the new week's first three days (Monday–Wednesday). */
+/** Last week's recap sits on Today for the new week's first three days (Monday–Wednesday). */
 const WEEK_DROP_DAYS = 3;
+/** Last month's (or last season's) for one day: the 1st. */
+const BIG_DROP_DAYS = 1;
 
-export interface RecapDropsResult {
-  /** At most two: the month / season drop first, then last week. Unopened ones only. */
-  drops: readonly RecapData[];
-  dismiss: (id: string) => void;
+export interface RecapDrop {
+  data: RecapData;
+  /** Not opened yet — only then does the card announce itself as new. */
+  fresh: boolean;
 }
 
 /**
- * Which recaps are new on Today (spec: wodi-today-recaps-and-this-week.md §3). Last week's for
- * the first three days of the week; in the first week of a new month last month's beside it
- * (last season's on a new quarter). Each one is its own card — dismissing one never hides the other.
+ * Which recaps sit on Today (owner, 2026-12-28). Last week's Monday to Wednesday; on the 1st of
+ * a month last month's beside it (last season's on a new quarter). Opening one never takes it
+ * away — it stays its days out as a quiet way back in — and there is no ✕.
  */
 export function pickRecapDrops(
   now: Date,
@@ -34,29 +33,16 @@ export function pickRecapDrops(
   return picked;
 }
 
-/**
- * The recaps waiting in Today's story slot. A drop leaves when it is opened or put away (×) —
- * then "This week" takes the slot back. Opened recaps stay a tap away on Me.
- */
+/** The recaps on Today, each marked new until it has been opened on any device. */
 export function useRecapDrops(
   weekRecap: RecapData | null,
   monthRecap: RecapData | null,
   seasonRecap: RecapData | null,
-  seen: RecapSeen,
-): RecapDropsResult {
-  // Ids dismissed in THIS session, so a card collapses the moment it's swiped.
-  const [dismissedIds, setDismissedIds] = useState<readonly string[]>([]);
-
-  const drops = useMemo<RecapData[]>(
+  opened: ReadonlySet<string>,
+): readonly RecapDrop[] {
+  return useMemo<RecapDrop[]>(
     () => pickRecapDrops(new Date(), weekRecap, monthRecap, seasonRecap)
-      .filter(d => !dismissedIds.includes(d.id) && !seen.putAway.has(d.id) && !seen.opened.has(d.id)),
-    [weekRecap, monthRecap, seasonRecap, dismissedIds, seen.putAway, seen.opened],
+      .map(data => ({ data, fresh: !opened.has(data.id) })),
+    [weekRecap, monthRecap, seasonRecap, opened],
   );
-
-  const dismiss = useCallback((id: string) => {
-    seen.putAwayRecap(id);
-    setDismissedIds(prev => (prev.includes(id) ? prev : [...prev, id]));
-  }, [seen]);
-
-  return { drops, dismiss };
 }
