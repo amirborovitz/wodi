@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.6.3 — Today opens fast
+
+### Today
+
+- Today draws straight away from the copy kept on your phone, and brings in anything new as it arrives — it used to wait for every workout you had ever saved.
+- Today only fetches workouts since last season began, which is everything it shows.
+
+### Week poster
+
+- The footer shows the calories you burned that week, as a range.
+- A busy week fits on the shared poster instead of losing its machine lines off the bottom.
+
 ## v0.6.2 — Your score is the one Wodi asked for
 
 ### Saving and posters
