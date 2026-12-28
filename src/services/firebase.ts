@@ -1,6 +1,11 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, OAuthProvider } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import {
+  initializeFirestore,
+  memoryLocalCache,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from 'firebase/firestore';
 import { getFunctions } from 'firebase/functions';
 import { getStorage } from 'firebase/storage';
 
@@ -24,7 +29,16 @@ export const app = initializeApp(firebaseConfig);
 
 // Services
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+// A copy of what the app has read is kept on the phone, so an open can draw straight from it
+// while the server brings the latest. Capped: past the cap Firestore drops the documents read
+// longest ago, and fetches them again when a screen asks. Scripts run outside a browser, where
+// there is nowhere to keep it.
+const PHONE_COPY_BYTES = 20 * 1024 * 1024;
+export const db = initializeFirestore(app, {
+  localCache: typeof indexedDB === 'undefined'
+    ? memoryLocalCache()
+    : persistentLocalCache({ cacheSizeBytes: PHONE_COPY_BYTES, tabManager: persistentMultipleTabManager() }),
+});
 export const storage = getStorage(app);
 export const functions = getFunctions(app);
 

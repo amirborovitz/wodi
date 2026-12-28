@@ -1273,6 +1273,15 @@ export function getPersona(data: RecapData): RecapPersona {
 }
 
 /**
+ * The oldest day Today's recaps reach: the start of the previous quarter, where last season's
+ * recap begins (last month and last week begin later). Today reads only the workouts from here
+ * on, so it never waits on the whole history.
+ */
+export function todayWindowStart(now: Date): Date {
+  return new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3 - 3, 1);
+}
+
+/**
  * Pure recap builder. `now` is injected rather than read from the clock so the
  * period boundaries are testable — every recap question is "which side of a month
  * or quarter line does this fall on".

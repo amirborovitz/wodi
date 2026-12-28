@@ -149,3 +149,21 @@ describe('weekSoFar — the week in progress, for Home', () => {
     expect(buildRecaps([workout('old', [{ name: 'Deadlift', totalReps: 15 }])], NOW).weekSoFar).toBeNull();
   });
 });
+
+describe('useWeekPosterData — calories burned', () => {
+  it("prints the week's estimate as the recap's range, never one number", () => {
+    const ws = [workout('a', [{ name: 'Thruster', totalReps: 45, weight: 43, unit: 'kg' }])];
+    const recap = buildRecaps(ws, NOW).recaps.find(r => r.scope === 'week');
+    const poster = week(ws);
+    expect(recap?.energy).not.toBeNull();
+    expect(poster.burned).toEqual({ value: recap?.energy?.range, unit: 'KCAL', source: 'BURNED' });
+    expect(poster.burned?.value).toMatch(/^[\d,]+–[\d,]+$/);
+  });
+
+  it('is never confused with what a machine display counted', () => {
+    const poster = week([workout('a', [{ name: 'Echo Bike', totalCalories: 108 }])]);
+    expect(poster.tiles.flatMap(t => t.parts).map(p => p.unit)).toEqual(['CAL']);
+    expect(poster.burned?.unit).toBe('KCAL');
+    expect(poster.burned?.value).not.toBe('108');
+  });
+});

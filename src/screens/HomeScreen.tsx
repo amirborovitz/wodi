@@ -5,7 +5,7 @@ import { useWorkouts, type WorkoutWithStats } from '../hooks/useWorkouts';
 import { useLongPress } from '../hooks/useLongPress';
 import { useDeleteSheet } from '../hooks/useDeleteSheet';
 import { usePlannedWorkouts } from '../hooks/usePlannedWorkouts';
-import { useRecapData } from '../hooks/useRecapData';
+import { todayWindowStart, useRecapData } from '../hooks/useRecapData';
 import { useRecapDrops } from '../hooks/useRecapDrops';
 import { useRecapSeen } from '../hooks/useRecapSeen';
 import { useWeekSoFarStrip } from '../hooks/useWeekSoFarStrip';
@@ -58,11 +58,14 @@ export function HomeScreen({
   onOpenGallery,
 }: HomeScreenProps): React.ReactElement {
   const { user, isAdmin } = useAuth();
-  // EVERY workout, not a recent window: the recap cards and the milestone below are totals over
-  // whole periods and a whole history. Capped at 100, the Spring card counted 33 workouts where
-  // the same recap on Me counted 59 — one recap, two answers. The query fetches the full list
-  // either way (the cap only ever sliced it); the rail trims to what it shows (GALLERY_MAX).
-  const { workouts, loading, refresh, deleteWorkout, setWorkoutTest } = useWorkouts(Number.MAX_SAFE_INTEGER);
+  // Every workout since last season began — all that the recap cards and the week strip read —
+  // not a count: capped at 100, the Spring card once counted 33 workouts where the same recap on
+  // Me counted 59. Never fewer than the rail shows, so a long break still leaves its posters.
+  // The week strip weighs a rep against the heaviest lift in this window (owner, 2026-12-27).
+  const { workouts, loading, refresh, deleteWorkout, setWorkoutTest } = useWorkouts(
+    Number.MAX_SAFE_INTEGER,
+    { since: todayWindowStart(new Date()), atLeast: GALLERY_MAX },
+  );
   const { planned, deleteSavedWod } = usePlannedWorkouts();
   const { weekRecap, monthRecap, seasonRecap, weekSoFar } = useRecapData(workouts, user?.id, user?.weight, undefined, user?.weightUnit);
   const weekStrip = useWeekSoFarStrip(weekSoFar);

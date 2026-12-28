@@ -18,6 +18,7 @@
 import React from 'react';
 import { BRAND, fD } from '../../celebration/faces/HandwrittenFace/brand';
 import { Wordmark } from '../../celebration/faces/HandwrittenFace/PosterComponents';
+import { useFitScale } from '../../celebration/faces/HandwrittenFace/useFitScale';
 import { BodyFigure, BodyTally, type BodyRamp } from '../../body/BodyFigure';
 import type { RecapLift } from '../../../hooks/useRecapData';
 import type { WeekPosterData } from '../../../hooks/useWeekPosterData';
@@ -55,6 +56,7 @@ const heroNumber: React.CSSProperties = {
 export function WeekPoster({ week, page }: WeekPosterProps): React.JSX.Element {
   const n = week.pages.length;
   const mark = `${String(week.pages.indexOf(page) + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+  const fit = useFitScale<HTMLDivElement, HTMLDivElement>([week, page], { fillWidth: true });
   return (
     <div
       style={{
@@ -82,11 +84,24 @@ export function WeekPoster({ week, page }: WeekPosterProps): React.JSX.Element {
         <h1 style={{ margin: '30px 0 0', fontFamily: ANTON, fontWeight: 400, fontSize: 138, lineHeight: 1, letterSpacing: '0.005em' }}>
           {page === 'week' ? 'THE WORK' : 'THE BODY'}
         </h1>
-        {/* Overflow stays inside the page body, so a crowded week can never clip the footer off the export. */}
-        <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-          {page === 'week' ? <WorkPage week={week} /> : <BodyPage week={week} />}
+        {/* A week with more than fits sets its page a little smaller rather than losing its last
+            lines off the export; the footer and masthead never move. */}
+        <div ref={fit.containerRef} style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          <div
+            ref={fit.contentRef}
+            style={{
+              flexShrink: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              width: `${100 / fit.scale}%`,
+              transform: `scale(${fit.scale})`,
+              transformOrigin: 'top left',
+            }}
+          >
+            {page === 'week' ? <WorkPage week={week} /> : <BodyPage week={week} />}
+          </div>
         </div>
-        <Footer ep={week.ep} />
+        <Footer ep={week.ep} burned={week.burned} />
       </div>
       {/* Bare paper under the footer: Instagram's reply bar sits here, so nothing is printed in it. */}
       <div style={{ height: 216, flexShrink: 0 }} />
@@ -105,13 +120,28 @@ function TopStrip(): React.JSX.Element {
   );
 }
 
-function Footer({ ep }: { ep: number }): React.JSX.Element {
+/**
+ * The sign-off: the week's effort points, what it burned, and the wordmark. Calories live here
+ * rather than as a line on the page because the page body has no height to spare — on a lifting
+ * week a line there pushed the brag off the export. KCAL + EST. keep it apart from a machine's CAL.
+ */
+function Footer({ ep, burned }: { ep: number; burned: WeekPosterData['burned'] }): React.JSX.Element {
+  const figure: React.CSSProperties = { fontFamily: ANTON, fontSize: 60, lineHeight: 1, whiteSpace: 'nowrap' };
   return (
-    <div style={{ height: 120, flexShrink: 0, borderTop: `6px solid ${INK}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-      <span style={{ fontFamily: ANTON, fontSize: 60, lineHeight: 1 }}>
+    <div style={{ height: 120, flexShrink: 0, borderTop: `6px solid ${INK}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 36 }}>
+      <span style={figure}>
         {ep.toLocaleString()}
         <span style={{ ...label(30, '0'), marginLeft: 12 }}>EP</span>
       </span>
+      {burned && (
+        <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={figure}>{burned.value}</span>
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span style={label(24, '0.08em')}>{burned.unit}</span>
+            <span style={label(24, '0.08em')}>{burned.source}</span>
+          </span>
+        </span>
+      )}
       <Wordmark color={INK} dot={DOT} size={66} />
     </div>
   );

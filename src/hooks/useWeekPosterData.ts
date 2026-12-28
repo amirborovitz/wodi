@@ -101,6 +101,12 @@ export interface WeekPosterData {
    * heavy numbers, and these are the engine ones.
    */
   tiles: WeekPosterTile[];
+  /**
+   * What the week burned — the recap's estimate (`sessionEnergy.ts`), so always its range,
+   * never one number, and labelled KCAL + ESTIMATE so it can't be read as a machine tile's CAL,
+   * which is one display's count and about a tenth of it. Null when the week had no sessions.
+   */
+  burned: { value: string; unit: string; source: string } | null;
   /** Every session the week held — the body page says what they added up to. */
   sessionCount: number;
   /** The body the week worked: the figure and its list, for the body page. Null when nothing resolved to a body part. */
@@ -248,6 +254,7 @@ export function buildWeekPosterData(data: RecapData): WeekPosterData {
     body,
     partsWorked: BODY_AREAS.filter((a) => data.bodyAreas[a] > 0).length,
     tiles,
+    burned: data.energy ? { value: data.energy.range, unit: 'KCAL', source: 'BURNED' } : null,
     brag,
     ep: data.epTotal,
   };
