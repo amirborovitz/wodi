@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.6.2 — Your score is the one Wodi asked for
+
+### Saving and posters
+
+- "Until you can't" workouts (Death by Burpees and friends) keep the round you reached, even on an every-minute clock — before, the answer was lost when you saved.
+- A poster leads with the score Wodi asked you for: the round you reached, or the one total the board scores (max push-ups, total double-unders), not a number the app worked out on its own.
+- An open-ended clock says so on the poster: "EVERY 1:00 · UNTIL YOU CAN'T".
+
 ## v0.6.1 — Your totals in your box's units
 
 ### Recaps
