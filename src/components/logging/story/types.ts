@@ -760,6 +760,23 @@ export function getWeightMax(unit: LoadUnit): number {
  * ordinary rep work, while a count it leaves OPEN ("max burpees") is a score the athlete earns
  * and needs its own per-window input.
  */
+/**
+ * The part's score, as the AI asked it: its question about the WHOLE part ("what was your time?",
+ * "how many rounds?", "what was your last completed round?"). That is the score, whatever clock the
+ * part runs on — the clock is only the schedule. A one-minute clock "until you can't" is scored by
+ * the last round finished; reading it from the clock gave it the interval screen, which has nowhere
+ * to keep a round, and the save dropped the athlete's answer (28 Dec 2026). No question about the
+ * whole part means the part has no single score, and the clock's screen keeps the work done.
+ */
+function scoreKindAsked(exercise: ParsedExercise): ExerciseKind | undefined {
+  for (const ask of exercise.asks ?? []) {
+    if (ask.covers.length > 0) continue;
+    if (ask.type === 'time') return 'score_time';
+    if (ask.type === 'rounds_reps' || ask.type === 'ladder_rung') return 'score_rounds';
+  }
+  return undefined;
+}
+
 function scoredKindFromAI(exercise: ParsedExercise): ExerciseKind | undefined {
   switch (exercise.scoreType) {
     case 'time': return 'score_time';
@@ -871,7 +888,8 @@ export function createBlankResult(
   const openMovement = findOpenMovement(exercise);
   const machineReading = containerKind === 'distance' && aiKind === 'score_open_reps'
     && openMovement != null && getMaxMetric(openMovement) !== 'reps';
-  const kind: ExerciseKind = machineReading
+  const kind: ExerciseKind = scoreKindAsked(exercise)
+    ?? (machineReading
     ? 'distance'
     // The same for a strength block on a clock: an EMOM's default scoreType ("reps") must not bump
     // the lift back off its screen. Only an open count moves either.
@@ -884,7 +902,7 @@ export function createBlankResult(
         // practice also carries an open max test, but it has prescribed sets to log alongside it
         // and keeps its own input.
         ? 'score_open_reps'
-        : containerKind);
+        : containerKind));
 
   const rps = exercise.suggestedRepsPerSet;
   let setsTotal = getPrescribedSetCount(exercise, kind) ?? exercise.suggestedSets ?? 1;

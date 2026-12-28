@@ -167,7 +167,11 @@ export function boardRepeatsAround(part: PartRecipe, path: RecipePath): number {
 
 /** Does the part's score count rounds — so the score is how often its AMRAP block went round? */
 export function scoredInRounds(part: PartRecipe): boolean {
-  return part.logging.mode === 'amrap' || part.logging.mode === 'amrap_intervals' || part.logging.score === 'rounds';
+  // The AI asking how far the athlete got — rounds, or the last round of a climb — is the part
+  // scored in rounds, whatever clock it runs on: "+1 burpee every minute until you can't" is a
+  // one-minute clock, not an AMRAP, and its 17 rounds were dropped (28 Dec 2026).
+  const askedHowFar = (part.asks ?? []).some((ask) => ask.covers.length === 0 && (ask.type === 'rounds_reps' || ask.type === 'ladder_rung'));
+  return askedHowFar || part.logging.mode === 'amrap' || part.logging.mode === 'amrap_intervals' || part.logging.score === 'rounds';
 }
 
 /**

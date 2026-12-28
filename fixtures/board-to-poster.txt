@@ -79,7 +79,7 @@ board-ascending-ladder-amrap
     total: Thruster · 18 reps · @ 50 kg
     total: Chest to Bar Pull-up · 18 reps
   POSTER
-  page 1 · AMRAP · hero 36 TOTAL REPS
+  page 1 · AMRAP · hero 3 ROUNDS
     Thrusters + Chest to Bar Pull-ups · mine 50kg
 
 board-bodyweight-rounds
@@ -197,7 +197,7 @@ board-death-by-burpees
     - 1-2-3… · Burpee
     total: Burpee · 6 reps
   POSTER
-  page 1 · AMRAP · hero 6 TOTAL REPS
+  page 1 · AMRAP · hero 3 ROUNDS
     Burpee
 
 board-e2mom-complex
@@ -244,7 +244,7 @@ board-emom-odd-even-max
     total: Double Under · 20 reps
     total: Bike · 72 cal
   POSTER
-  page 1 · EMOM · hero 72 CALORIES
+  page 1 · EMOM · hero 20 DOUBLE UNDER
     [Each round]
     6 CAL Bike · 72 cal total
     Max Double Under · 20 total
@@ -258,7 +258,7 @@ board-every-3-max-pushups
     total: Push-up · 20 reps
     total: Run · 2000 m
   POSTER
-  page 1 · EMOM · hero 2.0km DISTANCE
+  page 1 · EMOM · hero 20 PUSH-UP
     [Each round]
     400m Run · 2.00 km total
     Max Push-up · 20 total
@@ -769,7 +769,7 @@ board-zone2-bike
     - Bike
     total: Bike · 10 cal
   POSTER
-  page 1 · FOR TIME · hero ✓ MY TIME
+  page 1 · FOR TIME · hero 10 CALORIES
     [30 min Zone 2
 Bike or Row
 Conversational pace]

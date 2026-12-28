@@ -4161,8 +4161,12 @@ function buildFormatLine(format: string | undefined, exercises: Exercise[], _dur
     // (":30 work / :15 rest × 6" printed "6 × every 0:30"). The count is WINDOWS on the clock —
     // never saved sets or rounds, which count something else.
     const line = buildIntervalSchemeLine(ex, undefined, [], (hasSequentialBlocks(ex) ? sequentialBlockSetCount(ex) : 0) || undefined);
-    if (line) base = line;
-    else return undefined;
+    if (!line) return undefined;
+    // A clock the board set no end to, scored by how far the athlete got (the AI's own question),
+    // ran until they stopped: "every 1:00" alone read like a finished EMOM ("Death by …", 28 Dec).
+    const ranToFailure = ex?.intervalCount == null
+      && (ex?.asks ?? []).some((ask) => ask.covers.length === 0 && (ask.type === 'rounds_reps' || ask.type === 'ladder_rung'));
+    base = ranToFailure ? `${line} · UNTIL YOU CAN'T` : line;
   } else if (format === 'for_time') {
     const ex = exercises[0];
     // Silent when the piece's own section headers state the round count ("5×" above
@@ -4371,6 +4375,55 @@ function perWindowOpenCount(exercise: Exercise): number {
   return exercise.sets?.filter((set) => set.isMax).length ?? 0;
 }
 
+/**
+ * The hero a part's own score question names, from the athlete's answer to it. Only the questions
+ * whose answer the app used to overrule: the last round of a climb, and one total of named work.
+ * Time and rounds are already led with as asked.
+ */
+function heroFromScoreAsk(
+  exercise: Exercise | undefined,
+  movements: MovementTotal[],
+): (Pick<HeroResult, 'value' | 'unit' | 'subtitle' | 'breakdown' | 'ladderIntoRungReps'> & { storyRounds: number }) | undefined {
+  const asks = exercise?.asks ?? [];
+  if (!exercise || asks.length === 0) return undefined;
+  if (asks.some((ask) => ask.covers.length === 0 && (ask.type === 'time' || ask.type === 'rounds_reps'))) return undefined;
+
+  if (asks.some((ask) => ask.covers.length === 0 && ask.type === 'ladder_rung')) {
+    const step = exercise.ladderStep ?? 0;
+    if (step <= 0) return undefined;
+    const reps = ladderTotalReps(exercise);
+    const partial = (exercise.partialMovements?.length ?? 0) > 0 || (exercise.ladderPartial ?? 0) > 0;
+    return {
+      value: `${step}`,
+      unit: 'ROUNDS',
+      ...(reps > 0 ? { breakdown: `${reps} reps` } : {}),
+      ...(partial && exercise.ladderReps ? { ladderIntoRungReps: getLadderRungValue(exercise.ladderReps, step) } : {}),
+      storyRounds: step,
+    };
+  }
+
+  const totalAsks = asks.filter((ask) => ask.type === 'count' && ask.covers.length > 0 && (ask.per == null || ask.per === 'total'));
+  if (totalAsks.length !== 1) return undefined;
+  const counted = totalAsks[0].covers
+    .map((name) => findMovementTotal(movements, name))
+    .filter((total): total is MovementTotal => total != null);
+  if (counted.length === 0) return undefined;
+  const subtitle = counted.map((total) => total.name).join(' + ').toUpperCase();
+  const calories = counted.reduce((sum, total) => sum + (total.totalCalories ?? 0), 0);
+  if (calories > 0) return { value: `${calories}`, unit: 'CAL', subtitle, storyRounds: 1 };
+  const reps = counted.reduce((sum, total) => sum + (total.totalReps ?? 0), 0);
+  if (reps > 0) {
+    const rows = (exercise.movements ?? []).filter((row) => counted.some((total) => total.name.toLowerCase() === row.name.toLowerCase()));
+    return { value: `${reps}`, unit: rows.length > 0 ? heroOpenCountLabel(rows) : 'REPS', storyRounds: 1 };
+  }
+  const metres = counted.reduce((sum, total) => sum + (total.totalDistance ?? 0), 0);
+  if (metres > 0) {
+    const { num, unit } = formatDistanceSplit(metres);
+    return { value: num, unit: unit.toUpperCase(), subtitle, storyRounds: 1 };
+  }
+  return undefined;
+}
+
 export function computeHeroResult(
   exercises: Exercise[],
   format: string | undefined,
@@ -4424,6 +4477,15 @@ export function computeHeroResult(
       storyMovements: buildStory(1),
       accentClass: 'accentMagenta',
     };
+  }
+
+  // THE SCORE IS THE AI'S QUESTION. A part the AI asked "what was your last completed round?" is
+  // scored by that round, and a part it asked one total of ("max push-ups in total") is scored by
+  // that total — whatever clock it ran on. Read from the answer the athlete gave, never derived:
+  // a climb used to lead with its rep sum and a max-push-up interval with its run (28 Dec 2026).
+  const askedScore = !isMixed ? heroFromScoreAsk(exercises[0], movements) : undefined;
+  if (askedScore) {
+    return { ...askedScore, formatLine, storyLine, storyMovements: buildStory(askedScore.storyRounds), accentClass: 'accentMagenta' };
   }
 
   // Free/unclassified part: the hero is exactly what the athlete entered — whichever score
