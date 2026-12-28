@@ -1060,3 +1060,19 @@ describe('buildRecaps — the week scope', () => {
     expect(unknownMovements).toHaveLength(1);
   });
 });
+
+describe('buildRecaps — tonnage in the boards\' unit', () => {
+  it('an lb box\'s month reads in lb, not kg', () => {
+    const w = { ...workout('a', IN_JULY, []), totalVolume: 2449,
+      exercises: [{ movements: [{ name: 'Alternating Dumbbell Snatch', rxWeights: { male: 50, female: 35, unit: 'lb' } }] }] } as unknown as WorkoutWithStats;
+    const recap = july([w]);
+    expect(recap.tonnageUnit).toBe('lb');
+    expect(recap.tonnage).toBe(5399);
+  });
+
+  it('a kg box\'s month stays in kg', () => {
+    const w = { ...workout('a', IN_JULY, []), totalVolume: 1000,
+      exercises: [{ movements: [{ name: 'Kettlebell Swing', rxWeights: { male: 24, female: 16, unit: 'kg' } }] }] } as unknown as WorkoutWithStats;
+    expect(july([w])).toMatchObject({ tonnage: 1000, tonnageUnit: 'kg' });
+  });
+});

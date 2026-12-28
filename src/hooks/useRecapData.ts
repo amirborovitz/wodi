@@ -18,7 +18,7 @@ import { bodyAreaSessions, type BodyAreaSessions } from '../data/bodyAreas';
 import { weekWork, type WeekWork } from '../data/weekWork';
 import { flagMovement } from '../services/movementRegistryService';
 import { getEffectiveWorkoutDate } from '../utils/workoutDate';
-import { toKg } from '../utils/loadUnits';
+import { fromKg, periodLoadUnit, toKg, type LoadUnit } from '../utils/loadUnits';
 import { computeWorkoutEP, DEFAULT_BW, metconMinutes } from '../utils/xpCalculations';
 import { periodEnergy, roundEnergy } from '../data/sessionEnergy';
 
@@ -247,7 +247,9 @@ export interface RecapData {
   periodSub: string;
   tagline: string;
   verdict: string;
+  /** Everything lifted, summed — in `tonnageUnit`, the unit the period's boards were written in. */
   tonnage: number;
+  tonnageUnit: LoadUnit;
   tonnageComp: string;
   /**
    * Every rep the period counted, across every non-cardio family.
@@ -501,8 +503,10 @@ function buildRecap(
   year: number,
   unknowns: RecapUnknownMovement[],
   bodyweight: number,
+  athleteUnit: LoadUnit | undefined,
 ): RecapData {
   const totalVolume = ws.reduce((s, w) => s + (w.totalVolume ?? 0), 0);
+  const tonnageUnit = periodLoadUnit(ws, athleteUnit);
   const prCount = ws.filter(w => w.isPR).length;
   const epTotal = ws.reduce((s, w) => s + computeWorkoutEP(w, { bodyweight }).total, 0);
   // `duration` is a float (see the duration-minutes note); round the SUM once rather
@@ -619,7 +623,8 @@ function buildRecap(
     periodSub,
     tagline,
     verdict,
-    tonnage: Math.round(totalVolume),
+    tonnage: Math.round(fromKg(totalVolume, tonnageUnit)),
+    tonnageUnit,
     tonnageComp: tonnageComp(totalVolume),
     totalReps,
     repsPerSession: ws.length > 1 && totalReps > 0 ? Math.round(totalReps / ws.length) : null,
@@ -1278,6 +1283,8 @@ export function buildRecaps(
   bodyweight: number = DEFAULT_BW,
   /** Recaps already opened (useRecapSeen) — the rest are new. */
   opened: ReadonlySet<string> = new Set(),
+  /** The athlete's own unit — tonnage's unit when a period's boards mix kg and lb. */
+  weightUnit?: LoadUnit,
 ): UseRecapDataResult {
   const curMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const curQuarter = Math.floor(now.getMonth() / 3);
@@ -1330,21 +1337,21 @@ export function buildRecaps(
       data: buildRecap(
         ws, 'week', weekRecapId(monday),
         `WEEK ${isoWeekNumber(monday)}`, weekSubLabel(monday),
-        monday.getFullYear(), [], bodyweight,
+        monday.getFullYear(), [], bodyweight, weightUnit,
       ),
       end: sunday.getTime(),
     });
   }
   for (const { y, m, ws } of monthBuckets.values()) {
     entries.push({
-      data: buildRecap(ws, 'month', monthRecapId(y, m), MONTH_NAMES[m], String(y), y, unknownMovements, bodyweight),
+      data: buildRecap(ws, 'month', monthRecapId(y, m), MONTH_NAMES[m], String(y), y, unknownMovements, bodyweight, weightUnit),
       end: new Date(y, m + 1, 0).getTime(),
     });
   }
   for (const { y, q, ws } of seasonBuckets.values()) {
     const info = SEASON_LABELS[q];
     entries.push({
-      data: buildRecap(ws, 'season', seasonRecapId(y, q), info.name, `${info.sub} ${y}`, y, [], bodyweight),
+      data: buildRecap(ws, 'season', seasonRecapId(y, q), info.name, `${info.sub} ${y}`, y, [], bodyweight, weightUnit),
       end: new Date(y, q * 3 + 3, 0).getTime(),
     });
   }
@@ -1377,7 +1384,7 @@ export function buildRecaps(
       ...buildRecap(
         thisWeek, 'week', `${weekRecapId(curWeekStart)}-so-far`,
         'THIS WEEK', weekSubLabel(curWeekStart),
-        curWeekStart.getFullYear(), [], bodyweight,
+        curWeekStart.getFullYear(), [], bodyweight, weightUnit,
       ),
       inProgress: true,
     },
@@ -1403,10 +1410,11 @@ export function useRecapData(
    */
   bodyweight?: number,
   opened?: ReadonlySet<string>,
+  weightUnit?: LoadUnit,
 ): UseRecapDataResult {
   const result = useMemo(
-    () => buildRecaps(workouts, new Date(), bodyweight ?? DEFAULT_BW, opened),
-    [workouts, bodyweight, opened],
+    () => buildRecaps(workouts, new Date(), bodyweight ?? DEFAULT_BW, opened, weightUnit),
+    [workouts, bodyweight, opened, weightUnit],
   );
 
   useEffect(() => {

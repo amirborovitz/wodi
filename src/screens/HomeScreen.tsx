@@ -64,7 +64,7 @@ export function HomeScreen({
   // either way (the cap only ever sliced it); the rail trims to what it shows (GALLERY_MAX).
   const { workouts, loading, refresh, deleteWorkout, setWorkoutTest } = useWorkouts(Number.MAX_SAFE_INTEGER);
   const { planned, deleteSavedWod } = usePlannedWorkouts();
-  const { weekRecap, monthRecap, seasonRecap, weekSoFar } = useRecapData(workouts, user?.id, user?.weight);
+  const { weekRecap, monthRecap, seasonRecap, weekSoFar } = useRecapData(workouts, user?.id, user?.weight, undefined, user?.weightUnit);
   const weekStrip = useWeekSoFarStrip(weekSoFar);
   const profile = useProfileCompleteness();
   // Waits for the first logged workout, so the ask comes after the athlete has seen a poster.

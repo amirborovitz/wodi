@@ -523,7 +523,7 @@ export function buildWrappedCards(data: RecapData): WrappedCard[] {
             <div style={{ fontFamily: fD, fontSize: V(9, 5), fontWeight: 900, color: 'rgba(0,0,0,0.5)', textTransform: 'uppercase', lineHeight: 1 }}>
               every barbell, ball and bell
             </div>
-            <div><FitText color={W2_INK} ls={-0.05}>{`${data.tonnage.toLocaleString()} KG`}</FitText></div>
+            <div><FitText color={W2_INK} ls={-0.05}>{`${data.tonnage.toLocaleString()} ${data.tonnageUnit.toUpperCase()}`}</FitText></div>
             <div>
               <div style={{ fontFamily: fD, fontSize: V(13, 7.4), fontWeight: 900, color: W2_INK, lineHeight: 0.9, textTransform: 'uppercase', textWrap: 'balance' }}>
                 {data.tonnageComp}
@@ -748,7 +748,7 @@ function finaleFacts(
 ): [string, string, string][] {
   const facts: [string, string, string][] = [];
   if (data.totalReps > 0) facts.push([data.totalReps.toLocaleString(), 'total reps', BRAND.yellow]);
-  if (data.tonnage > 0) facts.push([`${data.tonnage.toLocaleString()} kg`, 'moved', W2_WHITE]);
+  if (data.tonnage > 0) facts.push([`${data.tonnage.toLocaleString()} ${data.tonnageUnit}`, 'moved', W2_WHITE]);
   if (top) facts.push([`${shortMoveName(top.name)} ${moveStatMeasure(top)}`, 'top move', W2_WHITE]);
   facts.push([
     `${data.workouts} sessions`,
