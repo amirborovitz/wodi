@@ -20,11 +20,14 @@ const SECONDS_PER_LOADED_SET = 90;
 
 interface WorkMovement {
   name?: string;
+  /** Which of the workout's exercises the movement was done in. */
+  exerciseIndex?: number;
   totalReps?: number;
   totalDistance?: number;
   totalCalories?: number;
   totalTime?: number;
   weight?: number;
+  /** The different weights used (often just a start and a finish) — never one per set. */
   weightProgression?: number[];
   /** 2 = a pair (one dumbbell in each hand). */
   implementCount?: number;
@@ -34,6 +37,7 @@ interface WorkMovement {
 export interface WeekWorkWorkout {
   /** Minutes on the workout's clock. */
   duration?: number;
+  exercises?: readonly { sets?: readonly { actualReps?: number; weight?: number }[] }[];
   workloadBreakdown?: { movements?: readonly WorkMovement[] };
 }
 
@@ -47,7 +51,9 @@ export interface TopMove {
   /** Heaviest load, when any. */
   topWeight: number | null;
   weightUnit: 'kg' | 'lb';
-  /** Sets with a load, when every one was saved as its own set; else null. */
+  /** Not every rep was at `topWeight`: the lift climbed, or began with an empty bar. */
+  climbed: boolean;
+  /** Sets of the lift, when each was saved with the same reps; else null. */
   sets: number | null;
   seconds: number;
 }
@@ -82,6 +88,13 @@ function repLoad(m: WorkMovement): number {
   const sets = m.weightProgression?.filter((x) => x > 0) ?? [];
   const weight = sets.length ? sets.reduce((a, b) => a + b, 0) / sets.length : (m.weight ?? 0);
   return weight * (m.implementCount === 2 ? 2 : 1);
+}
+
+/** The sets a loaded lift was saved in — only when they hold exactly its reps, so they are its own. */
+function savedSets(w: WeekWorkWorkout, m: WorkMovement): readonly { actualReps?: number; weight?: number }[] {
+  const sets = m.exerciseIndex != null ? w.exercises?.[m.exerciseIndex]?.sets ?? [] : [];
+  const reps = sets.reduce((sum, set) => sum + (set.actualReps ?? 0), 0);
+  return (m.weight ?? 0) > 0 && sets.length > 1 && reps === m.totalReps ? sets : [];
 }
 
 /** The heaviest load the athlete has saved for each movement. */
@@ -143,7 +156,9 @@ export function weekWork(workouts: readonly WeekWorkWorkout[], { history, bodywe
     for (const p of placed) {
       const seconds = p.seconds * scale;
       const prev = moves.get(p.name);
-      const sets = (p.m.weight ?? 0) > 0 && (p.m.weightProgression?.length ?? 0) > 1 ? p.m.weightProgression!.length : null;
+      const sets = savedSets(w, p.m);
+      const sameReps = sets.length > 0 && sets.every((set) => set.actualReps === sets[0].actualReps);
+      const isUneven = new Set(p.m.weightProgression ?? []).size > 1 || new Set(sets.map((set) => set.weight ?? 0)).size > 1;
       const weight = Math.max(p.m.weight ?? 0, ...(p.m.weightProgression ?? [])) || null;
       moves.set(p.name, {
         name: p.name,
@@ -152,9 +167,10 @@ export function weekWork(workouts: readonly WeekWorkWorkout[], { history, bodywe
         calories: (prev?.calories ?? 0) + (p.m.totalCalories ?? 0),
         metres: (prev?.metres ?? 0) + (p.m.totalDistance ?? 0),
         topWeight: Math.max(prev?.topWeight ?? 0, weight ?? 0) || null,
+        climbed: isUneven || (prev != null && (prev.climbed || prev.topWeight !== weight)),
         weightUnit: p.m.unit === 'lb' ? 'lb' : (prev?.weightUnit ?? 'kg'),
         // Sets only say "5×5" when the week holds that lift once; twice, they'd be added across days.
-        sets: prev ? null : sets,
+        sets: !prev && sameReps ? sets.length : null,
         seconds: (prev?.seconds ?? 0) + seconds,
       });
     }
@@ -171,7 +187,7 @@ export function weekWork(workouts: readonly WeekWorkWorkout[], { history, bodywe
   return { points, top };
 }
 
-/** The top move in its natural measure: "Echo Bike · 48 cal", "Back Squat · 5×5 @ 100 kg". */
+/** The top move in its natural measure: "Echo Bike · 48 cal", "Back Squat · 5×5 @ 100 kg", "46 reps · top 100 kg". */
 export function topMoveMeasure(top: TopMove): string {
   const cardio = CARDIO_FAMILIES.has(top.family);
   if (cardio && top.calories > 0) return `${Math.round(top.calories)} cal`;
@@ -179,8 +195,8 @@ export function topMoveMeasure(top: TopMove): string {
     return top.metres >= 1000 ? `${+(top.metres / 1000).toFixed(1)} km` : `${Math.round(top.metres)} m`;
   }
   if (top.reps > 0) {
-    const load = top.topWeight ? ` @ ${+top.topWeight.toFixed(1)} ${top.weightUnit}` : '';
-    if (top.sets && top.reps % top.sets === 0) return `${top.sets}×${top.reps / top.sets}${load}`;
+    const load = top.topWeight ? `${top.climbed ? ' · top' : ' @'} ${+top.topWeight.toFixed(1)} ${top.weightUnit}` : '';
+    if (top.sets) return `${top.sets}×${top.reps / top.sets}${load}`;
     return `${top.reps} reps${load}`;
   }
   return `${Math.round(top.seconds / 60)} min`;

@@ -45,11 +45,27 @@ describe('"This week" on Today', () => {
   });
 
   it('a bench week and a squat week read differently', () => {
-    const bench = week(1, 40, [{ duration: 40, workloadBreakdown: { movements: [{ name: 'Bench Press', totalReps: 25, weight: 80, weightProgression: [80, 80, 80, 80, 80] }, { name: 'Air Squat', totalReps: 30 }] } }]);
-    const squat = week(1, 40, [{ duration: 40, workloadBreakdown: { movements: [{ name: 'Back Squat', totalReps: 25, weight: 100, weightProgression: [100, 100, 100, 100, 100] }, { name: 'Push-up', totalReps: 30 }] } }]);
+    const fiveByFive = (weight: number) => [{ sets: Array.from({ length: 5 }, () => ({ actualReps: 5, weight })) }];
+    const bench = week(1, 40, [{ duration: 40, exercises: fiveByFive(80), workloadBreakdown: { movements: [{ name: 'Bench Press', exerciseIndex: 0, totalReps: 25, weight: 80 }, { name: 'Air Squat', totalReps: 30 }] } }]);
+    const squat = week(1, 40, [{ duration: 40, exercises: fiveByFive(100), workloadBreakdown: { movements: [{ name: 'Back Squat', exerciseIndex: 0, totalReps: 25, weight: 100 }, { name: 'Push-up', totalReps: 30 }] } }]);
     expect(bench.headline).toBe('upper');
     expect(squat.headline).toBe('lower');
     expect(squat.topMove).toEqual({ name: 'Back Squat', measure: '5×5 @ 100 kg' });
+  });
+
+  // 30 Dec 2026: 10 with the empty bar, then 8-8-6-6-4-4 from 70 to 100, read "2×23 @ 100 kg" — the
+  // start and the finish were counted as two sets.
+  it('a lift whose sets differ says its reps and its top weight, never made-up sets', () => {
+    const squat = (sets: { actualReps: number; weight?: number }[], weightProgression?: number[]) => week(1, 0, [{
+      duration: 20, exercises: [{ sets }],
+      workloadBreakdown: { movements: [{ name: 'Back Squat', exerciseIndex: 0, totalReps: sets.reduce((n, x) => n + x.actualReps, 0), weight: 100, weightProgression }] },
+    }]).topMove?.measure;
+    const reps = [10, 8, 8, 6, 6, 4, 4];
+    expect(squat(reps.map((actualReps, i) => ({ actualReps, weight: i === 1 ? 70 : i === 6 ? 100 : undefined })), [70, 100])).toBe('46 reps · top 100 kg');
+    // One weight, after an empty bar: not all of the reps were at it.
+    expect(squat(reps.map((actualReps, i) => ({ actualReps, weight: i > 0 ? 100 : undefined })))).toBe('46 reps · top 100 kg');
+    // The same reps every set, climbing.
+    expect(squat([70, 80, 90, 95, 100].map((weight) => ({ actualReps: 5, weight })), [70, 80, 90, 95, 100])).toBe('5×5 · top 100 kg');
   });
 
   it('a bike-only week shows the top move, no headline and no bar', () => {
