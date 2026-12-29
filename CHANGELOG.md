@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.6.7 — Squat posters say each set once
+
+### Posters
+
+- A lift written in several stretches shows each one as the board wrote it: "1 × 10", then "8-8-6-6-4-4". It was printed as "7 × 1" and "7 sets", with all the reps repeated under both.
+- Working sets between max sets count only themselves: "5 × 3", not "7 × 5".
+
+### Reading a board
+
+- When the AI credit has run out, Wodi says so instead of asking you to wait 2–3 minutes.
+
 ## v0.6.6 — Every set counts, however the board writes it
 
 ### Chat
