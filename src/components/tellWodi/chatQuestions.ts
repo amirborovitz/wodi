@@ -20,6 +20,7 @@ import { askableUncertainty } from '../../services/parseUncertainty';
 import { boardNumbers } from '../../services/recipe/boardNumbers';
 import { athleteLoops, recipeBlockAt, recipeIndex } from '../../services/recipe/totals';
 import type { Ask, RecipeBlock } from '../../services/recipe/types';
+import { askBlockPaths, isInsideBlocks } from '../../services/recipe/askScope';
 import { toMetres } from '../../utils/distanceUnits';
 import { lastLoadKey, lastLoadKeyFor, type LastLoad } from '../../utils/lastLoadHistory';
 import { resolveMovement } from '../../data/movementRegistry';
@@ -93,6 +94,9 @@ export interface ChatSlot {
   subject: string;
   /** Movement names the slot writes to (weight / choice). */
   movementNames?: string[];
+  /** The rows (movementKey) the slot writes to, when the AI named the blocks its question is
+   *  about. Absent = every row of one of movementNames. */
+  movementKeys?: string[];
   /** A choice slot's two sides, board-first: [as written, the alternative]. */
   options?: string[];
   /** The board's Rx loads for a weight slot, in the board's own unit (`rxUnit`). */
@@ -326,9 +330,9 @@ function maxSetSlot(r: StoryExerciseResult, key: string, i: number): ChatSlot {
 }
 
 /** Every movement once — a lift that recurs across tiers is one swap decision. */
-function distinctMovements(result: StoryExerciseResult): MovementResult[] {
+function distinctMovements(result: StoryExerciseResult, rows: readonly MovementResult[] = result.movementResults ?? []): MovementResult[] {
   const seen = new Set<string>();
-  return (result.movementResults ?? []).filter((mr) => {
+  return rows.filter((mr) => {
     const key = mr.movement.name.toLowerCase();
     if (seen.has(key)) return false;
     seen.add(key);
@@ -494,12 +498,18 @@ export function openSlots(
     const loads: ChatSlot[] = [];
     const choices: ChatSlot[] = [];
     const i = r.exerciseIndex;
-    const push = (list: ChatSlot[], slot: ChatSlot): void => {
+    // The rows the ask being read is about, when the AI named its blocks (set per ask below).
+    let scope: MovementResult[] | undefined;
+    const push = (list: ChatSlot[], given: ChatSlot): void => {
+      const slot = scope && given.movementNames
+        ? { ...given, movementKeys: scope.filter((mr) => given.movementNames!.some((n) => coversRow(n, mr))).map((mr) => mr.movementKey) }
+        : given;
       // Two asks that land on the same answer (one lift asked twice) are one question: its id is
       // where the answer is written, so a second would only be a duplicate of it.
       const taken = [structure, scores, loads, choices, optional].some((l) => l.some((s) => s.id === slot.id));
       if (!closed.has(slot.id) && !taken) list.push(block != null ? { ...slot, block } : slot);
     };
+    const partKey = key;
     const ladder = r.kind === 'score_rounds' ? r.exercise.ladderReps ?? [] : [];
     const blockScore = isScoredKind(r) ? resolveBlockScore(r.exercise) : undefined;
     const openScore = blockScore?.type === 'open_reps' ? blockScore : undefined;
@@ -511,10 +521,15 @@ export function openSlots(
     // WHAT to ask is the AI's: `asks`, decided in the same reading as the board. Each ask only
     // becomes the chat's card for it — the board's numbers on it, and where its answer is written.
     // Never a question the AI didn't ask, never one of its questions dropped for a rule of ours.
-    const rowsOf = (ask: Ask): MovementResult[] => distinctMovements(r).filter((mr) => ask.covers.some((name) => coversRow(name, mr)));
+    const rowsOf = (ask: Ask): MovementResult[] => distinctMovements(r, scope).filter((mr) => ask.covers.some((name) => coversRow(name, mr)));
     // A movement whose either/or the AI asks about on its own: the weight card doesn't answer it too.
     const choiceAsked = (mr: MovementResult): boolean => asks.some((ask) => ask.type === 'choice' && ask.covers.some((name) => coversRow(name, mr)));
     for (const ask of asks) {
+      // The blocks the AI says the question is about: its answer lands on the rows in them and on
+      // no other row of the same lift (an empty bar before the working sets is not asked).
+      const paths = askBlockPaths(r.exercise.recipe?.recipe, ask);
+      scope = paths ? (r.movementResults ?? []).filter((mr) => isInsideBlocks(mr.movement.recipePath, paths)) : undefined;
+      const key = paths ? `${partKey}.at${ask.blocks!.join('+')}` : partKey;
       const list = (fallback: ChatSlot[]): ChatSlot[] => (ask.optional ? optional : fallback);
       const said = (slot: ChatSlot): ChatSlot => ({ ...slot, ...(ask.question ? { prompt: ask.question } : {}), ...(ask.optional ? { asked: false } : {}) });
       const rows = rowsOf(ask);
@@ -711,6 +726,7 @@ export function openSlots(
         }
       }
     }
+    scope = undefined;
     // Partner work split between athletes: the score is the team's, the work is theirs. How much of
     // it they did — an even split is one tap; unanswered, the save takes the even split.
     const evenShare = splitShare(r);
@@ -818,14 +834,14 @@ function patchResult(
 
 function patchMovements(
   r: StoryExerciseResult,
-  names: string[],
+  slot: Pick<ChatSlot, 'movementNames' | 'movementKeys'>,
   patch: (mr: MovementResult) => Partial<MovementResult>,
 ): Partial<StoryExerciseResult> {
-  const keys = new Set(names.map((n) => n.toLowerCase()));
+  const names = new Set((slot.movementNames ?? []).map((n) => n.toLowerCase()));
+  const rows = slot.movementKeys ? new Set(slot.movementKeys) : undefined;
+  const writes = (mr: MovementResult): boolean => (rows ? rows.has(mr.movementKey) : names.has(mr.movement.name.toLowerCase()));
   return {
-    movementResults: (r.movementResults ?? []).map((mr) => (
-      keys.has(mr.movement.name.toLowerCase()) ? { ...mr, ...patch(mr) } : mr
-    )),
+    movementResults: (r.movementResults ?? []).map((mr) => (writes(mr) ? { ...mr, ...patch(mr) } : mr)),
   };
 }
 
@@ -871,7 +887,7 @@ function swapMovement(
 ): StoryExerciseResult[] {
   const name = (slot.movementNames ?? [])[0]?.toLowerCase();
   let scale: { factor: number; unit: SwapUnit | undefined } | undefined;
-  return patchResult(results, slot.exerciseIndex, (r) => patchMovements(r, slot.movementNames ?? [], (mr) => {
+  return patchResult(results, slot.exerciseIndex, (r) => patchMovements(r, slot, (mr) => {
     if (mr.movement.name.toLowerCase() !== name) return {};
     if (scale) {
       const board = namedSwap(mr, target).originalValue;
@@ -978,7 +994,7 @@ export function applyAnswer(
         ? answer.counts.map((n) => Math.round(n))
         : undefined;
       return {
-        results: patchResult(results, i, (r) => patchMovements(r, slot.movementNames ?? [], () => ({ [metric]: value, ...(eachSet ? { setReps: eachSet } : {}) }))),
+        results: patchResult(results, i, (r) => patchMovements(r, slot, () => ({ [metric]: value, ...(eachSet ? { setReps: eachSet } : {}) }))),
         closed: true,
       };
     }
@@ -1066,8 +1082,8 @@ export function applyAnswer(
       const weighed = patchResult(results, i, (r) => (
         usesResultLevelLoad(r)
           // The lone movement carries it too, so the result reads as filled everywhere.
-          ? { ...load, ...patchMovements(r, slot.movementNames ?? [], (mr) => ({ ...side(mr), ...load })) }
-          : patchMovements(r, slot.movementNames ?? [], (mr) => ({ ...side(mr), ...load }))
+          ? { ...load, ...patchMovements(r, slot, (mr) => ({ ...side(mr), ...load })) }
+          : patchMovements(r, slot, (mr) => ({ ...side(mr), ...load }))
       ));
       // "53 lb" says the unit too — the same as answering the unit question.
       return {
@@ -1079,7 +1095,13 @@ export function applyAnswer(
     case 'maxset': {
       // The reps ARE the max set; a bar alone says nothing about it, so the question stays open.
       if (!answer.count || answer.count <= 0) return { results, closed: false };
-      const maxed = patchResult(results, i, () => ({
+      // A max set the AI pinned to its own piece ("max reps @ 40kg" before and after the working
+      // sets) is that piece's set: its reps and bar go on its own rows, never on the part.
+      const maxed = slot.movementKeys ? patchResult(results, i, (r) => patchMovements(r, slot, () => ({
+        reps: Math.round(answer.count!),
+        setReps: [Math.round(answer.count!)],
+        ...(answer.weight && answer.weight > 0 ? { weight: answer.weight } : {}),
+      }))) : patchResult(results, i, () => ({
         maxReps: Math.round(answer.count!),
         ...(answer.weight && answer.weight > 0 ? { maxRepsWeight: answer.weight } : {}),
       }));
@@ -1101,7 +1123,7 @@ export function applyAnswer(
       // undoes the other option picked earlier.
       if (picked === asWritten) {
         return {
-          results: patchResult(results, i, (r) => patchMovements(r, slot.movementNames ?? [], (mr) => (
+          results: patchResult(results, i, (r) => patchMovements(r, slot, (mr) => (
             mr.substitution ? buildSubstitutionPatch(mr, null) : {}
           ))),
           closed: true,
@@ -1109,7 +1131,7 @@ export function applyAnswer(
       }
       if (picked !== alternative) return { results, closed: false };
       return {
-        results: patchResult(results, i, (r) => patchMovements(r, slot.movementNames ?? [], (mr) => (
+        results: patchResult(results, i, (r) => patchMovements(r, slot, (mr) => (
           buildSubstitutionPatch(mr, alternativeSubstitution(mr))
         ))),
         closed: true,
@@ -1699,7 +1721,10 @@ function loadGroups(
       const builds = result?.kind === 'load' && result.setsTotal > 1;
       return weightGroup(s, loadName(s), s.unit ?? 'kg', loadName(s), builds, likelyFor(s, lastLoads, builds));
     });
-  const maxSet = slots.find((s) => s.asked && s.kind === 'maxset' && sameSpot(s, first));
+  // A max set pinned to its own piece is its own card, asked in the AI's words; a part's one
+  // closing max set rides with its loads.
+  if (first.kind === 'maxset' && first.movementKeys) return [maxSetGroup(first, loadName(first), first.unit ?? 'kg')];
+  const maxSet = slots.find((s) => s.asked && s.kind === 'maxset' && sameSpot(s, first) && !s.movementKeys);
   return maxSet ? [...groups, maxSetGroup(maxSet, loadName(maxSet), maxSet.unit ?? 'kg')] : groups;
 }
 

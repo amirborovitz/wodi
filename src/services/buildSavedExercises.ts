@@ -20,10 +20,16 @@ export function buildSavedExercises(results: LegacyExerciseResult[]): { builtExe
     const fsKeys = getMovementKeys(baseMovements || []);
     // The athlete's own load for one movement occurrence, as the list they moved through.
     // Both movement lists bake it, so no consumer has to know which list it is reading.
+    // A piece the athlete answered on a row of its own keeps that row's weight and no other: one
+    // nobody gave a weight has none, never the weight of another piece of the same lift (an empty
+    // bar after the working sets borrowed theirs). A piece with no row of its own was answered
+    // under its lift's row, and takes that row's weight.
+    const ownRow = (mk: string): boolean => result.movementRowKeys?.includes(mk) ?? false;
     const loggedLoadFor = (mk: string, plainName: string): number[] | undefined => {
-      const progression = movementLookup(result.movementWeightProgressions || {}, mk, plainName);
+      const fallback = ownRow(mk) ? mk : plainName;
+      const progression = movementLookup(result.movementWeightProgressions || {}, mk, fallback);
       if (progression && progression.length > 0) return progression;
-      const single = movementLookup(result.movementWeights || {}, mk, plainName);
+      const single = movementLookup(result.movementWeights || {}, mk, fallback);
       return single && single > 0 ? [single] : undefined;
     };
     // One dumbbell or two, as the ATHLETE answered it — the same answer the totals multiply by.

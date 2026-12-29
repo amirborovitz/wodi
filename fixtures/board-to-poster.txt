@@ -28,7 +28,7 @@ bare-movement-station-emom
     total: Kettlebell Windmill · 36 reps · @ 50 kg
     total: Suitcase Carry · 120 m · @ 50
     total: Weighted Plank Hold · @ 50 kg
-  part 2 · METCON (Long) · emom
+  part 2 · Metcon · emom
     sets 1 · did 40 · kg 50
     - Echo Bike
     - Bar Muscle-up
@@ -249,9 +249,9 @@ board-emom-odd-even-max
     total: Bike · 72 cal
   POSTER
   page 1 · EMOM · hero 20 DOUBLE UNDER
-    [Each round]
-    6 CAL Bike · 72 cal total
-    Max Double Under · 20 total
+    [EMOM 12 MIN]
+    9/12 cal Bike · 72 cal total
+    Max Double Under · 20 reps
 
 board-every-3-max-pushups
   SAVED
@@ -449,6 +449,35 @@ board-partner-amrap-igug
     10 Bar-facing Burpees · 25 total
     200m Run · 500 m total
 
+board-partner-amrap-tuck-holds
+  SAVED
+  part 1 · Accessory · sets
+    sets 6
+    - Tuck Hold on rig
+    total: Tuck Hold on rig
+  part 2 · Criptmas! · amrap
+    sets 1 · did 300 · kg 50
+    - 12 · Dumbbell Snatch Alt · lifted 50
+    - 12 · Air Squat
+    - 12 · Navy Seal Burpee
+    - 12 · 1 Arm Dumbbell Thruster · lifted 50
+    - 12 · Ab Flutter Kick
+    total: Air Squat · 60 reps
+    total: Ab Flutter Kick · 60 reps
+    total: Dumbbell Snatch Alt · 30 reps · @ 50 lb
+    total: Navy Seal Burpee · 30 reps
+    total: 1 Arm Dumbbell Thruster · 30 reps · @ 50 lb
+  POSTER
+  page 1 · SKILL · hero ✓ DONE
+    [6 sets]
+    30s Tuck Hold on rig
+  page 2 · AMRAP · hero 5 OUR ROUNDS
+    12 Dumbbell Snatch Alts · mine 50lb · 30 total
+    12 Air Squats · 60 total
+    12 Navy Seal Burpees · 30 total
+    12 1 Arm Dumbbell Thrusters · mine 50lb · 30 total
+    12 Ab Flutter Kicks · 60 total
+
 board-partner-criptmas-tuck-holds
   SAVED
   part 1 · Accessory · sets
@@ -549,6 +578,82 @@ board-sled-push-intervals
     [6 sets]
     25m Sled Push · mine 50kg · 150 m total
 
+board-squat-empty-bar-then-e3m-buyin-21-15-9
+  SAVED
+  part 1 · Back Squat · strength
+    sets 6 · did 8-8-6-6-4-4 · kg 50-50-50-50-50-50
+    [once]
+    - 10 · Back Squat
+    [rounds · ×6]
+    - 8 · Back Squat · lifted 50
+    total: Back Squat · 46 reps · @ 50 kg
+  part 2 · Metcon · for_time
+    sets 1 · did 90 · kg 50
+    [buy_in]
+    - 400m · Run
+    [rounds · ×3]
+    - 21 · Single Arm Dumbbell Hang Clean and Jerk · lifted 50
+    - 21 · Toes to Bar
+    [cash_out]
+    - 400m · Run
+    total: Single Arm Dumbbell Hang Clean and Jerk · 45 reps · @ 50 lb
+    total: Toes to Bar · 45 reps
+    total: Run · 800 m
+  POSTER
+  page 1 · STRENGTH · hero 50 TOP SET
+    (reps line: 8-8-6-6-4-4 reps)
+    [EVERY 3:00]
+    1 × 10 Back Squat · 10 total
+    8-8-6-6-4-4 Back Squat · mine 50kg · 36 total
+  page 2 · FOR TIME · hero 12:00 MY TIME
+    [[21-15-9] FOR TIME (12 MIN CAP)]
+    [BUY-IN]
+    400m Run
+    []
+    21-15-9 Single Arm DB Hang C&J @ 50/35lb · mine 50lb
+    21-15-9 Toes to Bar
+    [CASH-OUT]
+    400m Run
+    800m Run · 45 Single Arm DB Hang C&Js · 45 T2B
+
+board-squat-max-sets-around-working-sets
+  SAVED
+  part 1 · Back Squat · strength
+    sets 7 · did 10-3-3-3-3-3-10 · kg 50-50-50-50-50-50-50
+    [rounds · ×1]
+    - Back Squat · lifted 50
+    [rounds · ×5]
+    - 3 · Back Squat · lifted 50
+    [rounds · ×1]
+    - Back Squat · lifted 50
+    total: Back Squat · 35 reps · @ 50 kg
+  POSTER
+  page 1 · STRENGTH · hero 50kg TOP SET
+    (reps line: 10-3-3-3-3-3-10 reps)
+    [7 sets]
+    Max Back Squat · mine 50kg × 10
+    5 × 3 Back Squat · mine 50kg · 15 total
+    Max Back Squat · mine 50kg × 10
+
+board-squat-ramp-sets-then-working-sets
+  SAVED
+  part 1 · Back Squat · strength
+    sets 9 · did 10-10-8-8-5-5-5-5-5 · kg –-–-40-40-50-50-50-50-50
+    [rounds · ×2]
+    - 10 · Back Squat
+    [rounds · ×2]
+    - 8 · Back Squat
+    [rounds · ×5]
+    - 5 · Back Squat · lifted 50
+    total: Back Squat · 61 reps · @ 50 kg
+  POSTER
+  page 1 · STRENGTH · hero 50kg TOP SET
+    (reps line: 10-10-8-8-5-5-5-5-5 reps)
+    [9 sets]
+    2 × 10 Back Squat · 20 total
+    2 × 8 Back Squat · mine 40kg · 16 total
+    5 × 5 Back Squat · mine 50kg · 25 total
+
 board-strength-bench-band-between-sets
   SAVED
   part 1 · Strength · strength
@@ -567,7 +672,7 @@ board-strength-bench-band-between-sets
 board-strength-build-heavy-single
   SAVED
   part 1 · Back Squat · strength
-    sets 1 · did 4 · kg 50
+    sets 3 · did 1-3-3 · kg 50-50-50
     [once]
     - 1 · Back Squat · lifted 50
     [rounds · ×2]
@@ -575,7 +680,8 @@ board-strength-build-heavy-single
     total: Back Squat · 7 reps · @ 50 kg
   POSTER
   page 1 · STRENGTH · hero 50kg TOP SET
-    (reps line: 4 reps)
+    (reps line: 1-3-3 reps)
+    [3 sets]
     Back Squat · mine 50kg · 7 total
     3 Back Squat · mine 50kg · 9 total
 
@@ -746,7 +852,7 @@ board-two-scored-metcons
 board-typed-sets-then-interval-metcon
   SAVED
   part 1 · Strict Press · strength
-    sets 4 · kg 50-50-50-50
+    sets 4
     - Strict Press
   part 2 · Metcon · emom
     sets 8 · did 6-6-6-6-6-6-6-6 · kg 50-50-50-50-50-50-50-50
@@ -755,7 +861,7 @@ board-typed-sets-then-interval-metcon
     total: Hang Clean to Push Press · 48 reps · @ 50 kg
     total: Echo Bike · 14400 m
   POSTER
-  page 1 · STRENGTH · hero 50 TOP SET
+  page 1 · STRENGTH · hero ✓ DONE
     [4 sets]
     Strict Press
   page 2 · EMOM · hero 50 TOP SET
@@ -1249,7 +1355,7 @@ station-emom-flutter-kick-time
     total: Tempo Dip · 40 reps
     total: Tempo Good Morning · 24 reps · @ 50 kg
     total: Strict Chest to Bar Pull-up · 20 reps
-  part 2 · Metcon · emom
+  part 2 · METCON · emom
     sets 1 · did 30 · kg 50
     - Echo Bike
     - Weighted Step-up · lifted 50
@@ -1268,12 +1374,12 @@ station-emom-flutter-kick-time
     6 Tempo Good Morning · mine 50kg · 24 total
     Max Tempo Dip · 40 total
   page 2 · EMOM · hero 160 TOTAL REPS
-    [4 rounds]
-    Max Echo Bike · mine 40cal
-    Max Weighted Step-up · mine 50kg · 40 total
-    Max American Kettlebell Swing · mine 50kg · 40 total
-    Max Double Under · 40 total
-    50s Flutter Kick
+    [4 ROUNDS · 1:00 WORK / 0:10 REST]
+    Max Echo Bike · 4 × 10 cal
+    Max Weighted Step-up · 50kg · 4 × 10 reps
+    Max American Kettlebell Swing · 16/24kg · 4 × 10 reps
+    Max Double Under · 4 × 10 reps
+    50s Flutter Kick · 3:20 total
 
 station-emom-rep-ranges
   SAVED

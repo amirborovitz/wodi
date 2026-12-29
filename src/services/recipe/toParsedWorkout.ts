@@ -17,6 +17,7 @@ import type {
 } from '../../types';
 import type { Amount, PartRecipe, RecipeBlock, RecipeItem, RecipeMovement, QuantityKind } from './types';
 import { recipeIndex, type RecipePath } from './totals';
+import { askBlockPaths, isInsideBlocks } from './askScope';
 
 const childPath = (path: RecipePath, index: number): RecipePath => (path === '' ? String(index) : `${path}.${index}`);
 
@@ -219,16 +220,20 @@ function shapeOf(part: PartRecipe): Shape {
   // answer (block.role); work it gave no role is just done once, there, and named nothing.
   const sections: ParsedSection[] = [];
   let partCount = 0;
+  const pieceOf = pieceSignature(part);
   const walk = (items: RecipeItem[], basePath: RecipePath, part?: number): void => {
     const inPart = (section: ParsedSection): ParsedSection => (part != null ? { ...section, part } : section);
     let loose: ParsedMovement[] = [];
     let run: { block: RecipeBlock; path: RecipePath }[] = [];
     const closeLoose = (): void => {
-      if (loose.length > 0) sections.push(inPart({ sectionType: 'once', movements: loose }));
+      if (loose.length > 0) {
+        const paths = loose.flatMap((m) => (m.recipePath != null ? [m.recipePath] : []));
+        sections.push(inPart({ sectionType: 'once', movements: loose, ...(paths.length === loose.length ? { piece: pieceOf.ofPaths(paths) } : {}) }));
+      }
       loose = [];
     };
     const closeRun = (): void => {
-      sections.push(...runSections(run).map(inPart));
+      sections.push(...runSections(run, pieceOf).map(inPart));
       run = [];
     };
     const visit = (item: RecipeItem, itemPath: RecipePath): void => {
@@ -317,21 +322,61 @@ function blockSection({ block, path }: { block: RecipeBlock; path: RecipePath })
  * same blocks folded the same way wherever they sit — alone in the part, or beside work done
  * between their sets — so a set list never depends on what else the board wrote.
  */
-function runSections(run: { block: RecipeBlock; path: RecipePath }[]): ParsedSection[] {
+/**
+ * What makes blocks one piece of work: the same questions are about them (the AI's asks, each
+ * scoped to the blocks it names), and — for work no question is about — the same load the board
+ * gives them. An empty bar, a set at 40 kg and the working sets at 75% are three pieces even when
+ * they are one lift; "5-5-4-4-3 @ 85%" asked as one weight is one. A reading whose asks name no
+ * blocks asks about each lift wherever it is, so its blocks fold as they always did.
+ */
+function pieceSignature(part: PartRecipe): PieceOf {
+  const asks = part.asks ?? [];
+  const scopes = asks.map((ask) => askBlockPaths(part.recipe, ask));
+  const { movements } = recipeIndex(part);
+  const ofPaths = (paths: RecipePath[]): string => {
+    const inside = paths.flatMap((path) => {
+      const movement = movements.get(path);
+      return movement ? [{ path, movement }] : [];
+    });
+    const covers = (i: number, name: string): boolean => asks[i].covers.some((c) => c.toLowerCase() === name.toLowerCase());
+    const askedBy = scopes.flatMap((scope, i) => (
+      inside.some((m) => covers(i, m.movement.name) && (scope ? isInsideBlocks(m.path, scope) : true)) ? [i] : []
+    ));
+    if (askedBy.length > 0) return `asked:${askedBy.join(',')}`;
+    return `load:${inside.map((m) => JSON.stringify(m.movement.load ?? null)).join('|')}`;
+  };
+  const ofBlock = (block: RecipeBlock, path: RecipePath): string => {
+    const paths: RecipePath[] = [];
+    const walk = (b: RecipeBlock, at: RecipePath): void => b.items.forEach((item, i) => {
+      const itemPath = childPath(at, i);
+      if ('movement' in item) paths.push(itemPath);
+      else walk(item.block, itemPath);
+    });
+    walk(block, path);
+    return ofPaths(paths);
+  };
+  return Object.assign(ofBlock, { ofPaths });
+}
+
+type PieceOf = ((block: RecipeBlock, path: RecipePath) => string) & { ofPaths: (paths: RecipePath[]) => string };
+
+function runSections(run: { block: RecipeBlock; path: RecipePath }[], pieceOf: PieceOf): ParsedSection[] {
   const out: ParsedSection[] = [];
   let start = 0;
   while (start < run.length) {
     let end = run.length;
     let scheme: ReturnType<typeof setScheme>;
     for (; end - start >= 2; end -= 1) {
-      scheme = setScheme(run.slice(start, end));
+      const stretch = run.slice(start, end);
+      const piece = pieceOf(stretch[0].block, stretch[0].path);
+      scheme = stretch.every(({ block, path }) => pieceOf(block, path) === piece) ? setScheme(stretch) : undefined;
       if (scheme) break;
     }
     if (scheme) {
-      out.push({ sectionType: 'rounds', rounds: scheme.repsPerSet.length, movements: scheme.movements, repsPerSet: scheme.repsPerSet });
+      out.push({ sectionType: 'rounds', rounds: scheme.repsPerSet.length, movements: scheme.movements, repsPerSet: scheme.repsPerSet, piece: pieceOf(run[start].block, run[start].path) });
       start = end;
     } else {
-      out.push(blockSection(run[start]));
+      out.push({ ...blockSection(run[start]), piece: pieceOf(run[start].block, run[start].path) });
       start += 1;
     }
   }

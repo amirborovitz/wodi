@@ -86,6 +86,9 @@ export interface RecipeMovement {
 export type BlockRole = 'buy_in' | 'cash_out' | 'part';
 
 export interface RecipeBlock {
+  /** The AI's own tag for the block, unique in its part — how a question names the work it is
+   *  about. Absent on parts read before questions named blocks (2026-12-29). */
+  id?: string;
   /** How many times the block is done. Absent when the athlete's score decides (AMRAP). */
   repeat?: number;
   repeatBy: 'board' | 'athlete';
@@ -139,6 +142,9 @@ export interface Ask {
   type: AskType;
   /** The movements the answer is about, named as in the recipe. Empty = the whole part's result. */
   covers: string[];
+  /** The blocks (by id) holding the work the answer is about. Absent or empty = the movements it
+   *  covers wherever they are in the part. */
+  blocks?: string[];
   /** A count's unit of repetition: per round, per set, or one total. */
   per?: 'round' | 'set' | 'total';
   /** The save is complete without it — taken if they say it, never asked out loud. */

@@ -75,6 +75,7 @@ const movement = obj({
 export const RECIPE_RESPONSE_SCHEMA: JsonSchema = {
   $defs: {
     block: obj({
+      id: str,
       repeat: nullable(int),
       repeatBy: oneOf(['board', 'athlete']),
       clock: nullable(str),
@@ -129,6 +130,7 @@ export const RECIPE_RESPONSE_SCHEMA: JsonSchema = {
       items: obj({
         type: oneOf(ASK_TYPES),
         covers: { type: 'array', items: str },
+        blocks: { type: 'array', items: str },
         per: nullable(oneOf(ASK_PER)),
         optional: bool,
         question: str,

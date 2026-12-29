@@ -5,7 +5,7 @@ alternating-stations-amrap
 
 bare-movement-station-emom
   part 1 · Core & Stability · load
-  part 2 · METCON (Long) · score_open_reps
+  part 2 · Metcon · score_open_reps
     asks: What weights did you use on Core & Stability?
     asks: How many at each one, each round? And the weight?
 
@@ -116,6 +116,14 @@ board-partner-amrap-igug
     asks: How much of the work was yours?
     asks: What weight did you use for the power cleans?
 
+board-partner-amrap-tuck-holds
+  part 1 · Accessory · duration
+  part 2 · Criptmas! · score_rounds
+    asks: How many rounds did you get on Criptmas!?
+    asks: And into round 6 — which moves did you finish?
+    asks: How much of the work was yours on Criptmas!?
+    asks: What weights did you use on Criptmas!?
+
 board-partner-criptmas-tuck-holds
   part 1 · Accessory · duration
   part 2 · Criptmas! · score_rounds
@@ -140,11 +148,27 @@ board-sets-reps-not-written
 
 board-skill-hs-walk
   part 1 · Skill · intervals
-    asks nothing
+    asks: Did you do the handstand walk practice or the wall walk scale?
 
 board-sled-push-intervals
   part 1 · Sled Push · load
     asks: How heavy was the sled?
+
+board-squat-empty-bar-then-e3m-buyin-21-15-9
+  part 1 · Back Squat · load
+  part 2 · Metcon · score_time
+    asks: What weights did you use for the percentage back squat sets?
+    asks: What was your finish time, or did you hit the 12 minute cap? And the weight?
+
+board-squat-max-sets-around-working-sets
+  part 1 · Back Squat · load
+    asks: How many reps did you get on the first max-rep back squat set at 40kg?
+    asks: What weight did you use for the 5 x 3 back squats at 80%?
+    asks: How many reps did you get on the last max-rep back squat set at 40kg?
+
+board-squat-ramp-sets-then-working-sets
+  part 1 · Back Squat · load
+    asks: What weight did you use for the 5 sets at 75%?
 
 board-strength-bench-band-between-sets
   part 1 · Strength · load
@@ -201,8 +225,7 @@ board-two-scored-metcons
 board-typed-sets-then-interval-metcon
   part 1 · Strict Press · load
   part 2 · Metcon · intervals
-    asks: How many reps did you do in each of the 4 sets?
-    asks: What weight did you use for the strict press?
+    asks: How many reps did you do in each of the 4 Strict Press sets?
     asks: What weight did you use for the hang clean to push press?
 
 board-wendler-531-plus
@@ -217,7 +240,7 @@ into-connected-emom-complex
   part 1 · Weightlifting · load
   part 2 · METCON · score_time
     asks: What weights did you use on Weightlifting?
-    asks: What was your time, or did you hit the 20 minute cap? And the weights?
+    asks: What was your finish time, or did you hit the 20 minute cap? And the weights?
 
 ladder-321-tiered-rounds
   part 1 · Metcon · score_time
@@ -235,7 +258,7 @@ multipart-emom-amrap
     asks: How many at each one, each set? And the weights?
     asks: How many rounds did you get on Metcon?
     asks: And into round 6 — which moves did you finish?
-    asks: What weight did you use for the deadlift?
+    asks: What weight did you use for the deadlifts?
 
 pair-paced-amrap
   part 1 · Front Squat · load
@@ -305,7 +328,7 @@ station-emom-cycles-encoding
 
 station-emom-flutter-kick-time
   part 1 · Strength · load
-  part 2 · Metcon · score_open_reps
+  part 2 · METCON · score_open_reps
     asks: What weight did you use for the tempo good mornings?
     asks: How many tempo dips each set?
     asks: How many at each one, each round? And the weights?

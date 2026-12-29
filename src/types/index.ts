@@ -656,6 +656,10 @@ export interface ParsedSection {
   // The block is ONE set list of its movements, a number per set as the board wrote it
   // ("5-5-4-4-3"); `rounds` is its length. Set by the recipe translation only.
   repsPerSet?: number[];
+  // Which piece of work the block is, as the AI's reading tells it: blocks the same questions are
+  // about (or, unasked, that the board loads alike) share one. Two pieces of one lift — an empty
+  // bar, then the working sets — are never one ladder's rungs. Set by the recipe translation only.
+  piece?: string;
   // ── The two halves of block scoring — set at different times, never together ──
   //
   // PARSE time (AI): presence means "this block carries its own score, of this type". Set only

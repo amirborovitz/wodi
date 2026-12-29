@@ -22,6 +22,10 @@ export interface LegacyExerciseResult {
   movementsWithoutLoad?: Record<string, true>;
   // Per-movement start->peak weight (sequential complex: each block builds its own weight).
   movementWeightProgressions?: Record<string, number[]>;
+  // The keys of the rows the athlete answered on, one per row. A piece with a row of its own keeps
+  // only that row's answers; a piece shown under another row (the same lift merged into one) takes
+  // that row's. Absent on results from before rows were listed.
+  movementRowKeys?: string[];
   movementAlternatives?: Record<string, string>;
   // The whole swap, not just the name it landed on. `movementAlternatives` is what the save path
   // bakes onto the movement; this is what lets a later edit take the bake back off.
@@ -166,7 +170,9 @@ function buildLegacyResult(r: StoryExerciseResult): LegacyExerciseResult {
         mdpr[n] = perTrip;
       }
     }
+    const rowKeys = (r.movementResults ?? []).map((m) => m.movementKey || m.movement.name);
     return {
+      ...(rowKeys.length > 0 ? { movementRowKeys: rowKeys } : {}),
       ...(Object.keys(mw).length > 0 ? { movementWeights: mw } : {}),
       ...(Object.keys(mwp).length > 0 ? { movementWeightProgressions: mwp } : {}),
       ...(Object.keys(md).length > 0 ? { movementDistances: md } : {}),
@@ -234,6 +240,12 @@ function buildLegacyResult(r: StoryExerciseResult): LegacyExerciseResult {
       ...buildMaps(),
     };
   }
+
+  // ── Pieces done one after another (an empty bar, a ramp set, then the working sets) ──
+  // Each piece is its own sets, in board order, with its own reps and its own load: never one
+  // "set" holding every piece's reps, the way a superset's set holds its movements'.
+  const pieceSets = sequentialPieceSets(r);
+  if (pieceSets) return { exercise: r.exercise, sets: pieceSets, rounds: pieceSets.length, notes: r.notes, ...buildMaps() };
 
   // ── Multi-movement block (complex, superset, strength circuit) ──
   // Each movement's own load is the truth and travels on movementResults → movementWeights /
@@ -395,4 +407,46 @@ function buildLegacyResult(r: StoryExerciseResult): LegacyExerciseResult {
 /** The session's team size as the logging results are built with it — the forms and the chat alike. */
 export function storyTeamSize(workout: ParsedWorkout): number | undefined {
   return workout.partnerWorkout ? (workout.teamSize ?? 2) : undefined;
+}
+
+/**
+ * The sets of a part that is one lift done in pieces one after another (an empty bar, a ramp set,
+ * the working sets) — sections the board writes in turn,
+ * with no repeat over the whole part. Each piece's rows are found by their place in the recipe;
+ * undefined when the part is not that shape or a row has no piece, so nothing is guessed.
+ */
+function sequentialPieceSets(r: StoryExerciseResult): ExerciseSet[] | undefined {
+  const sections = r.exercise.sections;
+  if (!sections || sections.length < 2 || r.exercise.suggestedRepsPerSet || (r.exercise.suggestedSets ?? 1) !== 1) return undefined;
+  // One lift's work in pieces — every piece the same movements. Pieces of different work done
+  // "in between" one another are rounds of a superset, which the path below already saves.
+  const names = (sec: typeof sections[number]): string => sec.movements.map((m) => m.name.toLowerCase()).join('|');
+  if (sections.some((sec) => names(sec) !== names(sections[0]))) return undefined;
+  const rows = r.movementResults ?? [];
+  const pieceOfRow = rows.map((m) => sections.findIndex((sec) => sec.movements.some((mov) => mov.recipePath != null && mov.recipePath === m.movement.recipePath)));
+  if (rows.length === 0 || pieceOfRow.some((i) => i < 0)) return undefined;
+  const sets: ExerciseSet[] = [];
+  sections.forEach((sec, si) => {
+    const own = rows.filter((_, ri) => pieceOfRow[ri] === si);
+    const count = sec.repsPerSet?.length ?? sec.rounds ?? 1;
+    const loads = own.filter((m) => m.kind === 'load' && m.loadMode !== 'bodyweight' && m.weight != null && m.weight > 0);
+    const anchor = loads.length === own.filter((m) => m.kind === 'load').length ? loads[0] : undefined;
+    const shared = anchor != null && loads.every((m) => m.weight === anchor.weight && (m.weightEnd ?? m.weight) === (anchor.weightEnd ?? anchor.weight)
+      && (m.setWeights ?? []).join() === (anchor.setWeights ?? []).join());
+    const boardLoad = own.length > 0 && own.every((m) => m.kind !== 'load') ? undefined
+      : own.map((m) => m.movement.rxWeights?.male ?? m.movement.rxWeights?.female).find((w) => w != null && w > 0);
+    for (let i = 0; i < count; i++) {
+      let weight: number | undefined;
+      if (shared && anchor) {
+        if (anchor.loadMode === 'per_set' && anchor.setWeights?.length) weight = anchor.setWeights[i];
+        else if (anchor.weightEnd != null && anchor.weightEnd !== anchor.weight) weight = i === 0 ? anchor.weight : i === count - 1 ? anchor.weightEnd : undefined;
+        else weight = anchor.weight;
+      } else if (loads.length === 0) {
+        weight = boardLoad;
+      }
+      const reps = sec.repsPerSet?.[i] ?? own.reduce((sum, m) => sum + (m.setReps?.[i] ?? m.reps ?? m.movement.reps ?? 0), 0);
+      sets.push({ id: `set-${sets.length}`, setNumber: sets.length + 1, targetReps: reps || undefined, actualReps: reps || undefined, weight, completed: true });
+    }
+  });
+  return sets;
 }

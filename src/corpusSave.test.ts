@@ -52,8 +52,6 @@ const POSTER_DROPS_KNOWN = [
   'board-e2mom-complex — part 1 Power Clean: 1 not on its line',
   'board-e2mom-complex — part 1 Front Squat: 1 not on its line',
   'board-e2mom-complex — part 1 Split Jerk: 1 not on its line',
-  'board-emom-odd-even-max — part 1 Bike: 9 not on its line',
-  'board-emom-odd-even-max — part 1 Bike: 12 not on its line',
   'board-five-three-one-and-metcon — part 1 Front Squat: 5 not on its line',
   'board-five-three-one-and-metcon — part 1 Front Squat: 3 not on its line',
   'board-five-three-one-and-metcon — part 1 Front Squat: 1 not on its line',

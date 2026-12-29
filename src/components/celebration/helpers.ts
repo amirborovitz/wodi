@@ -56,7 +56,7 @@ import {
 } from '../../services/celebrationStickerConfig';
 import { detectPartnerSplit, buildRoundLedger, type PartnerSplitInfo } from './partnerSplit';
 import { boardLineName, boardLineOfTotal, findMovementTotal, movementsForParts, createSubstitutionResolver, resolveOccurrenceLoad, getExercisePeakLoad, formatPeakLoadValue, substitutedFromName } from './movementResolution';
-import { hasSameMovementsEveryRound, hasSequentialBlocks, ladderTiers, roundTemplateTiers, sectionsEnumerateIntervals, sequentialBlockSetCount } from '../../utils/sectionShape';
+import { distinctPieceSections, hasSameMovementsEveryRound, hasSequentialBlocks, ladderTiers, roundTemplateTiers, sectionsEnumerateIntervals, sequentialBlockSetCount } from '../../utils/sectionShape';
 import { timeCapLabelFromText } from '../../utils/timeCap';
 import { blockCadence, formatCadenceClock } from '../../utils/blockClock';
 import { exerciseLoadUnit, movementLoadUnit, rxLoadUnit } from '../../utils/loadUnits';
@@ -2230,7 +2230,7 @@ function buildSequentialMovementRows(
  * shows its build ("45-55kg") exactly like a lone lift does, never flattened to one figure.
  */
 function buildStrengthBlockRows(exercise: Exercise, movements: MovementTotal[]): ArtifactRow[] {
-  const roundSections = (exercise.sections ?? []).filter((section) => section.sectionType === 'rounds');
+  const roundSections = distinctPieceSections(exercise) ?? (exercise.sections ?? []).filter((section) => section.sectionType === 'rounds');
   const occurrences = new Map<string, number>();
   for (const section of roundSections) {
     for (const mov of section.movements) {
@@ -2243,9 +2243,17 @@ function buildStrengthBlockRows(exercise: Exercise, movements: MovementTotal[]):
   // handed to the resolver when the pairing is confirmed (same lift, same reps), so a list that
   // doesn't line up never lends one block's load to another.
   let flatCursor = 0;
+  // The saved sets are one per set, block after block, when they line up with the blocks — then a
+  // block's own sets are the athlete's own numbers for it (a max set's count).
+  const setsOf = (section: typeof roundSections[number]): number => section.repsPerSet?.length ?? section.rounds ?? 1;
+  const savedSets = exercise.sets ?? [];
+  const setsLineUp = savedSets.length === roundSections.reduce((sum, section) => sum + setsOf(section), 0);
+  let setCursor = 0;
 
   return roundSections.flatMap((section) => {
     const rounds = section.rounds ?? 1;
+    const ownSets = setsLineUp ? savedSets.slice(setCursor, setCursor + setsOf(section)) : [];
+    setCursor += setsOf(section);
     return section.movements.map((mov): ArtifactRow => {
       const key = mov.name.toLowerCase();
       const candidate = exercise.movements?.[flatCursor++];
@@ -2265,18 +2273,25 @@ function buildStrengthBlockRows(exercise: Exercise, movements: MovementTotal[]):
         : mov.reps != null && mov.reps > 0 ? mov.reps * rounds : undefined;
       const totalReps = (occurrences.get(key) ?? 1) === 1 ? (actual?.totalReps ?? blockReps) : blockReps;
       const perSet = mov.repsDisplay ?? (mov.reps != null && mov.reps > 0 ? String(mov.reps) : undefined);
+      // A block the board leaves open ("max reps") says so; the athlete's count rides with their bar.
+      const counted = ownSets.map((set) => set.actualReps ?? 0).filter((reps) => reps > 0);
+      const openReps = mov.isMaxReps && !perSet && counted.length > 0 ? counted.join('-') : undefined;
+      const openPrimary = rounds > 1 ? `${rounds} × Max` : 'Max';
 
       return {
-        // The block's prescription as the board wrote it: "4 × 2", "3 × 15-20", "5-5-4-4-3".
-        primary: setList ? setList.join('-') : perSet ? `${rounds} × ${perSet}` : `${rounds} sets`,
+        // The block's prescription as the board wrote it: "4 × 2", "3 × 15-20", "5-5-4-4-3", "Max".
+        primary: setList ? setList.join('-') : perSet ? `${rounds} × ${perSet}` : mov.isMaxReps ? openPrimary : `${rounds} sets`,
         name: displayName,
         totalNote: totalReps ? `${totalReps} total` : undefined,
         subNote: totalReps ? `${totalReps} total` : undefined,
         mineKey: actual?.name ?? displayName,
         substitutedFrom: substitutedFromName(actual, mov.alternative),
         // The name-keyed mine map holds ONE value per movement, so blocks sharing a lift would
-        // all read the merged figure. This row already resolved its own occupant's load.
-        ...(load ? { mineOverride: formatLoggedLoad(load.weights, load.unit, load.implementCount) } : {}),
+        // all read the merged figure. This row already resolved its own occupant's load — and a
+        // block of a repeated lift with no load of its own (an empty bar before the working sets)
+        // shows none, never the other blocks'.
+        ...(load ? { mineOverride: `${formatLoggedLoad(load.weights, load.unit, load.implementCount)}${openReps ? ` × ${openReps}` : ''}` }
+          : (occurrences.get(key) ?? 1) > 1 ? { suppressMine: true } : {}),
         // No repeatCount: that field means "primary is ONE round's value", and this primary
         // already states the rounds ("4 × 2").
         accent: 'yellow',
@@ -3083,6 +3098,7 @@ export function buildPageArtifactSections(
   const prescribedRepsMap: Record<string, number> = {};
   const prescribedRepsDisplayMap: Record<string, string> = {};
   const prescribedCalsMap: Record<string, number> = {};
+  const prescribedCalsDisplayMap: Record<string, string> = {};
   const prescribedDistMap: Record<string, number> = {};
   const prescribedTimeMap: Record<string, number> = {};
   const prescribedWeightMap: Record<string, number> = {};
@@ -3109,7 +3125,10 @@ export function buildPageArtifactSections(
     if (m.reps) prescribedRepsMap[key] = m.reps;
     const repsText = readRepsDisplay(m);
     if (repsText) prescribedRepsDisplayMap[key] = repsText;
-    if (m.calories) prescribedCalsMap[key] = m.calories;
+    // Calories the board sets — one number, or a women/men pair ("12/9 cal"), which is a number too.
+    const boardCals = m.calories || m.rxCalories?.male || m.rxCalories?.female;
+    if (boardCals) prescribedCalsMap[key] = boardCals;
+    if (!m.calories && boardCals && repsText) prescribedCalsDisplayMap[key] = repsText;
     if (m.distance) prescribedDistMap[key] = m.distance;
     if (m.time) prescribedTimeMap[key] = m.time;
     if (m.rxWeights?.male || m.rxWeights?.female) {
@@ -3250,7 +3269,7 @@ export function buildPageArtifactSections(
   // A strength piece told in sequential blocks ("4 sets: 2 Clean & Jerk, Into: 4 sets: 1 Clean &
   // Jerk"). Its story is one row per block, so both the header and the rows below take a
   // different shape from a single-block lift.
-  const isStrengthBlocks = isStrength && !hasStations && hasSequentialBlocks(exercise);
+  const isStrengthBlocks = isStrength && !hasStations && (hasSequentialBlocks(exercise) || distinctPieceSections(exercise) != null);
   // SAY THE ROUND ONCE, for every piece that is one round template — however the parse spelled the
   // passes (a section each, or written out end to end). "4 sets: 5-4-3-2 Strict C2B / 25s hold /
   // 20-25 pike leg raise" is three board lines; printed pass by pass it was twelve. The for-time
@@ -3691,7 +3710,7 @@ export function buildPageArtifactSections(
             // the per-round quantity (i.e. the station was done more than once).
             const qty = prescTime && prescTime > 0 ? formatHoldDuration(prescTime)
               : prescDist && prescDist > 0 ? formatStationDistance(prescDist)
-              : prescCals && prescCals > 0 ? `${prescCals} cal`
+              : prescCals && prescCals > 0 ? `${prescribedCalsDisplayMap[key] ?? prescCals} cal`
               : prescribedRepsDisplayMap[key] ?? `${prescReps}`;
             const altSuffix = formatMovementAlternativeSuffix({
               name: displayName,

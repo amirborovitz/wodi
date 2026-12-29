@@ -13,6 +13,7 @@ interface SectionLike<M extends MovementLike = MovementLike> {
   sectionType?: string;
   rounds?: number | null;
   movements?: M[];
+  piece?: string;
 }
 
 /** The prescribed work for one movement — what changes from ladder rung to ladder rung. */
@@ -84,6 +85,8 @@ export function hasSameMovementsEveryRound(exercise: { sections?: SectionLike[] 
   const shape = ladderTiers(exercise);
   if (!shape) return false;
   const roundSections = (exercise?.sections ?? []).filter((s) => s.sectionType === 'rounds');
+  // Sections the AI's reading names as different pieces of work are never one ladder's rungs.
+  if (new Set(roundSections.map((s) => s.piece).filter((p) => p != null)).size > 1) return false;
   const first = shape.tiers[0];
   if (first.length === 0) return false;
   const sameNames = shape.tiers.every((tier) =>
@@ -170,8 +173,20 @@ function periodicPasses<M extends MovementLike>(list: M[]): M[][] | null {
 export function hasSequentialBlocks(exercise: { sections?: SectionLike[] } | null | undefined): boolean {
   const roundSections = (exercise?.sections ?? []).filter((s) => s.sectionType === 'rounds');
   if (roundSections.length < 2) return false;
+  // Pieces the AI's reading tells apart (a max set, the working sets, a max set) are blocks in
+  // turn however many times each is done.
+  if (new Set(roundSections.map((s) => s.piece).filter((p) => p != null)).size > 1) return true;
   if (!roundSections.every((s) => (s.rounds ?? 1) > 1)) return false;
   return !hasSameMovementsEveryRound(exercise);
+}
+
+/**
+ * The pieces a part is done in, in board order, when the AI's reading tells more than one apart
+ * (an empty bar done once, then the working sets) — work done once included. Null otherwise.
+ */
+export function distinctPieceSections<S extends SectionLike>(exercise: { sections?: S[] } | null | undefined): S[] | null {
+  const pieced = (exercise?.sections ?? []).filter((s) => s.piece != null && (s.sectionType === 'rounds' || s.sectionType === 'once'));
+  return new Set(pieced.map((s) => s.piece)).size > 1 ? pieced : null;
 }
 
 /** Total prescribed set count across sequential blocks (4 sets + 4 sets = 8). */

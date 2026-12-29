@@ -124,6 +124,9 @@ function readBlock(raw: unknown, path: string): RecipeBlock {
     repeatBy: oneOf(['board', 'athlete'] as const, b.repeatBy, `${path}.repeatBy`),
     items: list(b.items, `${path}.items`).map((item, i) => readItem(item, `${path}.items[${i}]`)),
   };
+  // Absent on a part read before questions named blocks (2026-12-29).
+  const id = optionalText(b.id, `${path}.id`);
+  if (id) block.id = id;
   const repeat = optionalNumber(b.repeat, `${path}.repeat`);
   if (repeat != null) block.repeat = repeat;
   const clock = optionalText(b.clock, `${path}.clock`);
@@ -200,6 +203,10 @@ function readAsks(raw: unknown): Ask[] | undefined {
       optional: ask.optional === true,
       question: text(ask.question, `asks[${i}].question`).trim(),
     };
+    if (ask.blocks != null) {
+      const blocks = list(ask.blocks, `asks[${i}].blocks`).map((id, j) => text(id, `asks[${i}].blocks[${j}]`).trim()).filter(Boolean);
+      if (blocks.length > 0) read.blocks = blocks;
+    }
     if (ask.per != null) read.per = oneOf(ASK_PER, ask.per, `asks[${i}].per`);
     return read;
   });
