@@ -1,6 +1,7 @@
 alternating-stations-amrap
   part 1 · Metcon · score_open_reps
-    asks: How many at each one, each round? And the weight? [Single Dumbbell Alternating Devil Press: reps; Sit-up: reps; Single Dumbbell Alternating Devil Press: weight]
+    asks: How many rounds did you get? [Rounds: rounds]
+    asks: What dumbbell weight did you use for the devil press? [Single Dumbbell Alternating Devil Press: weight]
     asks: Did you do double unders or singles?
 
 bare-movement-station-emom
@@ -19,10 +20,10 @@ board-amrap-rest-amrap
   part 1 · Metcon · score_rounds
     asks: How many rounds did you get on BLOCK 1? [Rounds: rounds]
     asks: And into round 6 — which moves did you finish?
-    asks: What wall ball weight did you use? [Wall Ball: weight]
+    asks: What weight did you use for the wall balls? [Wall Ball: weight]
     asks: How many rounds did you get on BLOCK 3? [Rounds: rounds]
     asks: And into round 6 — which moves did you finish?
-    asks: What kettlebell weight did you use? [Kettlebell Swing: weight]
+    asks: What weight kettlebell did you use? [American Kettlebell Swing: weight]
 
 board-ascending-ladder-amrap
   part 1 · Metcon · score_rounds
@@ -32,7 +33,7 @@ board-ascending-ladder-amrap
 
 board-bench-fixed-loads
   part 1 · Bench Press · load
-    asks: What weights did you use for the bench press sets? [Bench Press: start → peak]
+    asks: What weight did you use for the bench press sets? [Bench Press: start → peak]
 
 board-bodyweight-rounds
   part 1 · Metcon · score_time
@@ -52,7 +53,7 @@ board-chipper-descending
 
 board-dead-heat-nested-intervals
   part 1 · STRENGTH (Hinge) · load
-  part 2 · Metcon · intervals
+  part 2 · METCON (Intervals) · intervals
     asks: What weight did you use for the deadlifts? [Deadlift: start → peak]
     asks: What weight did you use for the power cleans? [Power Clean: weight]
 
@@ -71,7 +72,7 @@ board-e2mom-complex
 
 board-emom-4-stations
   part 1 · Metcon · intervals
-    asks: What kettlebell weight did you use? [American Kettlebell Swing: weight]
+    asks: What kettlebell weight did you use for the swings? [American Kettlebell Swing: weight]
 
 board-emom-odd-even-max
   part 1 · Metcon · score_open_reps
@@ -87,7 +88,7 @@ board-every-90s-sets
 
 board-ez-bar-accessory
   part 1 · Accessory · load
-    asks nothing
+    asks: What weight did you use for the bicep curls? [Bicep Curl: start → peak]
 
 board-five-three-one-and-metcon
   part 1 · Front Squat · load
@@ -106,7 +107,7 @@ board-front-squat-tempo-superset
     asks: What weight did you use for the front squats? [Front Squat: start → peak]
 
 board-grace
-  part 1 · Grace · score_time
+  part 1 · Clean and Jerk · score_time
     asks: What was your time? And the weight? [Time: min → sec; Clean and Jerk: weight]
 
 board-hebrew-mixed
@@ -121,7 +122,8 @@ board-hyrox-sim
 
 board-intervals-for-time-each-set
   part 1 · Metcon · score_time
-    asks: What was your time? And the weight? [Time: min → sec; American Kettlebell Swing: weight]
+    asks: What was your score?
+    asks: What kettlebell weight did you use? [American Kettlebell Swing: weight]
 
 board-kb-circuit-per-side
   part 1 · Metcon · score_time
@@ -133,7 +135,7 @@ board-ladder-up-down
 
 board-max-cj-window
   part 1 · Clean and Jerk · load
-    asks: What was your 1RM clean and jerk? [Clean and Jerk: weight]
+    asks: What was your 1RM Clean and Jerk? [Clean and Jerk: weight]
 
 board-murph-partitioned
   part 1 · MURPH · score_time
@@ -157,7 +159,7 @@ board-partner-amrap-tuck-holds
     asks: How many rounds did you get on Criptmas!? [Rounds: rounds]
     asks: And into round 6 — which moves did you finish?
     asks: How much of the work was yours on Criptmas!?
-    asks: What weights did you use on Criptmas!? [Dumbbell Snatch Alt: weight; 1 Arm Dumbbell Thruster: weight]
+    asks: What weights did you use on Criptmas!? [Dumbbell Snatch: weight; 1 Arm Dumbbell Thruster: weight]
 
 board-partner-criptmas-tuck-holds
   part 1 · Accessory · duration
@@ -187,17 +189,17 @@ board-run-intervals
 board-sets-reps-not-written
   part 1 · Strict Press · load
     asks: How many reps did you do in each of the 4 sets?
+    asks: What weight did you use for the strict press? [Strict Press: start → peak]
 
 board-skill-hs-walk
   part 1 · Skill · intervals
     asks: Did you do Handstand Walks or Wall Walks?
 
 board-skill-squat-percent-sets-then-21-15-9
-  part 1 · Back Squat · intervals
+  part 1 · Back Squat · load
   part 2 · WOD · score_time
     asks: What weights did you use for the percentage back squat sets? [Back Squat: start → peak]
-    asks: What was your time, or did you hit the 12 minute cap? And the weight? [Time: min → sec; Single Arm Dumbbell Hang Clean and Jerk: weight]
-    asks: Did you do toes to bar or toes over hips?
+    asks: What was your finish time, or did you hit the 12 minute cap? And the weight? [Time: min → sec; Single Arm Dumbbell Hang Clean and Jerk: weight]
 
 board-sled-push-intervals
   part 1 · Sled Push · load
@@ -212,21 +214,21 @@ board-squat-empty-bar-then-e3m-buyin-21-15-9
   part 2 · Metcon · score_time
     asks: What weights did you use for the percentage back squat sets? [Back Squat: start → peak]
     asks: What was your finish time, or did you hit the 12 minute cap? And the weight? [Time: min → sec; Single Arm Dumbbell Hang Clean and Jerk: weight]
-    asks: Did you do toes to bar or knee raises?
+    asks: Did you do toes to bar, toes over hips, or knee raises?
 
 board-squat-max-sets-around-working-sets
   part 1 · Back Squat · load
-    asks: How many reps did you get on the first max set at 40kg? [Max set: reps → weight]
-    asks: What weight did you use for the 5 sets at 80%? [Back Squat: start → peak]
-    asks: How many reps did you get on the second max set at 40kg? [Max set: reps → weight]
+    asks: How many reps did you get on the first max-rep set at 40kg? [Max set: reps → weight]
+    asks: What weight did you use for the 5 x 3 at 80%? [Back Squat: start → peak]
+    asks: How many reps did you get on the last max-rep set at 40kg? [Max set: reps → weight]
 
 board-squat-ramp-sets-then-working-sets
   part 1 · Back Squat · load
     asks: What weights did you use? [Back Squat: start → peak; Back Squat: start → peak]
 
 board-strength-bench-band-between-sets
-  part 1 · Strength · load
-    asks: What weight did you use for the bench press? [Bench Press: start → peak]
+  part 1 · Bench Press · load
+    asks: What weight did you use for the bench press sets? [Bench Press: start → peak]
 
 board-strength-build-heavy-single
   part 1 · Back Squat · load
@@ -240,7 +242,7 @@ board-structure-left-out
     asks: What weight did you use for the hang clean to push press? [Hang Clean to Push Press: weight]
 
 board-superset-a1-a2-rpe
-  part 1 · Dumbbell Bench Press and Bent Over Row · load
+  part 1 · Accessory · load
     asks: What weights did you use? [Dumbbell Bench Press: start → peak; Bent Over Row: start → peak]
 
 board-tabata-mix
@@ -253,7 +255,7 @@ board-tabata-squats
 
 board-team-of-3-relay
   part 1 · Metcon · score_time
-    asks: What was your team's finish time? And the weight? [Time: min → sec; Front Squat: weight]
+    asks: What was your finish time? And the weight? [Time: min → sec; Front Squat: weight]
 
 board-team-of-5-30rft-6-each
   part 1 · BODY ARMOR - Shoulders · reps
@@ -288,8 +290,8 @@ board-two-scored-metcons
 board-typed-sets-then-interval-metcon
   part 1 · Strict Press · load
   part 2 · Metcon · intervals
-    asks: How many reps did you do in each of the 4 sets?
-    asks: What weight did you use for the Strict Press? [Strict Press: start → peak]
+    asks: How many reps did you do in each of the 4 strict press sets?
+    asks: What weight did you use for the strict press? [Strict Press: start → peak]
     asks: What weight did you use for the hang clean to push press? [Hang Clean to Push Press: weight]
 
 board-wendler-531-plus
@@ -305,17 +307,17 @@ into-connected-emom-complex
   part 1 · Weightlifting · load
   part 2 · METCON (Medium-Long) · score_time
     asks: What weights did you use on Weightlifting? [Push Press: start → peak; Push Jerk: start → peak]
-    asks: What was your time, or did you hit the 20 minute cap? And the weights? [Time: min → sec; Russian Kettlebell Swing: weight; Goblet Squat: weight]
+    asks: What was your finish time, or did you hit the 20 minute cap? And the weights? [Time: min → sec; Russian Kettlebell Swing: weight; Goblet Squat: weight]
 
 ladder-321-tiered-rounds
   part 1 · Metcon · score_time
     asks: What was your finish time? And the weights? [Time: min → sec; Alternating Dumbbell Snatch: weight; Weighted Step-up: weight]
-    asks: Did you do double unders or singles?
+    asks: Did you do double unders or singles for the cash out?
 
 lettered-blocks-one-score
-  part 1 · Endurance · score_time
+  part 1 · Metcon · score_time
     asks: What was your finish time, or did you hit the 40 minute cap? And the weight? [Time: min → sec; American Kettlebell Swing: weight]
-    asks: Did you do double unders or single unders?
+    asks: Did you do Double Unders or Single Unders?
 
 multipart-emom-amrap
   part 1 · Power Clean / Squat Clean · load
@@ -329,7 +331,7 @@ pair-paced-amrap
   part 1 · Front Squat · load
   part 2 · Metcon · score_rounds
   part 3 · Accessory · reps
-    asks: What weight did you start and finish with for the front squats? [Front Squat: start → peak]
+    asks: What weight did you use for the front squats, from start to finish? [Front Squat: start → peak]
     asks: How many rounds did you get on Metcon? [Rounds: rounds]
     asks: And into round 6 — which moves did you finish?
     asks: How much of the work was yours on Metcon?
@@ -339,13 +341,14 @@ palindrome-partner-chipper
   part 1 · Core · load
   part 2 · METCON (Long) · score_time
     asks: What kettlebell weight did you use for the front rack carry? [Kettlebell Front Rack Carry: start → peak]
-    asks: What was your finish time, or did you hit the 30-minute cap? And the weight? [Time: min → sec; Kettlebell Clean and Jerk: weight]
+    asks: What was your finish time, or did you hit the 30 minute cap? And the weight? [Time: min → sec; Kettlebell Clean and Jerk: weight]
+    asks: How many pull-ups each round? [Pull-up: reps]
     asks: How much of the work was yours on METCON (Long)?
     asks: Which pulling option did you do?
 
 partner-bike-goal-side-job
   part 1 · Team of 2 · score_time
-    asks: What was your team’s finish time, or did you hit the 40 min cap? And the weight? [Time: min → sec; Wall Ball: weight]
+    asks: What was your team finish time, or did you hit the 40 min cap? And the weight? [Time: min → sec; Wall Ball: weight]
     asks: How much of the work was yours?
 
 partner-runner-amrap
@@ -364,17 +367,17 @@ partner-technical-heats
 
 partner-work-while-hold
   part 1 · Metcon · score_time
-    asks: What was your team's finish time? And the weight? [Time: min → sec; Thruster: weight]
+    asks: What was your team's time? And the weight? [Time: min → sec; Thruster: weight]
     asks: How much of the work was yours?
 
 partner-ygig-split-chipper
   part 1 · Partner Chipper · score_time
-    asks: What was your team's finish time, or did you hit the 30 min cap? And the weights? [Time: min → sec; Wall Ball: weight; Power Clean: weight]
+    asks: What was your finish time, or did you hit the 30 min cap? And the weights? [Time: min → sec; Wall Ball: weight; Power Clean: weight]
     asks: How much of the work was yours?
 
 per-movement-ladder-flat-collapse
   part 1 · Metcon · score_time
-    asks: What was your time, or did you hit the 12 minute cap? And the weight? [Time: min → sec; Twin Dumbbell Push Press: weight]
+    asks: What was your time, or did you hit the 12 minute cap? And the weight? [Time: min → sec; Push Press: weight]
     asks: Did you use dumbbells or kettlebells for the push press?
 
 plain-for-time-control
@@ -383,18 +386,18 @@ plain-for-time-control
 
 rx-alternative-ring-row
   part 1 · Metcon · score_time
-    asks: What was your finish time? And the weights? [Time: min → sec; Front Squat: weight; Shoulder to Overhead: weight]
-    asks: Did you do Pull-ups or Ring Rows?
+    asks: What was your time? And the weights? [Time: min → sec; Front Squat: weight; Shoulder to Overhead: weight]
+    asks: Did you do pull-ups or ring rows?
 
 station-emom-cycles-encoding
   part 1 · Metcon · intervals
     asks: How many at each one, each round? And the weight? [Pull-up: reps; Alternating Kettlebell Swing: reps; Alternating Kettlebell Swing: weight]
 
 station-emom-flutter-kick-time
-  part 1 · Strength · score_open_reps
-  part 2 · METCON · score_open_reps
-    asks: Roughly how many tempo dips each round on Strength?
-    asks: What weight did you use for the tempo good mornings? [Tempo Good Morning: weight]
+  part 1 · Strength · load
+  part 2 · METCON (Medium-Long) · score_open_reps
+    asks: What weight did you use for the tempo good mornings? [Tempo Good Morning: start → peak]
+    asks: How many tempo dips each set? [Tempo Dip: reps]
     asks: How many at each one, each round? And the weights? [Echo Bike: cal; Weighted Step-up: reps; American Kettlebell Swing: reps; Double Under: reps; Weighted Step-up: weight; American Kettlebell Swing: weight]
 
 station-emom-rep-ranges
@@ -402,9 +405,9 @@ station-emom-rep-ranges
     asks: How many at each one, each round? And the weight? [Pull-up: reps; Alternating Kettlebell Swing: reps; Alternating Kettlebell Swing: weight]
 
 thrust-interval-amrap-run-buyin
-  part 1 · STRENGTH (squat) · load
+  part 1 · Strength · load
   part 2 · METCON (Intervals) · score_rounds
     asks: What weight did you start at and finish at for the back squats? [Back Squat: start → peak]
     asks: How many rounds did you get on METCON (Intervals)? [Rounds: rounds]
-    asks: What weight did you use for the thrusters? [Dumbbell Thruster: weight]
-    asks: Did you do dumbbell thrusters or kettlebell thrusters?
+    asks: What weight did you use for the dumbbell thrusters? [Dumbbell Thruster: weight]
+    asks: Did you use dumbbells or kettlebells for the thrusters?

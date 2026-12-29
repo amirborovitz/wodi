@@ -74,6 +74,14 @@ describe('the poster every corpus board ends up with', () => {
     expect(linesOf(page)).toEqual(['1 × 15', '1 × 5', '1 × 5', '1 × 3', '4 × 4']);
   });
 
+  it('a lift that climbed shows where it started and where it finished, whatever its part is called', () => {
+    const minesOf = (name: string): string[] => postersOf(boards.find((b) => b.name === name)!.parsed)
+      .flatMap((wod) => rowsOf(wod).flatMap((row) => (row.kind === 'line' ? [row.mine] : [])));
+    // Read as strength one day and as accessory the next: the athlete's weights are the same.
+    expect(minesOf('board-superset-a1-a2-rpe')).toEqual(['50→70kg', '50→70kg']);
+    expect(minesOf('board-ez-bar-accessory')[0]).toBe('50→70kg');
+  });
+
   it('each stretch shows the weights of its own sets, never the whole climb', () => {
     const weights = (name: string, title: string): string[] => rowsOf(postersOf(boards.find((b) => b.name === name)!.parsed)
       .find((wod) => wod.title === title)!).flatMap((row) => (row.kind === 'line' ? [row.mine] : []));

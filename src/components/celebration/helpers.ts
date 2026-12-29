@@ -1407,6 +1407,8 @@ function buildCelebrationMovementRow(params: {
   const unit = actual?.unit === 'lb' ? 'lb' : 'kg';
   const unitUpper = unit.toUpperCase();
   const hasWeight = (weight || 0) > 0;
+  // A weight that climbed is a start and a finish, which no single figure says: `mine` prints both.
+  const climbed = (actual?.weightProgression?.length ?? 0) > 1;
   let accent: ArtifactRow['accent'] = hasWeight ? 'yellow' : (actual?.color || 'magenta');
   const subNoteParts: string[] = [];
   const totalLabel = (value: number, u?: string) => `${value}${u ? ` ${u}` : ''} total`;
@@ -1561,7 +1563,7 @@ function buildCelebrationMovementRow(params: {
     : null;
   const nameWithLoad = relayDistLabel != null
     ? `${relayDistLabel} ${displayName}`
-    : hasLoggedWeight && (perRoundReps ?? 0) > 0 && !isStrength
+    : hasLoggedWeight && (perRoundReps ?? 0) > 0 && !isStrength && !climbed
       ? `${displayName} @ ${weight}${unit}${weightEachSuffix}`
       : undefined;
 
@@ -1574,7 +1576,7 @@ function buildCelebrationMovementRow(params: {
     // loadSuffix, which artifactRowToPosterLine treats as a higher-priority override of `mine`.
     // `weight` here is `actual.weight`, an average across sets, so setting loadNote here for a
     // strength row always won-and-silently-replaced the correct progression with that average.
-    loadNote: hasWeight && !isStrength ? `${weight}${unit}${weightEachSuffix}` : undefined,
+    loadNote: hasWeight && !isStrength && !climbed ? `${weight}${unit}${weightEachSuffix}` : undefined,
     subNote: subNoteParts.slice(0, 1).join(' · ') || undefined,
     totalNote: subNoteParts.find((part) => /\btotal\b/i.test(part)),
     // The entry's board line: two lines can share a done name (a run swapped onto the board's

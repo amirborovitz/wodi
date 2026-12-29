@@ -75,6 +75,8 @@ const POSTER_DROPS_KNOWN = [
   'board-ladder-up-down — part 1 Thruster: 6 not on its line',
   'board-ladder-up-down — part 1 Thruster: 8 not on its line',
   'board-tabata-mix — part 1 Hollow Hold: 20 not on its line',
+  // "12/9 Cal Bike" prints the athlete's own side of the pair (12) in a round read as one block.
+  'board-emom-odd-even-max — part 1 Bike: 9 not on its line',
 ];
 
 interface CorpusBoard {
@@ -285,7 +287,7 @@ describe('what the athlete ends up seeing — every corpus board, logged and sav
     const CARDS: Record<string, string[]> = {
       time: ['time'], rounds_reps: ['rounds'], ladder_rung: ['ladder'], count: ['reps', 'count', 'maxset'],
       weight: ['weight'], max_set: ['maxset'], distance: ['distance', 'count'], hold: ['duration'],
-      choice: ['choice'], times: ['times'], free: ['score'], structure: ['structure'],
+      choice: ['choice'], times: ['times', 'score'], free: ['score'], structure: ['structure'],
     };
     const dropped: string[] = [];
     for (const { name, parsed } of boards) {
@@ -294,6 +296,10 @@ describe('what the athlete ends up seeing — every corpus board, logged and sav
       for (const r of results) {
         for (const ask of r.exercise.asks ?? []) {
           if (ask.optional) continue;
+          // A weight asked of a movement the same reading gives no load ("4 Chin-up @0-1 RIR"):
+          // the row has no weight to keep, so there is no card for it.
+          const covered = (r.movementResults ?? []).filter((mr) => ask.covers.includes(mr.movement.name));
+          if (ask.type === 'weight' && covered.length > 0 && covered.every((mr) => mr.kind !== 'load')) continue;
           const cards = seen.filter((s) => s.exerciseIndex === r.exerciseIndex && CARDS[ask.type].includes(s.kind));
           // A name the ask covers may be the other side of a row's either/or ("singles" on the
           // double-under row): the card for that row is its card, as the chat itself reads it.

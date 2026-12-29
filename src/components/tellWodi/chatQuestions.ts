@@ -714,7 +714,15 @@ export function openSlots(
           if (!recipe) break;
           const paths = rows.map((row) => row.movement.recipePath).filter((p): p is string => p != null);
           const loopPath = athleteLoops(recipe).counted.find((loop) => paths.some((p) => p.startsWith(`${loop}.`)));
-          if (loopPath == null) break;
+          if (loopPath == null) {
+            // Nothing here was repeated as far as they got, so there is no count to keep — "what
+            // were your times for the 5 sets?". Still the AI's question: asked as the part's result.
+            // OPEN: the card holds one answer, so a question about every set isn't put in its words.
+            if (!toAsk(`${key}.score`, Boolean(r.timeSeconds || r.rounds || r.repsTotal || r.weight))) break;
+            const slot = said({ id: `${key}.score`, kind: 'score', exerciseIndex: i, subject: part, asked: true });
+            push(list(scores), ask.per === 'set' ? { ...slot, prompt: undefined } : slot);
+            break;
+          }
           const id = `${key}.times.${loopPath}`;
           if (!toAsk(id, r.loopCounts?.[loopPath] != null)) break;
           push(list(scores), said({ id, kind: 'times', exerciseIndex: i, subject: loopName(recipeBlockAt(recipe, loopPath)), loopPath, asked: true }));

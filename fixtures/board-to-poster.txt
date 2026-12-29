@@ -1,22 +1,20 @@
 alternating-stations-amrap
   SAVED
   part 1 · Metcon · amrap_intervals
-    sets 1 · did 70 · kg 50
+    sets 1 · did 50 · kg 50
     - 200m · Run
     - Single Dumbbell Alternating Devil Press · lifted 50
     - 50 · Double Under
     - Sit-up
-    total: Double Under · 150 reps
-    total: Single Dumbbell Alternating Devil Press · 30 reps · @ 50 kg
-    total: Sit-up · 30 reps
-    total: Run · 600 m
+    total: Double Under · 300 reps
+    total: Run · 1200 m
   POSTER
-  page 1 · AMRAP · hero 60 TOTAL REPS
+  page 1 · AMRAP · hero 1.2km DISTANCE
     [2:00 WORK / 1:00 REST]
-    200m Run · 600m total
-    Max Single Dumbbell Alternating Devil Press · 15/22.5kg · 30 reps
-    50 Double Under / 80 Single Unders · 150 total
-    Max Sit-up · 30 reps
+    200m Run · 1.2km total
+    Max Single Dumbbell Alternating Devil Press · 15/22.5kg
+    50 Double Under / 80 Single Unders · 300 total
+    Max Sit-up
 
 bare-movement-station-emom
   SAVED
@@ -43,9 +41,9 @@ bare-movement-station-emom
   POSTER
   page 1 · ACCESSORY · hero 70 TOP SET
     [3 sets]
-    6 Kettlebell Windmills · mine 50kg · 36 total
-    20m Suitcase Carry · mine 50kg · 120 m total
-    40s Weighted Plank Hold · mine 50kg
+    6 Kettlebell Windmills · mine 50→70kg · 36 total
+    20m Suitcase Carry · mine 50→70kg · 120 m total
+    40s Weighted Plank Hold · mine 50→70kg
   page 2 · EMOM · hero 250 TOTAL REPS
     [5 rounds]
     Max Echo Bike · mine 50cal
@@ -79,10 +77,10 @@ board-amrap-rest-amrap
     - 9 · Pull-up
     [rounds · ×1]
     [rounds]
-    - 12 · Kettlebell Swing · lifted 50
+    - 12 · American Kettlebell Swing · lifted 50
     - 9 · Handstand Push-up
     total: Wall Ball · 60 reps · @ 50 lb
-    total: Kettlebell Swing · 60 reps · @ 50 lb
+    total: American Kettlebell Swing · 60 reps · @ 50 lb
     total: Pull-up · 45 reps
     total: Handstand Push-up · 45 reps
   POSTER
@@ -92,9 +90,9 @@ board-amrap-rest-amrap
     12 Wall Balls @ 20/14lb · mine 50lb
     9 Pull-ups
     [BLOCK 2 · AMRAP 6:00]
-    12 Kettlebell Swings @ 53/35lb · mine 50lb
+    12 American KB Swings @ 53/35lb · mine 50lb
     9 Handstand Push-ups
-    60 Wall Balls · 45 Pull-ups · 60 KB Swings · 45 HSPU
+    60 Wall Balls · 45 Pull-ups · 60 American KB Swings · 45 HSPU
 
 board-ascending-ladder-amrap
   SAVED
@@ -140,12 +138,12 @@ board-buyin-cashout-mile
   SAVED
   part 1 · Metcon · for_time
     sets 1 · did 90 · kg 50
-    [buy_in · Buy-in]
+    [buy_in]
     - 1mi · Run
     [rounds · ×3]
     - 15 · Deadlift · lifted 50
     - 15 · Handstand Push-up
-    [cash_out · Cash-out]
+    [cash_out]
     - 1mi · Run
     total: Deadlift · 45 reps · @ 50 kg
     total: Handstand Push-up · 45 reps
@@ -174,9 +172,9 @@ board-carries-and-holds
   POSTER
   page 1 · ACCESSORY · hero 2×70kg TOP SET
     [3 sets]
-    40m Farmer Carry · mine 50kg each · 120 m total
+    40m Farmer Carry · mine 50→70kg · 120 m total
     30s L-sit Hold
-    10 Single-arm Kettlebell Presses · mine 50kg · 60 total
+    10 Single-arm Kettlebell Presses · mine 50→70kg · 60 total
 
 board-chipper-descending
   SAVED
@@ -212,7 +210,7 @@ board-dead-heat-nested-intervals
     - 10 · LU Raise
     total: LU Raise · 30 reps
     total: Deadlift · 12 reps · @ 50→70 kg
-  part 2 · Metcon · emom
+  part 2 · METCON (Intervals) · emom
     sets 4 · did 20-20-20-20 · kg 50-50-50-50
     - 200m · Run
     - 10 · Power Clean · lifted 50
@@ -236,7 +234,7 @@ board-deadlift-top-set-backoff
   SAVED
   part 1 · Deadlift · strength
     sets 4 · did 3-6-6-6 · kg 50-50-–-70
-    [rounds · ×1]
+    [once]
     - 3 · Deadlift · lifted 50
     [rounds · ×3]
     - 6 · Deadlift · lifted 50→70
@@ -303,9 +301,9 @@ board-emom-odd-even-max
     total: Bike · 72 cal
   POSTER
   page 1 · EMOM · hero 20 DOUBLE UNDER
-    [EMOM 12 MIN]
-    9/12 cal Bike · 72 cal total
-    Max Double Under · 20 reps
+    [Each round]
+    12 CAL Bike · 72 cal total
+    Max Double Under · 20 total
 
 board-every-3-max-pushups
   SAVED
@@ -332,23 +330,23 @@ board-every-90s-sets
   POSTER
   page 1 · EMOM · hero 70kg TOP SET
     [8 rounds]
-    3 Hang Power Snatches · mine 50kg · 24 total
+    3 Hang Power Snatches · mine 50→70kg · 24 total
     6 Bar-facing Burpees · 48 total
 
 board-ez-bar-accessory
   SAVED
   part 1 · Accessory · sets
-    sets 3 · target 44-44-44 · did 44-44-44
-    - 12 · Bicep Curl
+    sets 3 · did 44-44-44 · kg 50-–-70
+    - 12 · Bicep Curl · lifted 50→70
     - 12 · Skull Crusher
     - 20 · Banded Face Pull
     total: Banded Face Pull · 60 reps
-    total: Bicep Curl · 36 reps
+    total: Bicep Curl · 36 reps · @ 50→70 kg
     total: Skull Crusher · 36 reps
   POSTER
-  page 1 · ACCESSORY · hero ✓ DONE
+  page 1 · ACCESSORY · hero 70kg TOP SET
     [3 sets]
-    12 Bicep Curls · 36 total
+    12 Bicep Curls · mine 50→70kg · 36 total
     12 Skull Crushers · 36 total
     20 Banded Face Pulls · 60 total
 
@@ -402,7 +400,7 @@ board-front-squat-tempo-superset
 
 board-grace
   SAVED
-  part 1 · Grace · for_time
+  part 1 · Clean and Jerk · for_time
     sets 1 · did 30 · kg 50
     - 30 · Clean and Jerk · lifted 50
     total: Clean and Jerk · 30 reps · @ 50 kg
@@ -473,7 +471,7 @@ board-intervals-for-time-each-set
     total: American Kettlebell Swing · 75 reps · @ 50 kg
     total: Run · 2000 m
   POSTER
-  page 1 · INTERVALS · hero 20:00 MY TIME
+  page 1 · INTERVALS · hero 2.0km DISTANCE
     [5 rounds]
     400m Run · 2.00 km total
     15 American Kettlebell Swings · mine 50kg · 75 total
@@ -534,7 +532,7 @@ board-murph-partitioned
     total: Run · 3219 m
   POSTER
   page 1 · FOR TIME · hero 20:00 MY TIME
-    [Partition as needed; with 20/14 lb vest]
+    [with 20/14 lb vest; Partition as needed]
     1 mile Run
     100 Pull-ups · mine 50lb
     200 Push-ups · mine 50lb
@@ -581,14 +579,14 @@ board-partner-amrap-tuck-holds
     total: Tuck Hold
   part 2 · Criptmas! · amrap
     sets 1 · did 300 · kg 50
-    - 12 · Dumbbell Snatch Alt · lifted 50
+    - 12 · Dumbbell Snatch · lifted 50
     - 12 · Air Squat
     - 12 · Navy Seal Burpee
     - 12 · 1 Arm Dumbbell Thruster · lifted 50
     - 12 · Ab Flutter Kick
     total: Air Squat · 60 reps
     total: Ab Flutter Kick · 60 reps
-    total: Dumbbell Snatch Alt · 30 reps · @ 50 lb
+    total: Dumbbell Snatch · 30 reps · @ 50 lb
     total: Navy Seal Burpee · 30 reps
     total: 1 Arm Dumbbell Thruster · 30 reps · @ 50 lb
   POSTER
@@ -596,7 +594,7 @@ board-partner-amrap-tuck-holds
     [6 sets]
     30s Tuck Hold
   page 2 · AMRAP · hero 5 OUR ROUNDS
-    12 Dumbbell Snatch Alts · mine 50lb · 30 total
+    12 Dumbbell Snatches · mine 50lb · 30 total
     12 Air Squats · 60 total
     12 Navy Seal Burpees · 30 total
     12 1 Arm Dumbbell Thrusters · mine 50lb · 30 total
@@ -711,10 +709,10 @@ board-run-intervals
 board-sets-reps-not-written
   SAVED
   part 1 · Strict Press · strength
-    sets 4
+    sets 4 · kg 50-–-–-70
     - Strict Press
   POSTER
-  page 1 · STRENGTH · hero ✓ TOP SET
+  page 1 · STRENGTH · hero 70kg TOP SET
 
 board-skill-hs-walk
   SAVED
@@ -729,7 +727,7 @@ board-skill-hs-walk
 
 board-skill-squat-percent-sets-then-21-15-9
   SAVED
-  part 1 · Back Squat · emom
+  part 1 · Back Squat · strength
     sets 7 · did 10-8-8-6-6-4-4 · kg –-50-–-–-–-–-70
     [once]
     - 10 · Back Squat
@@ -760,7 +758,7 @@ board-skill-squat-percent-sets-then-21-15-9
     400m Run
     []
     21-15-9 Single Arm DB Hang C&J @ 50/35lb · mine 50lb
-    21-15-9 Toes to Bar / 21 Toes Over Hips
+    21-15-9 Toes to Bar
     [CASH-OUT]
     400m Run
     800m Run · 45 Single Arm DB Hang C&Js · 45 T2B
@@ -778,7 +776,7 @@ board-sled-push-intervals
 
 board-snatch-pvc-then-emom
   SAVED
-  part 1 · Weightlifting · emom
+  part 1 · Weightlifting · strength
     sets 1 · did 12 · kg 50
     [buy_in · ×3]
     - 5 · PVC Pass Through
@@ -790,7 +788,6 @@ board-snatch-pvc-then-emom
     total: Overhead Squat · 15 reps
   POSTER
   page 1 · STRENGTH · hero 50kg TOP SET
-    [Strength]
     5 PVC Pass Through + Overhead Squat · 15 total
     5 Overhead Squat · 15 total
     2 Power Snatch · mine 50kg · 16 total
@@ -828,7 +825,7 @@ board-squat-empty-bar-then-e3m-buyin-21-15-9
     400m Run
     []
     21-15-9 Single Arm DB Hang C&J @ 50/35lb · mine 50lb
-    21-15-9 Toes to Bar / 21 Knee Raises
+    21-15-9 Toes to Bar / 21 Toes Over Hips
     [CASH-OUT]
     400m Run
     800m Run · 45 Single Arm DB Hang C&Js · 45 T2B
@@ -873,11 +870,11 @@ board-squat-ramp-sets-then-working-sets
 
 board-strength-bench-band-between-sets
   SAVED
-  part 1 · Strength · strength
+  part 1 · Bench Press · strength
     sets 5 · did 5-5-4-4-3 · kg 50-–-–-–-70
     [rounds · ×5]
     - 5 · Bench Press · lifted 50→70
-    [rounds · ×3]
+    [rounds · ×3 · In between sets]
     - 15-20 · Band Pull Apart
     total: Bench Press · 21 reps · @ 50→70 kg
   POSTER
@@ -924,7 +921,7 @@ board-structure-left-out
 
 board-superset-a1-a2-rpe
   SAVED
-  part 1 · Dumbbell Bench Press and Bent Over Row · strength
+  part 1 · Accessory · sets
     sets 3 · did 20-20-20 · kg 50-–-70
     - 10 · Dumbbell Bench Press · lifted 50→70
     - 10 · Bent Over Row · lifted 50→70
@@ -933,7 +930,7 @@ board-superset-a1-a2-rpe
   POSTER
   page 1 · STRENGTH · hero 2×70kg TOP SET
     [3 sets]
-    10 Dumbbell Bench Press · mine 50→70kg · 30 total
+    10 Dumbbell Bench Presses · mine 50→70kg · 30 total
     10 Bent Over Row · mine 50→70kg · 30 total
 
 board-tabata-mix
@@ -987,7 +984,7 @@ board-team-of-3-relay
 
 board-team-of-5-30rft-6-each
   SAVED
-  part 1 · BODY ARMOR - Shoulders · sets
+  part 1 · BODY ARMOR - Shoulders · bodyweight
     sets 2 · target 10-10 · did 10-10
     - 10-12 · Banded Scapular Push-up
     - 10 · Seated Shoulder External Rotation
@@ -1136,7 +1133,7 @@ board-wendler-531-plus
     - 1 · Deadlift · lifted 50→70
     total: Deadlift · 18 reps · @ 50→70 kg
   POSTER
-  page 1 · STRENGTH · hero 70kg TOP SET
+  page 1 · STRENGTH · hero 70kg MAX SET
     (reps line: 5-3-10 reps)
     [3 sets]
     5-3 Deadlift · mine 50→70kg · 8 total
@@ -1151,7 +1148,7 @@ board-zone2-bike
   POSTER
   page 1 · FOR TIME · hero 10cal BIKE
     [30 min
-Zone 2; conversational pace]
+Zone 2; Conversational pace]
     Max Bike · mine 10cal
 
 into-connected-emom-complex
@@ -1261,9 +1258,9 @@ ladder-321-tiered-rounds
 
 lettered-blocks-one-score
   SAVED
-  part 1 · Endurance · for_time
+  part 1 · Metcon · for_time
     sets 1 · did 56 · kg 50
-    [rounds · ×10]
+    [rounds · ×10 · A]
     - 4 · Burpee
     - 6 · Air Squat
     - 8 · Sit-up
@@ -1271,7 +1268,7 @@ lettered-blocks-one-score
     - 4 · Pull-up
     - 6 · Push-up
     - 20 · Double Under
-    [rounds · ×10]
+    [rounds · ×10 · C]
     - 5/6 · Echo Bike
     - 8 · American Kettlebell Swing · lifted 50
     total: Double Under · 200 reps
@@ -1285,7 +1282,7 @@ lettered-blocks-one-score
   POSTER
   page 1 · FOR TIME · hero 40:00 MY TIME
     [FOR TIME (40 MIN CAP)]
-    [10×]
+    [10× · PART A]
     4 Burpees
     6 Air Squats
     8 Sit-ups
@@ -1293,7 +1290,7 @@ lettered-blocks-one-score
     4 Pull-ups
     6 Push-ups
     20 Double Unders / 40 Single Unders
-    [10×]
+    [10× · PART C]
     5/6cal Echo Bike
     8 American KB Swings
     40 Burpees · 60 Air Squats · 80 Sit-ups · 40 Pull-ups · 60 Push-ups · 200 DU · 60 cal Echo Bike · 80 American KB Swings
@@ -1315,7 +1312,7 @@ multipart-emom-amrap
     total: Push-up · 50 reps
     total: Deadlift · 25 reps · @ 50 kg
   POSTER
-  page 1 · STRENGTH · hero 160 TOTAL REPS
+  page 1 · STRENGTH · hero 70 TOP SET
     [8 sets]
     10 Power Clean · mine 50→70kg · 80 total
     10 Squat Clean · mine 50→70kg · 80 total
@@ -1335,8 +1332,6 @@ pair-paced-amrap
     - 200m · Run
     - 6 · Thruster · lifted 50
     - 6 · Burpee
-    total: Thruster · 15 reps · @ 50 kg
-    total: Burpee · 15 reps
   part 3 · Accessory · sets
     sets 2
     - 15-20 · Tibialis Raise
@@ -1349,8 +1344,8 @@ pair-paced-amrap
   page 2 · AMRAP · hero 5 OUR ROUNDS
     [5 ROUNDS]
     200m Run
-    6 Thruster @ 35/50kg · mine 50kg · 15 total
-    6 Burpee · 15 total
+    6 Thruster @ 35/50kg
+    6 Burpee
   page 3 · ACCESSORY · hero ✓ DONE
     [2 sets]
     15-20 Tibialis Raise
@@ -1365,23 +1360,25 @@ palindrome-partner-chipper
     total: Russian Twist · 90 reps
     total: Kettlebell Front Rack Carry · 150 m · @ 50→70
   part 2 · METCON (Long) · for_time
-    sets 1 · did 320 · kg 50
+    sets 1 · did 330 · kg 50
     - 600m · Run
     - 80 · Kettlebell Clean and Jerk · lifted 50
     - 60 · Box Jump Over
     - 40 · Bar Muscle-up
+    - Pull-up
     - 60 · Box Jump Over
     - 80 · Kettlebell Clean and Jerk · lifted 50
     - 600m · Run
     total: Kettlebell Clean and Jerk · 80 reps · @ 100 kg
     total: Box Jump Over · 60 reps
     total: Bar Muscle-up · 20 reps
+    total: Pull-up · 10 reps
     total: Run · 1200 m
   POSTER
   page 1 · ACCESSORY · hero 2×70 TOP SET
     [3 sets]
     30 Russian Twists · 90 total
-    50m Kettlebell Front Rack Carry · mine 50kg each · 150 m total
+    50m Kettlebell Front Rack Carry · mine 50→70kg · 150 m total
   page 2 · FOR TIME · hero 30:00 OUR TIME
     [30 minutes T.C.
 For time]
@@ -1389,6 +1386,7 @@ For time]
     80 Kettlebell Clean and Jerks · mine 50kg each · team 40
     60 Box Jump Overs · team 30
     40 Bar Muscle-ups · team 20 · 20 total
+    10 Pull-ups · team 5
     60 Box Jump Overs · team 30
     80 Kettlebell Clean and Jerks · mine 50kg each · team 40
     600m Run
@@ -1406,7 +1404,7 @@ partner-bike-goal-side-job
   POSTER
   page 1 · FOR TIME · hero 40:00 OUR TIME
     [40 MIN CAP
-FOR TIME. TEAM OF 2. · ONE PARTNER WORKS THROUGH THIS SET WHILE THE OTHER RIDES. SWITCH AFTER EACH SET.]
+FOR TIME. ONE PARTNER RIDES WHILE THE OTHER DOES THE SET, THEN SWITCH AFTER EACH SET. · DONE WHILE THE OTHER PARTNER RIDES; SWITCH AFTER EACH SET.]
     20 km Echo Bike · team 10.00km
     []
     10 Wall Balls @ 9/6kg · mine 9kg · team 5
@@ -1511,24 +1509,24 @@ per-movement-ladder-flat-collapse
     sets 1 · did 225 · kg 50
     [rounds · ×1]
     - 50 · Air Squat
-    - 30 · Twin Dumbbell Push Press · lifted 50
+    - 30 · Push Press · lifted 50
     - 15 · Box Jump
     [rounds · ×1]
     - 40 · Air Squat
-    - 20 · Twin Dumbbell Push Press · lifted 50
+    - 20 · Push Press · lifted 50
     - 15 · Box Jump
     [rounds · ×1]
     - 30 · Air Squat
-    - 10 · Twin Dumbbell Push Press · lifted 50
+    - 10 · Push Press · lifted 50
     - 15 · Box Jump
     total: Air Squat · 120 reps
-    total: Twin Dumbbell Push Press · 60 reps · @ 100 kg
+    total: Push Press · 60 reps · @ 100 kg
     total: Box Jump · 45 reps
   POSTER
   page 1 · FOR TIME · hero 12:00 MY TIME
     [3 ROUNDS FOR TIME · 12 MIN CAP]
     50-40-30 Air Squats · 120 total
-    30-20-10 Twin DB Push Presses · 2×50KG · mine 2×50kg · 60 total
+    30-20-10 Push Presses · 2×50KG · mine 2×50kg · 60 total
     15 Box Jumps · 45 total
 
 plain-for-time-control
@@ -1610,14 +1608,14 @@ station-emom-cycles-encoding
 station-emom-flutter-kick-time
   SAVED
   part 1 · Strength · sets
-    sets 4 · did 5-5-5-5
+    sets 4 · did 21-21-21-21 · kg 50-–-–-70
     - 5 · Strict Chest to Bar Pull-up
-    - 6 · Tempo Good Morning · lifted 50
+    - 6 · Tempo Good Morning · lifted 50→70
     - Tempo Dip
-    total: Tempo Good Morning · 24 reps · @ 50 kg
+    total: Tempo Dip · 40 reps
+    total: Tempo Good Morning · 24 reps · @ 50→70 kg
     total: Strict Chest to Bar Pull-up · 20 reps
-    total: Tempo Dip · 20 reps
-  part 2 · METCON · emom
+  part 2 · METCON (Medium-Long) · emom
     sets 1 · did 30 · kg 50
     - Echo Bike
     - Weighted Step-up · lifted 50
@@ -1630,11 +1628,11 @@ station-emom-flutter-kick-time
     total: Echo Bike · 40 cal
     total: Flutter Kick
   POSTER
-  page 1 · STRENGTH · hero 20 TEMPO DIP
+  page 1 · STRENGTH · hero 70 TOP SET
     [4 sets]
     5 Strict Chest to Bar Pull-up · 20 total
-    6 Tempo Good Morning · mine 50kg · 24 total
-    Max Tempo Dip · 20 total
+    6 Tempo Good Morning · mine 50→70kg · 24 total
+    Max Tempo Dip · 40 total
   page 2 · EMOM · hero 160 TOTAL REPS
     [4 ROUNDS · 1:00 WORK / 0:10 REST]
     Max Echo Bike · 4 × 10 cal
@@ -1662,7 +1660,7 @@ station-emom-rep-ranges
 
 thrust-interval-amrap-run-buyin
   SAVED
-  part 1 · STRENGTH (squat) · strength
+  part 1 · Strength · strength
     sets 5 · target 3-3-3-3-3 · did 3-3-3-3-3 · kg 50-–-–-–-70
     - 3 · Back Squat
     total: Back Squat · 15 reps · @ 50→70 kg

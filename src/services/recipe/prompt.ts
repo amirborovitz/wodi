@@ -77,7 +77,7 @@ For every movement, the total one athlete does when they complete the prescripti
 
 ASKS
 After the workout the athlete tells the app what the board left to them. List each thing they tell as one ask, in the order they would tell it. Ask nothing the board fixes; a part with nothing left open has no asks.
-Work done to prepare the body, care for it or practise how a movement is done — warm-up, mobility, prehab, activation, technique, whatever name the box gives it — is done as written, for quality and not for load or score: it has no asks. You decide from what the work is, not from what it is called.
+Work done to prepare the body, care for it or practise how a movement is done — warm-up, mobility, prehab, activation, technique, whatever name the box gives it — is done as written, for quality and not for score: how much of it they did is not asked. A weight they lifted is still theirs to tell, whatever the work is for; with no weight either, the part has no asks. You decide from what the work is, not from what it is called.
 - type — what kind of answer it is:
   - structure: the part doesn't say how many times its work was done — how many rounds or sets — so nothing else can be counted yet. How they did it: the rounds or sets, and the reps in each when the part doesn't say those either. It is the part's first ask; once they answer, the part is read again with their words, and its other asks come from that reading.
   - time: work done as fast as possible — their finish time, or that they hit the cap. When each set is timed on its own, per is "set".
