@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.6.6 — Every set counts, however the board writes it
+
+### Chat
+
+- Squats that climb from 50% to 85% are asked about again, and an empty bar never is.
+- "How many each set?" is counted in every set: 10 dips a set over 4 sets is 40.
+
+### Saving
+
+- A lift written in several stretches, or line by line, keeps every set — "heavy 3, then 3 × 6" is four sets, and an empty bar before the working sets is there too, with no weight.
+
+### Posters
+
+- Each stretch of a lift is its own line: "1 × 10 Back Squat", then "8-8-6-6-4-4 Back Squat · 36 total".
+- A max set shows the reps you got.
+- Barbell work under a "Skill" heading gets a strength poster.
+
 ## v0.6.5 — The same lift in more than one piece
 
 ### Chat
