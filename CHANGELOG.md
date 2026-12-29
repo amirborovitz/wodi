@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.6.9 — Weights are asked in skill work too
+
+### Chat
+
+- Lifts under a SKILL or practice heading ask for the weight you used. An empty bar still asks nothing.
+- When sets are done for time, the score question is no longer skipped.
+
+### Posters
+
+- A weight that went up over the sets shows where you started and where you finished on every poster, never one number in between.
+
 ## v0.6.8 — Start and finish weights are back
 
 ### Chat
