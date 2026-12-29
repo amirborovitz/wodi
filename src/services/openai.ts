@@ -57,8 +57,9 @@ export function isDailyLimitError(error: unknown): boolean {
  * never clears on its own — so it must never be reported as "try again in a few minutes".
  */
 export function isQuotaExhaustedError(error: unknown): boolean {
+  if (error instanceof ParseRateLimitError) return isQuotaExhaustedError(error.cause);
   const { code, message } = errorFields(error);
-  return code === 'insufficient_quota' || /insufficient[_ ]quota|exceeded your current quota/i.test(message);
+  return code === 'insufficient_quota' || code === 'credit_balance_exhausted' || /insufficient[_ ]quota|exceeded your current quota/i.test(message);
 }
 
 /**
