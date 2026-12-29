@@ -76,7 +76,7 @@ export function HomeScreen({
 
   // Last week's recap, plus last month's (or season's) beside it in a new month's first week.
   const recapSeen = useRecapSeen();
-  const recapDrops = useRecapDrops(weekRecap, monthRecap, seasonRecap, recapSeen);
+  const recapDrops = useRecapDrops(weekRecap, monthRecap, seasonRecap, recapSeen.opened);
   const deleteSheet = useDeleteSheet(deleteWorkout);
   const savedDeleteSheet = useDeleteSheet(deleteSavedWod);
   const { handlers: longPressHandlers, consumeLongPress } = useLongPress<string>(deleteSheet.open);
@@ -252,23 +252,24 @@ export function HomeScreen({
           </div>
         </motion.header>
 
-        {/* The ONE story slot above the posters (spec §2): a waiting recap, else the week in
-            progress. A recap is the better story early in the week; once it is opened or put
-            away (×), "This week" comes back. Month + week side by side, one tap each. */}
-        {recapDrops.drops.length > 0 ? (
-          <div className={recapDrops.drops.length > 1 ? styles.recapPair : styles.storySlot}>
-            {recapDrops.drops.map((data) => (
+        {/* The recaps on top, "This week" under them, then the posters — together, not one in
+            place of the other (owner, 2026-12-28; the spec's single story slot is set aside).
+            Last week's Mon–Wed, last month's on the 1st, opened or not; month + week side by side. */}
+        {recapDrops.length > 0 && (
+          <div className={recapDrops.length > 1 ? styles.recapPair : styles.recapSlot}>
+            {recapDrops.map(({ data, fresh }) => (
               <RecapReadyCard
                 key={data.id}
                 data={data}
-                compact={recapDrops.drops.length > 1}
+                fresh={fresh}
+                compact={recapDrops.length > 1}
                 onOpen={() => onOpenRecap?.(data)}
-                onDismiss={() => recapDrops.dismiss(data.id)}
               />
             ))}
           </div>
-        ) : weekStrip && (
-          <div className={styles.storySlot}>
+        )}
+        {weekStrip && (
+          <div className={styles.weekSlot}>
             <WeekSoFarStrip week={weekStrip} onOpen={() => weekSoFar && onOpenRecap?.(weekSoFar.recap)} />
           </div>
         )}
