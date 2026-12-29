@@ -140,6 +140,10 @@ export interface ArtifactRow {
   mineOverride?: string;
   accent: 'yellow' | 'magenta' | 'cyan';
   missing?: boolean;
+  /** How the board says the load of work whose weight nobody told ("empty barbell", "40%"). */
+  loadAsWritten?: string;
+  /** Done before or after the part's clock runs: the row stands outside the clock's heading. */
+  offClock?: boolean;
   stationRow?: boolean;
   roundLabel?: string; // left-aligned label for progressive round rows (R1, R2, BUY-IN, etc.)
   // Rounds this row's `primary` repeats over (e.g. 12 for "12 RFT"). When set and >1, `primary`

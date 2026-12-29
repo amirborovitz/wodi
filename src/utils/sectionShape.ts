@@ -14,6 +14,8 @@ interface SectionLike<M extends MovementLike = MovementLike> {
   rounds?: number | null;
   movements?: M[];
   piece?: string;
+  offClock?: boolean;
+  repsPerSet?: number[];
 }
 
 /** The prescribed work for one movement — what changes from ladder rung to ladder rung. */
@@ -196,6 +198,13 @@ export function distinctPieceSections<S extends SectionLike>(exercise: { section
 /** The sets a section holds: one per written rep count, else its rounds. */
 export function sectionSetCount(section: { repsPerSet?: number[]; rounds?: number | null }): number {
   return section.repsPerSet?.length ?? section.rounds ?? 1;
+}
+
+/** The sets a part's pieces hold off its clock ("10x empty bar", then "every 3:00 x 6"). */
+export function offClockSetCount(exercise: { sections?: SectionLike[] } | null | undefined): number {
+  return (distinctPieceSections(exercise) ?? [])
+    .filter((section) => section.offClock)
+    .reduce((sum, section) => sum + sectionSetCount(section), 0);
 }
 
 /** Total prescribed set count across sequential blocks (4 sets + 4 sets = 8). */

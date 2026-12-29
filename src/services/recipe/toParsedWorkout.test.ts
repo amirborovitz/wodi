@@ -57,6 +57,29 @@ describe('a recipe on the logging screens', () => {
     expect(shape(wrapped)).toEqual(shape(flat));
   });
 
+  describe('a lift done in stretches', () => {
+    const squat = (reps: number, note: string): RecipeItem => mv('Back Squat', reps, { equipment: 'barbell', load: { unit: 'kg', note } });
+    const ask = (blocks: string[]): PartRecipe['asks'] => [{ type: 'weight', covers: ['Back Squat'], blocks, question: 'What weight?' }] as PartRecipe['asks'];
+
+    it('knows which sets are off the clock that paces the others, and never lends one set\'s load to all', () => {
+      const ex = recipeToExercise(part([
+        block(1, [squat(10, 'empty Barbell')]),
+        block(1, [block(1, [squat(8, '@ 50%')]), block(1, [squat(6, '@ 70%')])], { id: 'sets', clock: 'E3M x 2' }),
+      ], { mode: 'emom', intervalSeconds: 180, intervalCount: 2 }, { kind: 'strength', asks: ask(['sets']) }), 'text');
+      expect(ex.sections?.map((s) => [s.offClock, s.repsPerSet, s.movements[0].loadAsWritten])).toEqual([
+        [true, undefined, 'empty Barbell'], [undefined, [8, 6], undefined],
+      ]);
+    });
+
+    it('a time limit on some of the sets paces none of them, so every set is the part\'s', () => {
+      const ex = recipeToExercise(part([
+        block(1, [squat(1, 'heavy single')], { id: 'top', clock: '15 min' }),
+        block(2, [squat(3, '85%')]),
+      ], { mode: 'strength' }, { kind: 'strength', asks: ask(['top']) }), 'text');
+      expect(ex.sections?.map((s) => s.offClock)).toEqual([undefined, undefined]);
+    });
+  });
+
   it('lists a changing set scheme as sets with their own reps', () => {
     const bench = part(
       [5, 5, 4, 4, 3].map((reps) => block(1, [mv('Bench Press', reps, { equipment: 'barbell' })])),

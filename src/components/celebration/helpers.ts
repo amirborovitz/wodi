@@ -2289,10 +2289,13 @@ function buildStrengthBlockRows(exercise: Exercise, movements: MovementTotal[]):
       const blockWeights = isRepeated && ownSets.length > 0 && section.movements.length === 1
         ? ownWeights.filter((weight, i) => weight !== ownWeights[i - 1])
         : load?.weights ?? [];
+      // No weight told for this stretch of the lift: what the board says of its load ("empty barbell").
+      const loadAsWritten = isRepeated && !(load && blockWeights.length > 0) ? mov.loadAsWritten?.toLowerCase() : undefined;
+      const prescribed = loadAsWritten && rounds === 1 ? perSet : perSet && `${rounds} × ${perSet}`;
 
       return {
         // The block's prescription as the board wrote it: "4 × 2", "3 × 15-20", "5-5-4-4-3", "Max".
-        primary: setList ? setList.join('-') : perSet ? `${rounds} × ${perSet}` : mov.isMaxReps ? openPrimary : `${rounds} sets`,
+        primary: setList ? setList.join('-') : prescribed ? prescribed : mov.isMaxReps ? openPrimary : `${rounds} sets`,
         name: displayName,
         totalNote: totalReps ? `${totalReps} total` : undefined,
         subNote: totalReps ? `${totalReps} total` : undefined,
@@ -2304,6 +2307,8 @@ function buildStrengthBlockRows(exercise: Exercise, movements: MovementTotal[]):
         // shows none, never the other blocks'.
         ...(load && blockWeights.length > 0 ? { mineOverride: `${formatLoggedLoad(blockWeights, load.unit, load.implementCount)}${openReps ? ` × ${openReps}` : ''}` }
           : isRepeated ? { suppressMine: true } : {}),
+        ...(loadAsWritten ? { loadAsWritten } : {}),
+        ...(section.offClock ? { offClock: true } : {}),
         // No repeatCount: that field means "primary is ONE round's value", and this primary
         // already states the rounds ("4 × 2").
         accent: 'yellow',
@@ -3913,12 +3918,19 @@ export function buildPageArtifactSections(
       ? [{ title: role === 'buy_in' ? 'BUY-IN' : 'CASH-OUT', rows: blockRows, hiddenCount: 0, isPartnerConfirmed: !!splitInfo }]
       : [];
   };
-  return [...onceOnlyBlock('buy_in'), {
+  // Sets done before the clock starts (or after it stops) stand on their own side of its heading.
+  const bodyRows = complexCollapsed.filter((r) => !r.onceOnly);
+  const clockStarts = bodyRows.findIndex((r) => !r.offClock);
+  const clockStops = bodyRows.length - [...bodyRows].reverse().findIndex((r) => !r.offClock);
+  const offClockBlock = (blockRows: ArtifactRow[]): ArtifactSection[] => (blockRows.length > 0
+    ? [{ title: exercise.name, rows: blockRows, hiddenCount: 0, isPartnerConfirmed: !!splitInfo }]
+    : []);
+  return [...onceOnlyBlock('buy_in'), ...offClockBlock(bodyRows.slice(0, Math.max(clockStarts, 0))), {
     eyebrow: sectionEyebrow,
     title: exercise.name,
     blueprint,
     structureNote,
-    rows: complexCollapsed.filter((r) => !r.onceOnly),
+    rows: clockStarts < 0 ? bodyRows : bodyRows.slice(clockStarts, clockStops),
     hiddenCount: 0,
     ...((descSchemeGlobal || strengthBubbleScheme) && {
       descLadderScheme: descSchemeGlobal ?? strengthBubbleScheme,
@@ -3926,7 +3938,7 @@ export function buildPageArtifactSections(
     }),
     roundLedger,
     isPartnerConfirmed: !!splitInfo,
-  }, ...onceOnlyBlock('cash_out')];
+  }, ...offClockBlock(clockStarts < 0 ? [] : bodyRows.slice(clockStops)), ...onceOnlyBlock('cash_out')];
 }
 
 // ─── Hero result ──────────────────────────────────────────────────────────────

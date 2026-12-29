@@ -21,6 +21,7 @@ import { movementNameTokens } from '../../../../utils/movementNameMatch';
 import { timeCapLabelFromText } from '../../../../utils/timeCap';
 import { blockCadence, formatCadenceTitle } from '../../../../utils/blockClock';
 import { isTabataBlock, isCoreTabataBlock } from '../../../../utils/coreTabata';
+import { offClockSetCount } from '../../../../utils/sectionShape';
 import { isMaxEffortPractice } from '../../mainPart';
 import { parseSourceDate } from '../../../../utils/workoutDate';
 import { prescribesUnbrokenMax } from '../../../logging/story/types';
@@ -146,6 +147,8 @@ export interface PosterBlock {
 export interface PosterLine {
   kind: 'line';
   rx: string;   // "10 Deadlift"
+  /** How the board says the load of a stretch with no weight told; ends the line (sayEachFactOnce). */
+  loadAsWritten?: string;
   load: string; // "60/40kg" (prescribed)
   mine: string; // "60kg" (what user did)
   total?: string;
@@ -547,8 +550,9 @@ function getPosterCompletedStrengthSets(exercise: Exercise): NonNullable<Exercis
 // Counted from the sets DONE, not the sets that carry reps: "4 sets, 5th max reps" writes no rep
 // count for the four, so counting reps called a five-set block "1 SETS" (VOLT, 2026-10-08).
 function formatPosterStrengthScheme(exercise: Exercise): string | undefined {
-  const done = exercise.sets.filter((set) => set.completed).length;
-  if (done === 0) return undefined;
+  // Sets off the part's clock ("10x empty bar, then every 3:00 x 6") have their own line above it.
+  const done = exercise.sets.filter((set) => set.completed).length - offClockSetCount(exercise);
+  if (done <= 0) return undefined;
   return done === 1 ? '1 SET' : `${done} SETS`;
 }
 
@@ -1348,6 +1352,7 @@ function artifactRowToPosterLine(row: ArtifactRow, mineMap?: Map<string, string>
     ...(stationChip ? { station: true } : {}),
     ladderTrack: row.ladderTrack,
     ...(row.parts ? { parts: row.parts } : {}),
+    ...(row.loadAsWritten ? { loadAsWritten: row.loadAsWritten } : {}),
   };
 }
 
@@ -1534,7 +1539,7 @@ function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null,
 
   // §4: the gym's short names on every row ("40 DB Clean & Jerks"); the details screen keeps the full one.
   rows = rows.map((row) => (row.kind === 'line'
-    ? { ...row, rx: abbreviateMovementForPoster(row.rx), swapFrom: row.swapFrom && abbreviateMovementForPoster(row.swapFrom) }
+    ? { ...row, rx: [abbreviateMovementForPoster(row.rx), row.loadAsWritten].filter(Boolean).join(' · '), swapFrom: row.swapFrom && abbreviateMovementForPoster(row.swapFrom) }
     : row));
 
   // §4: a word every total ends in is a column header, said once, on the header row above the

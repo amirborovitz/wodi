@@ -314,6 +314,34 @@ describe('what the athlete ends up seeing — every corpus board, logged and sav
     expect(dropped).toEqual([]);
   });
 
+  // Every other check answers an either/or with the board's first side. 30 Dec 2026: toes over hips
+  // picked on a 21-15-9 was saved as 21 of them and 24 toes to bar.
+  it('the other option, once picked, is what every round of it is saved as', () => {
+    const left: string[] = [];
+    let picks = 0;
+    for (const { name, parsed } of boards) {
+      const picked: ChatSlot[] = [];
+      const results = logAsWritten(parsed, undefined, (slot) => {
+        if (slot.kind !== 'choice' || !slot.options?.[1]) return asWritten(slot);
+        picked.push(slot);
+        return { ...asWritten(slot)!, choice: slot.options[1] };
+      });
+      picks += picked.length;
+      const written = savedAsWrittenTotals(parsed).movements;
+      const saved = savedAsWrittenTotals(parsed, results).movements;
+      for (const slot of picked) {
+        const [board, other] = slot.options!;
+        const of = (rows: typeof saved, n: string): (typeof saved)[number] | undefined => rows
+          .find((m) => m.exerciseIndex === slot.exerciseIndex && m.name.toLowerCase() === n.toLowerCase());
+        if (of(written, board) && of(saved, board)) {
+          left.push(`${name}: picked ${other}, still saved ${of(saved, board)!.totalReps} ${board}`);
+        }
+      }
+    }
+    expect(picks).toBeGreaterThan(8);
+    expect(left).toEqual([]);
+  });
+
   it('an edit reopens exactly what was logged, and saving it untouched changes nothing', () => {
     // Every board, every kind — AMRAPs and max tests too: the round trip isn't about the totals
     // being right, it's about an edit never turning one log into a different one.

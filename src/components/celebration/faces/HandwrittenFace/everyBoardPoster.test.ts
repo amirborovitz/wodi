@@ -64,7 +64,7 @@ describe('the poster every corpus board ends up with', () => {
   it('a lift written in several stretches prints each stretch as the board wrote it, once', () => {
     const board = boards.find(({ name }) => name === 'board-skill-squat-percent-sets-then-21-15-9')!;
     const page = postersOf(board.parsed).find((wod) => wod.title === 'BACK SQUAT')!;
-    expect(linesOf(page)).toEqual(['1 × 10', '8-8-6-6-4-4']);
+    expect(linesOf(page)).toEqual(['10 · empty barbell', '8-8-6-6-4-4']);
     expect(page.repsScheme).toBeUndefined();
   });
 
@@ -79,7 +79,16 @@ describe('the poster every corpus board ends up with', () => {
   it('sets written line by line keep their own counts', () => {
     const board = boards.find(({ name }) => name === 'board-press-warmup-bar-build')!;
     const page = postersOf(board.parsed).find((wod) => wod.title === 'STRICT PRESS')!;
-    expect(linesOf(page)).toEqual(['1 × 15', '1 × 5', '1 × 5', '1 × 3', '4 × 4']);
+    expect(linesOf(page)).toEqual(['1 × 15', '5 · 40%', '5 · 50%', '3 · 60%', '4 × 4']);
+  });
+
+  it('sets done before the clock starts stand above it, say their load, and are not its sets', () => {
+    for (const name of ['board-skill-squat-percent-sets-then-21-15-9', 'board-squat-empty-bar-then-e3m-buyin-21-15-9']) {
+      const page = postersOf(boards.find((b) => b.name === name)!.parsed).find((wod) => wod.title === 'BACK SQUAT')!;
+      expect(page.format).toBe('6 SETS');
+      const told = rowsOf(page).map((row) => (row.kind === 'line' ? row.rx : row.label || row.cap)).filter(Boolean);
+      expect(told).toEqual(['10 · empty barbell', 'EVERY 3:00', '8-8-6-6-4-4']);
+    }
   });
 
   it('a lift that climbed shows where it started and where it finished, whatever its part is called', () => {

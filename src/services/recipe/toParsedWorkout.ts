@@ -16,7 +16,8 @@ import type {
   WorkoutFormat, WorkoutType,
 } from '../../types';
 import type { Amount, PartRecipe, RecipeBlock, RecipeItem, RecipeMovement, QuantityKind } from './types';
-import { recipeIndex, type RecipePath } from './totals';
+import { recipeBlockAt, recipeIndex, type RecipePath } from './totals';
+import { distinctPieceSections } from '../../utils/sectionShape';
 import { askBlockPaths, isInsideBlocks } from './askScope';
 
 const childPath = (path: RecipePath, index: number): RecipePath => (path === '' ? String(index) : `${path}.${index}`);
@@ -80,6 +81,7 @@ function toMovement(m: RecipeMovement, path: RecipePath, factor: number, station
     if (value != null || women != null || men != null) {
       movement.rxWeights = { male: men ?? value, female: women ?? value, unit };
     }
+    if (m.load.note) movement.loadAsWritten = m.load.note;
   }
   // Loaded when it sits on an implement or the board gives it a weight. A note alone ("@0-1 RIR",
   // "@B.W.") is how to do it, not a load.
@@ -158,10 +160,15 @@ function setScheme(blocks: { block: RecipeBlock; path: RecipePath }[]): { moveme
     if (reps.size !== 1 || only == null) return undefined;
     for (let r = 0; r < timesOf(blocks[i].block); r++) repsPerSet.push(only);
   }
-  // One line stands for every set, so it carries a board weight only when every set has that one.
+  // One line stands for every set, so it carries a board load only when every set has that one.
   const movements = rounds[0].map((movement, m) => {
-    const isSameLoad = rounds.every((round) => JSON.stringify(round[m].rxWeights) === JSON.stringify(movement.rxWeights));
-    return isSameLoad ? movement : { ...movement, rxWeights: undefined };
+    const isShared = (of: (mov: ParsedMovement) => unknown): boolean => (
+      rounds.every((round) => JSON.stringify(of(round[m])) === JSON.stringify(of(movement))));
+    return {
+      ...movement,
+      ...(isShared((mov) => mov.rxWeights) ? {} : { rxWeights: undefined }),
+      ...(isShared((mov) => mov.loadAsWritten) ? {} : { loadAsWritten: undefined }),
+    };
   });
   return { movements, repsPerSet };
 }
@@ -403,6 +410,21 @@ function runSections(run: { block: RecipeBlock; path: RecipePath }[], pieceOf: P
   return out;
 }
 
+/**
+ * Marks the pieces done outside the clock that paces the part's sets ("every 3:00"), as the AI's
+ * blocks nest them. A time limit ("in 15 min") paces no sets, so nothing is outside it.
+ */
+function markOffClock(part: PartRecipe, sections: ParsedSection[]): ParsedSection[] {
+  const pieces = distinctPieceSections({ sections });
+  if (!pieces || part.logging.intervalSeconds == null) return sections;
+  const isClocked = (section: ParsedSection): boolean => section.movements.some(({ recipePath }) => {
+    const steps = recipePath?.split('.') ?? [];
+    return steps.some((_, depth) => recipeBlockAt(part, steps.slice(0, depth).join('.'))?.clock != null);
+  });
+  const off = new Set(pieces.filter((section) => !isClocked(section)));
+  return off.size < pieces.length ? sections.map((s) => (off.has(s) ? { ...s, offClock: true } : s)) : sections;
+}
+
 function exerciseType(part: PartRecipe): ExerciseType {
   if (part.kind === 'strength') return 'strength';
   if (part.kind === 'skill') return 'skill';
@@ -441,7 +463,7 @@ export function recipeToExercise(part: PartRecipe, partText: string): ParsedExer
     ...(only?.reps != null && !shape.repsPerSet ? { suggestedReps: only.reps } : {}),
     ...(only?.rxWeights ? { rxWeights: only.rxWeights } : {}),
     ...(shape.movements.length > 0 ? { movements: shape.movements } : {}),
-    ...(shape.sections ? { sections: shape.sections } : {}),
+    ...(shape.sections ? { sections: markOffClock(part, shape.sections) } : {}),
     loggingMode: logging.mode,
     ...(logging.score ? { scoreType: logging.score } : {}),
     ...(logging.intervalCount != null ? { intervalCount: logging.intervalCount } : {}),

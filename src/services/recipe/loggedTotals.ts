@@ -196,6 +196,32 @@ export function athleteChoicesFromResult(result: ExerciseResult, profileSide?: S
     if (share !== 1) own.add(path);
   }
 
+  // One row can speak for several places: "21-15-9 Toes to Bar" is one row and three rounds. What the
+  // athlete did instead, they did in every one of them, each round keeping its own amount.
+  const withRow = new Set(rows.map(({ path }) => path));
+  const speaker = new Map<string, RecipePath>();
+  for (const [path, place] of movements) {
+    const name = place.name.toLowerCase();
+    if (withRow.has(path)) {
+      speaker.set(name, path);
+      continue;
+    }
+    const rowPath = speaker.get(name);
+    if (rowPath == null) continue;
+    const onRow = movements.get(rowPath)!;
+    const done = swaps.get(rowPath)
+      ?? (alternatives.has(rowPath) && onRow.alternative ? { ...onRow, ...onRow.alternative, alternative: undefined } : undefined);
+    if (!done) continue;
+    // Their number was for the whole part: it is already counted, on the row's own place.
+    if (totals[rowPath] != null) totals[path] = 0;
+    if (alternatives.has(rowPath) && place.alternative?.name.toLowerCase() === done.name.toLowerCase()) {
+      alternatives.add(path);
+      continue;
+    }
+    const ratio = place.amount.value != null && onRow.amount.value ? place.amount.value / onRow.amount.value : 1;
+    swaps.set(path, { ...done, amount: done.amount.value != null ? { value: done.amount.value * ratio } : done.amount });
+  }
+
   if (earnedIsTheCount) {
     const open = rows.find(({ path }) => movements.get(path)?.amount.max);
     if (open) totals[open.path] = earned;

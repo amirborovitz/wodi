@@ -523,6 +523,7 @@ export interface ParsedMovement {
   sets?: number;                // Number of sets for this movement
   reps?: number;                // Rep count (undefined if max reps); midpoint when a range was prescribed
   repsDisplay?: string;         // Coach-written rep text when a range was prescribed (e.g. "10-12")
+  loadAsWritten?: string;       // How the board says the load when that isn't a weight ("empty Barbell", "@ 75%")
   isMaxReps?: boolean;          // True if user does max reps (label shows "max", user enters actual count)
   // WHICH quantity slot said "max" — i.e. the unit the earned score is measured in. `isMaxReps`
   // alone records only THAT the athlete earns the number, never in what: a bike's
@@ -658,6 +659,9 @@ export interface ParsedSection {
   // about (or, unasked, that the board loads alike) share one. Two pieces of one lift — an empty
   // bar, then the working sets — are never one ladder's rungs. Set by the recipe translation only.
   piece?: string;
+  // The part runs on a clock and this piece is done outside it: the empty bar before "every 3:00".
+  // Set by the recipe translation only.
+  offClock?: boolean;
   // ── The two halves of block scoring — set at different times, never together ──
   //
   // PARSE time (AI): presence means "this block carries its own score, of this type". Set only
