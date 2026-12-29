@@ -74,6 +74,15 @@ describe('the poster every corpus board ends up with', () => {
     expect(linesOf(page)).toEqual(['1 × 15', '1 × 5', '1 × 5', '1 × 3', '4 × 4']);
   });
 
+  it('each stretch shows the weights of its own sets, never the whole climb', () => {
+    const weights = (name: string, title: string): string[] => rowsOf(postersOf(boards.find((b) => b.name === name)!.parsed)
+      .find((wod) => wod.title === title)!).flatMap((row) => (row.kind === 'line' ? [row.mine] : []));
+    // Told 50 → 70 over eight sets: the first was 50, the last 70, and nobody said what came between.
+    expect(weights('board-press-warmup-bar-build', 'STRICT PRESS')).toEqual(['50kg', '', '', '', '70kg']);
+    expect(weights('board-wendler-531-plus', 'DEADLIFT')).toEqual(['50→70kg', '50kg × 10']);
+    expect(weights('board-skill-squat-percent-sets-then-21-15-9', 'BACK SQUAT')).toEqual(['', '50→70kg']);
+  });
+
   it('working sets between max sets count only themselves', () => {
     const board = boards.find(({ name }) => name === 'board-squat-max-sets-around-working-sets')!;
     const page = postersOf(board.parsed).find((wod) => wod.title === 'BACK SQUAT')!;

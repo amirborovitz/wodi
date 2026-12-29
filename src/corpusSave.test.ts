@@ -215,7 +215,7 @@ describe('what the athlete ends up seeing — every corpus board, logged and sav
     for (const { name, parsed } of boards) {
       lines.push(name);
       const cards: string[] = [];
-      const results = logAsWritten(parsed, (text) => cards.push(text));
+      const results = logAsWritten(parsed, (text, card) => cards.push(card ? `${text} [${card}]` : text));
       results.forEach((r) => {
         const how = r.skipped ? 'skipped' : r.kind;
         lines.push(`  part ${r.exerciseIndex + 1} · ${r.exercise.name} · ${how}`);
@@ -225,6 +225,45 @@ describe('what the athlete ends up seeing — every corpus board, logged and sav
       lines.push('');
     }
     await expect(lines.join('\n')).toMatchFileSnapshot('../fixtures/chat-decisions.txt');
+  });
+
+  // 29 Dec 2026: squats from 50% to 85% took one weight. The card asked for a start and a finish only
+  // when the PART counted several sets and ran on no clock — and a lift in pieces counts one.
+  it('a lift done over several sets takes a start and a finish, whatever its clock or its pieces', () => {
+    const cardsOf = (board: string): string => {
+      const cards: string[] = [];
+      logAsWritten(boards.find(({ name }) => name === board)!.parsed, (_, card) => { if (card) cards.push(card); });
+      return cards.join('; ');
+    };
+    const setsOfLift: [string, string][] = [
+      ['board-skill-squat-percent-sets-then-21-15-9', 'Back Squat'],
+      ['board-squat-empty-bar-then-e3m-buyin-21-15-9', 'Back Squat'],
+      ['board-squat-ramp-sets-then-working-sets', 'Back Squat'],
+      ['board-wendler-531-plus', 'Deadlift'],
+      ['board-press-warmup-bar-build', 'Strict Press'],
+      ['thrust-interval-amrap-run-buyin', 'Back Squat'],
+    ];
+    for (const [board, lift] of setsOfLift) expect(cardsOf(board), board).toContain(`${lift}: start → peak`);
+    // Each question is about its own sets: the heavy single is one, the sets after it climb.
+    expect(cardsOf('board-strength-build-heavy-single')).toBe('Back Squat: weight; Back Squat: start → peak');
+    expect(cardsOf('board-deadlift-top-set-backoff')).toBe('Deadlift: weight; Deadlift: start → peak');
+    // One set, or one load carried through a metcon, is one weight.
+    for (const board of ['board-emom-4-stations', 'plain-for-time-control', 'board-max-cj-window', 'board-ascending-ladder-amrap']) {
+      expect(cardsOf(board), board).not.toContain('peak');
+    }
+  });
+
+  it('a start and a finish land on the first and last set they are about, once', () => {
+    const kg = (board: string): (number | undefined)[] => {
+      const { parsed } = boards.find(({ name }) => name === board)!;
+      const saved = buildSavedWorkoutTotals(parsed, logAsWritten(parsed), sessionPartnerScope(parsed).partnerFactor, ATHLETE.sex);
+      return saved.exercises[0].sets.map((s) => s.weight);
+    };
+    const none = undefined;
+    // The empty bar has no weight; the six squats after it climb.
+    expect(kg('board-skill-squat-percent-sets-then-21-15-9')).toEqual([none, 50, none, none, none, none, 70]);
+    // One answer about every stretch climbs across all of them, not again inside each.
+    expect(kg('board-press-warmup-bar-build')).toEqual([50, none, none, none, none, none, none, 70]);
   });
 
   // BOARD → SAVE → POSTER, every board, frozen in a file a person can read. The checks above pin

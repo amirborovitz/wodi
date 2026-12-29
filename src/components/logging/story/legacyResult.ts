@@ -9,6 +9,7 @@ import { getPrescribedSetCount, isFlattened } from './types';
 import { resolveBlockScore, hasMaxSet, writtenSetCount } from '../../../services/blockScore';
 import { applyBlockScoresToSections } from './blockScoping';
 import { getLadderRungValue } from '../../../utils/ladderRungs';
+import { sectionSetCount } from '../../../utils/sectionShape';
 
 // ─── Bridge type ────────────────────────────────────────────────
 
@@ -426,9 +427,16 @@ function sequentialPieceSets(r: StoryExerciseResult): ExerciseSet[] | undefined 
   const pieceOfRow = rows.map((m) => sections.findIndex((sec) => sec.movements.some((mov) => mov.recipePath != null && mov.recipePath === m.movement.recipePath)));
   if (rows.length === 0 || pieceOfRow.some((i) => i < 0)) return undefined;
   const sets: ExerciseSet[] = [];
+  // One answer can be about several pieces (the AI's question names them all): its start is the
+  // first of their sets and its finish the last, so sets are counted across the pieces it shares.
+  const askSets = (upTo: number, piece: string | undefined): number => sections.slice(0, upTo)
+    .filter((sec) => sec.piece === piece)
+    .reduce((sum, sec) => sum + sectionSetCount(sec), 0);
   sections.forEach((sec, si) => {
     const own = rows.filter((_, ri) => pieceOfRow[ri] === si);
-    const count = sec.repsPerSet?.length ?? sec.rounds ?? 1;
+    const count = sectionSetCount(sec);
+    const before = askSets(si, sec.piece);
+    const last = askSets(sections.length, sec.piece) - 1;
     const loads = own.filter((m) => m.kind === 'load' && m.loadMode !== 'bodyweight' && m.weight != null && m.weight > 0);
     const anchor = loads.length === own.filter((m) => m.kind === 'load').length ? loads[0] : undefined;
     const shared = anchor != null && loads.every((m) => m.weight === anchor.weight && (m.weightEnd ?? m.weight) === (anchor.weightEnd ?? anchor.weight)
@@ -438,8 +446,8 @@ function sequentialPieceSets(r: StoryExerciseResult): ExerciseSet[] | undefined 
     for (let i = 0; i < count; i++) {
       let weight: number | undefined;
       if (shared && anchor) {
-        if (anchor.loadMode === 'per_set' && anchor.setWeights?.length) weight = anchor.setWeights[i];
-        else if (anchor.weightEnd != null && anchor.weightEnd !== anchor.weight) weight = i === 0 ? anchor.weight : i === count - 1 ? anchor.weightEnd : undefined;
+        if (anchor.loadMode === 'per_set' && anchor.setWeights?.length) weight = anchor.setWeights[before + i];
+        else if (anchor.weightEnd != null && anchor.weightEnd !== anchor.weight) weight = before + i === 0 ? anchor.weight : before + i === last ? anchor.weightEnd : undefined;
         else weight = anchor.weight;
       } else if (loads.length === 0) {
         weight = boardLoad;

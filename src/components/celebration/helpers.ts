@@ -2280,6 +2280,13 @@ function buildStrengthBlockRows(exercise: Exercise, movements: MovementTotal[]):
       // A block the board leaves open ("max reps") says so; the athlete's count rides with their bar.
       const openReps = ((mov.isMaxReps && !perSet) || didOtherwise) && counted.length > 0 ? counted.join('-') : undefined;
       const openPrimary = rounds > 1 ? `${rounds} × Max` : 'Max';
+      // A lift in several blocks: each shows the weights its own sets were saved with. A start and a
+      // finish told for all of them belong to the first and last set, not to every block.
+      const isRepeated = (occurrences.get(key) ?? 1) > 1;
+      const ownWeights = ownSets.flatMap((set) => (set.weight != null && set.weight > 0 ? [set.weight] : []));
+      const blockWeights = isRepeated && ownSets.length > 0 && section.movements.length === 1
+        ? ownWeights.filter((weight, i) => weight !== ownWeights[i - 1])
+        : load?.weights ?? [];
 
       return {
         // The block's prescription as the board wrote it: "4 × 2", "3 × 15-20", "5-5-4-4-3", "Max".
@@ -2293,8 +2300,8 @@ function buildStrengthBlockRows(exercise: Exercise, movements: MovementTotal[]):
         // all read the merged figure. This row already resolved its own occupant's load — and a
         // block of a repeated lift with no load of its own (an empty bar before the working sets)
         // shows none, never the other blocks'.
-        ...(load ? { mineOverride: `${formatLoggedLoad(load.weights, load.unit, load.implementCount)}${openReps ? ` × ${openReps}` : ''}` }
-          : (occurrences.get(key) ?? 1) > 1 ? { suppressMine: true } : {}),
+        ...(load && blockWeights.length > 0 ? { mineOverride: `${formatLoggedLoad(blockWeights, load.unit, load.implementCount)}${openReps ? ` × ${openReps}` : ''}` }
+          : isRepeated ? { suppressMine: true } : {}),
         // No repeatCount: that field means "primary is ONE round's value", and this primary
         // already states the rounds ("4 × 2").
         accent: 'yellow',

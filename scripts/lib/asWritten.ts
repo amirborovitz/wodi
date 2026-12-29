@@ -1,7 +1,7 @@
 import type { ParsedWorkout, WorkloadBreakdown } from '../../src/types';
 import type { StoryExerciseResult } from '../../src/components/logging/story/types';
 import { boardResults, type BoardAthlete } from '../../src/components/tellWodi/boardResults';
-import { openSlots, applyAnswer, nextQuestion, EMPTY_ANSWER, type ChatSlot, type SlotAnswer } from '../../src/components/tellWodi/chatQuestions';
+import { openSlots, applyAnswer, nextQuestion, EMPTY_ANSWER, type ChatQuestion, type ChatSlot, type SlotAnswer } from '../../src/components/tellWodi/chatQuestions';
 import { buildSavedWorkoutTotals, sessionPartnerScope } from '../../src/services/savedWorkout';
 
 /**
@@ -34,13 +34,23 @@ export function asWritten(slot: ChatSlot): SlotAnswer | null {
   }
 }
 
+/** The boxes a question's card has for each load: "Back Squat: start → peak". Empty for a card without any. */
+export function cardBoxes(question: ChatQuestion): string {
+  return (question.panel?.groups ?? []).map((g) => `${g.title}: ${g.fields.map((f) => f.label ?? f.field).join(' → ')}`).join('; ');
+}
+
+/** The card has a box for where this load finished — so the athlete fills it. */
+const offersPeak = (question: ChatQuestion, slotId: string): boolean =>
+  (question.panel?.groups ?? []).some((g) => g.fields.some((f) => f.slotId === slotId && f.field === 'weightEnd'));
+
 /**
  * The chat, played to the end by an athlete who did the board as written. `asked` hears each
- * question card as the athlete would see it — what the decisions snapshot records.
+ * question card as the athlete would see it — what the decisions snapshot records. A load whose card
+ * asks where they started and finished is answered with both (50 → 70).
  */
 export function logAsWritten(
   parsed: ParsedWorkout,
-  asked?: (text: string) => void,
+  asked?: (text: string, card: string) => void,
   answerFor: (slot: ChatSlot) => SlotAnswer | null = asWritten,
 ): StoryExerciseResult[] {
   let results = boardResults(parsed, ATHLETE);
@@ -49,12 +59,15 @@ export function logAsWritten(
     const slots = openSlots(results, closed, new Map(), parsed.teamSize);
     const question = nextQuestion(slots, results);
     if (!question) break;
-    asked?.(question.text);
+    asked?.(question.text, cardBoxes(question));
     // One card can answer several slots at once (a lift's start, peak and max set).
     for (const id of question.slotIds) {
       const slot = slots.find((s) => s.id === id);
       if (!slot) continue;
-      const answer = answerFor(slot);
+      const given = answerFor(slot);
+      const answer = given?.weight != null && slot.kind === 'weight' && offersPeak(question, id)
+        ? { ...given, weightEnd: given.weight + 20 }
+        : given;
       closed.add(slot.id);
       if (answer) results = applyAnswer(results, slot, answer).results;
     }

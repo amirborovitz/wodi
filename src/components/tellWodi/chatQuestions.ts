@@ -22,6 +22,7 @@ import { athleteLoops, recipeBlockAt, recipeIndex } from '../../services/recipe/
 import type { Ask, RecipeBlock } from '../../services/recipe/types';
 import { askBlockPaths, isInsideBlocks } from '../../services/recipe/askScope';
 import { toMetres } from '../../utils/distanceUnits';
+import { distinctPieceSections, sectionSetCount } from '../../utils/sectionShape';
 import { lastLoadKey, lastLoadKeyFor, type LastLoad } from '../../utils/lastLoadHistory';
 import { resolveMovement } from '../../data/movementRegistry';
 import { FORMAT_LABELS } from '../home/unfinishedPoster';
@@ -1700,6 +1701,42 @@ const loadName = (slot: ChatSlot): string => (slot.movementNames?.length
   ? slot.movementNames.map(stripMovementRolePrefix).join(' + ')
   : stripMovementRolePrefix(slot.subject));
 
+/** The rows a load question writes to. */
+const slotRows = (slot: ChatSlot, result: StoryExerciseResult): MovementResult[] => (result.movementResults ?? [])
+  .filter((mr) => (slot.movementKeys
+    ? slot.movementKeys.includes(mr.movementKey)
+    : slot.movementNames?.some((name) => sameMovement(name, mr.movement.name))));
+
+/**
+ * How many sets one load question is about: its own pieces' sets when the part is done in pieces.
+ * A piece another question is more closely about (the back-off sets, beside "your heavy single?"
+ * asked of the whole part) is that question's, not this one's.
+ */
+function setsAsked(slot: ChatSlot, slots: readonly ChatSlot[], result: StoryExerciseResult): number {
+  const pieces = distinctPieceSections(result.exercise);
+  if (!pieces) return result.setsTotal;
+  const covered = slotRows(slot, result);
+  const closer = slots
+    .filter((s) => s.id !== slot.id && (s.kind === 'weight' || s.kind === 'maxset') && sameSpot(s, slot))
+    .map((s) => slotRows(s, result))
+    .filter((rows) => rows.length < covered.length)
+    .flat();
+  const paths = new Set(covered.filter((mr) => !closer.includes(mr)).flatMap((mr) => mr.movement.recipePath ?? []));
+  return pieces
+    .filter((piece) => piece.movements.some((m) => m.recipePath != null && paths.has(m.recipePath)))
+    .reduce((sum, piece) => sum + sectionSetCount(piece), 0);
+}
+
+/**
+ * A load that can climb: a lift done over several sets, whatever it is lifted with and whether or
+ * not the sets start on a clock. A metcon's rounds are not sets — one load is carried through them.
+ */
+function canBuild(slot: ChatSlot, slots: readonly ChatSlot[], result: StoryExerciseResult | undefined): boolean {
+  if (!result) return false;
+  const doneInSets = result.kind === 'load' || (result.kind === 'intervals' && result.exercise.partKind !== 'metcon');
+  return doneInSets && setsAsked(slot, slots, result) > 1;
+}
+
 /**
  * Every load a part still needs, as boxes on one card: a weight for each, start → peak for a
  * lift done in sets, and the max set's reps and bar when the block ends on one. A
@@ -1716,9 +1753,7 @@ function loadGroups(
   const groups = slots
     .filter((s) => s.asked && s.kind === 'weight' && sameSpot(s, first) && !carried(s))
     .map((s) => {
-      const result = slotResult(results, s);
-      // Any lift done in sets can build, whatever it is lifted with: a dumbbell climbs like a bar.
-      const builds = result?.kind === 'load' && result.setsTotal > 1;
+      const builds = canBuild(s, slots, slotResult(results, s));
       return weightGroup(s, loadName(s), s.unit ?? 'kg', loadName(s), builds, likelyFor(s, lastLoads, builds));
     });
   // A max set pinned to its own piece is its own card, asked in the AI's words; a part's one

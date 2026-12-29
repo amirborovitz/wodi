@@ -193,6 +193,11 @@ export function distinctPieceSections<S extends SectionLike>(exercise: { section
   return isOneLiftInStretches || new Set(pieced.map((s) => s.piece)).size > 1 ? pieced : null;
 }
 
+/** The sets a section holds: one per written rep count, else its rounds. */
+export function sectionSetCount(section: { repsPerSet?: number[]; rounds?: number | null }): number {
+  return section.repsPerSet?.length ?? section.rounds ?? 1;
+}
+
 /** Total prescribed set count across sequential blocks (4 sets + 4 sets = 8). */
 export function sequentialBlockSetCount(exercise: { sections?: SectionLike[] } | null | undefined): number {
   return (exercise?.sections ?? [])
