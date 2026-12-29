@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.6.8 — Start and finish weights are back
+
+### Chat
+
+- A lift done over several sets asks where you started and where you finished again — also when the sets start on a clock, or come after an empty bar or lighter sets. A heavy single is still one weight.
+
+### Saving
+
+- A start and a finish are saved on the first and last set the question was about, once.
+
+### Posters
+
+- When a lift is written in several stretches, each line shows the weights of its own sets.
+
 ## v0.6.7 — Squat posters say each set once
 
 ### Posters
