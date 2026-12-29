@@ -51,15 +51,15 @@ describe('interval scheme — one notation, one slot', () => {
     expect(buildIntervalSchemeLine(INTERVAL_AMRAP)).toBe('2:00 ON / 2:00 OFF × 4');
   });
 
-  it('states the scheme in the title, not the coach spelling', () => {
+  it('states the scheme in one notation, not the coach spelling', () => {
     // Was "2:00 AMRAP X 4" — the clock written as a name, with the rest left out.
-    expect(buildPosterWod(data(INTERVAL_AMRAP, '2:00 AMRAP X 4')).title)
+    expect(buildPosterWod(data(INTERVAL_AMRAP, '2:00 AMRAP X 4')).format)
       .toBe('2:00 ON / 2:00 OFF × 4');
   });
 
-  it('drops the format line once the title carries the scheme', () => {
-    // Was "4 × 2 MIN" sitting directly under a title that said the same thing.
-    expect(buildPosterWod(data(INTERVAL_AMRAP, '2:00 AMRAP X 4')).format).toBe('');
+  it('a scheme is not a name, so it is never the title', () => {
+    // Owner, 29 Dec 2026: no name on the board, no title — a big scheme is a redundancy.
+    expect(buildPosterWod(data(INTERVAL_AMRAP, '2:00 AMRAP X 4')).title).toBeNull();
   });
 
   it('keeps a real workout name and puts the scheme on the format line instead', () => {
@@ -70,7 +70,7 @@ describe('interval scheme — one notation, one slot', () => {
 
   it('fills an unnamed board with the scheme rather than a bare duration', () => {
     // Was "16 MIN" — the summed clock, which says nothing about the four windows or the rest.
-    expect(buildPosterWod(data(INTERVAL_AMRAP, null)).title).toBe('2:00 ON / 2:00 OFF × 4');
+    expect(buildPosterWod(data(INTERVAL_AMRAP, null)).format).toBe('2:00 ON / 2:00 OFF × 4');
   });
 
   it('states a window with no prescribed rest as a plain clock', () => {

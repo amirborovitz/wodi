@@ -24,7 +24,7 @@ export function HistoryScreen({ onSelectWorkout }: HistoryScreenProps) {
   const { isAdmin } = useAuth();
   const [filter, setFilter] = useState<GalleryFilter>('all');
   const deleteSheet = useDeleteSheet(deleteWorkout);
-  const { handlers: longPressHandlers, consumeLongPress } = useLongPress<string>(deleteSheet.open);
+  const { handlers: longPressHandlers, wasTap } = useLongPress<string>(deleteSheet.open);
 
   // `useWorkouts` already returns newest-trained first — the gallery must not
   // re-sort, or it silently reverts to logged-date order.
@@ -38,7 +38,7 @@ export function HistoryScreen({ onSelectWorkout }: HistoryScreenProps) {
     : null;
 
   const handleSelect = (workout: WorkoutWithStats) => {
-    if (consumeLongPress()) return;
+    if (!wasTap()) return;
     onSelectWorkout?.(workout);
   };
 

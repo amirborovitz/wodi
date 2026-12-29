@@ -194,7 +194,8 @@
       {
         "kind": "block",
         "label": "PROGRESSIVE CHIPPER, 20 MIN CAP",
-        "cap": ""
+        "cap": "",
+        "labelIsCaption": true
       },
       {
         "kind": "line",
@@ -252,7 +253,8 @@
         {
           "kind": "block",
           "label": "PROGRESSIVE CHIPPER, 20 MIN CAP",
-          "cap": ""
+          "cap": "",
+          "labelIsCaption": true
         },
         {
           "kind": "line",

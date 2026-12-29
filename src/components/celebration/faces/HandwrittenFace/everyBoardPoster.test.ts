@@ -68,6 +68,14 @@ describe('the poster every corpus board ends up with', () => {
     expect(page.repsScheme).toBeUndefined();
   });
 
+  it('a header that only repeats the pill, the cap and the rows is not printed', () => {
+    // Owner's phone, 29 Dec 2026: "12 MIN CAP", then "[21-15-9] FOR TIME (12 MIN CAP)" under it.
+    const board = boards.find(({ name }) => name === 'board-skill-squat-percent-sets-then-21-15-9')!;
+    const page = postersOf(board.parsed).find((wod) => wod.type === 'FOR TIME')!;
+    expect(page.sub).toBe('12 MIN CAP');
+    expect(rowsOf(page).flatMap((row) => (row.kind === 'block' && row.label ? [row.label] : []))).toEqual(['BUY-IN', 'CASH-OUT']);
+  });
+
   it('sets written line by line keep their own counts', () => {
     const board = boards.find(({ name }) => name === 'board-press-warmup-bar-build')!;
     const page = postersOf(board.parsed).find((wod) => wod.title === 'STRICT PRESS')!;

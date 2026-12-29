@@ -6,7 +6,7 @@ import React from 'react';
 import { BRAND, fD, fB, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
-import { rowsOf } from './posterData';
+import { rowsOf, posterHeading } from './posterData';
 import { AchievementBadge, PosterRows, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, ResultValue, stationRowChrome , ValueColumnHeader, PosterHighlight } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
@@ -55,11 +55,8 @@ function InkRule({ heavy = false }: { heavy?: boolean }): React.JSX.Element {
 
 export function SkinInk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeLongPress }: SkinInkProps): React.JSX.Element {
   const rows = rowsOf(wod);
-  const named = Boolean(wod.title);
-  // No name and nothing but the pill's own word: no headline block at all, not an empty one
-  // holding its space (content rules §1, §9).
-  const headline = named ? wod.title : wod.format;
-  const subtitle = named ? wod.format : wod.sub;
+  // No name: no headline block at all, not an empty one holding its space (content rules §1, §9).
+  const { headline, subtitle, note } = posterHeading(wod);
   const loggedLoad = rows.reduce<string | undefined>((found, row) => {
     if (found || row.kind !== 'line') return found;
     const parts = getMovementValueParts(wod, row);
@@ -114,7 +111,7 @@ export function SkinInk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
           <div
             style={{
               fontFamily: fD,
-              fontSize: named ? 29 : 38,
+              fontSize: 29,
               fontWeight: 900,
               lineHeight: 0.95,
               letterSpacing: '-0.01em',
@@ -126,16 +123,16 @@ export function SkinInk({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
             {headline}
           </div>
           )}
-          {(subtitle || (named && wod.sub)) && (
+          {subtitle && (
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 8 }}>
             {subtitle && (
               <span style={{ fontFamily: fD, fontSize: 15, fontWeight: 900, letterSpacing: '0.03em', color: '#2d2c25' }}>
                 {subtitle}
               </span>
             )}
-            {named && wod.sub && (
+            {note && (
               <span style={{ fontFamily: fB, fontSize: 10, fontWeight: 700, color: LABEL }}>
-                {wod.sub}
+                {note}
               </span>
             )}
           </div>

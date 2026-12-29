@@ -79,8 +79,8 @@ export function HomeScreen({
   const recapDrops = useRecapDrops(weekRecap, monthRecap, seasonRecap, recapSeen.opened);
   const deleteSheet = useDeleteSheet(deleteWorkout);
   const savedDeleteSheet = useDeleteSheet(deleteSavedWod);
-  const { handlers: longPressHandlers, consumeLongPress } = useLongPress<string>(deleteSheet.open);
-  const { handlers: savedLongPressHandlers, consumeLongPress: consumeSavedLongPress } = useLongPress<string>(savedDeleteSheet.open);
+  const { handlers: longPressHandlers, wasTap } = useLongPress<string>(deleteSheet.open);
+  const { handlers: savedLongPressHandlers, wasTap: wasSavedTap } = useLongPress<string>(savedDeleteSheet.open);
   const scrollRef = useRef<HTMLDivElement>(null);
   const touchStartYRef = useRef<number | null>(null);
   const touchStartXRef = useRef<number | null>(null);
@@ -112,7 +112,7 @@ export function HomeScreen({
     : null;
 
   const handleSelectWorkout = (workout: WorkoutWithStats) => {
-    if (consumeLongPress()) return;
+    if (!wasTap()) return;
     onSelectWorkout?.(workout);
   };
 
@@ -129,13 +129,13 @@ export function HomeScreen({
   };
 
   const handleOpenWaitingBoard = () => {
-    if (consumeSavedLongPress() || !waitingBoard) return;
+    if (!wasSavedTap() || !waitingBoard) return;
     onLogPlannedWorkout?.(waitingBoard);
   };
 
   // Asked on the tile two days on — they never did it. Cleared at once: the tile asked, they answered.
   const handleDidntDoWaitingBoard = () => {
-    if (consumeSavedLongPress() || !waitingBoard) return;
+    if (!wasSavedTap() || !waitingBoard) return;
     track('saved_board_dropped', { where: 'today' });
     void deleteSavedWod(waitingBoard.id);
   };

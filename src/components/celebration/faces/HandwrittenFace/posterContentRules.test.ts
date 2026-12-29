@@ -17,7 +17,7 @@ vi.mock('../../../../context/AuthContext', () => ({
 }));
 
 const { useCelebrationData } = await import('../../../../hooks/useCelebrationData');
-const { buildPosterWodPages, rowsOf } = await import('./posterData');
+const { buildPosterWodPages, posterHeading, rowsOf } = await import('./posterData');
 const { SKINS } = await import('./skinRegistry');
 const PosterComponents = await import('./PosterComponents');
 type PosterLine = import('./posterData').PosterLine;
@@ -138,14 +138,26 @@ describe('poster content rules — titles, rows and the numbers column', () => {
   });
 });
 
+describe('the header every skin draws', () => {
+  it('prints the structure small when there is no name, and never as the headline', () => {
+    expect(posterHeading({ title: null, format: '16:00', sub: '' })).toEqual({ headline: null, subtitle: '16:00', note: '' });
+    expect(posterHeading({ title: null, format: '3 ROUNDS', sub: '15 MIN CAP' })).toEqual({ headline: null, subtitle: '3 ROUNDS', note: '15 MIN CAP' });
+  });
+
+  it('never loses a cap that stands alone', () => {
+    expect(posterHeading({ title: 'PYRAMID', format: '', sub: '35 MIN CAP' })).toEqual({ headline: 'PYRAMID', subtitle: '35 MIN CAP', note: '' });
+    expect(posterHeading({ title: null, format: '', sub: '20 MIN CAP' })).toEqual({ headline: null, subtitle: '20 MIN CAP', note: '' });
+  });
+});
+
 describe('poster content rules — "3 RFT" (sample 10)', () => {
   it('says 3 ROUNDS once, short names, TOTAL as a column header', () => {
     const page = pages.find(({ name }) => name.startsWith('10-'));
     expect(page).toBeDefined();
     const wod = page!.wod;
     expect(wod.type).toBe('FOR TIME');
-    expect(wod.title).toBe('3 ROUNDS');
-    expect(wod.format).toBe('');
+    expect(wod.title).toBeNull();
+    expect(wod.format).toBe('3 ROUNDS');
     expect(wod.valueHeader).toBe('TOTAL');
     const lines = rowsOf(wod).filter((row) => row.kind === 'line');
     expect(lines.map((row) => row.kind === 'line' && row.rx)).toContain('40 DB Clean & Jerks');

@@ -62,13 +62,13 @@ function page(): ReturnType<typeof buildPosterWodFromPage> {
 }
 
 describe('an every-3:00 page — the scheme said once, the board\'s nesting kept', () => {
-  it('titles an unnamed piece with the scheme, in one notation', () => {
-    expect(page().title).toBe('4 × EVERY 3:00');
+  it('gives an unnamed piece no title', () => {
+    expect(page().title).toBeNull();
   });
 
-  it('prints no format line or sub under a title that is already the scheme', () => {
+  it('says the scheme once, on the structure line', () => {
     const w = page();
-    expect({ format: w.format, sub: w.sub }).toEqual({ format: '', sub: '' });
+    expect({ format: w.format, sub: w.sub }).toEqual({ format: '4 × EVERY 3:00', sub: '' });
   });
 
   it('states what the rows are instead of restating the clock above them', () => {

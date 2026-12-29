@@ -110,7 +110,8 @@
       {
         "kind": "block",
         "label": "EMOM 12 MIN · 4 ROUNDS",
-        "cap": ""
+        "cap": "",
+        "labelIsCaption": true
       },
       {
         "kind": "line",
@@ -148,7 +149,8 @@
         {
           "kind": "block",
           "label": "EMOM 12 MIN · 4 ROUNDS",
-          "cap": ""
+          "cap": "",
+          "labelIsCaption": true
         },
         {
           "kind": "line",

@@ -120,6 +120,8 @@ export interface PosterHeroScore {
 export interface PosterBlock {
   kind: 'block';
   label: string;
+  /** The label is the section's caption (the board's structure), not a name — said elsewhere, it goes. */
+  labelIsCaption?: true;
   cap?: string;
   score?: string;
   scoreSub?: string;
@@ -1039,7 +1041,7 @@ export function sectionsToRows(
       // Never emit a block with nothing to show (duplicate title AND no cap) — it renders
       // as a blank spacer row.
       if (label || visibleCap) {
-        rows.push({ kind: 'block', label, cap: isGenericTitle ? '' : visibleCap, ...(section.startsPart ? { ruled: true } : {}) } satisfies PosterBlock);
+        rows.push({ kind: 'block', label, cap: isGenericTitle ? '' : visibleCap, ...(isGenericTitle && label ? { labelIsCaption: true } : {}), ...(section.startsPart ? { ruled: true } : {}) } satisfies PosterBlock);
       }
     } else if (!hasStationRows && cap && !capDuplicatesPosterHeader) {
       // No label to print — the title was a bare format word ("For Time"), the clock, or empty —
@@ -1050,7 +1052,7 @@ export function sectionsToRows(
       // Station rows carry only their own letter, so the clock has to be stated once above them
       // ("EMOM 25 MIN · 5 ROUNDS · 0:50 WORK / 0:10 REST"). It is the same for every station on
       // the board, which is exactly why it belongs here and not repeated on each row.
-      rows.push({ kind: 'block', label: cap.toUpperCase(), cap: '' } satisfies PosterBlock);
+      rows.push({ kind: 'block', label: cap.toUpperCase(), cap: '', labelIsCaption: true } satisfies PosterBlock);
     }
 
     // A part that goes round always heads its rows, even with no name to print: its count IS
@@ -1428,7 +1430,25 @@ function sameMovement(a: string, b: string): boolean {
   return key(a) !== '' && key(a) === key(b);
 }
 
-function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null): PosterWodInternal {
+/**
+ * What a card is headed with. Only a real name is drawn big: a headline made of the structure
+ * ("16:00" over an AMRAP) said again what the pill and the line under it say (owner, 29 Dec 2026).
+ * Every skin reads its header from here.
+ */
+export function posterHeading(wod: Pick<PosterWod, 'title' | 'format' | 'sub'>): { headline: string | null; subtitle: string; note: string } {
+  return { headline: wod.title, subtitle: wod.format || wod.sub, note: wod.format ? wod.sub : '' };
+}
+
+/** A title that only spells the structure goes to the structure line; the card then has no title. */
+function structureOffTheTitle(title: string, format: string): string {
+  const structure = title.replace(/[\s:]+$/, '');
+  const said = new Set(factWords(structure));
+  const adds = format && !isFormatHeader(format) && factWords(format).some((word) => !said.has(word));
+  return adds ? `${structure} · ${format.toUpperCase()}` : structure;
+}
+
+/** `wodName` is the board's own name for the piece, which stays the title however it is spelled. */
+function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null, wodName: string | null): PosterWodInternal {
   let { title, format, repsScheme, result } = wod;
   let rows = wod._rows;
 
@@ -1486,10 +1506,11 @@ function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null)
         const pattern = new RegExp(`\\s*·?\\s*${sharedRepeat}\\s+rounds?\\s+each`, 'i');
         row = { ...row, label: row.label.replace(pattern, '').trim(), cap: row.cap?.replace(pattern, '').trim() };
       }
-      if (!row.cap) return [row];
-      const words = factWords(row.cap);
+      const caption = row.labelIsCaption ? row.label : row.cap;
+      if (!caption) return [row];
+      const words = factWords(caption);
       if (words.length === 0 || !words.every((word) => elsewhere.has(word))) return [row];
-      const kept = { ...row, cap: '' };
+      const kept = row.labelIsCaption ? { ...row, label: '' } : { ...row, cap: '' };
       return kept.label || kept.score || kept.repeat != null ? [kept] : [];
     }
     // A logged amount that is the line's own amount ("500m Row" · "500m") is said once.
@@ -1505,6 +1526,11 @@ function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null)
   // FOR TIME is "3 ROUNDS"); and the line under it never says the title again.
   if (title) title = titleWithoutPill(title, wod.type);
   if (title && format && normalizePosterHeaderText(title) === normalizePosterHeaderText(format)) format = '';
+  // Last, so everything above still weighs the structure as said.
+  if (title && wod.title !== wodName && isSchemeTitle(title)) {
+    format = structureOffTheTitle(title, format);
+    title = null;
+  }
 
   // §4: the gym's short names on every row ("40 DB Clean & Jerks"); the details screen keeps the full one.
   rows = rows.map((row) => (row.kind === 'line'
@@ -1767,7 +1793,7 @@ export function buildPosterWodFromPage(
     rounds,
     ...posterHighlight(sections, totalsEstimated, heroResult),
     _rows: rows,
-  } as PosterWodInternal, page.isStrength && !isMaxPractice ? strengthFactsOf(page.exercise) : null);
+  } as PosterWodInternal, page.isStrength && !isMaxPractice ? strengthFactsOf(page.exercise) : null, wodName);
 }
 
 // ─── Main builder ──────────────────────────────────────────────────────────
@@ -1916,5 +1942,5 @@ export function buildPosterWod(
     _rows: rows,
   };
 
-  return sayEachFactOnce(wod, isStrengthWod && mainEx && !soloMaxPractice ? strengthFactsOf(mainEx) : null);
+  return sayEachFactOnce(wod, isStrengthWod && mainEx && !soloMaxPractice ? strengthFactsOf(mainEx) : null, soloWodName);
 }

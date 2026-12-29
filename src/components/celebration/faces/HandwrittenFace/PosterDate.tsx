@@ -60,7 +60,7 @@ function EditablePosterDate({ editor, date, style, surface }: EditablePosterDate
   const calendarRef = useRef<HTMLInputElement>(null);
   // Opens on RELEASE after the hold: a touch only grants a picker permission when the finger
   // lifts, so opening while it is still down would be refused.
-  const { handlers, consumeLongPress } = useLongPress<null>(
+  const { handlers, wasTap } = useLongPress<null>(
     () => openCalendar(calendarRef.current),
     { delay: CALENDAR_HOLD_MS, fireOnRelease: true },
   );
@@ -74,7 +74,7 @@ function EditablePosterDate({ editor, date, style, surface }: EditablePosterDate
       onTouchStart={keepFromPoster}
       onClick={(e) => {
         e.stopPropagation();
-        if (consumeLongPress()) return;
+        if (!wasTap()) return;
         editor.open();
       }}
       aria-label={`Workout date ${date}. Tap to change, hold for a calendar`}
@@ -108,7 +108,6 @@ function EditablePosterDate({ editor, date, style, surface }: EditablePosterDate
       <span
         className={styles.label}
         {...handlers(null)}
-        onClick={() => { consumeLongPress(); }}
         aria-live="polite"
       >
         {date}

@@ -6,7 +6,7 @@ import React from 'react';
 import { BRAND, fD, fB, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
-import { rowsOf } from './posterData';
+import { rowsOf, posterHeading } from './posterData';
 import { AchievementBadge, PosterRows, BlockRepeat, partHeaderChrome, loadVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, ResultValue, stationRowChrome , ValueColumnHeader, PosterHighlight } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
@@ -28,11 +28,8 @@ const LABEL = '#A8A49A';
 
 export function SkinHazard({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeLongPress }: SkinHazardProps): React.JSX.Element {
   const rows = rowsOf(wod);
-  const named = !!wod.title;
-  // No name and nothing but the pill's own word: no headline block at all, not an empty one
-  // holding its space (content rules §1, §9).
-  const headline = named ? wod.title : wod.format;
-  const subtitle = named ? wod.format : wod.sub;
+  // No name: no headline block at all, not an empty one holding its space (content rules §1, §9).
+  const { headline, subtitle, note } = posterHeading(wod);
 
   return (
     <div style={{
@@ -97,7 +94,7 @@ export function SkinHazard({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVi
           <div style={{
             marginTop: 6,
             fontFamily: fD,
-            fontSize: named ? 30 : 38,
+            fontSize: 30,
             fontWeight: 900,
             lineHeight: 0.92,
             letterSpacing: '-0.01em',
@@ -107,7 +104,7 @@ export function SkinHazard({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVi
             {headline}
           </div>
           )}
-          {(subtitle || (named && wod.sub)) && (
+          {subtitle && (
           <div style={{
             fontFamily: fD,
             fontSize: 17,
@@ -118,9 +115,9 @@ export function SkinHazard({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVi
             textTransform: 'uppercase',
           }}>
             {subtitle}
-            {named && wod.sub && (
+            {note && (
               <span style={{ fontFamily: fB, fontSize: 11, fontWeight: 700, color: LABEL, letterSpacing: '0.04em', marginLeft: 8 }}>
-                {wod.sub}
+                {note}
               </span>
             )}
           </div>

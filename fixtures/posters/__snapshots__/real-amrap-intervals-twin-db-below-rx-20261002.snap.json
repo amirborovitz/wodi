@@ -174,7 +174,8 @@
         {
           "kind": "block",
           "label": "IN EACH 3:00 WINDOW, IN ORDER",
-          "cap": ""
+          "cap": "",
+          "labelIsCaption": true
         },
         {
           "kind": "block",

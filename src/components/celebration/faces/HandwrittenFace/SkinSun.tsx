@@ -9,7 +9,7 @@ import React from 'react';
 import { BRAND, fD, fB, fM } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
-import { rowsOf } from './posterData';
+import { rowsOf, posterHeading } from './posterData';
 import { AchievementBadge, PosterRows, BlockRepeat, partHeaderChrome, loadVoice, computedVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, ResultValue, stationRowChrome , ValueColumnHeader, PosterHighlight } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
@@ -39,11 +39,8 @@ const valueStyle: React.CSSProperties = {
 
 export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeLongPress }: SkinSunProps): React.JSX.Element {
   const rows = rowsOf(wod);
-  const named = !!wod.title;
-  // No name and nothing but the pill's own word: no headline block at all, not an empty one
-  // holding its space (content rules §1, §9).
-  const headline = named ? wod.title : wod.format;
-  const subtitle = named ? wod.format : wod.sub;
+  // No name: no headline block at all, not an empty one holding its space (content rules §1, §9).
+  const { headline, subtitle, note } = posterHeading(wod);
 
   return (
     <div style={{
@@ -73,16 +70,16 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
         <div style={{ marginTop: 16, maxWidth: '78%' }}>
           {headline && (
           <div style={{
-            fontFamily: fD, fontSize: named ? 36 : 40, fontWeight: 900, lineHeight: 0.9,
+            fontFamily: fD, fontSize: 36, fontWeight: 900, lineHeight: 0.9,
             letterSpacing: '-0.01em', textTransform: 'uppercase', whiteSpace: 'normal',
           }}>
             {headline}
           </div>
           )}
-          {(subtitle || (named && wod.sub)) && (
+          {subtitle && (
             <div style={{ fontFamily: fM, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: LABEL, marginTop: 6 }}>
               {subtitle}
-              {named && wod.sub && <span style={{ marginLeft: 8 }}>{wod.sub}</span>}
+              {note && <span style={{ marginLeft: 8 }}>{note}</span>}
             </div>
           )}
         </div>

@@ -1,7 +1,7 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createTapGuard } from '../utils/tapGuard';
 
 const LONG_PRESS_DELAY = 500;
-const LONG_PRESS_MOVE_THRESHOLD = 10;
 
 interface LongPressOptions {
   /** How long the press must be held, in ms. */
@@ -16,7 +16,7 @@ interface LongPressOptions {
 }
 
 interface LongPressHandlers {
-  onPointerDown: (e: React.PointerEvent) => void;
+  onPointerDown: () => void;
   onPointerMove: (e: React.PointerEvent) => void;
   onPointerUp: () => void;
   onPointerLeave: () => void;
@@ -27,8 +27,8 @@ interface LongPressHandlers {
 
 interface UseLongPressResult<T> {
   handlers: (target: T) => LongPressHandlers;
-  /** Call from a click/tap handler — returns true (and consumes the flag) if the press was a long-press. */
-  consumeLongPress: () => boolean;
+  /** Call from a click handler — false when the press was a long-press, a slide, or stopped a scroll (tapGuard). */
+  wasTap: () => boolean;
 }
 
 /** Detects a long-press on touch/pointer targets without hijacking normal taps or scrolls. */
@@ -37,10 +37,28 @@ export function useLongPress<T>(
   { delay = LONG_PRESS_DELAY, fireOnRelease = false }: LongPressOptions = {},
 ): UseLongPressResult<T> {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const startPosRef = useRef<{ x: number; y: number } | null>(null);
   // Release mode only: held long enough, waiting for the finger to lift.
   const armedRef = useRef(false);
-  const triggeredRef = useRef(false);
+  const [guard] = useState(createTapGuard);
+
+  // On the document, not the card: what scrolls is the carousel or the page around it, and every
+  // new touch must clear the last one's verdict, wherever it lands.
+  useEffect(() => {
+    const onScroll = (): void => guard.scrolled(performance.now());
+    const onDown = (e: PointerEvent): void => guard.down(e.clientX, e.clientY, performance.now());
+    const onUp = (): void => guard.up(performance.now());
+    const options = { capture: true, passive: true };
+    document.addEventListener('scroll', onScroll, options);
+    document.addEventListener('pointerdown', onDown, options);
+    document.addEventListener('pointerup', onUp, options);
+    document.addEventListener('pointercancel', onUp, options);
+    return () => {
+      document.removeEventListener('scroll', onScroll, options);
+      document.removeEventListener('pointerdown', onDown, options);
+      document.removeEventListener('pointerup', onUp, options);
+      document.removeEventListener('pointercancel', onUp, options);
+    };
+  }, [guard]);
 
   const cancel = (): void => {
     if (timerRef.current) {
@@ -51,10 +69,8 @@ export function useLongPress<T>(
   };
 
   const handlers = (target: T): LongPressHandlers => ({
-    onPointerDown: (e) => {
-      triggeredRef.current = false;
+    onPointerDown: () => {
       armedRef.current = false;
-      startPosRef.current = { x: e.clientX, y: e.clientY };
       timerRef.current = setTimeout(() => {
         timerRef.current = null;
         window.getSelection()?.removeAllRanges();
@@ -62,23 +78,18 @@ export function useLongPress<T>(
           armedRef.current = true;
           return;
         }
-        triggeredRef.current = true;
+        guard.spend();
         onLongPress(target);
       }, delay);
     },
     onPointerMove: (e) => {
-      if (!startPosRef.current) return;
-      const dx = Math.abs(e.clientX - startPosRef.current.x);
-      const dy = Math.abs(e.clientY - startPosRef.current.y);
-      if (dx > LONG_PRESS_MOVE_THRESHOLD || dy > LONG_PRESS_MOVE_THRESHOLD) {
-        cancel();
-      }
+      if (!guard.move(e.clientX, e.clientY)) cancel();
     },
     onPointerUp: () => {
       const fire = armedRef.current;
       cancel();
       if (!fire) return;
-      triggeredRef.current = true;
+      guard.spend();
       onLongPress(target);
     },
     onPointerLeave: cancel,
@@ -87,13 +98,5 @@ export function useLongPress<T>(
     draggable: false,
   });
 
-  const consumeLongPress = (): boolean => {
-    if (triggeredRef.current) {
-      triggeredRef.current = false;
-      return true;
-    }
-    return false;
-  };
-
-  return { handlers, consumeLongPress };
+  return { handlers, wasTap: () => guard.isTap(performance.now()) };
 }

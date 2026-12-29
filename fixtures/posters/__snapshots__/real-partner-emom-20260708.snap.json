@@ -214,7 +214,8 @@
         {
           "kind": "block",
           "label": "4-ROUND PYRAMID FOR TIME (28 MIN CAP)",
-          "cap": ""
+          "cap": "",
+          "labelIsCaption": true
         },
         {
           "kind": "line",

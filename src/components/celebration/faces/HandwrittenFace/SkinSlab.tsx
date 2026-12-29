@@ -10,7 +10,7 @@ import React from 'react';
 import { BRAND, fD, fB, fM, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
-import { rowsOf } from './posterData';
+import { rowsOf, posterHeading } from './posterData';
 import { AchievementBadge, PosterRows, BlockRepeat, partHeaderChrome, loadVoice, computedVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, ResultValue, stationRowChrome , ValueColumnHeader, PosterHighlight } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
@@ -31,11 +31,8 @@ interface SkinSlabProps {
 
 export function SkinSlab({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeLongPress }: SkinSlabProps): React.JSX.Element {
   const rows = rowsOf(wod);
-  const named = !!wod.title;
-  // No name and nothing but the pill's own word: no headline block at all, not an empty one
-  // holding its space (content rules §1, §9).
-  const headline = named ? wod.title : wod.format;
-  const subtitle = named ? wod.format : wod.sub;
+  // No name: no headline block at all, not an empty one holding its space (content rules §1, §9).
+  const { headline, subtitle, note } = posterHeading(wod);
 
   return (
     <div style={{
@@ -58,23 +55,23 @@ export function SkinSlab({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
           />
         </div>
 
-        {/* Identity: title (named) or format (unnamed) */}
+        {/* Identity: the name, over the structure */}
         <div style={{ marginTop: 12 }}>
           {headline && (
           <div style={{
-            fontFamily: fD, fontSize: named ? 26 : 34, fontWeight: 900,
+            fontFamily: fD, fontSize: 26, fontWeight: 900,
             lineHeight: 1, letterSpacing: '-0.01em',
             whiteSpace: 'normal',
           }}>
             {headline}
           </div>
           )}
-          {(subtitle || (named && wod.sub)) && (
+          {subtitle && (
           <div style={{ fontFamily: fD, fontSize: 17, fontWeight: 800, letterSpacing: '0.04em', color: BRAND.yellow, marginTop: 3 }}>
             {subtitle}
-            {named && wod.sub && (
+            {note && (
               <span style={{ fontFamily: fB, fontSize: 11, fontWeight: 600, color: LABEL, letterSpacing: '0.01em', marginLeft: 8 }}>
-                {wod.sub}
+                {note}
               </span>
             )}
           </div>

@@ -329,7 +329,8 @@
         {
           "kind": "block",
           "label": "FOR TIME (20 MIN CAP)",
-          "cap": ""
+          "cap": "",
+          "labelIsCaption": true
         },
         {
           "kind": "line",

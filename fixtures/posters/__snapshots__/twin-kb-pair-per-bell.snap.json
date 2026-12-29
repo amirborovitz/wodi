@@ -171,7 +171,8 @@
       {
         "kind": "block",
         "label": "3 ROUNDS FOR TIME · 14 MIN CAP",
-        "cap": ""
+        "cap": "",
+        "labelIsCaption": true
       },
       {
         "kind": "line",
@@ -203,7 +204,8 @@
         {
           "kind": "block",
           "label": "3 ROUNDS FOR TIME · 14 MIN CAP",
-          "cap": ""
+          "cap": "",
+          "labelIsCaption": true
         },
         {
           "kind": "line",

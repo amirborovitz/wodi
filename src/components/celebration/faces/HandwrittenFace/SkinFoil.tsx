@@ -9,7 +9,7 @@ import type { CSSProperties } from 'react';
 import { BRAND, fD, fB, fM, fH } from './brand';
 import type { VibeKey } from './brand';
 import type { PosterWod } from './posterData';
-import { rowsOf } from './posterData';
+import { rowsOf, posterHeading } from './posterData';
 import { AchievementBadge, PosterRows, BlockRepeat, partHeaderChrome, loadVoice, computedVoice, BlockHeaderRule, EffortMeta, FormatTag, formatPillLabel, HeaderMeta, VibeStamp, Wordmark, getMovementValueParts, LadderTrackChart, ResultValue, stationRowChrome , ValueColumnHeader, PosterHighlight } from './PosterComponents';
 import { RoundLedger } from './RoundLedger';
 import { DraggableVibeStamp } from './DraggableVibeStamp';
@@ -69,13 +69,10 @@ function HoloSheen(): React.JSX.Element {
 
 export function SkinFoil({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeLongPress }: SkinFoilProps): React.JSX.Element {
   const rows = rowsOf(wod);
-  const named = !!wod.title;
-  // No name and nothing but the pill's own word: no headline block at all, not an empty one
-  // holding its space (content rules §1, §9).
-  const headline = named ? wod.title : wod.format;
-  const subtitle = named ? wod.format : wod.sub;
-  const tlen = (wod.title || wod.format || '').length;
-  const titleSize = named ? (tlen <= 7 ? 40 : tlen <= 11 ? 33 : tlen <= 15 ? 27 : 22) : 30;
+  // No name: no headline block at all, not an empty one holding its space (content rules §1, §9).
+  const { headline, subtitle, note } = posterHeading(wod);
+  const tlen = (headline ?? '').length;
+  const titleSize = tlen <= 7 ? 40 : tlen <= 11 ? 33 : tlen <= 15 ? 27 : 22;
   const silver = foilClip(SILVER_FOIL);
   const gold = foilClip(GOLD_FOIL);
 
@@ -126,16 +123,16 @@ export function SkinFoil({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibe
             {headline}
           </div>
           )}
-          {(subtitle || (named && wod.sub)) && (
+          {subtitle && (
             <div style={{ marginTop: 6 }}>
               {subtitle && (
                 <span style={{ ...gold, fontFamily: fD, fontSize: 16, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', display: 'inline-block' }}>
                   {subtitle}
                 </span>
               )}
-              {named && wod.sub && (
+              {note && (
                 <span style={{ fontFamily: fB, fontSize: 11, fontWeight: 600, color: LABEL, letterSpacing: '0.01em', marginLeft: 8 }}>
-                  {wod.sub}
+                  {note}
                 </span>
               )}
             </div>

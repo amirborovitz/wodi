@@ -238,7 +238,8 @@
         {
           "kind": "block",
           "label": "EMOM 25 MIN · 5 ROUNDS · 0:50 WORK / 0:10 REST",
-          "cap": ""
+          "cap": "",
+          "labelIsCaption": true
         },
         {
           "kind": "line",

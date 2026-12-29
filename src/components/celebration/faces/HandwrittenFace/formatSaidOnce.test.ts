@@ -69,10 +69,10 @@ const headerText = (w: ReturnType<typeof buildPosterWod>): string[] =>
     .filter((s) => s.trim() !== '');
 
 describe('a poster states its format once', () => {
-  it('a title that is the clock has no second line restating it ("20 × EVERY 1:00")', () => {
+  it('the clock is said once, on the structure line, with no title over it ("20 × EVERY 1:00")', () => {
     const w = buildPosterWodFromPage(data(EMOM, EMOM_TOTALS, 'emom', 23, true), 0);
-    expect(w.title).toBe('1:00 ON / 0:10 OFF × 20');
-    expect(w.format).toBe('');
+    expect(w.title).toBeNull();
+    expect(w.format).toBe('1:00 ON / 0:10 OFF × 20');
   });
 
   it('an unnamed "12 ROUNDS" headline is not repeated by its block', () => {
