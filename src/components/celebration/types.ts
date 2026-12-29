@@ -3,6 +3,11 @@ import type { BoardNest } from '../../services/recipe/boardNumbers';
 export interface HeroResult {
   value: string;
   unit?: string;
+  /**
+   * What the poster prints over the number, as the AI named the score ("DEVIL PRESSES + SIT-UPS",
+   * "LOWEST ROUND"). Present, it is the label — no rule of the app's picks another.
+   */
+  label?: string;
   subtitle?: string;
   formatLine?: string;
   storyLine?: string;

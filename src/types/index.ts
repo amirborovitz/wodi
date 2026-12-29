@@ -1,4 +1,4 @@
-import type { Ask, PartRecipe } from '../services/recipe/types';
+import type { Ask, PartRecipe, PartResult } from '../services/recipe/types';
 // User types
 export interface User {
   id: string;
@@ -317,6 +317,9 @@ export interface Exercise {
   // What the athlete was asked about this part (ParsedExercise.asks), kept so a saved workout
   // reopened in the chat asks the same questions. Absent on workouts saved before the AI decided.
   asks?: Ask[];
+  // The athlete's score as the AI named it (ParsedExercise.result): null = the part has no score.
+  // Absent on workouts saved before the AI named the score.
+  result?: PartResult | null;
   // This part's own logging mode, persisted so detail-mode rendering never falls back to the
   // session-level format (parts are standalone practices). 'free' routes the poster to
   // verbatim-prescription rendering with the entered score as hero.
@@ -753,6 +756,8 @@ export interface ParsedExercise {
   // What the athlete is asked about this part — the AI decided it in the same reading (recipe
   // asks). Absent on a part read before then: the part is read again before anything is asked.
   asks?: Ask[];
+  // The athlete's score, as the AI named it in the same reading (recipe result). null = no score.
+  result?: PartResult | null;
 }
 
 // Movement substitution tracking during logging

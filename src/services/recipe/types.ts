@@ -148,6 +148,20 @@ export interface Ask {
 }
 
 /**
+ * The athlete's score on a part, as the AI names it — read with the board, in a coach's words, with
+ * no list of score kinds to choose from. The app only does the arithmetic: it takes the answers to
+ * the asks named in `from` and makes one number of them, the way `combine` says.
+ */
+export interface PartResult {
+  /** The score as a coach says it: "finish time", "total devil presses and sit-ups", "lowest round". */
+  words: string;
+  /** The asks (by position in the part's asks) whose answers make the score. */
+  from: number[];
+  /** How those answers become one number. */
+  combine: 'as_given' | 'sum' | 'lowest' | 'highest';
+}
+
+/**
  * How the athlete logs the part — the AI's reading of the board, in the app's own words. These
  * answer "which screen" and "what clock"; none of them is ever used to count anything.
  */
@@ -198,6 +212,11 @@ export interface PartRecipe {
    * part read before the AI decided the questions: such a part is read again before it is asked.
    */
   asks?: Ask[];
+  /**
+   * The athlete's score, as the AI names it. `null` is its answer that the part has no score — work
+   * done as written, practice, a warm-up. Absent on a part read before the AI named the score.
+   */
+  result?: PartResult | null;
   /**
    * Stated totals that still disagreed with the recipe after a second reading. The recipe's
    * arithmetic is what was saved; these are kept with the workout so the board can be reviewed.

@@ -5,10 +5,10 @@
 
 import type { BlockScoreType, ExerciseLoggingMode, MovementEquipment, WorkoutPartKind } from '../../types';
 import {
-  ASK_PER, ASK_TYPES, BLOCK_ROLES, DISTANCE_UNITS, EQUIPMENT, LOAD_UNITS, LOGGING_MODES, PART_KINDS, QUANTITY_KINDS, SCORES,
+  ASK_PER, ASK_TYPES, BLOCK_ROLES, DISTANCE_UNITS, EQUIPMENT, LOAD_UNITS, LOGGING_MODES, PART_KINDS, QUANTITY_KINDS, RESULT_COMBINE, SCORES,
 } from './schema';
 import type {
-  Amount, Ask, AskType, BlockRole, DistanceUnit, Load, LoadUnit, PartLogging, PartRecipe, QuantityKind, RecipeBlock,
+  Amount, Ask, AskType, BlockRole, DistanceUnit, Load, LoadUnit, PartLogging, PartRecipe, PartResult, QuantityKind, RecipeBlock,
   RecipeItem, RecipeMovement, StatedTotal,
 } from './types';
 
@@ -205,6 +205,24 @@ function readAsks(raw: unknown): Ask[] | undefined {
   });
 }
 
+/**
+ * The AI's score for the part. `null` is an answer — the part has no score — and is kept as one;
+ * a reading from before the AI named the score has no field at all, and stays without one.
+ */
+function readResult(raw: unknown, asks: Ask[] | undefined): PartResult | null | undefined {
+  if (raw === undefined) return undefined;
+  if (raw === null) return null;
+  const r = record(raw, 'result');
+  const from = list(r.from, 'result.from')
+    .map((index, i) => optionalNumber(index, `result.from[${i}]`))
+    .filter((index): index is number => index != null && Number.isInteger(index) && index >= 0 && index < (asks?.length ?? 0));
+  return {
+    words: text(r.words, 'result.words').trim(),
+    from,
+    combine: oneOf<PartResult['combine']>(RESULT_COMBINE, r.combine, 'result.combine'),
+  };
+}
+
 export function readRecipe(raw: unknown): PartRecipe {
   const r = record(raw, 'part');
   const part: PartRecipe = {
@@ -217,6 +235,8 @@ export function readRecipe(raw: unknown): PartRecipe {
   };
   const asks = readAsks(r.asks);
   if (asks) part.asks = asks;
+  const result = readResult(r.result, asks);
+  if (result !== undefined) part.result = result;
   const label = optionalText(r.label, 'label');
   if (label) part.label = label;
   const wodName = optionalText(r.wodName, 'wodName');

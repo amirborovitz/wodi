@@ -384,6 +384,7 @@ export function recipeToExercise(part: PartRecipe, partText: string): ParsedExer
     ...partnerFields(part, shape),
     recipe: part,
     ...(part.asks ? { asks: part.asks } : {}),
+    ...(part.result !== undefined ? { result: part.result } : {}),
   };
 }
 

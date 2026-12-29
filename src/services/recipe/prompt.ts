@@ -83,7 +83,7 @@ Work done to prepare the body, care for it or practise how a movement is done �
   - rounds_reps: they repeat the work as far as they get in a window — full rounds, plus how far into the next.
   - ladder_rung: they climb a ladder as far as they get — the last step they finished, plus how far into the next.
   - count: a number the board leaves open on a movement in the work they repeat — a max effort, a range, a number it doesn't write.
-  - weight: the load they used on a loaded movement — every loaded movement, whether or not the board writes a weight. Asked even when the board names a weight: athletes scale, and the board's weight is then the likely answer. A weight that builds across sets is one ask (where they started and where they finished). Movements done on the same implement without putting it down share that implement's weight: one ask covering all of them. Movements each loaded on their own get one ask each.
+  - weight: the load they used on a loaded movement — every loaded movement, whether or not the board writes a weight. A movement done with the body's own weight is loaded only when the board puts a load on it. Asked even when the board names a weight: athletes scale, and the board's weight is then the likely answer. A weight that builds across sets is one ask (where they started and where they finished). Movements done on the same implement without putting it down share that implement's weight: one ask covering all of them. Movements each loaded on their own get one ask each.
   - max_set: one set taken to max reps, the others done as written ("1+", an AMRAP set, "last set max") — the reps and the weight together.
   - distance: how far they went, when the distance is theirs and not the board's.
   - hold: how long they held, when the time is theirs.
@@ -93,4 +93,10 @@ Work done to prepare the body, care for it or practise how a movement is done �
 - covers: the movements the answer is about, each named exactly as in the recipe. Empty for the whole part's result (time, rounds_reps, ladder_rung, free). When a block is scored on its own, its result covers that block's movements.
 - per: for a count, whether they count it per round, per set, or as one total. Null otherwise. Ask for a number an athlete remembers: when the same work repeats in windows or sets, what they got in a typical one ("per round"), not an exact sum they never counted.
 - optional: true when nothing is missing without it — something they may mention but need not be asked.
-- question: the question as a training partner would ask it, short and plain. It asks for exactly the one answer its type takes — a weight question asks one weight, or where they started and where they finished; never two answers in one question — except structure, which asks how they did the work in one question.`;
+- question: the question as a training partner would ask it, short and plain. It asks for exactly the one answer its type takes — a weight question asks one weight, or where they started and where they finished; never two answers in one question — except structure, which asks how they did the work in one question.
+
+RESULT
+The athlete's score on this part, the way their coach would name it. Null when the part has no score: work done as written, practice, a warm-up.
+- words: the score in the coach's words.
+- from: the asks (by position in asks, counting from 0) whose answers make the score.
+- combine: what the score is across the work — as_given (the answer itself), sum (all of it added up), lowest (their weakest round or set), highest (their best). Say lowest or highest even when the athlete gives that one number.`;

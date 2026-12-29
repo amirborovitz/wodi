@@ -320,6 +320,7 @@ export function buildSavedExercises(results: LegacyExerciseResult[]): { builtExe
       // Barbell complex: sub-lifts render as one combined poster line in reward + detail mode.
       ...(result.exercise.complex === true && { complex: true }),
       ...(result.exercise.asks && { asks: result.exercise.asks }),
+      ...(result.exercise.result !== undefined && { result: result.exercise.result }),
       ...(typeof result.exercise.isSecondary === 'boolean' && { isSecondary: result.exercise.isSecondary }),
       ...(typeof result.exercise.partnerWorkout === 'boolean' && { partnerWorkout: result.exercise.partnerWorkout }),
       ...(result.exercise.partnerSplit && { partnerSplit: result.exercise.partnerSplit }),

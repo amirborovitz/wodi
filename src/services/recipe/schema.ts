@@ -32,6 +32,8 @@ export const ASK_TYPES = [
   'structure', 'time', 'rounds_reps', 'ladder_rung', 'count', 'weight', 'max_set', 'distance', 'hold', 'choice', 'times', 'free',
 ] as const;
 export const ASK_PER = ['round', 'set', 'total'] as const;
+/** How the answers a part's result is made from become one number (PartResult.combine). */
+export const RESULT_COMBINE = ['as_given', 'sum', 'lowest', 'highest'] as const;
 export const SCORES = ['time', 'rounds', 'reps', 'load'] as const;
 /** What a block is within its part (RecipeBlock.role). */
 export const BLOCK_ROLES = ['buy_in', 'cash_out', 'part'] as const;
@@ -132,5 +134,10 @@ export const RECIPE_RESPONSE_SCHEMA: JsonSchema = {
         question: str,
       }),
     },
+    result: nullable(obj({
+      words: str,
+      from: { type: 'array', items: int },
+      combine: oneOf(RESULT_COMBINE),
+    })),
   }),
 };

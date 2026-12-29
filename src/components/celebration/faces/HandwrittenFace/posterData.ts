@@ -1692,6 +1692,8 @@ export function buildPosterWodFromPage(
     : null;
 
   const resultLabel = (() => {
+    // The score the AI named is labelled as it named it — before any rule of the app's.
+    if (heroResult?.label) return heroResult.label;
     if (strengthTopSet) return 'TOP SET';
     // "MY TIME" would read as a time the athlete raced — this is a dose, fixed before they
     // started. What they did is core work, and how much of it is the four minutes beside it.
@@ -1702,7 +1704,7 @@ export function buildPosterWodFromPage(
     // Everything else is the one label rule a session card uses too: the number names itself.
     return buildResultLabel(exFmt, isPartnerPage, heroResult?.unit, !!heroResult?.blockScores?.length);
   })();
-  const resultValue = strengthTopSet ?? buildResultValue(heroResult, resultLabel);
+  const resultValue = heroResult?.label ? buildResultValue(heroResult, resultLabel) : strengthTopSet ?? buildResultValue(heroResult, resultLabel);
   // Station pages: the interval clock in the title already states the cap, so the AMRAP note is
   // suppressed — the sum/machine notes below still apply, as they always did.
   const resultMeta = buildHeroResultMeta(isAmrap && !stationClock, heroResult);
@@ -1839,12 +1841,14 @@ export function buildPosterWod(
 
   // Result
   const strengthTopSet = soloMaxPractice ? null : getSingleStrengthTopSetValue(data);
-  const resultLabel = strengthTopSet
+  const resultLabel = data.heroResult?.label
+    ? data.heroResult.label
+    : strengthTopSet
     ? 'TOP SET'
     : soloMaxPractice
       ? (prescribesUnbrokenMax(data.exercises[0]) ? 'MAX UNBROKEN' : 'MAX REPS')
       : buildResultLabel(data.workoutFormat, isPartnerConfirmed, data.heroResult?.unit, !!data.heroResult?.blockScores?.length);
-  const resultValue = strengthTopSet ?? buildResultValue(data.heroResult, resultLabel);
+  const resultValue = data.heroResult?.label ? buildResultValue(data.heroResult, resultLabel) : strengthTopSet ?? buildResultValue(data.heroResult, resultLabel);
   const resultMeta = buildHeroResultMeta(isAmrap, data.heroResult);
 
   // RX badge. A named workout's record counts the same as a lift PR: it is the best clock the

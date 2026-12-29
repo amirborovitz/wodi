@@ -24,7 +24,7 @@ describe('a part that doesn\'t say how its work was done', () => {
     const results = await load();
     const q = nextQuestion(openSlots(results, new Set()), results)!;
     expect(q.slotIds).toEqual(['0.structure']);
-    expect(q.text).toBe('How many rounds of Strict Press did you do, and how many reps each round?');
+    expect(q.text).toBe('How many rounds did you do, and how many strict presses each round?');
     expect(q.panel).toBeUndefined();
     expect(q.chips.map((c) => c.label)).toEqual(['Skip']);
   });

@@ -207,7 +207,7 @@ export function buildPosterSnapshot(workout: PosterWorkout): { snapshot: PosterS
   // Each page's OWN big number, as value + unit. Only the session hero was pinned before, so a
   // part's poster could read "4 rounds" (its board's set count, heroed under a sibling AMRAP's
   // format) and no fixture saw it.
-  const pageHeroes = pageHeroResults?.map((h) => `${h.value} ${h.unit}`) ?? null;
+  const pageHeroes = pageHeroResults?.map((h) => `${h.value} ${h.label ?? h.unit}`) ?? null;
   const mineMap = mineMapFor(hero);
   const rawSectionName = exercises[0]?.name?.toUpperCase() ?? null;
   const headerContext = {
@@ -266,7 +266,8 @@ export function buildPosterSnapshot(workout: PosterWorkout): { snapshot: PosterS
   // harness could never catch: a cardio EMOM heroed "10.0" (km) while the label was picked from
   // the workout FORMAT and read "ROUNDS" — a number and a caption that contradicted each other,
   // and contradicted the poster's own "10.00 KM TOTAL" row. Both halves must be pinned.
-  const resultLabel = buildResultLabel(
+  // The score the AI named is labelled as it named it — the poster's rule (posterData), mirrored.
+  const resultLabel = hero.label ?? buildResultLabel(
     displayFormat,
     reward?.[0]?.isPartnerConfirmed === true,
     hero.unit,

@@ -9,6 +9,7 @@
 import { resolveMovement, type MovementFamilyId } from '../../data/movementRegistry';
 import { getLadderRungValue } from '../../utils/ladderRungs';
 import { pluralizeMovementLabel } from '../../utils/movementPlural';
+import type { Ask, PartResult } from '../../services/recipe/types';
 import type {
   Exercise,
   ExerciseSet,
@@ -4347,11 +4348,16 @@ function buildMixedStoryMovements(
  * movements (a two-station rotation) have no single name to claim, so those fall back to REPS.
  */
 function heroOpenCountLabel(maxMovements: ParsedMovement[]): string {
-  if (maxMovements.length !== 1) return 'REPS';
+  return countedLabel(maxMovements.map((movement) => movement.name));
+}
+
+/** What an open count counted, as its label: the one movement's name, else plain REPS. */
+function countedLabel(names: string[]): string {
+  if (names.length !== 1) return 'REPS';
   // Never pluralized: the label states WHAT was counted, and the coach's own name already reads
   // correctly there ("BURPEES OVER THE BAR"). The row pluralizer is for lines that lead with a
   // count ("8 Box Jumps"), and applying it here produced "BURPEES OVER THE BARS".
-  const name = maxMovements[0].name.replace(/^(?:max|buy-in|cash-out)\s*:?\s*/i, '').trim();
+  const name = names[0].replace(/^(?:max|buy-in|cash-out)\s*:?\s*/i, '').trim();
   if (!name) return 'REPS';
   // Long names get the poster's own abbreviation pass rather than overflowing the label slot,
   // which sits above an ~80px hero and has far less room than a movement row.
@@ -4373,6 +4379,120 @@ function heroOpenCountLabel(maxMovements: ParsedMovement[]): string {
  */
 function perWindowOpenCount(exercise: Exercise): number {
   return exercise.sets?.filter((set) => set.isMax).length ?? 0;
+}
+
+/**
+ * THE SCORE IS WHAT THE AI SAYS IT IS (owner, 28 Dec 2026). Asked plainly — no list of score kinds
+ * — the AI names the part's score and says which of its questions give it. The app only does the
+ * arithmetic — the answers to those questions, made one number the way the AI said (as given,
+ * added up, lowest, highest) — and phrases the label from that decision (owner, 29 Dec: the AI's
+ * own labels, written mid-reading, came out stiff — "LOAD", "ROUNDS + REPS").
+ *
+ * No score (`result: null`) puts no invented number on the poster: the athlete's top weight if they
+ * gave one — their own number — else a tick. A part read before the AI named the score returns
+ * undefined, and the rules below lead as they did.
+ */
+function heroFromResult(exercise: Exercise | undefined, movements: MovementTotal[]): Pick<HeroResult, 'value' | 'unit' | 'label'> | undefined {
+  if (!exercise || exercise.result === undefined) return undefined;
+  const loadUnit = movements.some((m) => m.unit === 'lb') ? 'LB' : 'KG';
+  const peak = getExercisePeakLoad(exercise, movements);
+  if (exercise.result === null) {
+    return peak && peak.weight > 0
+      ? { value: formatPeakLoadValue(peak), unit: loadUnit, label: 'TOP SET' }
+      : { value: '✓', unit: '', label: 'DONE' };
+  }
+  const { combine } = exercise.result;
+  const asks = exercise.result.from.map((index) => exercise.asks?.[index]).filter((ask): ask is Ask => ask != null);
+  const our = exercise.partnerWorkout === true;
+  const label = resultLabel(asks, combine, our);
+  const done = exercise.sets.filter((set) => set.completed);
+  const pick = (values: number[]): number | undefined => {
+    const real = values.filter((v) => v > 0);
+    if (real.length === 0) return undefined;
+    if (combine === 'lowest') return Math.min(...real);
+    if (combine === 'highest') return Math.max(...real);
+    if (combine === 'sum') return real.reduce((sum, v) => sum + v, 0);
+    return real[0];
+  };
+  const first = asks[0];
+  if (!first) return undefined;
+
+  switch (first.type) {
+    case 'time': {
+      const seconds = pick(done.map((set) => set.time ?? 0));
+      return seconds ? { value: fmtTimeSocial(seconds), unit: '', label } : undefined;
+    }
+    case 'rounds_reps':
+      return exercise.rounds && exercise.rounds > 0 ? { value: formatAmrapRounds(exercise.rounds), unit: '', label } : undefined;
+    case 'ladder_rung': {
+      const step = exercise.ladderStep ?? 0;
+      if (step <= 0) return undefined;
+      const into = exercise.ladderPartial ?? 0;
+      return { value: into > 0 ? `${step} + ${into}` : `${step}`, unit: '', label };
+    }
+    case 'weight':
+      return peak && peak.weight > 0 ? { value: formatPeakLoadValue(peak), unit: loadUnit, label } : undefined;
+    case 'max_set': {
+      const reps = done.find((set) => set.isMax)?.actualReps;
+      if (reps && reps > 0) return { value: `${reps}`, unit: '', label };
+      return peak && peak.weight > 0 ? { value: formatPeakLoadValue(peak), unit: loadUnit, label } : undefined;
+    }
+    case 'count':
+    case 'distance':
+    case 'hold': {
+      // Every ask the score is made of — "devil presses + sit-ups" is two counts, one score.
+      const covered = asks.flatMap((ask) => ask.covers)
+        .map((name) => findMovementTotal(movements, name))
+        .filter((total): total is MovementTotal => total != null);
+      const perSet = combine === 'lowest' || combine === 'highest';
+      if (first.type === 'hold') {
+        const seconds = perSet ? pick(done.map((set) => set.time ?? 0)) : covered.reduce((sum, t) => sum + (t.totalTime ?? 0), 0);
+        return seconds ? { value: fmtTimeSocial(seconds), unit: '', label } : undefined;
+      }
+      if (first.type === 'distance') {
+        const metres = covered.reduce((sum, t) => sum + (t.totalDistance ?? 0), 0);
+        if (metres <= 0) return undefined;
+        const { num, unit } = formatDistanceSplit(metres);
+        return { value: num, unit: unit.toUpperCase(), label };
+      }
+      if (perSet) {
+        // The lowest or highest round is one number per round — only where each round was told.
+        const value = covered.length <= 1 ? pick(done.map((set) => set.actualReps ?? set.calories ?? 0)) : undefined;
+        return value ? { value: `${value}`, unit: '', label } : undefined;
+      }
+      const calories = covered.reduce((sum, t) => sum + (t.totalCalories ?? 0), 0);
+      const reps = covered.reduce((sum, t) => sum + (t.totalReps ?? 0), 0);
+      if (reps > 0) return { value: `${reps + calories}`, unit: '', label };
+      if (calories > 0) return { value: `${calories}`, unit: 'CAL', label };
+      return undefined;
+    }
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * The label over the AI's score, phrased from what the AI decided: what its questions ask, how the
+ * answers combine, and whether the part was a team's. Words only — the decision is the AI's.
+ */
+function resultLabel(asks: Ask[], combine: PartResult['combine'], our: boolean): string {
+  const whose = our ? 'OUR' : 'MY';
+  const type = asks[0]?.type;
+  if (type === 'time') {
+    if (combine === 'lowest') return 'FASTEST SET';
+    if (combine === 'highest') return 'SLOWEST SET';
+    if (combine === 'sum') return `${whose === 'OUR' ? 'OUR' : 'TOTAL'} TIME`;
+    return `${whose} TIME`;
+  }
+  if (type === 'rounds_reps' || type === 'ladder_rung') return our ? 'OUR ROUNDS' : 'ROUNDS';
+  if (type === 'weight') return 'TOP SET';
+  if (type === 'max_set') return 'MAX SET';
+  if (type === 'hold') return 'TIME ON';
+  if (type === 'distance') return 'DISTANCE';
+  if (combine === 'lowest') return 'LOWEST ROUND';
+  if (combine === 'highest') return 'BEST ROUND';
+  const counted = countedLabel(asks.flatMap((ask) => ask.covers));
+  return counted === 'REPS' ? (our ? 'OUR REPS' : 'TOTAL REPS') : counted;
 }
 
 /**
@@ -4483,6 +4603,12 @@ export function computeHeroResult(
   // scored by that round, and a part it asked one total of ("max push-ups in total") is scored by
   // that total — whatever clock it ran on. Read from the answer the athlete gave, never derived:
   // a climb used to lead with its rep sum and a max-push-up interval with its run (28 Dec 2026).
+  // The score the AI named, read from the athlete's answers. A part read before the AI named its
+  // score has no result, and the AI's asks lead instead (below).
+  const named = !isMixed ? heroFromResult(exercises[0], movements) : undefined;
+  if (named) {
+    return { ...named, formatLine, storyLine, storyMovements: buildStory(singleExerciseRounds), accentClass: named.unit === 'KG' || named.unit === 'LB' ? 'accentGold' : 'accentMagenta' };
+  }
   const askedScore = !isMixed ? heroFromScoreAsk(exercises[0], movements) : undefined;
   if (askedScore) {
     return { ...askedScore, formatLine, storyLine, storyMovements: buildStory(askedScore.storyRounds), accentClass: 'accentMagenta' };
