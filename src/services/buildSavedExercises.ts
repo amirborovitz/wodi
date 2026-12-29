@@ -184,8 +184,20 @@ export function buildSavedExercises(results: LegacyExerciseResult[]): { builtExe
         : [rounds];
       const totalRounds = roundCounts.reduce((sum, value) => sum + value, 0);
 
+      // A movement in a block whose reps change set to set (21-15-9) does the block's own list,
+      // not its first step every round: 21 × 3 saved 126 reps for a 90-rep piece.
+      const schemeOf = new Map<string, number[]>();
+      for (const sec of result.exercise.sections ?? []) {
+        if (sec.sectionType !== 'rounds' || !sec.repsPerSet || sec.repsPerSet.length !== (sec.rounds ?? 1)) continue;
+        for (const m of sec.movements) if (m.recipePath != null) schemeOf.set(m.recipePath, sec.repsPerSet);
+      }
       baseMovements.forEach((mov, mi) => {
         const reps = repsOf(mov, mi);
+        const scheme = mov.recipePath != null ? schemeOf.get(mov.recipePath) : undefined;
+        if (scheme && totalRounds === scheme.length) {
+          repsFromMovements += scheme.reduce((sum, n) => sum + n, 0);
+          return;
+        }
         if (reps > 0) repsFromMovements += doneOnce(mov) ? reps : reps * totalRounds;
       });
     }
@@ -321,6 +333,8 @@ export function buildSavedExercises(results: LegacyExerciseResult[]): { builtExe
       ...(result.exercise.complex === true && { complex: true }),
       ...(result.exercise.asks && { asks: result.exercise.asks }),
       ...(result.exercise.result !== undefined && { result: result.exercise.result }),
+      ...(result.exercise.boardClock !== undefined && { boardClock: result.exercise.boardClock }),
+      ...(result.exercise.boardNotes !== undefined && { boardNotes: result.exercise.boardNotes }),
       ...(typeof result.exercise.isSecondary === 'boolean' && { isSecondary: result.exercise.isSecondary }),
       ...(typeof result.exercise.partnerWorkout === 'boolean' && { partnerWorkout: result.exercise.partnerWorkout }),
       ...(result.exercise.partnerSplit && { partnerSplit: result.exercise.partnerSplit }),

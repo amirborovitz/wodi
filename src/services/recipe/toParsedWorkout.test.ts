@@ -39,6 +39,24 @@ describe('a recipe on the logging screens', () => {
     expect(ex.recipe).toBe(deadHeat);
   });
 
+  it('reads a 21-15-9 the same whether or not its steps sit in one more block', () => {
+    // 29 Dec 2026: the same board read twice — once as three steps, once as the three steps inside
+    // one block done once. The second was saved as six movements in one round, and the poster
+    // printed 21-15-9 as six lines.
+    const run = (role: 'buy_in' | 'cash_out'): RecipeItem => block(1, [{ movement: { name: 'Run', kind: 'distance', amount: { value: 400 }, distanceUnit: 'm', equipment: 'none' } }], { role });
+    const steps = [21, 15, 9].map((reps) => block(1, [mv('Hang Clean and Jerk', reps, { equipment: 'dumbbell' }), mv('Toes to Bar', reps)]));
+    const logging: PartLogging = { mode: 'for_time', timeCapSeconds: 720 };
+    const flat = recipeToExercise(part([run('buy_in'), ...steps, run('cash_out')], logging), 'text');
+    const wrapped = recipeToExercise(part([run('buy_in'), block(1, steps), run('cash_out')], logging), 'text');
+    const shape = (ex: typeof flat) => ex.sections?.map((s) => [s.sectionType, s.rounds, s.repsPerSet, s.movements.map((m) => m.name)]);
+    expect(shape(flat)).toEqual([
+      ['buy_in', undefined, undefined, ['Run']],
+      ['rounds', 3, [21, 15, 9], ['Hang Clean and Jerk', 'Toes to Bar']],
+      ['cash_out', undefined, undefined, ['Run']],
+    ]);
+    expect(shape(wrapped)).toEqual(shape(flat));
+  });
+
   it('lists a changing set scheme as sets with their own reps', () => {
     const bench = part(
       [5, 5, 4, 4, 3].map((reps) => block(1, [mv('Bench Press', reps, { equipment: 'barbell' })])),

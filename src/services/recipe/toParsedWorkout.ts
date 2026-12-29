@@ -231,8 +231,7 @@ function shapeOf(part: PartRecipe): Shape {
       sections.push(...runSections(run).map(inPart));
       run = [];
     };
-    items.forEach((item, index) => {
-      const itemPath = childPath(basePath, index);
+    const visit = (item: RecipeItem, itemPath: RecipePath): void => {
       if ('movement' in item) {
         closeRun();
         loose.push(toMovement(item.movement, itemPath, 1));
@@ -260,9 +259,18 @@ function shapeOf(part: PartRecipe): Shape {
         }
         return;
       }
+      // A group done once that holds only blocks adds no repeat of its own: its blocks are the
+      // structure, read in place — "21-15-9" is the same ladder whether or not the AI wrapped its
+      // steps in one more block.
+      if (timesOf(block) === 1 && block.repeatBy === 'board' && !block.score && block.items.length > 0
+        && block.items.every((inner) => 'block' in inner)) {
+        block.items.forEach((inner, i) => visit(inner, childPath(itemPath, i)));
+        return;
+      }
       closeLoose();
       run.push({ block, path: itemPath });
-    });
+    };
+    items.forEach((item, index) => visit(item, childPath(basePath, index)));
     closeRun();
     closeLoose();
   };
@@ -385,7 +393,26 @@ export function recipeToExercise(part: PartRecipe, partText: string): ParsedExer
     recipe: part,
     ...(part.asks ? { asks: part.asks } : {}),
     ...(part.result !== undefined ? { result: part.result } : {}),
+    boardClock: part.clock ?? firstBlockClock(part.recipe) ?? null,
+    boardNotes: blockNotes(part.recipe),
   };
+}
+
+/** The first clock written on a block, read top to bottom. */
+function firstBlockClock(block: RecipeBlock): string | undefined {
+  if (block.clock) return block.clock;
+  for (const item of block.items) {
+    const clock = 'block' in item ? firstBlockClock(item.block) : undefined;
+    if (clock) return clock;
+  }
+  return undefined;
+}
+
+/** Every note the AI read on the part's blocks, in board order, each once. */
+function blockNotes(block: RecipeBlock, notes: string[] = []): string[] {
+  if (block.note && !notes.includes(block.note)) notes.push(block.note);
+  for (const item of block.items) if ('block' in item) blockNotes(item.block, notes);
+  return notes;
 }
 
 /** THE format each of the AI's logging modes means — the save and every poster page read this. */

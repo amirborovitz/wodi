@@ -687,6 +687,11 @@ export function parseDescLadderScheme(
 
 // ─── Barbell complex detection ────────────────────────────────────────────────
 
+function isClimbingScheme(reps: number[] | undefined): reps is number[] {
+  if (!reps || reps.length < 3) return false;
+  return reps.every((n, i) => i === 0 || n < reps[i - 1]) || reps.every((n, i) => i === 0 || n > reps[i - 1]);
+}
+
 function parseForTimeRepScheme(
   exercise: Exercise,
   rawText?: string,
@@ -2442,9 +2447,16 @@ function buildMultiSectionForTimeSections(
     // its own section and gets its own answer.
     const completedRounds = sectionRoundsCompleted(section);
 
+    // A block whose reps climb or fall set to set (21-15-9) is ONE line per movement carrying the
+    // scheme — printed round by round it read as "3 × 21", the steps it never did.
+    const climbing = section.sectionType === 'rounds' && isClimbingScheme(section.repsPerSet) ? section.repsPerSet : undefined;
     const moveEntries = sectionMovements
       .map((m) => resolveSubstitution(m, rounds))
-      .map((entry) => ({ ...entry, part: formatSectionMovementPart(exercise, entry.movement) }))
+      .map((entry) => {
+        if (!climbing || entry.movement.reps == null) return { ...entry, part: formatSectionMovementPart(exercise, entry.movement) };
+        const part = formatSectionMovementPart(exercise, { ...entry.movement, reps: undefined });
+        return { ...entry, part: { ...part, text: `${climbing.join('-')} ${part.text}` } };
+      })
       .filter((entry) => entry.part.text);
     if (moveEntries.length === 0) continue;
 
@@ -2473,7 +2485,7 @@ function buildMultiSectionForTimeSections(
     // A single-round tier states its "1×" only when it sits beside multi-round tiers (a
     // descending ladder) — without it the ladder's last tier reads as untitled. A pyramid of
     // all-single-round blocks states no count at all. A scored round count is never a repeat.
-    const repeat = !isScoredBlock && !roundsAreScored && section.sectionType === 'rounds'
+    const repeat = !isScoredBlock && !roundsAreScored && !climbing && section.sectionType === 'rounds'
       && (rounds > 1 || hasMultiRoundTier)
       ? rounds
       : undefined;
@@ -3217,9 +3229,17 @@ export function buildPageArtifactSections(
   const timeCapLabel = timeCapLabelFromText(
     `${exerciseOnlyText} ${exercise.rawText || ''}`,
   );
-  const isExerciseForTime = /for\s*time|\brft\b/i.test(exerciseOnlyText);
+  // For time, and the rep scheme it climbs, are the AI's answers (loggingMode, a rounds section's
+  // reps) — never whether the coach happened to write "for time" ("12 Min Cap" is for time too).
+  // The text is read only on parts saved before the AI gave them.
+  const readByAI = wasReadAsRecipe(exercise);
+  const isExerciseForTime = readByAI ? exercise.loggingMode === 'for_time' : /for\s*time|\brft\b/i.test(exerciseOnlyText);
+  // A scheme is reps that climb or fall round to round (21-15-9); the same reps every round is not one.
+  // The part's own set list when it is only that, else its rounds block's (beside a buy-in).
+  const aiRepScheme = isClimbingScheme(exercise.suggestedRepsPerSet) ? exercise.suggestedRepsPerSet
+    : exercise.sections?.find((s) => s.sectionType === 'rounds' && isClimbingScheme(s.repsPerSet))?.repsPerSet;
   const descSchemeGlobal = !isStrength && isExerciseForTime
-    ? parseForTimeRepScheme(exercise, rawText)
+    ? (readByAI ? aiRepScheme : parseForTimeRepScheme(exercise, rawText))
     : undefined;
   const descSchemeCompleted = descSchemeGlobal
     ? (exercise.rounds != null && exercise.rounds < descSchemeGlobal.length
@@ -3341,7 +3361,16 @@ export function buildPageArtifactSections(
         || exercise.rounds;
       blueprint = setCount && setCount > 1 ? `${setCount} sets` : 'Strength';
     }
+  } else if (exercise.boardClock !== undefined) {
+    // The heading says the structure as the AI read it — the rep scheme and the clock in the
+    // board's words — and the coach's notes underneath. Never the board copied whole: the rows
+    // below already print the workout.
+    const schemeSection = exercise.sections?.find((s) => s.sectionType === 'rounds' && (s.repsPerSet?.length ?? 0) > 1);
+    const heading = [schemeSection?.repsPerSet?.join('-'), exercise.boardClock].filter(Boolean).join(' · ');
+    const notes = (exercise.boardNotes ?? []).join(' · ');
+    blueprint = [heading, notes].filter(Boolean).join('\n') || undefined;
   } else {
+    // A part saved before the AI's clock and notes were kept: its own words are all there is.
     const raw = normalizeBlueprint(exercise.prescription || exercise.name || '');
     const isExerciseForTime2 = /for\s*time|\brft\b/i.test(exerciseOnlyText);
     // A long prescription wraps; it is never cut. Nobody can tap a poster to read the rest, so a

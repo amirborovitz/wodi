@@ -147,6 +147,13 @@ describe('Tell Wodi — what the chat asks', () => {
     expect(openSlots(outcome.results, new Set(['0.time'])).some((s) => s.id === '0.time')).toBe(false);
   });
 
+  it('a time past the cap is the cap — nobody finishes after it', () => {
+    const results = blank();
+    const slot = { ...openSlots(results, new Set()).find((s) => s.id === '0.time')!, cap: 720 };
+    expect(applyAnswer(results, slot, answer('0.time', { seconds: 900 })).results[0].timeSeconds).toBe(720);
+    expect(applyAnswer(results, slot, answer('0.time', { seconds: 689 })).results[0].timeSeconds).toBe(689);
+  });
+
   it('an answer with nothing in it keeps the question open', () => {
     const results = blank();
     const slot = openSlots(results, new Set()).find((s) => s.id === '0.time')!;

@@ -929,7 +929,8 @@ export function applyAnswer(
       return { results, closed: false };
     case 'time':
       if (!answer.seconds || answer.seconds <= 0) return { results, closed: false };
-      return { results: patchResult(results, i, () => ({ timeSeconds: Math.round(answer.seconds!) })), closed: true };
+      // Nobody finishes after the cap: a time past it is the cap, the same answer as its one tap.
+      return { results: patchResult(results, i, () => ({ timeSeconds: Math.round(Math.min(answer.seconds!, slot.cap ?? Infinity)) })), closed: true };
 
     case 'rounds': {
       const isExtraOnly = slot.id.endsWith('.extra');

@@ -320,6 +320,10 @@ export interface Exercise {
   // The athlete's score as the AI named it (ParsedExercise.result): null = the part has no score.
   // Absent on workouts saved before the AI named the score.
   result?: PartResult | null;
+  // The part's timing and the coach's notes in the board's words, as the AI read them
+  // (ParsedExercise.boardClock / boardNotes). Absent on workouts saved before they were kept.
+  boardClock?: string | null;
+  boardNotes?: string[];
   // This part's own logging mode, persisted so detail-mode rendering never falls back to the
   // session-level format (parts are standalone practices). 'free' routes the poster to
   // verbatim-prescription rendering with the entered score as hero.
@@ -758,6 +762,11 @@ export interface ParsedExercise {
   asks?: Ask[];
   // The athlete's score, as the AI named it in the same reading (recipe result). null = no score.
   result?: PartResult | null;
+  // The timing as the board writes it ("12 min cap", "30 min") — the part's own, else its first
+  // block's. null = the board gives this part no clock.
+  boardClock?: string | null;
+  // The coach's notes on the part, in the board's words ("Partition as needed"), as the AI read them.
+  boardNotes?: string[];
 }
 
 // Movement substitution tracking during logging

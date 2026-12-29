@@ -149,7 +149,6 @@ board-sled-push-intervals
 board-strength-bench-band-between-sets
   part 1 · Strength · load
     asks: What weight did you use for the bench press?
-    asks: How many band pull aparts each set?
 
 board-strength-build-heavy-single
   part 1 · Back Squat · load
@@ -307,7 +306,7 @@ station-emom-cycles-encoding
 station-emom-flutter-kick-time
   part 1 · Strength · load
   part 2 · Metcon · score_open_reps
-    asks: What weight did you use for the tempo Good Mornings?
+    asks: What weight did you use for the tempo good mornings?
     asks: How many tempo dips each set?
     asks: How many at each one, each round? And the weights?
 

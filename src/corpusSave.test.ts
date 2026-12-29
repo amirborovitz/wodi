@@ -60,15 +60,10 @@ const POSTER_DROPS_KNOWN = [
   'board-strength-build-heavy-single — part 1 Back Squat: 1 not on its line',
   'board-team-of-5-30rft-6-each — part 3 Echo Bike: 8 not on its line',
   'board-tempo-strength — part 1 Strict Press: 6 not on its line',
-  'board-two-pieces-rest-between — part 1 Rest: 180 not on its line',
   'board-wendler-531-plus — part 1 Deadlift: 5 not on its line',
   'board-wendler-531-plus — part 1 Deadlift: 3 not on its line',
   'board-wendler-531-plus — part 1 Deadlift: 1 not on its line',
   'pair-paced-amrap — part 1 Front Squat: 3 not on its line',
-  'partner-work-while-hold — part 1 Thruster: 15 not on its line',
-  'partner-work-while-hold — part 1 Bar Facing Burpee: 15 not on its line',
-  'partner-work-while-hold — part 1 Thruster: 9 not on its line',
-  'partner-work-while-hold — part 1 Bar Facing Burpee: 9 not on its line',
   'thrust-interval-amrap-run-buyin — part 1 Back Squat: 3 not on its line',
 ];
 
@@ -251,8 +246,12 @@ describe('what the athlete ends up seeing — every corpus board, logged and sav
         for (const ask of r.exercise.asks ?? []) {
           if (ask.optional) continue;
           const cards = seen.filter((s) => s.exerciseIndex === r.exerciseIndex && CARDS[ask.type].includes(s.kind));
+          // A name the ask covers may be the other side of a row's either/or ("singles" on the
+          // double-under row): the card for that row is its card, as the chat itself reads it.
+          const rowName = (c: string): string => (r.movementResults ?? [])
+            .find((mr) => mr.movement.alternative?.name.toLowerCase() === c.toLowerCase())?.movement.name ?? c;
           const named = ask.covers.length === 0 || cards.some((s) => !s.movementNames
-            || s.movementNames.some((n) => ask.covers.some((c) => c.toLowerCase() === n.toLowerCase())));
+            || s.movementNames.some((n) => ask.covers.some((c) => [c, rowName(c)].some((x) => x.toLowerCase() === n.toLowerCase()))));
           if (cards.length === 0 || !named) dropped.push(`${name} · part ${r.exerciseIndex + 1} · ${ask.type}: "${ask.question}"`);
         }
       }

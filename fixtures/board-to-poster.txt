@@ -156,7 +156,8 @@ board-chipper-descending
     total: Clean and Jerk · 10 reps · @ 50 kg
   POSTER
   page 1 · FOR TIME · hero 25:00 MY TIME
-    [For time (25 MIN CAP)]
+    [25 min cap
+For Time]
     50 Double Unders
     40 Wall Balls · mine 50kg
     30 Toes to Bar
@@ -322,8 +323,6 @@ board-grace
     total: Clean and Jerk · 30 reps · @ 50 kg
   POSTER
   page 1 · FOR TIME · hero 20:00 MY TIME
-    [30 Clean and Jerk for time
-60/40kg]
     30 Clean and Jerks · mine 50kg
 
 board-hyrox-sim
@@ -411,13 +410,7 @@ board-murph-partitioned
     total: Run · 3219 m
   POSTER
   page 1 · FOR TIME · hero 20:00 MY TIME
-    [MURPH (with 20/14 lb vest)
-1 mile Run
-100 Pull-up
-200 Push-up
-300 Air Squat
-1 mile Run
-Partition as needed]
+    [with 20/14 lb vest; Partition as needed]
     1 mile Run
     100 Pull-ups · mine 50lb
     200 Push-ups · mine 50lb
@@ -518,7 +511,8 @@ board-partner-ygig-chipper
     total: Row · 50 cal
   POSTER
   page 1 · FOR TIME · hero 35:00 OUR TIME
-    [For time (35 MIN CAP)]
+    [35 min cap
+For time]
     100 CAL Row · team 50 cal · 50 cal total
     80 Wall Balls · mine 50kg · team 40 · 40 total
     60 Pull-ups · team 30 · 30 total
@@ -558,33 +552,17 @@ board-sled-push-intervals
 board-strength-bench-band-between-sets
   SAVED
   part 1 · Strength · strength
-    sets 5 · did 51-51-51-51-51 · kg 50-50-50-50-50
-    [rounds · ×1 · Set 1]
+    sets 5 · did 5-5-4-4-3 · kg 50-50-50-50-50
+    [rounds · ×5]
     - 5 · Bench Press · lifted 50
-    [rounds · ×1 · Set 2]
-    - 5 · Bench Press · lifted 50
-    - 15 · Band Pull Apart
-    [rounds · ×1 · Set 3]
-    - 4 · Bench Press · lifted 50
-    - 15 · Band Pull Apart
-    [rounds · ×1 · Set 4]
-    - 4 · Bench Press · lifted 50
-    - 15 · Band Pull Apart
-    [rounds · ×1 · Set 5]
-    - 3 · Bench Press · lifted 50
-    total: Band Pull Apart · 30 reps
+    [rounds · ×3]
+    - 15-20 · Band Pull Apart
     total: Bench Press · 21 reps · @ 50 kg
   POSTER
   page 1 · STRENGTH · hero 50kg TOP SET
     [5 sets]
-    3 Bench Press · mine 50kg · 21 total
-    3 Bench Press · mine 50kg · 15 total
-    15 Band Pull Apart · 30 total
-    3 Bench Press · mine 50kg · 15 total
-    15 Band Pull Apart · 45 total
-    3 Bench Press · mine 50kg · 15 total
-    15 Band Pull Apart · 45 total
-    3 Bench Press · mine 50kg · 15 total
+    5-5-4-4-3 Bench Press · mine 50kg · 21 total
+    3 × 15-20 Band Pull Apart
 
 board-strength-build-heavy-single
   SAVED
@@ -804,9 +782,8 @@ board-zone2-bike
     total: Bike · 10 cal
   POSTER
   page 1 · FOR TIME · hero 10cal BIKE
-    [30 min Zone 2
-Bike or Row
-Conversational pace]
+    [30 min
+Zone 2; conversational pace]
     Max Bike · mine 10cal
 
 into-connected-emom-complex
@@ -1038,7 +1015,8 @@ palindrome-partner-chipper
     30 Russian Twists · 90 total
     50m Kettlebell Front Rack Carry · mine 50kg each · 150 m total
   page 2 · FOR TIME · hero 30:00 OUR TIME
-    [For time (30 MIN CAP)]
+    [30 minutes T.C.
+For time]
     600m Run
     80 Kettlebell Clean and Jerks · mine 50kg each · team 40
     60 Box Jump Overs · team 30
@@ -1059,7 +1037,8 @@ partner-bike-goal-side-job
     total: Echo Bike · 10000 m
   POSTER
   page 1 · FOR TIME · hero 40:00 OUR TIME
-    [FOR TIME (40 MIN CAP)]
+    [40 MIN CAP
+FOR TIME. TEAM OF 2. ONE PARTNER RIDES WHILE THE OTHER DOES THE SET, THEN SWITCH AFTER EACH SET. · ONE PARTNER DOES THIS SET WHILE THE OTHER RIDES. SWITCH AFTER EACH SET.]
     20 km Echo Bike · team 10.00km
     []
     10 Wall Balls @ 9/6kg · mine 9kg · team 5
@@ -1121,7 +1100,7 @@ partner-technical-heats
 partner-work-while-hold
   SAVED
   part 1 · In Pairs · for_time
-    sets 1 · did 126 · kg 50
+    sets 1 · did 90 · kg 50
     [rounds · ×3]
     - 21 · Thruster · lifted 50
     - 21 · Bar Facing Burpee
@@ -1131,9 +1110,9 @@ partner-work-while-hold
     total: Bar Facing Burpee · 23 reps
   POSTER
   page 1 · FOR TIME · hero 20:00 OUR TIME
-    [3×]
-    21 Thrusters @ 43/30kg · mine 50kg · 63 total
-    21 Bar Facing Burpees · 63 total
+    [[21-15-9] FOR TIME]
+    21-15-9 Thruster @ 43/30kg · mine 50kg
+    21-15-9 Bar Facing Burpee
     []
     Plank
 
@@ -1152,11 +1131,7 @@ partner-ygig-split-chipper
   POSTER
   page 1 · FOR TIME · hero 30:00 OUR TIME
     [30 min cap
-Split the reps any way you want, one works at a time:
-100 Wall Ball 9/6kg
-80 Calories Row
-60 Toes to Bar
-40 Power Clean 60/40kg]
+Split the reps any way you want, one works at a time.]
     100 Wall Balls · mine 50kg · team 50 · 50 total
     80 CAL Row · team 40 cal · 40 cal total
     60 Toes to Bar · team 30 · 30 total
@@ -1293,12 +1268,12 @@ station-emom-flutter-kick-time
     6 Tempo Good Morning · mine 50kg · 24 total
     Max Tempo Dip · 40 total
   page 2 · EMOM · hero 160 TOTAL REPS
-    [4 ROUNDS · 1:00 WORK / 0:10 REST]
-    Max Echo Bike · 4 × 10 cal
-    Max Weighted Step-up · 50kg · 4 × 10 reps
-    Max American Kettlebell Swing · 16/24kg · 4 × 10 reps
-    Max Double Under · 4 × 10 reps
-    50s Flutter Kick · 3:20 total
+    [4 rounds]
+    Max Echo Bike · mine 40cal
+    Max Weighted Step-up · mine 50kg · 40 total
+    Max American Kettlebell Swing · mine 50kg · 40 total
+    Max Double Under · 40 total
+    50s Flutter Kick
 
 station-emom-rep-ranges
   SAVED
