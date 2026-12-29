@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.6.5 — The same lift in more than one piece
+
+### Chat
+
+- When a part has the same lift more than once — an empty bar before the working sets, a ramp set, a max set before and after — Wodi asks only about the pieces you choose a weight for, each in its own question. An empty bar is never asked.
+- "Every 3 min × 6" over six different sets is read as those six sets, once.
+
+### Saving
+
+- Each piece is saved on its own, with its own sets, reps and weight — a warm-up set no longer gets your working weight, and the squats add up to what the board says.
+
+### Posters
+
+- Each piece is its own line: "1 × 10 Back Squat", "8-8-6-6-4-4 Back Squat" with your weights, "Max Back Squat · 50kg × 10".
+- A bike written "12/9 cal" shows its calories instead of "Max".
+
+### Today
+
+- Recaps and "This week" are together again on Today: last week's recap Monday to Wednesday, last month's on the 1st, opened or not. No ✕.
+
 ## v0.6.4 — The score is the one your coach would name
 
 ### Posters
