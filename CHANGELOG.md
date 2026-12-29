@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.6.10 — The empty bar says so, and the option you picked counts in every round
+
+### Saving
+
+- Picking the board's other option on a 21-15-9 (toes over hips instead of toes to bar) now counts in every round, not only the first.
+
+### Posters
+
+- Sets done before the clock starts have their own line above it, with the load as the board says it ("10 · empty barbell"), and are not counted among the clock's sets.
+- A poster whose board has no name no longer gets a made-up big title, and a header that only repeats the rest of the poster is gone.
+
+### Tapping
+
+- Scrolling past a poster no longer opens it by accident.
+
 ## v0.6.9 — Weights are asked in skill work too
 
 ### Chat
