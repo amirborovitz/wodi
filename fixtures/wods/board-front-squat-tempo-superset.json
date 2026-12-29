@@ -1,0 +1,14 @@
+{
+  "name": "board-front-squat-tempo-superset",
+  "description": "Written 2026-12-29 as a board the AI instructions had never been tried on; read live.",
+  "rawText": "B1. Front Squat 4 x 5 @ 32X1\nB2. Ring Row 4 x 10\nRest 90s",
+  "aiResponses": {
+    "segment|B1. Front Squat 4 x 5 @ 32X1\nB2. Ring Row 4 x 10\nRest 90s": "{\"parts\":[{\"label\":\"A\",\"kind\":\"strength\",\"text\":\"B1. Front Squat 4 x 5 @ 32X1\\nB2. Ring Row 4 x 10\\nRest 90s\"}]}",
+    "recipe|B1. Front Squat 4 x 5 @ 32X1\nB2. Ring Row 4 x 10\nRest 90s": "{\"label\":\"B\",\"title\":\"Front Squat / Ring Row\",\"kind\":\"strength\",\"prescription\":\"B1. Front Squat 4 x 5 @ 32X1\\nB2. Ring Row 4 x 10\\nRest 90s\",\"wodName\":null,\"complex\":false,\"clock\":null,\"logging\":{\"mode\":\"strength\",\"score\":null,\"timeCapSeconds\":null,\"intervalSeconds\":null,\"intervalRestSeconds\":90,\"intervalCount\":null,\"workSeconds\":null,\"difficulty\":5,\"activeShare\":null},\"teamSize\":null,\"share\":null,\"partnerNote\":null,\"recipe\":{\"id\":\"1\",\"repeat\":4,\"repeatBy\":\"board\",\"clock\":null,\"label\":null,\"role\":null,\"score\":null,\"note\":\"Rest 90s\",\"items\":[{\"movement\":{\"name\":\"Front Squat\",\"kind\":\"reps\",\"amount\":{\"value\":5,\"women\":null,\"men\":null,\"low\":null,\"high\":null,\"max\":false,\"start\":null,\"step\":null},\"distanceUnit\":null,\"equipment\":\"barbell\",\"load\":{\"value\":null,\"women\":null,\"men\":null,\"unit\":\"kg\",\"note\":\"@ 32X1\"},\"implements\":1,\"perSide\":false,\"shared\":null,\"alternative\":null},\"block\":null},{\"movement\":{\"name\":\"Ring Row\",\"kind\":\"reps\",\"amount\":{\"value\":10,\"women\":null,\"men\":null,\"low\":null,\"high\":null,\"max\":false,\"start\":null,\"step\":null},\"distanceUnit\":null,\"equipment\":\"none\",\"load\":null,\"implements\":null,\"perSide\":false,\"shared\":null,\"alternative\":null},\"block\":null}]},\"totals\":[{\"movement\":\"Front Squat\",\"kind\":\"reps\",\"value\":20,\"women\":null,\"men\":null,\"dependsOnAthlete\":false,\"how\":\"4 x 5\"},{\"movement\":\"Ring Row\",\"kind\":\"reps\",\"value\":40,\"women\":null,\"men\":null,\"dependsOnAthlete\":false,\"how\":\"4 x 10\"}],\"asks\":[{\"type\":\"weight\",\"covers\":[\"Front Squat\"],\"blocks\":[],\"per\":null,\"optional\":false,\"question\":\"What weight did you use for the front squats?\"}],\"result\":null}"
+  },
+  "expect": {},
+  "expectSaved": {
+    "0:Front Squat:totalReps": 20,
+    "0:Ring Row:totalReps": 40
+  }
+}

@@ -489,8 +489,9 @@ function setsPartBadge(exercise: Exercise): string {
  */
 export function posterPageBadge(exercise: Exercise, sessionFormat: WorkoutFormat | undefined): string {
   // A practice scored by a max test is neither a format nor a load story, so neither the
-  // session's format nor "STRENGTH" describes it; and not "PRACTICE" — the title says so.
-  if (isMaxEffortPractice(exercise)) return 'SKILL';
+  // session's format nor "STRENGTH" describes it; and not "PRACTICE" — the title says so. What
+  // the part IS comes from the AI; a part saved before it named one is a skill.
+  if (isMaxEffortPractice(exercise)) return exercise.partKind ? PART_KIND_BADGE[exercise.partKind] : 'SKILL';
   const format = posterPageFormat(exercise, sessionFormat);
   if (format === 'free') return 'WOD';
   if (format === 'strength') return setsPartBadge(exercise);

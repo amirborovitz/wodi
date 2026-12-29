@@ -55,14 +55,26 @@ const POSTER_DROPS_KNOWN = [
   'board-five-three-one-and-metcon — part 1 Front Squat: 5 not on its line',
   'board-five-three-one-and-metcon — part 1 Front Squat: 3 not on its line',
   'board-five-three-one-and-metcon — part 1 Front Squat: 1 not on its line',
-  'board-strength-build-heavy-single — part 1 Back Squat: 1 not on its line',
   'board-team-of-5-30rft-6-each — part 3 Echo Bike: 8 not on its line',
   'board-tempo-strength — part 1 Strict Press: 6 not on its line',
-  'board-wendler-531-plus — part 1 Deadlift: 5 not on its line',
-  'board-wendler-531-plus — part 1 Deadlift: 3 not on its line',
-  'board-wendler-531-plus — part 1 Deadlift: 1 not on its line',
   'pair-paced-amrap — part 1 Front Squat: 3 not on its line',
   'thrust-interval-amrap-run-buyin — part 1 Back Squat: 3 not on its line',
+  // New boards of 29 Dec 2026: the numbers are on the page, in the set line or the heading above the rows
+  // ([2-4-6-8-10…]) — except the tabata hold's 20 seconds.
+  'board-bench-fixed-loads — part 1 Bench Press: 10 not on its line',
+  'board-bench-fixed-loads — part 1 Bench Press: 4 not on its line',
+  'board-bench-fixed-loads — part 1 Bench Press: 6 not on its line',
+  'board-bench-fixed-loads — part 1 Bench Press: 8 not on its line',
+  'board-hebrew-mixed — part 1 Back Squat: 5 not on its line',
+  'board-ladder-up-down — part 1 Bar Facing Burpee: 10 not on its line',
+  'board-ladder-up-down — part 1 Bar Facing Burpee: 4 not on its line',
+  'board-ladder-up-down — part 1 Bar Facing Burpee: 6 not on its line',
+  'board-ladder-up-down — part 1 Bar Facing Burpee: 8 not on its line',
+  'board-ladder-up-down — part 1 Thruster: 10 not on its line',
+  'board-ladder-up-down — part 1 Thruster: 4 not on its line',
+  'board-ladder-up-down — part 1 Thruster: 6 not on its line',
+  'board-ladder-up-down — part 1 Thruster: 8 not on its line',
+  'board-tabata-mix — part 1 Hollow Hold: 20 not on its line',
 ];
 
 interface CorpusBoard {

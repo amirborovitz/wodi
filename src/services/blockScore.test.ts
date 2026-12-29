@@ -673,3 +673,20 @@ describe('independentlyScoredSections', () => {
     expect(independentlyScoredSections(buyIn)).toHaveLength(1);
   });
 });
+
+describe('an open count the AI asks for per set', () => {
+  const dips = { name: 'Tempo Dip', isMaxReps: true, maxMetric: 'reps' as const };
+  const circuit = (per: 'set' | 'total'): ParsedExercise => ({
+    name: 'Strength', type: 'strength', prescription: '4 sets: 5 C2B, max dips', suggestedSets: 4, loggingMode: 'sets',
+    movements: [{ name: 'Strict Chest to Bar Pull-up', reps: 5 }, dips],
+    asks: [{ type: 'count', covers: ['Tempo Dip'], per, optional: false, question: 'How many dips?' }],
+  } as ParsedExercise);
+
+  it('is earned in every set the part has, so 10 a set over 4 sets is 40', () => {
+    expect(resolveBlockScore(circuit('set'))).toMatchObject({ type: 'open_reps', intervals: 4 });
+  });
+
+  it('is one number when the AI asks for the total', () => {
+    expect(resolveBlockScore(circuit('total'))).toMatchObject({ type: 'open_reps', intervals: 1 });
+  });
+});

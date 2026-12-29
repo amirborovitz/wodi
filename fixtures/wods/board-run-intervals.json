@@ -1,0 +1,13 @@
+{
+  "name": "board-run-intervals",
+  "description": "Written 2026-12-29 as a board the AI instructions had never been tried on; read live.",
+  "rawText": "ENGINE\n6 x 800m\nrest = work\nnote slowest",
+  "aiResponses": {
+    "segment|ENGINE\n6 x 800m\nrest = work\nnote slowest": "{\"title\":\"ENGINE\",\"parts\":[{\"label\":\"A\",\"kind\":\"metcon\",\"text\":\"6 x 800m\\nrest = work\\nnote slowest\"}]}",
+    "recipe|6 x 800m\nrest = work\nnote slowest": "{\"label\":null,\"title\":\"Metcon\",\"kind\":\"metcon\",\"prescription\":\"6 x 800m\\nrest = work\\nnote slowest\",\"wodName\":null,\"complex\":false,\"clock\":null,\"logging\":{\"mode\":\"intervals\",\"score\":\"time\",\"timeCapSeconds\":null,\"intervalSeconds\":null,\"intervalRestSeconds\":null,\"intervalCount\":6,\"workSeconds\":null,\"difficulty\":7,\"activeShare\":null},\"teamSize\":null,\"share\":null,\"partnerNote\":null,\"recipe\":{\"id\":\"1\",\"repeat\":6,\"repeatBy\":\"board\",\"clock\":null,\"label\":null,\"role\":null,\"score\":null,\"note\":\"rest = work; note slowest\",\"items\":[{\"movement\":{\"name\":\"Run\",\"kind\":\"distance\",\"amount\":{\"value\":800,\"women\":null,\"men\":null,\"low\":null,\"high\":null,\"max\":false,\"start\":null,\"step\":null},\"distanceUnit\":\"m\",\"equipment\":\"none\",\"load\":null,\"implements\":null,\"perSide\":false,\"shared\":null,\"alternative\":null},\"block\":null}]},\"totals\":[{\"movement\":\"Run\",\"kind\":\"distance\",\"value\":4800,\"women\":null,\"men\":null,\"dependsOnAthlete\":false,\"how\":\"6 x 800m\"}],\"asks\":[{\"type\":\"time\",\"covers\":[],\"blocks\":[\"1\"],\"per\":\"set\",\"optional\":false,\"question\":\"What was your time for each 800m?\"}],\"result\":{\"words\":\"slowest 800m time\",\"from\":[0],\"combine\":\"lowest\"}}"
+  },
+  "expect": {},
+  "expectSaved": {
+    "0:Run:totalDistance": 4800
+  }
+}

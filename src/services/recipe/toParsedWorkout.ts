@@ -158,7 +158,12 @@ function setScheme(blocks: { block: RecipeBlock; path: RecipePath }[]): { moveme
     if (reps.size !== 1 || only == null) return undefined;
     for (let r = 0; r < timesOf(blocks[i].block); r++) repsPerSet.push(only);
   }
-  return { movements: rounds[0], repsPerSet };
+  // One line stands for every set, so it carries a board weight only when every set has that one.
+  const movements = rounds[0].map((movement, m) => {
+    const isSameLoad = rounds.every((round) => JSON.stringify(round[m].rxWeights) === JSON.stringify(movement.rxWeights));
+    return isSameLoad ? movement : { ...movement, rxWeights: undefined };
+  });
+  return { movements, repsPerSet };
 }
 
 /**
@@ -207,11 +212,18 @@ interface Shape {
   repsPerSet?: number[];
 }
 
+/** "15 empty bar / 5 @ 40% / 3 @ 60%" — one movement written again on every line. */
+function isOneMovementLineByLine(block: RecipeBlock): boolean {
+  const names = block.items.map((item) => ('movement' in item ? item.movement.name.toLowerCase() : undefined));
+  return names.length > 1 && names[0] != null && names.every((name) => name === names[0]);
+}
+
 function shapeOf(part: PartRecipe): Shape {
   const { block: body, path } = unwrap(part.recipe, '');
   const hasBlocks = body.items.some((item) => 'block' in item);
-  // The whole part repeats as one unit, or has no inner blocks: one round of it is the list.
-  if (!hasBlocks || timesOf(body) > 1 || body.repeatBy === 'athlete') {
+  // The whole part repeats as one unit, or has no inner blocks: one round of it is the list —
+  // unless every line is the same movement again, which is its sets, one after another.
+  if ((!hasBlocks && !isOneMovementLineByLine(body)) || timesOf(body) > 1 || body.repeatBy === 'athlete') {
     return { sets: timesOf(body), movements: flatten(body, path, 1) };
   }
 
@@ -239,6 +251,8 @@ function shapeOf(part: PartRecipe): Shape {
     const visit = (item: RecipeItem, itemPath: RecipePath): void => {
       if ('movement' in item) {
         closeRun();
+        // The same movement on the next line is its next set, not more work in this one.
+        if (loose[loose.length - 1]?.name.toLowerCase() === item.movement.name.toLowerCase()) closeLoose();
         loose.push(toMovement(item.movement, itemPath, 1));
         return;
       }
@@ -260,7 +274,7 @@ function shapeOf(part: PartRecipe): Shape {
           walk(block.items, itemPath, n);
           if (block.label && sections[first]) sections[first] = { ...sections[first], label: block.label };
         } else {
-          sections.push({ ...blockSection({ block, path: itemPath }), part: n });
+          sections.push({ ...blockSection({ block, path: itemPath }), part: n, piece: pieceOf(block, itemPath) });
         }
         return;
       }
@@ -283,15 +297,20 @@ function shapeOf(part: PartRecipe): Shape {
 
   // The part's sets are its set list's: a part that is ONLY a set list is that lift in sets, and
   // a part that holds one beside other work ("5-5-4-4-3, 3 x 15 pull-aparts in between") keeps
-  // the list as its sets, the other work as its own sections.
+  // the list as its sets, the other work as its own sections. A list whose lift is also done
+  // elsewhere in the part (an empty bar first, a lighter piece after) is one piece of that lift's
+  // sets, not all of them: every piece keeps its own, and the part claims none.
   const schemes = sections.filter((section) => section.repsPerSet);
   const [scheme] = schemes;
+  const isWholeSetList = schemes.length === 1 && !sections.some((section) => (
+    section !== scheme && nameSequence(section.movements) === nameSequence(scheme.movements)
+  ));
   if (sections.length === 1 && scheme) return { sets: scheme.repsPerSet!.length, movements: scheme.movements, repsPerSet: scheme.repsPerSet };
   return {
-    sets: schemes.length === 1 ? scheme.repsPerSet!.length : 1,
+    sets: isWholeSetList ? scheme.repsPerSet!.length : 1,
     sections,
     movements: sections.flatMap((section) => section.movements),
-    ...(schemes.length === 1 ? { repsPerSet: scheme.repsPerSet } : {}),
+    ...(isWholeSetList ? { repsPerSet: scheme.repsPerSet } : {}),
   };
 }
 
@@ -324,9 +343,10 @@ function blockSection({ block, path }: { block: RecipeBlock; path: RecipePath })
  */
 /**
  * What makes blocks one piece of work: the same questions are about them (the AI's asks, each
- * scoped to the blocks it names), and — for work no question is about — the same load the board
- * gives them. An empty bar, a set at 40 kg and the working sets at 75% are three pieces even when
- * they are one lift; "5-5-4-4-3 @ 85%" asked as one weight is one. A reading whose asks name no
+ * scoped to the blocks it names). An empty bar no question is about and the working sets asked as
+ * one weight are two pieces even when they are one lift; "5-5-4-4-3 @ 85%" asked as one weight is
+ * one. Work no question is about is told apart by the weight the board writes on it: sets at 40 kg
+ * and sets at 60 are two pieces, sets with no weight written are one. A reading whose asks name no
  * blocks asks about each lift wherever it is, so its blocks fold as they always did.
  */
 function pieceSignature(part: PartRecipe): PieceOf {
@@ -343,7 +363,7 @@ function pieceSignature(part: PartRecipe): PieceOf {
       inside.some((m) => covers(i, m.movement.name) && (scope ? isInsideBlocks(m.path, scope) : true)) ? [i] : []
     ));
     if (askedBy.length > 0) return `asked:${askedBy.join(',')}`;
-    return `load:${inside.map((m) => JSON.stringify(m.movement.load ?? null)).join('|')}`;
+    return `board:${inside.map(({ movement: { load } }) => [load?.value, load?.women, load?.men].map((n) => n ?? '').join('/')).join('|')}`;
   };
   const ofBlock = (block: RecipeBlock, path: RecipePath): string => {
     const paths: RecipePath[] = [];

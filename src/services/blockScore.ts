@@ -304,7 +304,10 @@ export function resolveBlockScore(
 ): BlockScore {
   const movements = findOpenMovements(exercise);
   if (movements.length === 0) return { type: 'container' };
-  return { type: 'open_reps', movements, intervals: resolveIntervalCount(exercise) };
+  // The AI asks for this count per set or per round: it is earned once in each the part has.
+  const isPerSet = exercise.asks?.some((ask) => ask.type === 'count' && (ask.per === 'set' || ask.per === 'round')) ?? false;
+  const setCount = 'suggestedSets' in exercise ? exercise.suggestedSets : undefined;
+  return { type: 'open_reps', movements, intervals: Math.max(resolveIntervalCount(exercise), isPerSet ? setCount ?? 1 : 1) };
 }
 
 /**

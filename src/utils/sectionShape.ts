@@ -181,12 +181,16 @@ export function hasSequentialBlocks(exercise: { sections?: SectionLike[] } | nul
 }
 
 /**
- * The pieces a part is done in, in board order, when the AI's reading tells more than one apart
- * (an empty bar done once, then the working sets) — work done once included. Null otherwise.
+ * The pieces a part is done in, in board order — work done once included — when it is done in more
+ * than one: the AI's questions tell them apart (an empty bar, then the working sets), or the part
+ * is one lift the board writes in separate stretches, even when a single question is about all of
+ * them. Null otherwise.
  */
 export function distinctPieceSections<S extends SectionLike>(exercise: { sections?: S[] } | null | undefined): S[] | null {
   const pieced = (exercise?.sections ?? []).filter((s) => s.piece != null && (s.sectionType === 'rounds' || s.sectionType === 'once'));
-  return new Set(pieced.map((s) => s.piece)).size > 1 ? pieced : null;
+  const lift = (s: S): string | undefined => (s.movements?.length === 1 ? s.movements[0].name.toLowerCase().trim() : undefined);
+  const isOneLiftInStretches = pieced.length > 1 && lift(pieced[0]) != null && pieced.every((s) => lift(s) === lift(pieced[0]));
+  return isOneLiftInStretches || new Set(pieced.map((s) => s.piece)).size > 1 ? pieced : null;
 }
 
 /** Total prescribed set count across sequential blocks (4 sets + 4 sets = 8). */

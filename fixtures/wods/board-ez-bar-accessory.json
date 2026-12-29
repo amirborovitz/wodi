@@ -1,0 +1,15 @@
+{
+  "name": "board-ez-bar-accessory",
+  "description": "Written 2026-12-29 as a board the AI instructions had never been tried on; read live.",
+  "rawText": "ACCESSORY\n3 sets\n12 bicep curls\n12 skull crushers empty bar\n20 banded face pulls",
+  "aiResponses": {
+    "segment|ACCESSORY\n3 sets\n12 bicep curls\n12 skull crushers empty bar\n20 banded face pulls": "{\"parts\":[{\"label\":\"A\",\"kind\":\"accessory\",\"text\":\"ACCESSORY\\n3 sets\\n12 Bicep Curl\\n12 Skull Crusher empty Barbell\\n20 Banded Face Pull\"}]}",
+    "recipe|ACCESSORY\n3 sets\n12 Bicep Curl\n12 Skull Crusher empty Barbell\n20 Banded Face Pull": "{\"label\":\"ACCESSORY\",\"title\":\"Accessory\",\"kind\":\"accessory\",\"prescription\":\"3 sets\\n12 Bicep Curl\\n12 Skull Crusher empty Barbell\\n20 Banded Face Pull\",\"wodName\":null,\"complex\":false,\"clock\":null,\"logging\":{\"mode\":\"sets\",\"score\":null,\"timeCapSeconds\":null,\"intervalSeconds\":null,\"intervalRestSeconds\":null,\"intervalCount\":null,\"workSeconds\":null,\"difficulty\":3,\"activeShare\":null},\"teamSize\":null,\"share\":null,\"partnerNote\":null,\"recipe\":{\"id\":\"1\",\"repeat\":3,\"repeatBy\":\"board\",\"clock\":null,\"label\":null,\"role\":null,\"score\":null,\"note\":null,\"items\":[{\"movement\":{\"name\":\"Bicep Curl\",\"kind\":\"reps\",\"amount\":{\"value\":12,\"women\":null,\"men\":null,\"low\":null,\"high\":null,\"max\":false,\"start\":null,\"step\":null},\"distanceUnit\":null,\"equipment\":\"other\",\"load\":null,\"implements\":1,\"perSide\":false,\"shared\":null,\"alternative\":null},\"block\":null},{\"movement\":{\"name\":\"Skull Crusher\",\"kind\":\"reps\",\"amount\":{\"value\":12,\"women\":null,\"men\":null,\"low\":null,\"high\":null,\"max\":false,\"start\":null,\"step\":null},\"distanceUnit\":null,\"equipment\":\"barbell\",\"load\":{\"value\":null,\"women\":null,\"men\":null,\"unit\":\"kg\",\"note\":\"empty Barbell\"},\"implements\":1,\"perSide\":false,\"shared\":null,\"alternative\":null},\"block\":null},{\"movement\":{\"name\":\"Banded Face Pull\",\"kind\":\"reps\",\"amount\":{\"value\":20,\"women\":null,\"men\":null,\"low\":null,\"high\":null,\"max\":false,\"start\":null,\"step\":null},\"distanceUnit\":null,\"equipment\":\"none\",\"load\":null,\"implements\":null,\"perSide\":false,\"shared\":null,\"alternative\":null},\"block\":null}]},\"totals\":[{\"movement\":\"Bicep Curl\",\"kind\":\"reps\",\"value\":36,\"women\":null,\"men\":null,\"dependsOnAthlete\":false,\"how\":\"3 x 12\"},{\"movement\":\"Skull Crusher\",\"kind\":\"reps\",\"value\":36,\"women\":null,\"men\":null,\"dependsOnAthlete\":false,\"how\":\"3 x 12\"},{\"movement\":\"Banded Face Pull\",\"kind\":\"reps\",\"value\":60,\"women\":null,\"men\":null,\"dependsOnAthlete\":false,\"how\":\"3 x 20\"}],\"asks\":[{\"type\":\"weight\",\"covers\":[\"Bicep Curl\"],\"blocks\":[],\"per\":null,\"optional\":true,\"question\":\"What weight did you use for the bicep curls?\"}],\"result\":null}"
+  },
+  "expect": {},
+  "expectSaved": {
+    "0:Bicep Curl:totalReps": 36,
+    "0:Skull Crusher:totalReps": 36,
+    "0:Banded Face Pull:totalReps": 60
+  }
+}

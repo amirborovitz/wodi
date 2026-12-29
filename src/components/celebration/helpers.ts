@@ -2271,11 +2271,14 @@ function buildStrengthBlockRows(exercise: Exercise, movements: MovementTotal[]):
       const blockReps = setList
         ? setList.reduce((sum, reps) => sum + reps, 0)
         : mov.reps != null && mov.reps > 0 ? mov.reps * rounds : undefined;
-      const totalReps = (occurrences.get(key) ?? 1) === 1 ? (actual?.totalReps ?? blockReps) : blockReps;
+      // The athlete's own count for this block ("1+" taken to 10) is what they did here.
+      const counted = ownSets.map((set) => set.actualReps ?? 0).filter((reps) => reps > 0);
+      const countedReps = counted.reduce((sum, reps) => sum + reps, 0);
+      const didOtherwise = section.movements.length === 1 && blockReps != null && countedReps > 0 && countedReps !== blockReps;
+      const totalReps = (occurrences.get(key) ?? 1) === 1 ? (actual?.totalReps ?? blockReps) : didOtherwise ? countedReps : blockReps;
       const perSet = mov.repsDisplay ?? (mov.reps != null && mov.reps > 0 ? String(mov.reps) : undefined);
       // A block the board leaves open ("max reps") says so; the athlete's count rides with their bar.
-      const counted = ownSets.map((set) => set.actualReps ?? 0).filter((reps) => reps > 0);
-      const openReps = mov.isMaxReps && !perSet && counted.length > 0 ? counted.join('-') : undefined;
+      const openReps = ((mov.isMaxReps && !perSet) || didOtherwise) && counted.length > 0 ? counted.join('-') : undefined;
       const openPrimary = rounds > 1 ? `${rounds} × Max` : 'Max';
 
       return {
@@ -2847,7 +2850,7 @@ export function isWeightedStrengthWork(exercise: Exercise): boolean {
   const movs = exercise.sections?.length
     ? exercise.sections.flatMap((section) => section.movements)
     : (exercise.movements ?? []);
-  return exercise.type === 'strength'
+  return (exercise.type === 'strength' || exercise.type === 'skill')
     && movs.length > 0
     && movs.every((m) => m.inputType === 'weight' || m.rxWeights != null);
 }
