@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.6.4 — The score is the one your coach would name
+
+### Posters
+
+- The big number is the score the way your coach would say it — your finish time, the lowest round of a Tabata, the devil presses and sit-ups you got — and a part with no score shows no made-up number.
+- The line above the workout says the scheme and the clock ("21-15-9 · 12 Min Cap") and the coach's notes, instead of copying the whole board.
+- A 21-15-9 with a run before and after reads in five short lines.
+- A finish time past the cap shows the cap.
+
+### Chat
+
+- Wodi no longer asks a weight for chin-ups and other bodyweight moves when the board only says how hard to go.
+
 ## v0.6.3 — Today opens fast
 
 ### Today
