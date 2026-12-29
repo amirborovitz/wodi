@@ -1,0 +1,89 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import type { ParsedWorkout } from '../../../../types';
+
+// Every corpus board, read, logged as written, saved — and drawn by the poster builder the skins
+// use, last step included. 29 Dec 2026: board-to-poster.txt said "1 × 10" and "8-8-6-6-4-4" while
+// the athlete's card said "7 × 1" and "7 sets", because that dump stops before the last step.
+vi.mock('react', async (original) => {
+  const react = await original<typeof import('react')>();
+  return { ...react, useMemo: (build: () => unknown) => build(), useCallback: (fn: unknown) => fn };
+});
+vi.mock('../../../../context/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'athlete', sex: 'male', weight: 70 } }),
+}));
+
+const { useCelebrationData } = await import('../../../../hooks/useCelebrationData');
+const { buildPosterWodPages, rowsOf } = await import('./posterData');
+const { buildSavedWorkoutTotals, buildWorkoutDocument, sessionPartnerScope } = await import('../../../../services/savedWorkout');
+const { ATHLETE, logAsWritten } = await import('../../../../../scripts/lib/asWritten');
+type PosterWod = import('./posterData').PosterWod;
+
+function postersOf(parsed: ParsedWorkout): PosterWod[] {
+  const results = logAsWritten(parsed);
+  const scope = sessionPartnerScope(parsed);
+  const totals = buildSavedWorkoutTotals(parsed, results, scope.partnerFactor, ATHLETE.sex);
+  const doc = buildWorkoutDocument(parsed, totals, scope, { userId: 'athlete', date: new Date('2026-11-26') });
+  return buildPosterWodPages(useCelebrationData('detail', undefined, { ...doc, date: new Date('2026-11-26') } as never));
+}
+
+const linesOf = (wod: PosterWod): string[] => rowsOf(wod).flatMap((row) => (row.kind === 'line' ? [row.rx] : []));
+
+describe('the poster every corpus board ends up with', () => {
+  const boards: { name: string; parsed: ParsedWorkout }[] = [];
+
+  beforeAll(async () => {
+    process.env.OPENAI_API_KEY ??= 'replay-only';
+    const { installReplay, restoreOpenAI } = await import('../../../../../scripts/aiReplay');
+    const { parseWorkoutSession } = await import('../../../../services/openai');
+    for (const method of ['info', 'warn', 'log', 'table'] as const) vi.spyOn(console, method).mockImplementation(() => {});
+    try {
+      const dir = path.resolve('fixtures/wods');
+      for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
+        const fixture = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8').replace(/^﻿/, ''));
+        installReplay(fixture.aiResponses);
+        try {
+          boards.push({ name: fixture.name, parsed: await parseWorkoutSession(fixture.rawText) });
+        } finally {
+          restoreOpenAI();
+        }
+      }
+    } finally {
+      vi.restoreAllMocks();
+    }
+  }, 300_000);
+
+  it.runIf(!!process.env.POSTER_DUMP)('dumps the strength pages', () => {
+    fs.writeFileSync(process.env.POSTER_DUMP!, boards.flatMap(({ name, parsed }) => postersOf(parsed)
+      .filter((wod) => wod.type === 'STRENGTH')
+      .map((wod) => `${name}: ${wod.title} | ${wod.format} | reps: ${wod.repsScheme ?? '-'}\n${rowsOf(wod)
+        .map((row) => (row.kind === 'line' ? `    ${row.rx} | ${row.mine}` : `    [${row.label} ${row.cap ?? ''}]`)).join('\n')}`)).join('\n'));
+  });
+
+  it('a lift written in several stretches prints each stretch as the board wrote it, once', () => {
+    const board = boards.find(({ name }) => name === 'board-skill-squat-percent-sets-then-21-15-9')!;
+    const page = postersOf(board.parsed).find((wod) => wod.title === 'BACK SQUAT')!;
+    expect(linesOf(page)).toEqual(['1 × 10', '8-8-6-6-4-4']);
+    expect(page.repsScheme).toBeUndefined();
+  });
+
+  it('sets written line by line keep their own counts', () => {
+    const board = boards.find(({ name }) => name === 'board-press-warmup-bar-build')!;
+    const page = postersOf(board.parsed).find((wod) => wod.title === 'STRICT PRESS')!;
+    expect(linesOf(page)).toEqual(['1 × 15', '1 × 5', '1 × 5', '1 × 3', '4 × 4']);
+  });
+
+  it('working sets between max sets count only themselves', () => {
+    const board = boards.find(({ name }) => name === 'board-squat-max-sets-around-working-sets')!;
+    const page = postersOf(board.parsed).find((wod) => wod.title === 'BACK SQUAT')!;
+    expect(linesOf(page)).toEqual(['Max Back Squat', '5 × 3', 'Max Back Squat']);
+  });
+
+  it('the reps line of the whole part is never printed under each of its rows', () => {
+    const repeated = boards.flatMap(({ name, parsed }) => postersOf(parsed)
+      .filter((wod) => wod.repsScheme && linesOf(wod).length > 1)
+      .map((wod) => `${name} — ${wod.repsScheme} under ${linesOf(wod).length} rows`));
+    expect(repeated).toEqual([]);
+  });
+});

@@ -1445,11 +1445,20 @@ function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null)
     // §4: the row of the lift the title names says what the title and subtitle don't.
     const schemeHasReps = /\d\s*(?:-|×)\s*\d/.test(format);
     const setsWord = strength.sets === 1 ? '1 set' : `${strength.sets} sets`;
+    const AMOUNT = /^[\d\s×x\-–/.]+(?=\D)/i;
+    const isTitleLift = (row: PosterRow): row is PosterLine => row.kind === 'line'
+      && sameMovement(row.rx.split(/(?=\s@\s)/)[0].replace(AMOUNT, '').trim(), title as string);
+    // The part's set count and reps line are about all its rows together, so neither belongs on one
+    // row of several: a lift done in stretches, or beside max sets, has each row state its own sets.
+    const severalRows = rows.filter((row) => row.kind === 'line').length > 1;
+    const inStretches = rows.filter(isTitleLift).length > 1;
+    if (severalRows) repsScheme = undefined;
     rows = rows.map((row) => {
-      if (row.kind !== 'line') return row;
+      if (!isTitleLift(row)) return row;
       const [named, load] = row.rx.split(/(?=\s@\s)/);
-      const name = named.replace(/^[\d\s×x\-–/.]+(?=\D)/i, '').trim();
-      if (!sameMovement(name, title as string)) return row;
+      const amount = AMOUNT.exec(named)?.[0].trim();
+      const statesItsSets = /\d\s*[×x\-–]\s*\d/i.test(amount ?? '') && digits(amount) !== digits(format);
+      if (inStretches || (severalRows && statesItsSets)) return amount ? { ...row, rx: `${amount}${load ?? ''}` } : row;
       const reps = /^(\d+)\s+\D/.exec(named)?.[1];
       if (!schemeHasReps && reps) {
         if (normalizePosterHeaderText(format) === normalizePosterHeaderText(setsWord)) format = '';
