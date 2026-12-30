@@ -99,10 +99,12 @@ export interface MovementValueParts {
 //
 // A pair's "2×" is part of the number too: a dumbbell top set reads "2×35kg" (one in each hand),
 // never the summed 70, and the multiplier has to stay beside the figure it multiplies.
+//
+// A top set's reps ("90 kg × 4") go with the unit: the big number stays the weight.
 export function splitResultValue(value: string): { primary: string; unit: string } {
-  const match = value.match(/^(~?-?(?:\d+×)?\d+(?:\.\d+)?)\s*([a-z]+)$/i);
+  const match = value.match(/^(~?-?(?:\d+×)?\d+(?:\.\d+)?)\s*([a-z]+)(\s×\s\d+)?$/i);
   if (!match) return { primary: value, unit: '' };
-  return { primary: match[1], unit: match[2].toLowerCase() };
+  return { primary: match[1], unit: `${match[2].toLowerCase()}${match[3] ?? ''}` };
 }
 
 /**

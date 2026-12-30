@@ -1527,7 +1527,11 @@ function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null,
       const [named, load] = row.rx.split(/(?=\s@\s)/);
       const amount = AMOUNT.exec(named)?.[0].trim();
       const statesItsSets = /\d\s*[×x\-–]\s*\d/i.test(amount ?? '') && digits(amount) !== digits(format);
-      if (inStretches || (severalRows && statesItsSets)) return amount ? { ...row, rx: `${amount}${load ?? ''}` } : row;
+      if (inStretches || (severalRows && statesItsSets)) {
+        // One number with its movement's name gone could be sets, reps or kilos: it says which.
+        const told = amount && /^\d+$/.test(amount) ? `${amount} ${amount === '1' ? 'rep' : 'reps'}` : amount;
+        return told ? { ...row, rx: `${told}${load ?? ''}` } : row;
+      }
       const reps = /^(\d+)\s+\D/.exec(named)?.[1];
       if (!schemeHasReps && reps) {
         if (normalizePosterHeaderText(format) === normalizePosterHeaderText(setsWord)) format = '';
@@ -1535,9 +1539,9 @@ function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null,
       }
       return { ...row, rx: `${setsWord}${load ?? ''}` };
     });
-    // §5: the top set is its weight AND its reps.
-    if (result.label === 'TOP SET' && strength.topSetReps && !result.meta) {
-      result = { ...result, meta: `× ${strength.topSetReps}` };
+    // §5: the top set is its weight AND its reps ("65 kg × 3"), one value every look draws alike.
+    if (result.label === 'TOP SET' && strength.topSetReps) {
+      result = { ...result, value: `${result.value} × ${strength.topSetReps}` };
     }
   }
 

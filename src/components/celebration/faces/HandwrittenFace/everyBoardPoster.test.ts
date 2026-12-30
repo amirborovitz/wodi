@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { splitResultValue } from './PosterComponents';
 import type { ParsedWorkout } from '../../../../types';
 
 // Every corpus board, read, logged as written, saved — and drawn by the poster builder the skins
@@ -64,7 +65,7 @@ describe('the poster every corpus board ends up with', () => {
   it('a lift written in several stretches prints each stretch as the board wrote it, once', () => {
     const board = boards.find(({ name }) => name === 'board-skill-squat-percent-sets-then-21-15-9')!;
     const page = postersOf(board.parsed).find((wod) => wod.title === 'BACK SQUAT')!;
-    expect(linesOf(page)).toEqual(['10 · empty barbell', '8-8-6-6-4-4']);
+    expect(linesOf(page)).toEqual(['10 reps · empty barbell', '8-8-6-6-4-4']);
     expect(page.repsScheme).toBeUndefined();
   });
 
@@ -79,7 +80,7 @@ describe('the poster every corpus board ends up with', () => {
   it('sets written line by line keep their own counts', () => {
     const board = boards.find(({ name }) => name === 'board-press-warmup-bar-build')!;
     const page = postersOf(board.parsed).find((wod) => wod.title === 'STRICT PRESS')!;
-    expect(linesOf(page)).toEqual(['1 × 15', '5 · 40%', '5 · 50%', '3 · 60%', '4 × 4']);
+    expect(linesOf(page)).toEqual(['1 × 15', '5 reps · 40%', '5 reps · 50%', '3 reps · 60%', '4 × 4']);
   });
 
   it('sets done before the clock starts stand above it, say their load, and are not its sets', () => {
@@ -87,7 +88,19 @@ describe('the poster every corpus board ends up with', () => {
       const page = postersOf(boards.find((b) => b.name === name)!.parsed).find((wod) => wod.title === 'BACK SQUAT')!;
       expect(page.format).toBe('6 SETS');
       const told = rowsOf(page).map((row) => (row.kind === 'line' ? row.rx : row.label || row.cap)).filter(Boolean);
-      expect(told).toEqual(['10 · empty barbell', 'EVERY 3:00', '8-8-6-6-4-4']);
+      expect(told).toEqual(['10 reps · empty barbell', 'EVERY 3:00', '8-8-6-6-4-4']);
+    }
+  });
+
+  it('the top set reads as one thing, its weight and its reps, beside the big number in every look', () => {
+    const tops = boards.flatMap(({ name, parsed }) => postersOf(parsed).filter((wod) => wod.result.label === 'TOP SET').map((wod) => ({ name, wod })));
+    const withReps = tops.filter(({ wod }) => / × \d+$/.test(wod.result.value));
+    expect(withReps.length).toBeGreaterThan(10);
+    for (const { name, wod } of tops) expect(wod.result.meta ?? '', name).not.toMatch(/^×/);
+    for (const { name, wod } of withReps) {
+      const { primary, unit } = splitResultValue(wod.result.value);
+      expect(primary, name).toMatch(/^[\d.]+$/);
+      expect(unit, name).toMatch(/^(kg|lb) × \d+$/);
     }
   });
 
