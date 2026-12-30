@@ -291,7 +291,7 @@ export interface FinishedBoard {
 export function finishBoard(
   state: ChatSessionState,
   athlete: BoardAthlete,
-  meta: { userId: string; date: Date; isTest?: boolean },
+  meta: { userId: string; date: Date; doneOn?: string; isTest?: boolean },
 ): FinishedBoard {
   const workout = state.workout;
   if (!workout) throw new Error('No board');

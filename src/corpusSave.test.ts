@@ -268,6 +268,22 @@ describe('what the athlete ends up seeing — every corpus board, logged and sav
     expect(kg('board-press-warmup-bar-build')).toEqual([50, none, none, none, none, none, none, 70]);
   });
 
+  // 30 Dec 2026: "Monday Dec. 28, 2026" was filed on the 30th. The AI names the day (these are its own
+  // answers, read live); a board that names none has none, and is filed under the day it was saved.
+  it('knows the day of every board that says one, and invents none', () => {
+    const days = Object.fromEntries(boards.filter(({ parsed }) => parsed.sourceDate).map(({ name, parsed }) => [name, parsed.sourceDate]));
+    expect(days).toEqual({
+      'board-dead-heat-nested-intervals': '2026-11-19',
+      'board-partner-amrap-tuck-holds': '2026-12-24',
+      'board-partner-criptmas-tuck-holds': '2026-12-24',
+      'board-squat-empty-bar-then-e3m-buyin-21-15-9': '2026-12-28',
+      'palindrome-partner-chipper': '2026-07-31',
+      'rx-alternative-ring-row': '2026-09-15',
+      'station-emom-flutter-kick-time': '2026-10-21',
+      'thrust-interval-amrap-run-buyin': '2026-10-02',
+    });
+  });
+
   // BOARD → SAVE → POSTER, every board, frozen in a file a person can read. The checks above pin
   // totals; a board can keep every total and still be saved as the wrong thing — "Deadlift 5 sets
   // [5-4-3-2-2]" with front raises in between was stored as five separate deadlifts and postered

@@ -48,7 +48,7 @@ import { hasStructuralCorrection } from '../components/celebration/corrections';
 import {
   movementsForParts,
 } from '../components/celebration/movementResolution';
-import { resolveSourceDate } from '../services/sourceDateResolution';
+import { parseSourceDate } from '../utils/workoutDate';
 import {
   // Pure computation functions
   computeHeroResult,
@@ -423,12 +423,9 @@ export function useCelebrationData(
   // rewardData (set at save time); detail mode reads the persisted Firestore field.
   const workoutDate: Date = (isReward ? rewardData?.date : workout?.date) ?? new Date();
   const storedSourceDate: string | undefined = isReward ? rewardData?.sourceDate : workout?.sourceDate;
-  // The stored date is the authority: either what the parser resolved at save time, or what the
-  // athlete set by tapping the poster's date. rawText only BACKFILLS a missing one — letting it
-  // compete would let a board date that sits closer to the logging day outvote the athlete's own
-  // correction, so the poster snapped back to the old date every time it was reopened.
-  const sourceDate = resolveSourceDate(storedSourceDate, undefined, workoutDate)
-    ?? resolveSourceDate(undefined, rawText, workoutDate);
+  // The stored date is the authority: the day the AI read off the board, or the one the athlete
+  // set by tapping the poster's date. The board's words are never searched for another.
+  const sourceDate = parseSourceDate(storedSourceDate) ? storedSourceDate : undefined;
 
   // ── Poster customization (persisted to Firestore) ──────────────────────────
 

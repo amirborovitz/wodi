@@ -11,7 +11,7 @@ import type { ExerciseResult } from '../services/workloadFromResults';
 import { resolveSaveTarget } from '../services/saveTarget';
 import { flagParseOverrides } from '../services/parseFlagService';
 import { findRecentSameBoard } from '../services/sameBoard';
-import { parseSourceDate } from '../utils/workoutDate';
+import { parseSourceDate, toIsoDate } from '../utils/workoutDate';
 import { smartClassifyExercise } from '../services/exerciseClassification';
 import type { ExerciseMetricType } from '../services/exerciseClassification';
 import {
@@ -1523,7 +1523,7 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
     if (!parsedWorkout) return;
     if (resolveSaveTarget(savedWorkoutMeta?.id).kind === 'create') {
       const match = findRecentSameBoard(
-        { rawText: parsedWorkout.rawText, trainedDate: parseSourceDate(parsedWorkout.sourceDate) ?? new Date() },
+        { rawText: parsedWorkout.rawText, trainedDate: parseSourceDate(parsedWorkout.sourceDate ?? toIsoDate(new Date())) ?? new Date() },
         recentWorkouts,
       );
       if (match) {
@@ -1600,6 +1600,8 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
         ...buildWorkoutDocument(parsedWorkout, totals, { isPartnerWorkout, teamSize, partnerFactor }, {
           userId: user.id,
           date: workoutDate,
+          // A saved workout already has its day, perhaps corrected on the poster: leave it.
+          doneOn: isUpdate ? undefined : toIsoDate(workoutDate),
           isTest: isTestWorkout,
           posterVibe: chatVibeRef.current,
           chat: chatThreadRef.current,
@@ -1800,7 +1802,7 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
         ...(parsedWorkout.timeCap ? { timeCap: parsedWorkout.timeCap } : {}),
         workoutContext: workoutContextLine || undefined,
         workoutRawText: parsedWorkout.rawText?.trim() || undefined,
-        sourceDate: parsedWorkout.sourceDate,
+        sourceDate: workoutBase.sourceDate,
         // Always set (1 = solo): sessionTeamSize must not fall back to re-inferring a team from
         // pair language in rawText when the parse already judged this a non-partner workout.
         teamSize,

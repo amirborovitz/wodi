@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseSourceDate, getEffectiveWorkoutDate, byNewestTrained, stepIsoDate, toIsoDate } from './workoutDate';
+import { parseSourceDate, getEffectiveWorkoutDate, byNewestTrained, stepIsoDate, toIsoDate, todayIn } from './workoutDate';
 
 describe('parseSourceDate', () => {
   it('parses an ISO date as a LOCAL calendar day, not UTC midnight', () => {
@@ -120,5 +120,17 @@ describe('byNewestTrained', () => {
       { id: 'plain-jul15', date: new Date(2026, 6, 15) },
     ];
     expect(order(rows)).toEqual(['sourced-jul20', 'plain-jul15', 'plain-jul10']);
+  });
+});
+
+describe('today where the athlete is — for a server that keeps its own clock', () => {
+  const evening = new Date('2026-12-31T02:30:00Z'); // 30 Dec, 21:30 in New York
+  it('is their calendar day', () => {
+    expect(todayIn('America/New_York', evening)).toBe('2026-12-30');
+    expect(todayIn('Asia/Jerusalem', evening)).toBe('2026-12-31');
+  });
+  it('is unknown without a real time zone — never the server\'s day', () => {
+    expect(todayIn(undefined, evening)).toBeUndefined();
+    expect(todayIn('Not/AZone', evening)).toBeUndefined();
   });
 });

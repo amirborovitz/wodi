@@ -68,6 +68,19 @@ export function stepIsoDate(iso: string, days: number, latestIso: string): strin
 }
 
 /**
+ * Today's calendar day where the athlete is, for a server that runs on its own clock (ChatGPT's
+ * plugin): at 21:30 in New York the server is already on tomorrow. Unknown zone: undefined.
+ */
+export function todayIn(timeZone: string | undefined, now: Date = new Date()): string | undefined {
+  if (!timeZone) return undefined;
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * The date a workout should be filed under: its source date when it has a valid one,
  * otherwise the logging date.
  */

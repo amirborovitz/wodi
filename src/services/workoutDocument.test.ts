@@ -46,6 +46,18 @@ describe('the saved workout document — one shape for every way of logging', ()
     });
   });
 
+  // Owner, 30 Dec 2026: every workout has the day it was done, not only the day it was saved.
+  it('the day it was done is the board\'s own, else the day it was saved', () => {
+    const save = (sourceDate: string | undefined, doneOn?: string) => {
+      const workout = { ...board, sourceDate };
+      return buildWorkoutDocument(workout, totalsFor(workout), sessionPartnerScope(workout), { userId: 'u1', date, doneOn }).sourceDate;
+    };
+    expect(save('2026-11-19', '2026-11-23')).toBe('2026-11-19');
+    expect(save(undefined, '2026-11-23')).toBe('2026-11-23');
+    // An edit names no day: the one already saved (perhaps corrected on the poster) stays.
+    expect(save(undefined)).toBeUndefined();
+  });
+
   it('a duration of nothing is null, not 0', () => {
     const totals = { ...totalsFor(board), effectiveDuration: 0 };
     const doc = buildWorkoutDocument(board, totals, sessionPartnerScope(board), { userId: 'u1', date });

@@ -55,6 +55,11 @@ const cardAnswer = z.object({
   noLoad: z.boolean().optional(),
   moves: z.array(z.string().max(200)).max(50).nullable().optional(),
 });
+/** The time zone ChatGPT says the athlete is in; a hint, so it may be missing. */
+function timeZoneOf(meta: Record<string, unknown> | undefined): string | undefined {
+  const location = meta?.['openai/userLocation'] as { timezone?: unknown } | undefined;
+  return typeof location?.timezone === 'string' ? location.timezone : undefined;
+}
 class MissingScope extends ToolError {}
 function result(data: Record<string, unknown>): { structuredContent: Record<string, unknown>; content: { type: 'text'; text: string }[] } {
   return { structuredContent: data, content: [{ type: 'text', text: JSON.stringify(data) }] };
@@ -93,7 +98,7 @@ export function createMcpServer(service: WodiService, principal: Principal): Mcp
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     _meta: { securitySchemes: security('workouts:write'), ...card },
-  }, input => boardGuard(() => service.readBoard(principal.uid, input)));
+  }, (input, extra) => boardGuard(() => service.readBoard(principal.uid, input, timeZoneOf(extra._meta))));
   server.registerTool('answer_board', {
     description: "Only when the athlete types answers in the chat instead of using Wodi's card (the card sends its own taps as card_answers). Ask Wodi's question (question.text) — one question at a time, in Wodi's order — then send their answer here, one entry per slot in question.slots. Send the athlete's own words in `text` AND what you understood, in the field for the question's kind: rounds → count (+ extra_reps); reps / count / distance / sets / share → count; time / duration → seconds; weight → weight (+ weight_end for a build, no_load for none); partial → moves, picked from the slot's choices ([] when they finished nothing more, e.g. \"no extra reps\"); choice → choice from the slot's choices; swap → swap_to (+ swap_amount). E.g. text \"12 reverse shrugs per set\" with count 12. Wodi checks every value against the question; use `option` when they picked one of question.options. Never answer for the athlete or reuse prescribed numbers as their result. Returns what Wodi understood, anything it could not read, and the next question. If something was not read but the athlete's answer was clear, resend it with the values yourself — never ask the athlete to type a clear answer again; only ask again when their answer was genuinely unclear. When done is true, call save_board.",
     inputSchema: {
@@ -114,7 +119,7 @@ export function createMcpServer(service: WodiService, principal: Principal): Mcp
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     _meta: { securitySchemes: security('workouts:write'), ...cardCallable },
-  }, input => guard('workouts:write', () => service.saveBoard(principal.uid, input)));
+  }, (input, extra) => guard('workouts:write', () => service.saveBoard(principal.uid, input, timeZoneOf(extra._meta))));
   server.registerTool('edit_workout', {
     description: "Change a workout the athlete already saved — when they say something was different (\"it was 60kg, not 55\", \"my time was 14:20\", \"I did 9 rounds\"). Find its workout_id (from the save, or workout_history). Wodi opens it exactly as saved and returns `saved` (what it holds now) and `changeable`: every answer that can change, by slot_id. Then send ONLY the athlete's changes to answer_board with this board_id — their words in `text` and the values, as for any answer; leave everything else alone. Then save_board with the same board_id: Wodi updates that same workout (same day, no duplicate). Then generate_poster and get_poster to show the updated poster. Never change what the athlete didn't ask to change.",
     inputSchema: { workout_id: identifier },

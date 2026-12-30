@@ -1,6 +1,6 @@
 import { completeParse, type ParsePart } from './parseModel';
 import type { ParsedWorkout, ParsedExercise, WorkoutPartKind } from '../types';
-import { resolveSourceDate } from './sourceDateResolution';
+import { parseSourceDate, toIsoDate } from '../utils/workoutDate';
 import { athleteContextBlock, recipeRequestParts, type RecipeContext } from './recipe/request';
 import { RECIPE_RESPONSE_SCHEMA } from './recipe/schema';
 import { readRecipe } from './recipe/readRecipe';
@@ -152,12 +152,15 @@ export interface WorkoutPartSegment {
 
 export interface SegmentedWorkout {
   title?: string;
+  /** The day the workout was done, YYYY-MM-DD, when the board or the athlete says it. */
+  date?: string;
   parts: WorkoutPartSegment[];
 }
 
 const SEGMENT_SPEC = `Return ONLY valid JSON:
 {
   "title": "the session's own name if one is written on the board, else omit — see TITLE below",
+  "date": "YYYY-MM-DD, the day the workout was done, else omit — see DATE below",
   "parts": [
     { "label": "A", "kind": "warmup" | "skill" | "strength" | "metcon" | "accessory" | "cooldown", "text": "the part's lines, cleaned, newline-separated" }
   ]
@@ -173,13 +176,17 @@ TITLE:
 - Only a name the board gives the SESSION. A heading or chrome is not a title: "WOD", "Workout of the Day", "Metcon", "Today", a date, a gym or app name, a screen header above the board, a nav bar. Omit it in those cases and let each part speak for itself.
 - A name written over ONE part ("Running GRACE" above part C) is that part's name, not the session's — leave it inside that part's text and omit the title.
 
+DATE:
+- The day the workout was done: the date written for it, in any language or format, or the day the athlete says they did it. You are told today's date; use it for whatever is left unsaid, such as the year or which number is the month — a workout is usually sent within days of being done.
+- Omit it when nothing says which day.
+
 SEGMENTATION:
 - A part is one piece of training the athlete does and finishes on its own, the way a coach walks the class through it: "first this, then that". Read what the work IS to decide where one piece ends and the next begins. Labels, letters and headings are how the board is written down; they do not decide the parts.
 - Work that runs on one clock toward one result is one piece, however many blocks it is written in. Work done inside another piece (in its rests, between its sets) belongs to that piece.
 - Every input line belongs to EXACTLY ONE part.
 - "kind" per part: which section of a CrossFit class it is — "warmup", "skill", "strength", "metcon", "accessory" or "cooldown". Exactly one per part, as a coach would name it.
 - A footnote or shared note (e.g. "* Two groups, starting at different stations") belongs to the part it modifies — keep it inside that part's text.
-- A date written on the board goes into the FIRST part's text (a later step reads it from there).
+- A date written on the board goes into the FIRST part's text.
 - Single-part boards return one part. Never invent parts that are not on the board.
 
 If the input is not a workout, return: {"error": "Could not parse workout"}`;
@@ -232,6 +239,7 @@ export function validateSegmentedWorkout(data: unknown): SegmentationOutcome {
   });
   if (parts.length === 0) return 'invalid';
   return {
+    ...(typeof root.date === 'string' && parseSourceDate(root.date) ? { date: root.date.trim() } : {}),
     ...(typeof root.title === 'string' && root.title.trim() ? { title: root.title.trim() } : {}),
     parts,
   };
@@ -273,9 +281,16 @@ async function segmentWorkout(content: ParsePart[]): Promise<SegmentedWorkout | 
   return null;
 }
 
-function segmentWorkoutText(text: string, athleteNote?: string): Promise<SegmentedWorkout | null> {
+/** What the AI needs to place a day: "yesterday", or a date written without its year. */
+function todayBlock(today: string = toIsoDate(new Date())): ParsePart {
+  const weekday = parseSourceDate(today)?.toLocaleDateString('en-US', { weekday: 'long' });
+  return { type: 'text', text: `Today is ${weekday}, ${today}.` };
+}
+
+function segmentWorkoutText(text: string, athleteNote?: string, today?: string): Promise<SegmentedWorkout | null> {
   return segmentWorkout([
     { type: 'text', text: WORKOUT_SEGMENT_PROMPT },
+    todayBlock(today),
     { type: 'text', text: `Here is the transcribed workout text:\n\n${text}` },
     ...(athleteNote ? [athleteContextBlock(athleteNote)] : []),
   ]);
@@ -284,6 +299,7 @@ function segmentWorkoutText(text: string, athleteNote?: string): Promise<Segment
 function segmentWorkoutImage(base64Image: string): Promise<SegmentedWorkout | null> {
   return segmentWorkout([
     { type: 'text', text: IMAGE_SEGMENT_PROMPT },
+    todayBlock(),
     { type: 'image', mimeType: 'image/jpeg', base64: base64Image },
   ]);
 }
@@ -339,7 +355,7 @@ function mergeSegmentedParses(
     partnerWorkout: partParses.some((parse) => parse.partnerWorkout === true)
       ? true
       : firstDefined('partnerWorkout'),
-    sourceDate: resolveSourceDate(firstDefined('sourceDate'), originalText, new Date()),
+    sourceDate: segmented.date,
   };
 }
 
@@ -352,8 +368,10 @@ export async function parseWorkoutSession(
   text: string,
   sourceLabel: 'TEXT' | 'IMAGE' = 'TEXT',
   athleteNote?: string,
+  /** The athlete's calendar day, when this runs somewhere that isn't their own device. */
+  today?: string,
 ): Promise<ParsedWorkout> {
-  const segmented = await segmentWorkoutText(text, athleteNote);
+  const segmented = await segmentWorkoutText(text, athleteNote, today);
   if (!segmented) throw new Error('Could not parse workout from text');
   return withUserContext(await structureSegments(text, segmented, sourceLabel, athleteNote), athleteNote);
 }
@@ -409,6 +427,7 @@ async function structureSegments(
     return {
       ...parsed,
       rawText: originalText,
+      sourceDate: segmented.date,
       // Single-part boards get the same stamp as merged ones — a one-part session must be
       // just as re-parseable as one part of a three-part session.
       exercises: parsed.exercises.map((exercise) => ({ ...exercise, partKind: part.kind })),
@@ -492,7 +511,6 @@ async function readPart(
   const parsed = recipeToParsedWorkout(recipe, text);
   return {
     ...parsed,
-    sourceDate: resolveSourceDate(undefined, text, new Date()),
     ...(context.athleteNote ? { userContext: context.athleteNote } : {}),
   };
 }

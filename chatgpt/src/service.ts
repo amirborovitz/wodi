@@ -6,7 +6,7 @@ import type { ParsedWorkout, PosterSkinId, PersonalRecord, Workout, WorkoutPartK
 import { extractNewPRs } from '../../src/services/achievementDetection';
 import { swapHabits } from '../../src/services/wodiAgent/athleteHabits';
 import { buildLastLoadMap } from '../../src/utils/lastLoadHistory';
-import { byNewestTrained, parseSourceDate } from '../../src/utils/workoutDate';
+import { byNewestTrained, parseSourceDate, todayIn } from '../../src/utils/workoutDate';
 import type { ChatSlot, SlotAnswer } from '../../src/components/tellWodi/chatQuestions';
 import type { PosterRenderer } from './renderer';
 import type { SavedOn } from '../../src/services/savedWorkout';
@@ -35,7 +35,7 @@ const id = (value: string): string => {
 const clean = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 /** Reads a board's words into the app's workout — the app's own reader (parseWorkoutSession). */
-export type BoardReader = (text: string, athleteNote?: string) => Promise<ParsedWorkout>;
+export type BoardReader = (text: string, athleteNote?: string, today?: string) => Promise<ParsedWorkout>;
 /** Reads an athlete's sentence onto Wodi's questions — the app chat's own AI reader (readAthleteMessage). */
 export type WordsReader = (input: { boardText: string; slots: ChatSlot[]; message: string; parts: { name: string; prescription: string }[] }) => Promise<WordsReading>;
 /** What the athlete's words answered — and the part they say how it was done (or was), in their words. */
@@ -65,21 +65,21 @@ export class WodiService {
   }
 
   /** A board between tool calls. `workoutId`: the saved workout it is changing (editWorkout), absent for a new one. */
-  private async draft(uid: string, boardId: string): Promise<{ ref: DocumentReference; json: string; workoutId?: string }> {
+  private async draft(uid: string, boardId: string): Promise<{ timeZone?: string; ref: DocumentReference; json: string; workoutId?: string }> {
     const ref = this.db.collection('chatgptDrafts').doc(id(boardId));
     const doc = await ref.get();
     if (!doc.exists || doc.get('userId') !== uid) throw new ToolError('Board not found — read it again with read_board');
     if ((doc.get('expiresAt') as Timestamp).toMillis() < Date.now()) throw new ToolError('This board expired — read it again with read_board');
-    return { ref, json: doc.get('sessionJson') as string, workoutId: doc.get('workoutId') as string | undefined };
+    return { ref, json: doc.get('sessionJson') as string, workoutId: doc.get('workoutId') as string | undefined, timeZone: doc.get('timeZone') as string | undefined };
   }
 
-  private async keepDraft(uid: string, state: ChatSessionState, workoutId?: string): Promise<string> {
+  private async keepDraft(uid: string, state: ChatSessionState, keep: { workoutId?: string; timeZone?: string }): Promise<string> {
     const boardId = randomUUID();
     const now = Date.now();
     await this.db.collection('chatgptDrafts').doc(boardId).set({
       userId: uid,
       sessionJson: serializeBoard(state),
-      ...(workoutId ? { workoutId } : {}),
+      ...clean(keep),
       createdAt: Timestamp.fromMillis(now),
       expiresAt: Timestamp.fromMillis(now + DRAFT_HOURS * 3_600_000),
     });
@@ -87,19 +87,19 @@ export class WodiService {
   }
 
   /** Wodi reads the board's words with the app's own reader and asks its first question. */
-  async readBoard(uid: string, input: { board_text: string; athlete_note?: string }): Promise<BoardTurnResult> {
+  async readBoard(uid: string, input: { board_text: string; athlete_note?: string }, timeZone?: string): Promise<BoardTurnResult> {
     const text = input.board_text.trim();
     if (!text) throw new ToolError("Send the board's words");
     const athlete = await this.athlete(uid);
     let workout: ParsedWorkout;
     try {
-      workout = await this.readBoardText(text, input.athlete_note?.trim() || undefined);
+      workout = await this.readBoardText(text, input.athlete_note?.trim() || undefined, todayIn(timeZone));
     } catch {
       throw new ToolError('Wodi could not read that board — send its words again, exactly as written');
     }
     if (!workout.exercises?.length) throw new ToolError('Wodi found no workout in that text');
     const state = startBoard(workout, athlete);
-    const boardId = await this.keepDraft(uid, state);
+    const boardId = await this.keepDraft(uid, state, { timeZone });
     return { board_id: boardId, ...boardTurn(state, athlete) };
   }
 
@@ -112,7 +112,7 @@ export class WodiService {
     const saved = await this.workout(uid, workoutId);
     const athlete = await this.athlete(uid);
     const state = reopenBoard(reopenLogged(saved, athlete.sex), athlete);
-    const boardId = await this.keepDraft(uid, state, saved.id);
+    const boardId = await this.keepDraft(uid, state, { workoutId: saved.id });
     return {
       board_id: boardId,
       workout_id: saved.id,
@@ -173,7 +173,7 @@ export class WodiService {
    * kept; the volume stat moves by the difference only; its records are worked out afresh against
    * every other workout's. Saving it twice writes the same thing twice.
    */
-  async saveBoard(uid: string, input: { board_id: string; request_id: string; trained_at?: string; is_test?: boolean }): Promise<{ workout_id: string; trained_on: string | null; edited?: true }> {
+  async saveBoard(uid: string, input: { board_id: string; request_id: string; trained_at?: string; is_test?: boolean }, timeZone?: string): Promise<{ workout_id: string; trained_on: string | null; edited?: true }> {
     const draft = await this.draft(uid, input.board_id);
     const editing = draft.workoutId ? await this.workout(uid, draft.workoutId) : null;
     const key = editing?.id ?? createHash('sha256').update(`${uid}:${id(input.request_id)}`).digest('hex');
@@ -193,7 +193,9 @@ export class WodiService {
     const athlete = await this.athlete(uid);
     let finished: FinishedBoard;
     try {
-      finished = finishBoard(deserializeBoard(draft.json), athlete, { userId: uid, date, isTest });
+      finished = finishBoard(deserializeBoard(draft.json), athlete, { userId: uid, date, isTest,
+        // No date on the board: done today, where the athlete is. An edit keeps the day it has.
+        doneOn: editing ? undefined : todayIn(timeZone ?? draft.timeZone) });
     } catch (error) {
       if (error instanceof BoardNotFinished) throw new ToolError(error.message);
       throw error;

@@ -152,6 +152,8 @@ export interface WorkoutDocumentMeta {
   userId: string;
   /** The day the workout counts for: when it was logged, or the day the athlete named. */
   date: Date;
+  /** The day it was done (YYYY-MM-DD) when the board names none: today, for a new workout. */
+  doneOn?: string;
   isTest?: boolean;
   /** The "FELT" vibe the chat recorded, when there is one. */
   posterVibe?: PosterVibeKey | null;
@@ -214,7 +216,7 @@ export function buildWorkoutDocument(
   return {
     userId: meta.userId,
     date: meta.date,
-    sourceDate: parsedWorkout.sourceDate,
+    sourceDate: parsedWorkout.sourceDate ?? meta.doneOn,
     title: parsedWorkout.title || "Today's Workout",
     type: parsedWorkout.type,
     ...(parsedWorkout.stationRotation && { stationRotation: true as const }),
