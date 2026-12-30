@@ -66,6 +66,11 @@ Show a subtitle only if it says something that is nowhere else on the poster. Go
 - **BUY-IN / CASH-OUT** labels only for the simple shape: one single leg, then the rounds, then one single leg. In a longer sequence (leg → rounds → leg → rounds → leg), the legs are plain rows.
 - **Sanity check (belongs to the board reader, a separate change):** multiply each block's movements by its round count. If a total is impossible for the result (12 × 1200m bike in 26 minutes), the structure was read wrong and the reader should re-check the board before the poster is made. The poster itself doesn't do this check.
 - **Partner shares:** when the athlete did part of a team total, show the team number in the row and their share as a small line under the movement name ("120 American KB Swings" / "60 MINE"). No "TEAM / ME" column headers.
+- **Show only what the athlete did.** When the board offers alternatives ("T2B / Toes Over Hips", "40-60 Double Unders / 60-80 singles"), the poster shows the one the athlete did, never both. If wodi doesn't know which one, it asks while logging.
+  - When the athlete did the **scaled option**, the row shows the movement done, a small **SCALED** tag next to the name, and "Rx: [the original]" in small label text under it ("80 Single Unders [SCALED] / Rx: 40–60 DU").
+  - A **lighter weight** than Rx needs no tag: the "Rx 32" under the weight already says it ("24 kg · Rx 32").
+- **Ranges are resolved.** A range on the board ("16-20 Russian KB Swings") never appears on the poster. The row shows the reps the athlete actually did per round ("20 Russian KB Swings"). If they did different numbers in different rounds, the row drops the per-round number ("Russian KB Swings") and the total column carries the count. If wodi doesn't know the number, it asks while logging.
+- **The rep scheme is said once.** When the title is the rep scheme ("21-15-9"), the rows don't repeat it: "Single Arm DB Hang C&J", not "21-15-9 Single Arm DB Hang C&J".
 - **No raw parser text on a poster.** Fragments like "you & your partner - 1 blocks", leftover brackets or notes from the board never appear. If a string can't be placed in a slot, it's dropped from the poster (it can stay in the workout details).
 - Long lists follow the carousel cut rules: keep title and hero, collapse the middle with "+N MORE".
 - **Fixed numbers column.** The right-hand column (totals, weights) has a fixed width and never moves or gets cut. When a row is too long, **the movement name wraps** to a second line; numbers and units never wrap, shrink or run off the card. Nothing may ever extend past the card edge.
@@ -76,18 +81,24 @@ Show a subtitle only if it says something that is nowhere else on the poster. Go
 
 | Type | Hero | Label |
 | --- | --- | --- |
-| FOR TIME | finish time "26:40" (or "CAPPED + reps" if capped) | MY TIME / OUR TIME |
-| AMRAP | rounds + reps "18+7", or total reps when rounds don't apply | ROUNDS / TOTAL REPS |
+| FOR TIME | finish time "26:40"; if capped, reps completed (see below) | MY TIME / OUR TIME; CAPPED AT 12:00 |
+| AMRAP | rounds + extra reps "5 + 6", or total reps when rounds don't apply | ROUNDS + REPS / ROUNDS / TOTAL REPS |
 | EMOM / INTERVALS | total reps, or rounds completed | TOTAL REPS |
 | STRENGTH | top set "65 kg × 3" (weight big, reps small) | TOP SET |
 | Benchmark with a PR | the result + PR stamp | NEW PR |
 
+- **Finishing at the cap.** If a FOR TIME result equals the time cap exactly, wodi asks while logging: "Did you finish, or hit the cap?" Never show the cap time as if it were a finish time.
+  - **Finished:** the normal hero (MY TIME 11:48), totals and highlight line as usual.
+  - **Capped:** the hero label reads **"CAPPED AT 12:00"** and the hero is the **reps completed** ("78 REPS"). The numbers column header becomes **DONE** and each row shows reps done out of prescribed ("45/45", "33/45"). Single legs not reached show **NOT REACHED**. No highlight line. The hero equals the sum of the DONE column.
+- **AMRAP partial rounds.** When the totals show reps beyond full rounds (36 pull-ups in 5 rounds of 6 = 5 rounds + 6), the hero is **"5 + 6"** with the label **ROUNDS + REPS**. Show just "5" (label ROUNDS) only when the last round was complete. The hero and the totals must always agree.
 - **Never a "~" on the hero.** If one count was estimated, mark it in the breakdown line under the hero ("~40 box jumps"), not on the main number.
 - A breakdown line under the hero is allowed when it adds detail ("35 deadlifts · 35 front squats · 40 box jumps"). It must not repeat a total shown in the rows.
 
 ## 6. Numbers and text format
 
 - Times: "3:00", "1:45", never "03:00". Clock results "26:40".
+- **A duration in a title or subtitle is written in minutes ("12 MIN", "36 MIN"), never as a clock ("12:00").** Clock format is only for achieved times and interval lengths ("1:00 ON"), so a title never looks like a result.
+- **Always a space between number and unit:** "17.5 kg", "50 lb", "400 m" or "400m" (pick one style per template), "72 cal".
 - Rep schemes with plain hyphens "10-8-6-4-3"; ranges with an arrow "45 → 65 kg".
 - **Never break a line inside a token.** A rep scheme, a time, a weight with its unit, "1:00 ON" stay whole. Use non-breaking hyphens/spaces in those tokens. If a title doesn't fit: break **between** tokens ("BENCH PRESS" / "10-8-6-4-3"), then shrink the title down to its minimum size, then cut with "…". Never "10-" at the end of a line.
 - Date: "DEC 12 '26".
@@ -142,6 +153,9 @@ Render **every template** with each of these sample workouts and check rules 1�
 9. A very long workout name to test title fitting
 10. "3 RFT" with a long movement name ("40 Single Dumbbell Clean and Jerks"): abbreviation duplicate, numbers column overflow, repeated "TOTAL"
 11. Partner WOD: bike → 12 rounds → bike → 12 rounds → bike → swings: single legs between round blocks (not inside them), partner share, no parser text, fits 9:16
+12. "[21-15-9] For Time (12 min cap)" with a buy-in run, a cash-out run and a scaling option ("T2B / Toes Over Hips"), rendered twice: finished under the cap, and capped (DONE column, NOT REACHED, hero = sum)
+13. "EMOM for 36 minutes (6 rounds)" with ranges ("16-20 Russian KB swings @24/32kg") and a scaling option ("40-60 Double unders / 60-80 singles"): ranges resolved, SCALED tag, weight under Rx
+14. "12 min AMRAP: 6 Pull-ups, 8 DB Push Presses, 16 Air Squats" with 5 rounds + 6 reps: hero "5 + 6", title "12 MIN"
 
 For each render, list any string that appears twice (rule 1). The list must be empty.
 
@@ -192,4 +206,39 @@ Add this workout to the test list in section 9: it catches the abbreviation dupl
 - Result: OUR TIME **26:00**
 - 11 lines → fits 9:16 without shrinking anything.
 - An earlier version of this example put the bike legs inside the 12× blocks, which reads as 12 bike legs per block (14.4 km in 26 minutes). That was wrong; the sanity check in rule 4 catches it.
+
+## Example: 21-15-9 with a 12 min cap (Dec 29)
+
+**Before:** pill FOR TIME · title "12 MIN CAP" · subtitle "[21-15-9] FOR TIME (12 MIN CAP)" · rows "21-15-9 Single Arm DB Hang C&J · 50lb" and "21-15-9 T2B / 21 Toes Over Hips" · CASH-OUT with a divider, BUY-IN without · a TOTAL row listing everything again · MY TIME 12:00 (exactly the cap).
+
+**After** (design image: `design/poster-21-15-9.png`, both versions side by side; 11:48 and 87 reps are sample values):
+- Pill: FOR TIME
+- Title: **21-15-9**; subtitle: **12 MIN CAP** (rules 1–3; brackets and the repeated FOR TIME removed)
+- BUY-IN · 400m Run
+- TOTAL header · Single Arm DB Hang C&J **45** / 50 lb · T2B **45** (rule 4: scheme said once, only the movement done)
+- CASH-OUT · 400m Run (same divider style as BUY-IN)
+- Highlight: "800m run · 90 reps"
+- **Finished:** MY TIME **11:48**
+- **Capped** (with Toes Over Hips, scaled): DONE column "45/45" and "33/45 [SCALED] Rx: T2B", cash-out NOT REACHED, CAPPED AT 12:00 · **78 REPS** (image: `design/poster-reps-and-scaling.png`, right)
+
+## Example: Endurance EMOM with ranges and a scaled option (Dec 29)
+
+Board: "EMOM for 36 minutes (6 rounds): 16-20 Russian KB swings @24/32kg · 12-16 Alt box step up · 40-60 Double unders / 60-80 singles · 12-16 Goblet squats · 8-12 cal echo bike · 40 sec Hollow hold".
+
+Poster (image: `design/poster-reps-and-scaling.png`, left; reps other than the 120 swings at 24 kg are sample values):
+- Pill EMOM · title **ENDURANCE** (the board's name) · subtitle "36 MIN · ONE STATION A MINUTE"
+- Block header **6× ROUNDS** · TOTAL
+- 1 · 20 Russian KB Swings · **120** / 24 kg · Rx 32
+- 2 · 16 Alt Box Step-ups · **96**
+- 3 · 80 Single Unders [SCALED] / Rx: 40–60 DU · **480**
+- 4 · 16 Goblet Squats · **96**
+- 5 · 12 cal Echo Bike · **72 cal**
+- 6 · 40s Hollow Hold · **4:00**
+- Hero: TOTAL REPS **792**. No highlight line: it would repeat totals already in the rows (rule 1).
+
+## Example: 12 min AMRAP (Dec 30)
+
+**Before:** title "12:00" (reads like a result) · totals 36 / 40 / 80 · hero ROUNDS **5** · "17.5kg".
+
+**After:** title **12 MIN** · rows 6 Pull-ups **36** · 8 DB Push Presses **40** / 17.5 kg · 16 Air Squats **80** · hero ROUNDS + REPS **5 + 6** (36 pull-ups = 5 full rounds + 6).
 
