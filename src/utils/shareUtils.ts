@@ -126,7 +126,14 @@ function onStoryFrame(poster: HTMLCanvasElement): HTMLCanvasElement {
   ctx.fillRect(0, 0, frame.width, frame.height);
   const at = storyPlacement(poster.width, poster.height);
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(poster, at.x, at.y, at.width, at.height);
+  // Keep the invitation in the frame, outside every poster skin and its results.
+  const y = Math.min(at.y, frame.height - at.height - 120);
+  ctx.drawImage(poster, at.x, y, at.width, at.height);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 36px Barlow, sans-serif';
+  ctx.fillStyle = '#f5c200';
+  ctx.fillText('Try Wodi in ChatGPT', frame.width / 2, y + at.height + 46);
   return frame;
 }
 

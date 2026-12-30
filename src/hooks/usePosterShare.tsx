@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { ActionMenuItem } from '../components/ui/ActionMenuSheet';
+import { WODI_PLUGIN_URL } from '../utils/wodiPlugin';
 import { captureBlob, downloadBlob, isNativeShareSupported, shareImage } from '../utils/shareUtils';
 import type { SharedFileType } from '../utils/shareUtils';
 import { track } from '../services/analytics';
@@ -68,7 +69,7 @@ export function usePosterShare(name: () => string): PosterShare {
   const send = (blob: Blob | null, type: SharedFileType, poster: 'workout' | 'replay_video'): void => {
     if (!blob) return;
     const ext = type === 'video/mp4' ? 'mp4' : 'png';
-    void shareImage(blob, name(), undefined, type).then((outcome) => {
+    void shareImage(blob, name(), 'Every WOD has a story. Try Wodi in ChatGPT → ' + WODI_PLUGIN_URL, type).then((outcome) => {
       // Only a sheet that could never open falls back to the file; one the athlete already
       // had in hand never turns into a download (see ShareOutcome).
       if (outcome === 'unavailable') downloadBlob(blob, `${name()}.${ext}`);

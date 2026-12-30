@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { FirebaseError } from 'firebase/app';
 import { useAuth } from '../context/AuthContext';
 import { useEmailCodeSignIn, type EmailCodeSignIn } from '../hooks/useEmailCodeSignIn';
+import { WODI_PLUGIN_URL } from '../utils/wodiPlugin';
 import styles from './LoginScreen.module.css';
 
 // Off until the Apple provider is configured in Firebase — see .env.example.
@@ -120,6 +121,15 @@ export function LoginScreen() {
                   </svg>
                   Continue with email
                 </button>
+
+                <a
+                  className={styles.pluginButton}
+                  href={WODI_PLUGIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Try Wodi in ChatGPT <span aria-hidden="true">↗</span>
+                </a>
 
                 {error && (
                   <motion.p className={styles.error} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
