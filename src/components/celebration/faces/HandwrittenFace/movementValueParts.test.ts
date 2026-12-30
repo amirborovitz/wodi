@@ -40,8 +40,8 @@ describe('the athlete’s own Rx', () => {
   const row = { ...line('7 Deadlifts @ 40/60kg', '45kg'), rxLoad } as PosterLine;
 
   it('states only their side on their own poster', () => {
-    expect(getMovementValueParts(own('male'), row).me).toBe('Rx 60kg');
-    expect(getMovementValueParts(own('female'), row).me).toBe('Rx 40kg');
+    expect(getMovementValueParts(own('male'), row).me).toBe('Rx 60\u00a0kg');
+    expect(getMovementValueParts(own('female'), row).me).toBe('Rx 40\u00a0kg');
   });
 
   it('keeps the pair when the poster does not know whose it is (a feed poster)', () => {
@@ -55,7 +55,7 @@ describe('the athlete’s own Rx', () => {
   });
 
   it('writes a pair of implements the way the load beside it is written', () => {
-    expect(ownRx({ female: 15, male: 22.5, unit: 'kg', implements: 2 }, 'male')).toBe('2x22.5kg');
+    expect(ownRx({ female: 15, male: 22.5, unit: 'kg', implements: 2 }, 'male')).toBe('2x22.5\u00a0kg');
   });
 });
 

@@ -1463,6 +1463,30 @@ function structureOffTheTitle(title: string, format: string): string {
   return adds ? `${structure} · ${format.toUpperCase()}` : structure;
 }
 
+/** "17.5kg" → "17.5 kg", with a space no line can break at. Weights and kilometres only: "800m Run" is how a board writes it. */
+function spaceUnits(text: string): string {
+  return text.replace(/(\d)\s*(kg|lb|km)\b/gi, '$1\u00a0$2');
+}
+
+/**
+ * A piece's length is said in minutes ("12 MIN"); a bare "12:00" reads as a time someone finished
+ * in. Only a clock standing alone: "2:00 ON / 2:00 OFF × 4" keeps its notation.
+ */
+function lengthInMinutes(text: string): string {
+  return text.replace(/^(\d+):00(?=$| · )/, '$1 MIN');
+}
+
+/** The last word on every row's and the result's spelling — after everything that compares them. */
+function spaceRowUnits(row: PosterRow): PosterRow {
+  if (row.kind === 'block') return { ...row, label: lengthInMinutes(spaceUnits(row.label)), ...(row.cap ? { cap: spaceUnits(row.cap) } : {}) };
+  return {
+    ...row,
+    rx: spaceUnits(row.rx), load: spaceUnits(row.load), mine: spaceUnits(row.mine), team: spaceUnits(row.team),
+    ...(row.total ? { total: spaceUnits(row.total) } : {}),
+    ...(row.scaledFrom ? { scaledFrom: spaceUnits(row.scaledFrom) } : {}),
+  };
+}
+
 /** `wodName` is the board's own name for the piece, which stays the title however it is spelled. */
 function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null, wodName: string | null): PosterWodInternal {
   let { title, format, repsScheme, result } = wod;
@@ -1578,7 +1602,12 @@ function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null,
       : [{ kind: 'block', label: '', cap: '', valueHeader }, ...rows];
   }
 
-  return { ...wod, title, format, repsScheme, result, valueHeader, _rows: rows };
+  return {
+    ...wod, title: title && lengthInMinutes(title), format: lengthInMinutes(format), repsScheme, valueHeader,
+    result: { ...result, value: spaceUnits(result.value), ...(result.meta ? { meta: spaceUnits(result.meta) } : {}) },
+    ...(wod.highlight ? { highlight: spaceUnits(wod.highlight) } : {}),
+    _rows: rows.map(spaceRowUnits),
+  };
 }
 
 /** The format word each pill already says — a title spelling it again says it twice. */

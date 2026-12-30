@@ -372,11 +372,11 @@ export function loadIsOneOf(mine: string, board: string): boolean {
   return own != null && numbers(board).includes(own);
 }
 
-/** One side of the board's Rx, written like the load it stands beside ("60kg", "2x20kg"). */
+/** One side of the board's Rx, written like the load it stands beside ("60 kg", "2x20 kg"). */
 export function ownRx(rx: RxLoad | undefined, sex: 'male' | 'female' | undefined): string | undefined {
   const value = sex && rx ? rx[sex] : undefined;
   if (value == null) return undefined;
-  return `${rx?.implements ? `${rx.implements}x` : ''}${value}${rx?.unit ?? ''}`;
+  return `${rx?.implements ? `${rx.implements}x` : ''}${value}${rx?.unit ? `\u00a0${rx.unit}` : ''}`;
 }
 
 export function getMovementValueParts(wod: PosterWod, r: PosterLine): MovementValueParts {

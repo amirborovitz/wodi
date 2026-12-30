@@ -38,10 +38,10 @@ const total = (doc: Doc, name: string): MovementTotal => doc.workloadBreakdown.m
 describe('one station a minute', () => {
   it('prints each station with its number, what they did, and its total', () => {
     expect(poster().drawn).toEqual([
-      '1|20 Russian KB Swings = 120 / 24kg · Rx 32kg',
-      '2|14 Alternating Box Step-ups = 84 / 15kg',
+      '1|20 Russian KB Swings = 120 / 24\u00a0kg · Rx 32\u00a0kg',
+      '2|14 Alternating Box Step-ups = 84 / 15\u00a0kg',
       '3|100 Single Unders|SCALED|Rx: 40-60 DU = 600',
-      '4|16 Goblet Squats = 96 / 17.5kg',
+      '4|16 Goblet Squats = 96 / 17.5\u00a0kg',
       '5|12 CAL Echo Bike = 72 CAL',
       '6|40s Hollow Hold = 4:00',
     ]);

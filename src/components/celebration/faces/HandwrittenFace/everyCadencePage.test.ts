@@ -82,7 +82,7 @@ describe('an every-3:00 page — the scheme said once, the board\'s nesting kept
     const lines = rowsOf(page()).map((r) => (r.kind === 'block' ? `[${r.label || r.cap}]` : `${r.rx} | ${r.total}`));
     expect(lines).toEqual([
       '[Each round]',
-      '600m Echo Bike | 2.40 km',
+      '600m Echo Bike | 2.40\u00a0km',
       '[2 ROUNDS]',
       '5 Touch-and-Go Power Cleans | 40',
       '5 Burpees | 40',

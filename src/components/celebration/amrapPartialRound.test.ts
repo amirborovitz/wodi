@@ -37,4 +37,19 @@ describe('AMRAP partial round on the poster', () => {
   it('says nothing when the last round was whole', () => {
     expect(hero(amrap({})).amrapNarrative).toBeUndefined();
   });
+
+  // The score the AI names is the path every new AMRAP takes; the note was lost there on 29 Dec 2026.
+  describe('when the AI named the score', () => {
+    const named = { asks: [{ type: 'rounds_reps', covers: [] }], result: { from: [0], combine: 'as_given' } } as unknown as Partial<Exercise>;
+
+    it('keeps the rounds as the number and says the rest in words', () => {
+      expect(hero(amrap({ ...named, partialReps: 6, partialMovements: ['Pull-up'] }))).toMatchObject({ value: '5', label: 'ROUNDS', amrapNarrative: '+ some change' });
+      expect(hero(amrap({ ...named, partialMovements: ['Run'] })).amrapNarrative).toBe('+ some change');
+    });
+
+    it('says nothing when the last round was whole', () => {
+      expect(hero(amrap(named))).toMatchObject({ value: '5', label: 'ROUNDS' });
+      expect(hero(amrap(named)).amrapNarrative).toBeUndefined();
+    });
+  });
 });

@@ -4603,7 +4603,16 @@ function emomReps(exercise: Exercise, movements: MovementTotal[]): number | unde
   return totals.size > 0 ? [...totals].reduce((sum, total) => sum + (total.totalReps ?? 0), 0) : undefined;
 }
 
-function heroFromResult(exercise: Exercise | undefined, movements: MovementTotal[]): Pick<HeroResult, 'value' | 'unit' | 'label'> | undefined {
+/**
+ * A started-but-unfinished AMRAP round, whatever its finished piece was (reps, metres, calories, a
+ * swapped movement): the saved partial IS the fact — never re-derived from rep counts. Said in
+ * words under the rounds, not as "5 + 6" (owner, 30 Dec 2026).
+ */
+function partialRoundNote(exercise: Exercise): string | undefined {
+  return (exercise.partialMovements?.length ?? 0) > 0 || (exercise.partialReps ?? 0) > 0 ? '+ some change' : undefined;
+}
+
+function heroFromResult(exercise: Exercise | undefined, movements: MovementTotal[]): Pick<HeroResult, 'value' | 'unit' | 'label' | 'amrapNarrative'> | undefined {
   if (!exercise || exercise.result === undefined) return undefined;
   const loadUnit = movements.some((m) => m.unit === 'lb') ? 'LB' : 'KG';
   const peak = getExercisePeakLoad(exercise, movements);
@@ -4636,7 +4645,7 @@ function heroFromResult(exercise: Exercise | undefined, movements: MovementTotal
       return seconds ? { value: fmtTimeSocial(seconds), unit: '', label } : undefined;
     }
     case 'rounds_reps':
-      return exercise.rounds && exercise.rounds > 0 ? { value: formatAmrapRounds(exercise.rounds), unit: '', label } : undefined;
+      return exercise.rounds && exercise.rounds > 0 ? { value: formatAmrapRounds(exercise.rounds), unit: '', label, amrapNarrative: partialRoundNote(exercise) } : undefined;
     case 'ladder_rung': {
       const step = exercise.ladderStep ?? 0;
       if (step <= 0) return undefined;
@@ -4984,8 +4993,6 @@ export function computeHeroResult(
             .filter((ex) => /amrap/i.test(`${ex.name} ${ex.prescription || ''}`))
             .reduce((sum, ex) => sum + (ex.rounds || 0), 0)
         : (amrapExercise.rounds || 0);
-      const hasPartial = (amrapExercise.partialMovements?.length ?? 0) > 0
-        || (amrapExercise.partialReps ?? 0) > 0;
       if (totalRounds > 0) {
         return {
           value: formatAmrapRounds(totalRounds),
@@ -4994,9 +5001,7 @@ export function computeHeroResult(
           storyLine,
           storyMovements: buildStory(Math.floor(totalRounds)),
           accentClass: 'accentMagenta',
-          // A started-but-unfinished round, whatever its finished piece was (reps, metres, calories,
-          // a swapped movement): the saved partial IS the fact — never re-derived from rep counts.
-          amrapNarrative: hasPartial ? '+ some change' : undefined,
+          amrapNarrative: partialRoundNote(amrapExercise),
         };
       }
     }

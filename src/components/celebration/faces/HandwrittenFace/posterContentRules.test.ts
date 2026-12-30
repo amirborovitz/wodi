@@ -161,7 +161,7 @@ describe('poster content rules — "3 RFT" (sample 10)', () => {
     expect(wod.valueHeader).toBe('TOTAL');
     const lines = rowsOf(wod).filter((row) => row.kind === 'line');
     expect(lines.map((row) => row.kind === 'line' && row.rx)).toContain('40 DB Clean & Jerks');
-    expect(lines.map((row) => row.kind === 'line' && row.total)).toEqual(['5.40 km', '300', '120', '90', '60', '30 cal']);
+    expect(lines.map((row) => row.kind === 'line' && row.total)).toEqual(['5.40\u00a0km', '300', '120', '90', '60', '30 cal']);
   });
 });
 
@@ -219,18 +219,51 @@ describe('poster content rules — partner 2 × 12 rounds (sample 11, design/pos
 
   it('puts the weight under the total, and the athlete\'s own Rx only when they scaled', () => {
     const s2oh = getMovementValueParts(wod, lines[1]);
-    expect([s2oh.team, s2oh.me]).toEqual(['60', '40kg · Rx 60kg']);
+    expect([s2oh.team, s2oh.me]).toEqual(['60', '40\u00a0kg · Rx 60\u00a0kg']);
     const swings = getMovementValueParts(wod, lines[7]);
-    expect([swings.team, swings.me]).toEqual(['20kg', 'Rx 24kg']);
+    expect([swings.team, swings.me]).toEqual(['20\u00a0kg', 'Rx 24\u00a0kg']);
     expect(renderToStaticMarkup(createElement('div', null, swings.movName))).toContain('60 MINE');
   });
 
   it('closes with one highlight line of the team\'s sums, in every template', () => {
-    expect(wod.highlight).toBe('3.6 km on the bike · 360 reps');
+    expect(wod.highlight).toBe('3.6\u00a0km on the bike · 360 reps');
     for (const skin of SKINS) {
       const html = renderToStaticMarkup(createElement(skin.Comp, { wod, vibe: null }));
       expect(html.split(wod.highlight!).length - 1, skin.id).toBe(1);
       expect(html.split('>TOTAL<').length - 1, skin.id).toBe(1);
+    }
+  });
+});
+
+describe('poster content rules — a length in minutes, a space before the unit (designer, 30 Dec 2026)', () => {
+  const amrap = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
+    id: 'w', userId: 'athlete', date: '2026-12-30', title: 'Metcon', type: 'amrap', format: 'amrap', duration: 12, status: 'completed',
+    exercises: [{
+      id: 'e', name: 'Metcon', type: 'wod', loggingMode: 'amrap', partKind: 'metcon', rounds: 5, workDuration: 720,
+      prescription: '12 min AMRAP: 6 Pull-ups, 8 DB Push Press, 16 Air Squats',
+      rawText: '12 min AMRAP\n6 Pull-ups\n8 DB Push Press\n16 Air Squats',
+      sets: [{ id: 's', setNumber: 1, completed: true }],
+      movements: [
+        { name: 'Pull-up', reps: 6, inputType: 'none' },
+        { name: 'DB Push Press', reps: 8, inputType: 'weight' },
+        { name: 'Air Squat', reps: 16, inputType: 'none' },
+      ],
+      ...over,
+    }],
+    workloadBreakdown: { movements: [
+      { name: 'Pull-up', totalReps: 30 }, { name: 'DB Push Press', totalReps: 40, weight: 17.5, unit: 'kg' }, { name: 'Air Squat', totalReps: 80 },
+    ], grandTotalReps: 150, grandTotalVolume: 700 },
+  });
+  const wod = buildPosterWodPages(useCelebrationData('detail', undefined, { ...amrap(), date: new Date('2026-12-30') } as never))[0];
+
+  it('says 12 MIN, never 12:00, and 17.5 kg in every template', () => {
+    expect([wod.title, wod.format]).toEqual([null, '12 MIN']);
+    for (const skin of SKINS) {
+      const text = renderToStaticMarkup(createElement(skin.Comp, { wod, vibe: null })).replace(/<[^>]+>/g, '|').toUpperCase();
+      expect(text, skin.id).toContain('12 MIN');
+      expect(text, skin.id).not.toContain('12:00');
+      expect(text, skin.id).toContain('17.5\u00a0KG');
+      expect(text, skin.id).not.toMatch(/\d(?:KG|LB)\b/);
     }
   });
 });
