@@ -27,7 +27,8 @@ export function asWritten(slot: ChatSlot): SlotAnswer | null {
     // A range or a pair offers the board's own numbers; as written is the middle of them.
     case 'count': return answer({ count: slot.picks?.length ? slot.picks[Math.floor((slot.picks.length - 1) / 2)] : 10 });
     case 'ladder': return slot.rungs?.[2] ? answer({ count: slot.rungs[2] }) : null;
-    case 'partial': return slot.options?.[0] ? answer({ choice: slot.options[0] }) : null;
+    // Whole rounds, nothing of the next one.
+    case 'partial': return answer({ moves: [] });
     case 'choice': return slot.options?.[0] ? answer({ choice: slot.options[0] }) : null;
     case 'unit': return answer({ unit: 'kg' });
     default: return null;

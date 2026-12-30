@@ -1,16 +1,40 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { beforeAll, test, vi } from 'vitest';
+import { ATHLETE, logAsWritten, asWritten, savedAsWrittenTotals } from '../../scripts/lib/asWritten';
+import type { SlotAnswer } from '../../src/components/tellWodi/chatQuestions';
 import type { ParsedWorkout } from '../../src/types/index';
 import { fromLoggedJson } from '../../src/services/loggedRecord';
 import { answerBoard, boardTurn, changeableSlots, deserializeBoard, finishBoard, reopenBoard, serializeBoard, startBoard, wordsForReader, BoardNotFinished, type AnswerInput, type BoardAthlete } from '../src/boardFlow';
 
-// The real board of 2026-11-19 exactly as the app's recipe reader produced it (the `parsed` half
-// of workout 2FbfBeuiVLiEGSw15JUp's loggedJson, byte-exact): A. deadlift 4×3 + LU raises between
+// Every board here is one of the app's own (fixtures/wods), read by replaying the AI's recorded
+// answers — the same readings the app is tested on. This file once kept its own copy of a reading;
+// it went stale the day the AI began naming the questions, and eight tests were red for a month.
+const readings = new Map<string, ParsedWorkout>();
+beforeAll(async () => {
+  process.env.OPENAI_API_KEY ??= 'replay-only';
+  const { installReplay, restoreOpenAI } = await import('../../scripts/aiReplay');
+  const { parseWorkoutSession } = await import('../../src/services/openai');
+  const quiet = (['info', 'warn', 'log', 'table'] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
+  const dir = resolve('fixtures/wods');
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
+    const fixture = JSON.parse(readFileSync(resolve(dir, file), 'utf8').replace(/^\uFEFF/, ''));
+    installReplay(fixture.aiResponses);
+    try { readings.set(file.replace('.json', ''), await parseWorkoutSession(fixture.rawText)); } finally { restoreOpenAI(); }
+  }
+  quiet.forEach((spy) => spy.mockRestore());
+  board = readings.get('board-dead-heat-nested-intervals')!;
+  amrap = readings.get('board-amrap-cal-row-gendered')!;
+}, 120_000);
+
+/** AMRAP 12: 15/12 cal row, 12 kettlebell swings, 9 box jumps. */
+let amrap: ParsedWorkout;
+// The board of 2026-11-19: A. deadlift 4×3 + LU raises between
 // sets; B. every 3:00 × 4 — 200m run, into 2 rounds of 5 T&G power cleans + 5 burpees. Logged
 // through the old ChatGPT path it saved 3 deadlifts, 20 cleans and 20 burpees with "estimated"
 // totals; logged in the app, 12 / 40 / 40.
-const board = JSON.parse(readFileSync(new URL('./fixtures/board-20261119.json', import.meta.url), 'utf8')) as ParsedWorkout;
+let board: ParsedWorkout;
 
 const athlete: BoardAthlete = { sex: 'male', weightUnit: 'kg', habits: new Map() };
 
@@ -132,21 +156,6 @@ test('a saved workout reopens exactly as saved, and a change touches only what t
   assert.ok(edited.totalVolume > saved.totals.totalVolume, 'more weight moved');
 });
 
-// The metcon of 2026-11-24: 24 min AMRAP — 200m run, 10 hang power cleans, 10 burpees, 20 sit-ups.
-const amrap = {
-  title: '24 Minutes AMRAP', type: 'amrap', format: 'amrap', timeCap: 1440,
-  exercises: [{
-    name: '24 Minutes AMRAP', type: 'wod', loggingMode: 'amrap', partKind: 'metcon', timeCap: 1440,
-    prescription: '24 minutes AMRAP:\n200m Run\n10 Hang Power Clean @35/50kg\n10 Burpee\n20 Sit-up',
-    movements: [
-      { name: 'Run', equipment: 'none', implementCount: 1, recipePath: '0', scoreEntryMode: 'per_round', distance: 200, unit: 'm', inputType: 'distance' },
-      { name: 'Hang Power Clean', equipment: 'barbell', implementCount: 1, recipePath: '1', scoreEntryMode: 'per_round', reps: 10, rxWeights: { male: 50, female: 35, unit: 'kg' }, inputType: 'weight' },
-      { name: 'Burpee', equipment: 'none', implementCount: 1, recipePath: '2', scoreEntryMode: 'per_round', reps: 10, inputType: 'none' },
-      { name: 'Sit-up', equipment: 'none', implementCount: 1, recipePath: '3', scoreEntryMode: 'per_round', reps: 20, inputType: 'none' },
-    ],
-  }],
-} as unknown as ParsedWorkout;
-
 test('the partial round offers Wodi\'s own "Just 9 rounds", and picking it is understood', () => {
   let state = startBoard(amrap, athlete);
   const rounds = boardTurn(state, athlete).question!;
@@ -202,6 +211,43 @@ test("ChatGPT's own understanding answers first — checked against the question
   // A move that isn't one of this round's is refused, not guessed.
   const made = [{ slot_id: partial.slot_id, text: 'deadlifts', moves: ['Deadlift'] }];
   assert.equal(wordsForReader(state, made, athlete).words.length, 1);
+});
+
+// The plugin runs the app's own conversation and save, so the same answers must store the same
+// workout — on every board, not one. What the app itself stores is pinned in corpusSave.test.ts.
+test('every board, answered the same way, is saved by ChatGPT exactly as by the app', () => {
+  assert.ok(readings.size > 40);
+  const wrong: string[] = [];
+  for (const [name, parsed] of readings) {
+    const given = new Map<string, SlotAnswer | null>();
+    const app = savedAsWrittenTotals(parsed, logAsWritten(parsed, undefined, (slot) => {
+      const answer = asWritten(slot);
+      given.set(slot.id, answer);
+      return answer;
+    }));
+    try {
+      const who: BoardAthlete = { ...ATHLETE, habits: new Map() };
+      let state = startBoard(parsed, who);
+      for (let turn = boardTurn(state, who), n = 0; !turn.done; turn = boardTurn(state, who), n += 1) {
+        assert.ok(turn.question && n < 40, `keeps asking: ${turn.question?.text}`);
+        const peaks = new Set(turn.questions[0].panel?.groups.flatMap((g) => g.fields.filter((f) => f.field === 'weightEnd').map((f) => f.slotId)) ?? []);
+        const cards = turn.question.slots.map(({ slot_id: id, kind }) => {
+          const answer = given.get(id);
+          if (answer === undefined) throw new Error(`asks what the app does not: ${turn.question!.text}`);
+          if (!answer) return { id, skipped: true };
+          return kind === 'weight' && answer.weight != null && peaks.has(id) ? { ...answer, weightEnd: answer.weight + 20 } : answer;
+        });
+        const out = answerBoard(deserializeBoard(serializeBoard(state)), [], who, cards);
+        assert.deepEqual(out.not_understood, []);
+        state = out.state;
+      }
+      const { totals } = finishBoard(state, who, { userId: 'u1', date: new Date() });
+      assert.deepEqual(totals.breakdownFromResults, app);
+    } catch (error) {
+      wrong.push(`${name}: ${(error as Error).message.split('\n').slice(0, 12).join(' / ')}`);
+    }
+  }
+  assert.deepEqual(wrong, []);
 });
 
 test('saving refuses while Wodi still has a question', () => {
