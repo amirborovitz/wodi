@@ -29,7 +29,7 @@ export interface BoardQuestion {
   text: string;
   hint?: string;
   /** What the question is about — answer each of these by its id. */
-  slots: { slot_id: string; about: string; kind: ChatSlot['kind']; choices?: string[] }[];
+  slots: { slot_id: string; about: string; kind: ChatSlot['kind']; choices?: string[]; /** A lift done in sets: the weight it started at and its peak. */ start_and_peak?: true }[];
   /** One-tap answers, exactly as the app offers them — send one back as `option`. */
   options: string[];
 }
@@ -38,6 +38,11 @@ export interface BoardTurn {
   board: BoardPreview;
   /** Nothing left that Wodi needs — the workout can be saved. */
   done: boolean;
+  /**
+   * Everything still open as ONE message, ready to send. The published plugin's own instructions relay
+   * `question.text` one question at a time, so the one question is all of them.
+   */
+  question: { text: string } | null;
   /** Every question still open, in Wodi's order, in the short form ChatGPT asks them in — all in one message. */
   open_questions: BoardQuestion[];
   /**
@@ -128,20 +133,40 @@ export function boardTurn(state: ChatSessionState, athlete: BoardAthlete): Board
   const slots = sessionSlots(state, ctx);
   const questions = sessionQuestions(state, ctx, athlete.lastLoads);
   const done = !slots.some((s) => s.asked);
+  const texts = questions.map(askedInWords);
   return {
     board: buildBoardPreview(state.workout),
     done,
     questions: done ? [] : questions,
-    open_questions: done ? [] : questions.map((asked) => ({
-      text: asked.text,
+    question: done || !texts.length ? null : { text: texts.length === 1 ? texts[0] : texts.map((text, i) => `${i + 1}. ${text}`).join('\n') },
+    open_questions: done ? [] : questions.map((asked, i) => ({
+      text: texts[i],
       ...(asked.hint ? { hint: asked.hint } : {}),
       slots: asked.slotIds.map((id) => {
         const slot = slots.find((s) => s.id === id);
-        return { slot_id: id, about: slot?.subject ?? '', kind: slot?.kind ?? 'score', ...(slot?.options?.length ? { choices: slot.options } : {}) };
+        return { slot_id: id, about: slot?.subject ?? '', kind: slot?.kind ?? 'score', ...(slot?.options?.length ? { choices: slot.options } : {}), ...(hasPeak(asked, id) ? { start_and_peak: true as const } : {}) };
       }),
       options: offeredChips(asked).map((c) => c.label),
     })),
   };
+}
+
+const hasPeak = (question: ChatQuestion, slotId: string): boolean =>
+  !!question.panel?.groups.some((g) => g.fields.some((f) => f.slotId === slotId && f.field === 'weightEnd'));
+
+/**
+ * A question in words alone. On the card its boxes say what to fill in — each lift's name, start
+ * and peak — and its chips what to pick; typed in a chat, the sentence has to.
+ */
+function askedInWords(question: ChatQuestion): string {
+  const groups = question.panel?.groups ?? [];
+  const boxes = groups.map((g) => {
+    const peak = g.fields.some((f) => f.field === 'weightEnd') ? 'start → peak' : '';
+    return groups.length > 1 ? [g.title, peak].filter(Boolean).join(' ') : peak;
+  }).filter(Boolean);
+  const picks = question.chips.map((c) => c.label).filter((label) => label !== 'Skip');
+  const wanted = [boxes.join(', '), picks.join(' / ')].filter(Boolean).join('; ');
+  return wanted ? `${question.text} (${wanted})` : question.text;
 }
 
 /**

@@ -77,7 +77,7 @@ test("Wodi's answer card: every question at once, answered in ONE call, saves wh
   const turn = boardTurn(state, athlete);
   // The card shows them all: the deadlift's start → peak and the cleans' weight, as the app builds them.
   assert.ok(turn.questions.length >= 2, `one question only: ${turn.questions.map((q) => q.text).join(' | ')}`);
-  assert.equal(turn.questions[0].text, turn.open_questions[0]?.text, 'the card and the typed path start on the same question');
+  assert.ok(turn.open_questions[0].text.startsWith(turn.questions[0].text), 'the card and the typed path start on the same question');
   assert.ok(turn.questions.every((q) => q.panel || q.chips.length || q.pick), 'every question has a control to tap');
   // The card sends the answers its controls build (the app's panelAnswer), all in one call.
   const cardAnswers = turn.questions.flatMap((q) => q.slotIds.map((id) => {
@@ -281,10 +281,40 @@ test('typed in the chat: ChatGPT gets every open question at once, and one messa
   const state = startBoard(board, athlete);
   const turn = boardTurn(state, athlete);
   assert.ok(turn.open_questions.length >= 2, 'more than one question is open');
-  assert.deepEqual(turn.open_questions.map((q) => q.text), turn.questions.map((q) => q.text), 'the same questions the card shows');
+  assert.equal(turn.open_questions.length, turn.questions.length, 'the same questions the card shows');
+  turn.open_questions.forEach((q, i) => assert.ok(q.text.startsWith(turn.questions[i].text), q.text));
+  // The published plugin relays question.text, one question at a time: that one text is all of them.
+  turn.open_questions.forEach((q, i) => assert.ok(turn.question?.text.includes(`${i + 1}. ${q.text}`), q.text));
   const out = answerBoard(state, turn.open_questions.flatMap((q) => q.slots.map(answerFor)), athlete);
   assert.deepEqual(out.not_understood, []);
   assert.ok(boardTurn(out.state, athlete).done, 'one message was enough');
+});
+
+test('a lift done in sets is asked for its start and peak, as the card asks it, and both are saved', () => {
+  let lifts = 0;
+  for (const [name, reading] of readings) {
+    const turn = boardTurn(startBoard(reading, athlete), athlete);
+    turn.questions.forEach((q, i) => {
+      const peaks = new Set((q.panel?.groups ?? []).flatMap((g) => g.fields).filter((f) => f.field === 'weightEnd').map((f) => f.slotId));
+      lifts += peaks.size;
+      const asked = turn.open_questions[i];
+      assert.equal(/start → peak/.test(asked.text), peaks.size > 0, `${name}: ${asked.text}`);
+      asked.slots.forEach((s) => assert.equal(s.start_and_peak === true, peaks.has(s.slot_id), `${name}: ${s.about}`));
+    });
+  }
+  assert.ok(lifts > 20, `only ${lifts} lifts checked`);
+
+  const squat = readings.get('board-squat-empty-bar-then-e3m-buyin-21-15-9')!;
+  const state = startBoard(squat, athlete);
+  const slot = boardTurn(state, athlete).open_questions.flatMap((q) => q.slots).find((s) => s.start_and_peak)!;
+  const out = answerBoard(state, [{ slot_id: slot.slot_id, text: '70 to 100' }], athlete);
+  assert.deepEqual(out.not_understood, []);
+  assert.match(out.understood.join(), /70.*100/);
+});
+
+test('a question that needs several answers names each one', () => {
+  const text = boardTurn(startBoard(readings.get('board-hyrox-sim')!, athlete), athlete).question!.text;
+  for (const name of ['Time', 'Sled Push', 'Wall Ball']) assert.ok(text.includes(name), text);
 });
 
 test('an offered option is understood on any open question, not only the first', () => {
