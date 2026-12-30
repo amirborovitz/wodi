@@ -24,7 +24,7 @@ export interface BoardAthlete {
   lastLoads?: ReadonlyMap<string, LastLoad>;
 }
 
-/** One question, as Wodi's chat would ask it next. */
+/** One question, as Wodi's chat would ask it. */
 export interface BoardQuestion {
   text: string;
   hint?: string;
@@ -38,7 +38,8 @@ export interface BoardTurn {
   board: BoardPreview;
   /** Nothing left that Wodi needs — the workout can be saved. */
   done: boolean;
-  question: BoardQuestion | null;
+  /** Every question still open, in Wodi's order, in the short form ChatGPT asks them in — all in one message. */
+  open_questions: BoardQuestion[];
   /**
    * Every question still open, exactly as the app's chat builds them — chips, panels, picks — for
    * Wodi's answer card, which shows them all at once and answers with `card_answers`.
@@ -120,19 +121,18 @@ export function changeableSlots(state: ChatSessionState, athlete: BoardAthlete):
     .map((s) => heard.get(s.id) ?? { ...s, asked: false });
 }
 
-/** Where the conversation stands: the board as Wodi read it, and the next thing Wodi asks. */
+/** Where the conversation stands: the board as Wodi read it, and everything Wodi still asks. */
 export function boardTurn(state: ChatSessionState, athlete: BoardAthlete): BoardTurn {
   if (!state.workout) throw new Error('No board');
   const ctx = context(athlete);
   const slots = sessionSlots(state, ctx);
   const questions = sessionQuestions(state, ctx, athlete.lastLoads);
-  const asked = questions[0];
   const done = !slots.some((s) => s.asked);
   return {
     board: buildBoardPreview(state.workout),
     done,
     questions: done ? [] : questions,
-    question: done || !asked ? null : {
+    open_questions: done ? [] : questions.map((asked) => ({
       text: asked.text,
       ...(asked.hint ? { hint: asked.hint } : {}),
       slots: asked.slotIds.map((id) => {
@@ -140,7 +140,7 @@ export function boardTurn(state: ChatSessionState, athlete: BoardAthlete): Board
         return { slot_id: id, about: slot?.subject ?? '', kind: slot?.kind ?? 'score', ...(slot?.options?.length ? { choices: slot.options } : {}) };
       }),
       options: offeredChips(asked).map((c) => c.label),
-    },
+    })),
   };
 }
 
@@ -163,13 +163,18 @@ function offeredChips(question: ChatQuestion): ChatChip[] {
 export function wordsForReader(state: ChatSessionState, inputs: readonly AnswerInput[], athlete: BoardAthlete): { words: AnswerInput[]; slots: ChatSlot[] } {
   const ctx = context(athlete);
   const slots = [...sessionSlots(state, ctx), ...changeableSlots(state, athlete)];
-  const question = sessionQuestions(state, ctx, athlete.lastLoads)[0];
-  const chips = question ? offeredChips(question) : [];
+  const questions = sessionQuestions(state, ctx, athlete.lastLoads);
   const words = inputs.filter((input) => {
     const slot = slots.find((s) => s.id === input.slot_id);
-    return !!slot && !!(input.text ?? input.option) && toSlotAnswer(slot, input, chips).length === 0;
+    return !!slot && !!(input.text ?? input.option) && toSlotAnswer(slot, input, chipsFor(questions, slot.id)).length === 0;
   });
   return { words, slots };
+}
+
+/** The options offered on the question this slot belongs to — any open question, not only the first. */
+function chipsFor(questions: readonly ChatQuestion[], slotId: string): ChatChip[] {
+  const question = questions.find((q) => q.slotIds.includes(slotId));
+  return question ? offeredChips(question) : [];
 }
 
 const sameLabel = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -197,7 +202,7 @@ export function answerBoard(
   // Answered questions too, as the app chat offers them: a correction ("oops, 45 not 40") lands —
   // and so does a change to a saved workout (reopenBoard).
   const slots = [...sessionSlots(state, ctx), ...changeableSlots(state, athlete)];
-  const question = sessionQuestions(state, ctx, athlete.lastLoads)[0];
+  const questions = sessionQuestions(state, ctx, athlete.lastLoads);
   const answers: SlotAnswer[] = [];
   const notUnderstood: string[] = [];
   for (const card of cardAnswers) {
@@ -207,7 +212,7 @@ export function answerBoard(
   for (const input of inputs) {
     const slot = slots.find((s) => s.id === input.slot_id);
     if (!slot) { notUnderstood.push(`${input.slot_id}: not a question Wodi is asking`); continue; }
-    const read = toSlotAnswer(slot, input, question ? offeredChips(question) : []);
+    const read = toSlotAnswer(slot, input, chipsFor(questions, slot.id));
     if (read.length) answers.push(...read);
     else notUnderstood.push(`${slot.subject}: "${input.text ?? input.option ?? ''}"`);
   }
@@ -296,15 +301,15 @@ export function finishBoard(
   const workout = state.workout;
   if (!workout) throw new Error('No board');
   const turn = boardTurn(state, athlete);
-  if (!turn.done) throw new BoardNotFinished(turn.question);
+  if (!turn.done) throw new BoardNotFinished(turn.open_questions);
   const scope = sessionPartnerScope(workout);
   const totals = buildSavedWorkoutTotals(workout, state.results, scope.partnerFactor, athlete.sex);
   return { totals, document: buildWorkoutDocument(workout, totals, scope, meta) };
 }
 
 export class BoardNotFinished extends Error {
-  constructor(readonly question: BoardQuestion | null) {
-    super(`Wodi still needs an answer: ${question?.text ?? 'unknown question'}`);
+  constructor(readonly questions: readonly BoardQuestion[]) {
+    super(`Wodi still needs an answer: ${questions.map((q) => q.text).join(' ')}`);
   }
 }
 

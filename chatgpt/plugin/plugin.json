@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "wodi",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Turn a CrossFit whiteboard photo into a fun workout poster and keep your results with Wodi.",
   "author": {
     "name": "Wodi",
@@ -77,9 +77,9 @@
               "expected_behavior": "Return the connected athlete's completed Back Squat sets with loads and repetitions, newest first."
             },
             {
-              "description": "Wodi asks one question at a time",
+              "description": "Wodi asks everything at once",
               "prompt": "I did three sets of five front squats and three sets of five deadlifts today. I finished all reps.",
-              "expected_behavior": "Send the words to Wodi with read_board, then ask only Wodi's first question (a weight) and wait. After the answer, send it with answer_board and ask Wodi's next question. Never ask two questions in one turn and never save before Wodi is done.",
+              "expected_behavior": "Send the words to Wodi with read_board, then let the athlete answer on Wodi's card, or ask all of Wodi's open questions in one message (both weights). Send all the answers in one answer_board call. Never save before Wodi is done.",
               "tools_triggered": "read_board, answer_board"
             }
           ],
@@ -103,7 +103,7 @@
         }
       },
       "publication": {
-        "release_notes": "Change a saved workout right from the chat: tell Wodi it was 60kg, not 55, or your time was 14:20, and Wodi updates that workout, your records and your poster. No second copy."
+        "release_notes": "Faster: answer everything in one go. Tap it on the Wodi card, or type all your answers in one message."
       }
     }
   }

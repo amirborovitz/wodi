@@ -5,7 +5,7 @@ description: Welcome an athlete to Wodi, their CrossFit training buddy. Use the 
 
 Welcome the athlete once, in your own short message, with the link clickable:
 
-> Open [Wodi](https://www.wodi.fit) to upload your workout board and follow the guided flow. Prefer to stay here? Upload a photo of your board or paste the workout text, and I'll guide you one movement at a time.
+> Open [Wodi](https://www.wodi.fit) to upload your workout board and follow the guided flow. Prefer to stay here? Upload a photo of your board or paste the workout text, and I'll ask you everything in one go.
 
 Then wait for them to choose.
 

@@ -51,12 +51,12 @@ test('the Nov 19 board, logged through ChatGPT, saves what the app saves', () =>
   let state = startBoard(board, athlete);
   const asked: string[] = [];
   for (let turn = boardTurn(state, athlete); !turn.done; turn = boardTurn(state, athlete)) {
-    assert.ok(turn.question, 'an open board always has a next question');
-    asked.push(`${turn.question.text} [${turn.question.slots.map((s) => s.kind).join(', ')}]`);
+    assert.ok(turn.open_questions[0], 'an open board always has a next question');
+    asked.push(`${turn.open_questions[0].text} [${turn.open_questions[0].slots.map((s) => s.kind).join(', ')}]`);
     assert.ok(asked.length < 20, `Wodi keeps asking: ${asked.join(' | ')}`);
     // ChatGPT keeps nothing between calls — the state rides as a JSON draft.
     state = deserializeBoard(serializeBoard(state));
-    const out = answerBoard(state, turn.question.slots.map(answerFor), athlete);
+    const out = answerBoard(state, turn.open_questions[0].slots.map(answerFor), athlete);
     assert.deepEqual(out.not_understood, []);
     state = out.state;
   }
@@ -77,7 +77,7 @@ test("Wodi's answer card: every question at once, answered in ONE call, saves wh
   const turn = boardTurn(state, athlete);
   // The card shows them all: the deadlift's start → peak and the cleans' weight, as the app builds them.
   assert.ok(turn.questions.length >= 2, `one question only: ${turn.questions.map((q) => q.text).join(' | ')}`);
-  assert.equal(turn.questions[0].text, turn.question?.text, 'the card and the typed path start on the same question');
+  assert.equal(turn.questions[0].text, turn.open_questions[0]?.text, 'the card and the typed path start on the same question');
   assert.ok(turn.questions.every((q) => q.panel || q.chips.length || q.pick), 'every question has a control to tap');
   // The card sends the answers its controls build (the app's panelAnswer), all in one call.
   const cardAnswers = turn.questions.flatMap((q) => q.slotIds.map((id) => {
@@ -87,7 +87,7 @@ test("Wodi's answer card: every question at once, answered in ONE call, saves wh
   const out = answerBoard(deserializeBoard(serializeBoard(state)), [], athlete, cardAnswers as never);
   assert.deepEqual(out.not_understood, []);
   const after = boardTurn(out.state, athlete);
-  assert.ok(after.done, `still asking: ${after.question?.text}`);
+  assert.ok(after.done, `still asking: ${after.open_questions[0]?.text}`);
   const { totals } = finishBoard(out.state, athlete, { userId: 'u1', date: new Date() });
   const moved = (name: string) => totals.breakdownFromResults.movements.find((m) => m.name.toLowerCase().includes(name));
   assert.deepEqual([moved('deadlift')?.totalReps, moved('power clean')?.totalReps, moved('burpee')?.totalReps], [12, 40, 40]);
@@ -125,8 +125,8 @@ test('a saved workout reopens exactly as saved, and a change touches only what t
   // Saved first: deadlift 100, cleans 45 — every question answered as ChatGPT relays it.
   let state = startBoard(askedBoard, athlete);
   for (let turn = boardTurn(state, athlete), n = 0; !turn.done; turn = boardTurn(state, athlete), n++) {
-    assert.ok(turn.question && n < 10, `Wodi keeps asking: ${turn.question?.text}`);
-    state = answerBoard(state, turn.question.slots.map((s): AnswerInput => (s.kind === 'weight'
+    assert.ok(turn.open_questions[0] && n < 10, `Wodi keeps asking: ${turn.open_questions[0]?.text}`);
+    state = answerBoard(state, turn.open_questions[0].slots.map((s): AnswerInput => (s.kind === 'weight'
       ? { slot_id: s.slot_id, text: s.about.toLowerCase().includes('deadlift') ? '100' : '45', weight: s.about.toLowerCase().includes('deadlift') ? 100 : 45 }
       : { slot_id: s.slot_id, skipped: true })), athlete).state;
   }
@@ -137,7 +137,7 @@ test('a saved workout reopens exactly as saved, and a change touches only what t
   // Reopened: nothing left to ask, and saving it untouched writes the same workout.
   const reopened = deserializeBoard(serializeBoard(reopenBoard(logged, athlete)));
   const turn = boardTurn(reopened, athlete);
-  assert.ok(turn.done, `a saved workout asks again: ${turn.question?.text}`);
+  assert.ok(turn.done, `a saved workout asks again: ${turn.open_questions[0]?.text}`);
   assert.equal(finishBoard(reopened, athlete, { userId: 'u1', date: new Date() }).document.loggedJson, saved.document.loggedJson);
 
   // Every saved weight can change; the cleans were 50, not 45.
@@ -158,25 +158,25 @@ test('a saved workout reopens exactly as saved, and a change touches only what t
 
 test('the partial round offers Wodi\'s own "Just 9 rounds", and picking it is understood', () => {
   let state = startBoard(amrap, athlete);
-  const rounds = boardTurn(state, athlete).question!;
+  const rounds = boardTurn(state, athlete).open_questions[0];
   const roundsSlot = rounds.slots.find((s) => s.kind === 'rounds');
   assert.ok(roundsSlot, `first question: ${rounds.text} [${rounds.slots.map((s) => s.kind)}]`);
   state = answerBoard(state, [{ slot_id: roundsSlot.slot_id, text: '9' }], athlete).state;
-  const partial = boardTurn(state, athlete).question!;
+  const partial = boardTurn(state, athlete).open_questions[0];
   const partialSlot = partial.slots.find((s) => s.kind === 'partial');
   assert.ok(partialSlot, `after rounds: ${partial.text} [${partial.slots.map((s) => s.kind)}]`);
   const justRounds = partial.options.find((o) => /^just 9 rounds$/i.test(o));
   assert.ok(justRounds, `options: ${partial.options.join(' | ')}`);
   const out = answerBoard(state, [{ slot_id: partialSlot.slot_id, option: justRounds }], athlete);
   assert.deepEqual(out.not_understood, []);
-  assert.ok(boardTurn(out.state, athlete).question?.slots.every((s) => s.kind !== 'partial'), 'the partial round is not asked again');
+  assert.ok(boardTurn(out.state, athlete).open_questions[0]?.slots.every((s) => s.kind !== 'partial'), 'the partial round is not asked again');
 });
 
 test('words Wodi\'s exact reader can\'t take go to the app\'s AI reader — "No extra reps" is not refused', () => {
   let state = startBoard(amrap, athlete);
-  const roundsSlot = boardTurn(state, athlete).question!.slots.find((s) => s.kind === 'rounds')!;
+  const roundsSlot = boardTurn(state, athlete).open_questions[0].slots.find((s) => s.kind === 'rounds')!;
   state = answerBoard(state, [{ slot_id: roundsSlot.slot_id, text: '9' }], athlete).state;
-  const partialSlot = boardTurn(state, athlete).question!.slots.find((s) => s.kind === 'partial')!;
+  const partialSlot = boardTurn(state, athlete).open_questions[0].slots.find((s) => s.kind === 'partial')!;
   const typed = [{ slot_id: partialSlot.slot_id, text: 'No extra reps' }];
   const { words, slots } = wordsForReader(state, typed, athlete);
   assert.deepEqual(words, typed, 'the sentence goes to the AI reader');
@@ -190,12 +190,12 @@ test('words Wodi\'s exact reader can\'t take go to the app\'s AI reader — "No 
 
 test("ChatGPT's own understanding answers first — checked against the question, no extra AI call", () => {
   let state = startBoard(amrap, athlete);
-  const roundsSlot = boardTurn(state, athlete).question!.slots.find((s) => s.kind === 'rounds')!;
+  const roundsSlot = boardTurn(state, athlete).open_questions[0].slots.find((s) => s.kind === 'rounds')!;
   // "nine full rounds" isn't a plain answer, but ChatGPT understood it: count 9.
   const nine = [{ slot_id: roundsSlot.slot_id, text: 'nine full rounds', count: 9 }];
   assert.deepEqual(wordsForReader(state, nine, athlete).words, [], 'no AI call — ChatGPT already understood it');
   state = answerBoard(state, nine, athlete).state;
-  const partial = boardTurn(state, athlete).question!.slots.find((s) => s.kind === 'partial')!;
+  const partial = boardTurn(state, athlete).open_questions[0].slots.find((s) => s.kind === 'partial')!;
   assert.ok(partial.choices?.length, 'ChatGPT is told the moves it may pick from');
   // "No extra reps": ChatGPT sends moves [] — none of the next round.
   const none = [{ slot_id: partial.slot_id, text: 'No extra reps', moves: [] }];
@@ -229,11 +229,11 @@ test('every board, answered the same way, is saved by ChatGPT exactly as by the 
       const who: BoardAthlete = { ...ATHLETE, habits: new Map() };
       let state = startBoard(parsed, who);
       for (let turn = boardTurn(state, who), n = 0; !turn.done; turn = boardTurn(state, who), n += 1) {
-        assert.ok(turn.question && n < 40, `keeps asking: ${turn.question?.text}`);
+        assert.ok(turn.open_questions[0] && n < 40, `keeps asking: ${turn.open_questions[0]?.text}`);
         const peaks = new Set(turn.questions[0].panel?.groups.flatMap((g) => g.fields.filter((f) => f.field === 'weightEnd').map((f) => f.slotId)) ?? []);
-        const cards = turn.question.slots.map(({ slot_id: id, kind }) => {
+        const cards = turn.open_questions[0].slots.map(({ slot_id: id, kind }) => {
           const answer = given.get(id);
-          if (answer === undefined) throw new Error(`asks what the app does not: ${turn.question!.text}`);
+          if (answer === undefined) throw new Error(`asks what the app does not: ${turn.open_questions[0].text}`);
           if (!answer) return { id, skipped: true };
           return kind === 'weight' && answer.weight != null && peaks.has(id) ? { ...answer, weightEnd: answer.weight + 20 } : answer;
         });
@@ -257,7 +257,7 @@ test('saving refuses while Wodi still has a question', () => {
 
 test('a sentence Wodi cannot read lands through the value ChatGPT read from it', () => {
   const state = startBoard(board, athlete);
-  const question = boardTurn(state, athlete).question!;
+  const question = boardTurn(state, athlete).open_questions[0];
   const slot = question.slots[0];
   const out = answerBoard(state, [{ slot_id: slot.slot_id, text: 'I went 90 then worked up to 120 on the deadlifts', weight: 90, weight_end: 120, unit: 'kg' }], athlete);
   assert.deepEqual(out.not_understood, []);
@@ -269,10 +269,38 @@ test('a sentence Wodi cannot read lands through the value ChatGPT read from it',
 
 test('an answer Wodi cannot read is said back, never guessed', () => {
   const state = startBoard(board, athlete);
-  const question = boardTurn(state, athlete).question!;
+  const question = boardTurn(state, athlete).open_questions[0];
   const out = answerBoard(state, [{ slot_id: question.slots[0].slot_id, text: 'it was pretty heavy honestly' }], athlete);
   assert.equal(out.not_understood.length, 1);
   assert.equal(out.state, state);
   const unknown = answerBoard(state, [{ slot_id: 'made-up', text: '45' }], athlete);
   assert.equal(unknown.not_understood.length, 1);
+});
+
+test('typed in the chat: ChatGPT gets every open question at once, and one message answers them all', () => {
+  const state = startBoard(board, athlete);
+  const turn = boardTurn(state, athlete);
+  assert.ok(turn.open_questions.length >= 2, 'more than one question is open');
+  assert.deepEqual(turn.open_questions.map((q) => q.text), turn.questions.map((q) => q.text), 'the same questions the card shows');
+  const out = answerBoard(state, turn.open_questions.flatMap((q) => q.slots.map(answerFor)), athlete);
+  assert.deepEqual(out.not_understood, []);
+  assert.ok(boardTurn(out.state, athlete).done, 'one message was enough');
+});
+
+test('an offered option is understood on any open question, not only the first', () => {
+  let checked = 0;
+  for (const [name, reading] of readings) {
+    const state = startBoard(reading, athlete);
+    const turn = boardTurn(state, athlete);
+    turn.questions.forEach((q, i) => {
+      const chip = i > 0 && q.slotIds.length === 1 ? q.chips.find((c) => !c.then && c.answers.some((a) => a.id === q.slotIds[0])) : undefined;
+      if (!chip) return;
+      checked += 1;
+      const out = answerBoard(state, [{ slot_id: q.slotIds[0], option: chip.label }], athlete);
+      assert.deepEqual(out.not_understood, [], `${name}: "${chip.label}" to "${q.text}"`);
+      const tapped = answerBoard(state, [], athlete, chip.answers.filter((a) => a.id === q.slotIds[0]));
+      assert.deepEqual(JSON.parse(serializeBoard(out.state)), JSON.parse(serializeBoard(tapped.state)), `${name}: typed is not the tap`);
+    });
+  }
+  assert.ok(checked > 5, `only ${checked} options checked`);
 });

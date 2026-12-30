@@ -69,9 +69,9 @@ test('authenticated MCP → Firestore → original poster skins → Storage → 
     const converse = async (): Promise<string> => {
       const read = await call('read_board', { board_text: 'Back Squat\n3 x 5' });
       assert(!read.isError, JSON.stringify(read));
-      let turn = read.structuredContent as { board_id: string; done: boolean; question: { slots: { slot_id: string; kind: string }[] } | null };
+      let turn = read.structuredContent as { board_id: string; done: boolean; open_questions: { slots: { slot_id: string; kind: string }[] }[] };
       for (let i = 0; !turn.done && i < 5; i++) {
-        const answers = turn.question!.slots.map((slot) => (slot.kind === 'weight' ? { slot_id: slot.slot_id, text: '80' } : { slot_id: slot.slot_id, skipped: true }));
+        const answers = turn.open_questions.flatMap((q) => q.slots).map((slot) => (slot.kind === 'weight' ? { slot_id: slot.slot_id, text: '80' } : { slot_id: slot.slot_id, skipped: true }));
         const answered = await call('answer_board', { board_id: turn.board_id, answers });
         assert(!answered.isError, JSON.stringify(answered));
         turn = answered.structuredContent as typeof turn;
