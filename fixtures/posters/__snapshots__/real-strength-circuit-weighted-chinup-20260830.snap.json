@@ -52,7 +52,7 @@
             "subNote": "80 total",
             "totalNote": "80 total",
             "mineKey": "Toes to Bar",
-            "substitutedFrom": "Toes to Bar",
+            "scaledFrom": "10 Toes to Bar",
             "accent": "magenta",
             "repeatCount": 8
           }
@@ -164,7 +164,7 @@
         {
           "kind": "line",
           "rx": "10 Knees-to-Elbows",
-          "swapFrom": "Toes to Bar",
+          "scaledFrom": "10 Toes to Bar",
           "load": "",
           "mine": "",
           "team": "",

@@ -52,6 +52,7 @@
             "subNote": "32 total",
             "totalNote": "32 total",
             "mineKey": "Bar Muscle-up",
+            "scaledFrom": "Bar Muscle-up",
             "accent": "magenta",
             "repeatCount": 4
           },
@@ -190,6 +191,7 @@
         {
           "kind": "line",
           "rx": "8 Chest-to-Bar Pull-ups",
+          "scaledFrom": "Bar Muscle-up",
           "load": "",
           "mine": "",
           "team": "",

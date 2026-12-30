@@ -21,6 +21,7 @@ import { movementNameTokens } from '../../../../utils/movementNameMatch';
 import { timeCapLabelFromText } from '../../../../utils/timeCap';
 import { blockCadence, formatCadenceTitle } from '../../../../utils/blockClock';
 import { isTabataBlock, isCoreTabataBlock } from '../../../../utils/coreTabata';
+import { isBodyCarePart } from '../../../../utils/mobilitySession';
 import { offClockSetCount } from '../../../../utils/sectionShape';
 import { isMaxEffortPractice } from '../../mainPart';
 import { parseSourceDate } from '../../../../utils/workoutDate';
@@ -167,6 +168,10 @@ export interface PosterLine {
   // The board's movement, when `rx` names the athlete's substitute for it. Kept OUT of `rx` so
   // it can be drawn quieter than the movement that was actually done — see getMovementValueParts.
   swapFrom?: string;
+  /** The board's line when `rx` is an easier movement: tagged SCALED, with "Rx: …" under it. */
+  scaledFrom?: string;
+  /** The Nth station of a rotation: its number leads the line. */
+  stationNumber?: number;
   /** The board's Rx as numbers — see ArtifactRow.rxLoad. */
   rxLoad?: RxLoad;
   // Ascending-ladder AMRAP bar-chart track — see ArtifactRow.ladderTrack. When present, skins
@@ -475,7 +480,7 @@ function isCadenceCoveredByFormat(
 
 /** What the AI called a part, as its badge. */
 const PART_KIND_BADGE: Record<NonNullable<Exercise['partKind']>, string> = {
-  warmup: 'WARM-UP', accessory: 'ACCESSORY', cooldown: 'COOL-DOWN', skill: 'SKILL', metcon: 'METCON', strength: 'STRENGTH',
+  warmup: 'MOBILITY', accessory: 'ACCESSORY', cooldown: 'MOBILITY', skill: 'SKILL', metcon: 'METCON', strength: 'STRENGTH',
 };
 
 /**
@@ -497,6 +502,8 @@ export function posterPageBadge(exercise: Exercise, sessionFormat: WorkoutFormat
   // session's format nor "STRENGTH" describes it; and not "PRACTICE" — the title says so. What
   // the part IS comes from the AI; a part saved before it named one is a skill.
   if (isMaxEffortPractice(exercise)) return exercise.partKind ? PART_KIND_BADGE[exercise.partKind] : 'SKILL';
+  // Only a session that is nothing else puts one of these on a poster (orderPosterParts).
+  if (isBodyCarePart(exercise)) return 'MOBILITY';
   const format = posterPageFormat(exercise, sessionFormat);
   if (format === 'free') return 'WOD';
   if (format === 'strength') return setsPartBadge(exercise);
@@ -1089,12 +1096,13 @@ export function sectionsToRows(
       // is one line of whiteboard ("ST. 1 — Max Echo Bike — 40 cal"), and giving each one a
       // full-width header block above its single line turned a five-station board into eleven
       // rows of mostly label.
-      const swapKey = row.substitutedFrom
-        ? `${row.name}|${row.substitutedFrom}`.toLowerCase()
+      const swappedFrom = row.scaledFrom ?? row.substitutedFrom;
+      const swapKey = swappedFrom
+        ? `${row.name}|${swappedFrom}`.toLowerCase()
         : undefined;
       const repeatSwap = swapKey != null && swapsStated.has(swapKey);
       if (swapKey != null) swapsStated.add(swapKey);
-      rows.push(artifactRowToPosterLine(repeatSwap ? { ...row, substitutedFrom: undefined } : row, mineMap));
+      rows.push(artifactRowToPosterLine(repeatSwap ? { ...row, substitutedFrom: undefined, scaledFrom: undefined } : row, mineMap));
     }
   }
 
@@ -1231,6 +1239,7 @@ function artifactRowToPosterLine(row: ArtifactRow, mineMap?: Map<string, string>
       kind: 'line',
       rx: rxLabel.trim(),
       swapFrom: row.substitutedFrom,
+      ...(row.scaledFrom ? { scaledFrom: row.scaledFrom } : {}),
       load: '',
       mine: '',
       team: '',
@@ -1342,6 +1351,8 @@ function artifactRowToPosterLine(row: ArtifactRow, mineMap?: Map<string, string>
     kind: 'line',
     rx: rxLabel.trim(),
     swapFrom: row.substitutedFrom,
+    ...(row.scaledFrom ? { scaledFrom: row.scaledFrom } : {}),
+    ...(row.stationNumber ? { stationNumber: row.stationNumber, station: true } : {}),
     ...(row.rxLoad ? { rxLoad: row.rxLoad } : {}),
     load,
     mine,
@@ -1457,6 +1468,15 @@ function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null,
   let { title, format, repsScheme, result } = wod;
   let rows = wod._rows;
 
+  if (wod.type === 'MOBILITY') {
+    // No clock was raced, so there is no format to state; and "60 minutes of Yoga" under YOGA and
+    // over 60 MIN is the same session said again.
+    format = '';
+    const minutesAsWord = (text: string): string => text.replace(/(\d)([a-z])/gi, '$1 $2').replace(/\bmin(?:ute)?s?\b/gi, 'min');
+    const said = new Set(factWords(minutesAsWord(`${title ?? ''} ${result.value}`)));
+    rows = rows.filter((row) => row.kind !== 'line' || !factWords(minutesAsWord(row.rx)).every((word) => said.has(word)));
+  }
+
   if (strength && title && strength.sets > 0) {
     // §2: a lift's title is its name; the rep scheme goes under it, never in it.
     const scheme = TITLE_SCHEME.exec(title);
@@ -1539,7 +1559,7 @@ function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null,
 
   // §4: the gym's short names on every row ("40 DB Clean & Jerks"); the details screen keeps the full one.
   rows = rows.map((row) => (row.kind === 'line'
-    ? { ...row, rx: [abbreviateMovementForPoster(row.rx), row.loadAsWritten].filter(Boolean).join(' · '), swapFrom: row.swapFrom && abbreviateMovementForPoster(row.swapFrom) }
+    ? { ...row, rx: [abbreviateMovementForPoster(row.rx), row.loadAsWritten].filter(Boolean).join(' · '), swapFrom: row.swapFrom && abbreviateMovementForPoster(row.swapFrom), ...(row.scaledFrom ? { scaledFrom: abbreviateMovementForPoster(row.scaledFrom, { tight: true }) } : {}) }
     : row));
 
   // §4: a word every total ends in is a column header, said once, on the header row above the
@@ -1843,7 +1863,7 @@ export function buildPosterWod(
     && isMaxEffortPractice(data.exercises[0]);
   // The session's one part — a session of several is a carousel and returned above.
   const mainEx = data.exercises[0];
-  const type = soloMaxPractice ? 'SKILL' : mapFormatToType(data.workoutFormat);
+  const type = soloMaxPractice ? 'SKILL' : isBodyCarePart(mainEx) ? 'MOBILITY' : mapFormatToType(data.workoutFormat);
   const isAmrap = data.workoutFormat === 'amrap' || data.workoutFormat === 'amrap_intervals';
   const amrapMinutes = isAmrap
     ? (extractAmrapMinutes(mainEx) ?? (data.durationMinutes > 0 ? Math.round(data.durationMinutes) : undefined))

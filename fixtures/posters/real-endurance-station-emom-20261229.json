@@ -1,0 +1,255 @@
+{
+  "name": "real-endurance-station-emom-20261229",
+  "description": "Real board 2026-12-29: an EMOM 36 where every minute is the next of six stations, five of them ranges. The poster numbers the stations, says the athlete's own count for each range, marks the board's easier option SCALED, and leads with total reps (calories and holds are not reps).",
+  "workout": {
+    "title": "Endurance",
+    "format": "emom",
+    "rawText": "29/12/26\nMetcon\nEMOM for 36 minutes (6 rounds):\n1. 16-20 Russian Kettlebell Swing @24/32kg\n2. 12-16 Alt’ Box Step-up (weighted if possible)\n3. 40-60 Double Under / 60-80 Single Under\n4. 12-16 Goblet Squat\n5. 8-12 Calories echo bike\n6. 40 sec Hollow Hold",
+    "exercises": [
+      {
+        "id": "exercise-0",
+        "name": "Metcon",
+        "type": "wod",
+        "partKind": "metcon",
+        "loggingMode": "emom",
+        "intervalSeconds": 60,
+        "intervalCount": 36,
+        "workDuration": 2160,
+        "rounds": 6,
+        "suggestedSets": 6,
+        "partnerWorkout": false,
+        "boardClock": "EMOM for 36 minutes",
+        "boardNotes": [],
+        "result": null,
+        "prescription": "EMOM for 36 minutes (6 rounds):\n1. 16-20 Russian Kettlebell Swing @24/32kg\n2. 12-16 Alt’ Box Step-up (weighted if possible)\n3. 40-60 Double Under / 60-80 Single Under\n4. 12-16 Goblet Squat\n5. 8-12 Calories echo bike\n6. 40 sec Hollow Hold",
+        "rawText": "29/12/26\nMetcon\nEMOM for 36 minutes (6 rounds):\n1. 16-20 Russian Kettlebell Swing @24/32kg\n2. 12-16 Alt’ Box Step-up (weighted if possible)\n3. 40-60 Double Under / 60-80 Single Under\n4. 12-16 Goblet Squat\n5. 8-12 Calories echo bike\n6. 40 sec Hollow Hold",
+        "asks": [
+          {
+            "type": "count",
+            "per": "round",
+            "optional": false,
+            "covers": [
+              "Russian Kettlebell Swing"
+            ],
+            "question": "How many did you do each round?"
+          },
+          {
+            "type": "count",
+            "per": "round",
+            "optional": false,
+            "covers": [
+              "Alternating Box Step-up"
+            ],
+            "question": "How many did you do each round?"
+          },
+          {
+            "type": "count",
+            "per": "round",
+            "optional": false,
+            "covers": [
+              "Double Under",
+              "Single Under"
+            ],
+            "question": "How many did you do each round?"
+          },
+          {
+            "type": "count",
+            "per": "round",
+            "optional": false,
+            "covers": [
+              "Goblet Squat"
+            ],
+            "question": "How many did you do each round?"
+          },
+          {
+            "type": "count",
+            "per": "round",
+            "optional": false,
+            "covers": [
+              "Echo Bike"
+            ],
+            "question": "How many did you do each round?"
+          }
+        ],
+        "sets": [
+          {
+            "id": "set-0",
+            "setNumber": 1,
+            "completed": true,
+            "actualReps": 150
+          },
+          {
+            "id": "set-1",
+            "setNumber": 2,
+            "completed": true,
+            "actualReps": 150
+          },
+          {
+            "id": "set-2",
+            "setNumber": 3,
+            "completed": true,
+            "actualReps": 150
+          },
+          {
+            "id": "set-3",
+            "setNumber": 4,
+            "completed": true,
+            "actualReps": 150
+          },
+          {
+            "id": "set-4",
+            "setNumber": 5,
+            "completed": true,
+            "actualReps": 150
+          },
+          {
+            "id": "set-5",
+            "setNumber": 6,
+            "completed": true,
+            "actualReps": 150
+          }
+        ],
+        "movements": [
+          {
+            "name": "Russian Kettlebell Swing",
+            "recipePath": "0",
+            "implementCount": 1,
+            "scoreEntryMode": "per_round",
+            "repsDisplay": "16-20",
+            "rxWeights": {
+              "male": 32,
+              "female": 24,
+              "unit": "kg"
+            },
+            "equipment": "kettlebell",
+            "inputType": "weight",
+            "loggedWeights": [
+              24
+            ]
+          },
+          {
+            "name": "Alternating Box Step-up",
+            "recipePath": "1",
+            "implementCount": 1,
+            "scoreEntryMode": "per_round",
+            "repsDisplay": "12-16",
+            "loadAsWritten": "weighted if possible",
+            "equipment": "other",
+            "loadUnit": "kg",
+            "inputType": "weight",
+            "loggedWeights": [
+              15
+            ]
+          },
+          {
+            "name": "Single Under",
+            "recipePath": "2",
+            "implementCount": 1,
+            "scoreEntryMode": "per_round",
+            "repsDisplay": "40-60",
+            "equipment": "none",
+            "calories": 0,
+            "distance": 0,
+            "reps": 100,
+            "inputType": "none",
+            "isBodyweight": true,
+            "alternative": {
+              "name": "Single Under"
+            },
+            "substitution": {
+              "originalName": "Double Under",
+              "selectedName": "Single Under",
+              "originalPrescription": {},
+              "substitutionType": "easier"
+            }
+          },
+          {
+            "name": "Goblet Squat",
+            "recipePath": "3",
+            "implementCount": 1,
+            "scoreEntryMode": "per_round",
+            "repsDisplay": "12-16",
+            "equipment": "kettlebell",
+            "loadUnit": "kg",
+            "inputType": "weight",
+            "loggedWeights": [
+              17.5
+            ]
+          },
+          {
+            "name": "Echo Bike",
+            "recipePath": "4",
+            "implementCount": 1,
+            "scoreEntryMode": "per_round",
+            "repsDisplay": "8-12",
+            "equipment": "none",
+            "unit": "cal",
+            "inputType": "calories",
+            "isBodyweight": true
+          },
+          {
+            "name": "Hollow Hold",
+            "recipePath": "5",
+            "implementCount": 1,
+            "equipment": "none",
+            "time": 40,
+            "inputType": "none",
+            "isBodyweight": true
+          }
+        ]
+      }
+    ],
+    "workloadBreakdown": {
+      "grandTotalReps": 900,
+      "grandTotalCalories": 72,
+      "grandTotalVolume": 5820,
+      "movements": [
+        {
+          "name": "Single Under",
+          "originalMovement": "Double Under",
+          "wasSubstituted": true,
+          "totalReps": 600,
+          "exerciseIndex": 0,
+          "color": "magenta"
+        },
+        {
+          "name": "Russian Kettlebell Swing",
+          "weight": 24,
+          "unit": "kg",
+          "totalReps": 120,
+          "exerciseIndex": 0,
+          "color": "yellow"
+        },
+        {
+          "name": "Goblet Squat",
+          "weight": 17.5,
+          "unit": "kg",
+          "totalReps": 96,
+          "exerciseIndex": 0,
+          "color": "yellow"
+        },
+        {
+          "name": "Alternating Box Step-up",
+          "weight": 15,
+          "unit": "kg",
+          "totalReps": 84,
+          "exerciseIndex": 0,
+          "color": "yellow"
+        },
+        {
+          "name": "Echo Bike",
+          "unit": "cal",
+          "totalCalories": 72,
+          "exerciseIndex": 0,
+          "color": "magenta"
+        },
+        {
+          "name": "Hollow Hold",
+          "totalTime": 240,
+          "exerciseIndex": 0,
+          "color": "magenta"
+        }
+      ]
+    }
+  }
+}

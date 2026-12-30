@@ -322,23 +322,36 @@ function formatTotalNote(note: string | undefined): string | null {
 }
 
 /**
- * "Knees-to-Elbows ⇄ Toes to Bar" — what the athlete did, then what the board wrote.
+ * What the athlete did, and what the board wrote when that was something else.
  *
- * No wording at all, by design: "scaled", "modified", "sub for" and "(RX: …)" every one of them
- * measures the athlete against the prescription, and this app does not rank anyone. The glyph
- * states a swap happened; the two names say which way; the reader decides nothing else.
+ * An easier movement is tagged SCALED with the board's line under it (owner's design, 30 Dec
+ * 2026). Any other swap is "Echo Bike ⇄ Run" with no wording: neither side ranks above the other.
+ * A station of a rotation leads with its number.
  *
- * The board's movement is dimmed with OPACITY rather than a colour, so it stays correct on chalk,
+ * The board's words are dimmed with OPACITY rather than a colour, so they stay correct on chalk,
  * paper and foil alike without any skin having to hand over its palette — dimmed only as far as
- * still reads at 4.5:1 on every card (rules §7; 0.5 fell to 3.1 on cream and yellow).
+ * still reads at 4.5:1 on every card (rules §7; 0.5 fell to 3.1 on cream and yellow). The tag
+ * brings its own dark ground for the same reason: yellow on it reads on every card.
  */
-function withSwap(name: string, swapFrom: string | undefined): React.ReactNode {
-  if (!swapFrom) return name;
-  return (
+function movementLabel(name: string, { swapFrom, scaledFrom, stationNumber }: PosterLine): React.ReactNode {
+  const label = scaledFrom ? (
+    <>
+      {name}
+      <span style={{ display: 'inline-block', marginLeft: 6, padding: '1px 4px', verticalAlign: 'middle', border: `1px solid ${BRAND.yellow}`, borderRadius: 3, background: BRAND.ink, color: BRAND.yellow, fontFamily: fM, fontSize: 9, fontWeight: 600, letterSpacing: '0.08em', lineHeight: 1.2, whiteSpace: 'nowrap' }}>SCALED</span>
+      <span style={{ display: 'block', opacity: 0.7, fontFamily: fM, fontSize: 11, fontWeight: 500, lineHeight: 1.3 }}>{`Rx: ${scaledFrom}`}</span>
+    </>
+  ) : swapFrom ? (
     <>
       {name}
       <span style={{ opacity: 0.7 }}>{` ⇄ ${swapFrom}`}</span>
     </>
+  ) : name;
+  if (!stationNumber) return label;
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 8 }}>
+      <span style={{ opacity: 0.7, minWidth: 10, flexShrink: 0, fontFamily: fM, fontSize: 11, fontWeight: 500 }}>{stationNumber}</span>
+      <span>{label}</span>
+    </span>
   );
 }
 
@@ -369,7 +382,7 @@ export function ownRx(rx: RxLoad | undefined, sex: 'male' | 'female' | undefined
 export function getMovementValueParts(wod: PosterWod, r: PosterLine): MovementValueParts {
   const { name: movName, load: embeddedLoad } = parseRxLoad(r.rx);
   // Every branch below returns the same name, so the swap is attached once, here.
-  const movLabel = withSwap(movName, r.swapFrom);
+  const movLabel = movementLabel(movName, r);
   const isStrength = wod.type === 'STRENGTH';
   const total = formatTotalNote(r.total);
 
@@ -389,7 +402,7 @@ export function getMovementValueParts(wod: PosterWod, r: PosterLine): MovementVa
   if (wod.split === 'rounds') {
     const loadMatch = movName.match(/^(.*?)\s*(@\s*.+)$/);
     return {
-      movName: withSwap(loadMatch ? loadMatch[1] : movName, r.swapFrom),
+      movName: movementLabel(loadMatch ? loadMatch[1] : movName, r),
       isStrength: false,
       strengthValue: null,
       team: null,
@@ -442,14 +455,14 @@ export function getMovementValueParts(wod: PosterWod, r: PosterLine): MovementVa
   // The board's prescription written on the row ("16 KB Swings @ 12/20kg"), and the athlete's own
   // side of it when the poster knows it ("Rx 60"), else the pair.
   const boardLoad = /^(.*?)\s*@\s*(.+)$/.exec(movName);
-  const boardRx = boardLoad ? ownRx(r.rxLoad, wod.athleteSex) ?? boardLoad[2] : undefined;
+  const boardRx = boardLoad ? ownRx(r.rxLoad, wod.athleteSex) ?? boardLoad[2] : ownRx(r.rxLoad, wod.athleteSex);
   // "Rx 60" goes under the athlete's weight only when they went off the board: "16kg / Rx 12/20kg"
   // says "scaled", "20kg / Rx 12/20kg" says nothing new.
   const offBoard = mineIsWeight && boardRx != null && !loadIsOneOf(r.mine, boardRx);
   if (mineIsWeight && total) {
     return {
       // The weight sits under the total ("60" / "40kg · Rx 60"), never on the name as well.
-      movName: boardLoad ? withSwap(boardLoad[1], r.swapFrom) : movLabel,
+      movName: boardLoad ? movementLabel(boardLoad[1], r) : movLabel,
       isStrength: false,
       strengthValue: null,
       team: total,
@@ -472,7 +485,7 @@ export function getMovementValueParts(wod: PosterWod, r: PosterLine): MovementVa
   // text, so every layout that writes "16 KB Swings @ 12/20kg" beside a logged weight gets it.
   if (mineIsWeight && boardLoad) {
     return {
-      movName: withSwap(boardLoad[1], r.swapFrom),
+      movName: movementLabel(boardLoad[1], r),
       isStrength: false,
       strengthValue: null,
       team: offBoard ? r.mine : null,

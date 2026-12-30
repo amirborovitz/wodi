@@ -157,8 +157,8 @@ export function SkinBlueprint({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, o
                         {parts.roundLabel}
                       </span>
                     ) : (
-                      <span style={{ fontFamily: fM, fontSize: 9, color: LABEL, minWidth: 16, letterSpacing: '0.02em' }}>
-                        {String(num + 1).padStart(2, '0')}
+                      <span style={{ fontFamily: fM, fontSize: 9, color: LABEL, minWidth: r.stationNumber ? 0 : 16, letterSpacing: '0.02em' }}>
+                        {r.stationNumber ? '' : String(num + 1).padStart(2, '0')}
                       </span>
                     )}
                     {parts.isStrength && wod.repsScheme ? (

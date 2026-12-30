@@ -1,5 +1,6 @@
 import type { Exercise, ParsedMovement, MovementTotal } from '../../types';
 import { sameMovementName, stripMovementRolePrefix } from '../../utils/movementNameMatch';
+import { getAlternativeType } from '../../data/exerciseDefinitions';
 import { movementLoadUnit } from '../../utils/loadUnits';
 
 // ─── Prescription ↔ logged-breakdown resolution ────────────────────────────────
@@ -86,6 +87,25 @@ export function substitutedFromName(
   // The same movement in another amount is no swap: the number on the line already says it.
   if (!from || sameMovementName(from, total.name)) return undefined;
   return from;
+}
+
+/**
+ * The board's movement when the athlete did an EASIER one: the poster tags it SCALED and says the
+ * board's line under it (owner's design, 30 Dec 2026). True of the board's own easier option too
+ * ("50 DU / 80 singles") — but only when the movement table knows it is easier, never because the
+ * board wrote it second: "Row / Bike" are equals. Everything else stays a plain swap.
+ */
+export function scaledFromName(
+  total: MovementTotal | undefined,
+  prescribedAlternative?: { name: string } | null,
+  substitution?: ParsedMovement['substitution'],
+): string | undefined {
+  if (!total?.wasSubstituted) return undefined;
+  const from = stripMovementRolePrefix(total.originalMovement ?? '').trim();
+  if (!from || sameMovementName(from, total.name)) return undefined;
+  const known = getAlternativeType(from, total.name)
+    ?? (isBoardOfferedChoice(prescribedAlternative, total.name) ? undefined : total.substitutionType ?? substitution?.substitutionType);
+  return known === 'easier' ? from : undefined;
 }
 
 /** Breakdown entries whose name (or pre-substitution original) is one of `names`. */

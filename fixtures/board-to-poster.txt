@@ -39,7 +39,7 @@ bare-movement-station-emom
     total: Burpee · 50 reps
     total: Echo Bike · 50 cal
   POSTER
-  page 1 · ACCESSORY · hero 70 TOP SET
+  page 1 · ACCESSORY · hero ✓ DONE
     [3 sets]
     6 Kettlebell Windmills · mine 50→70kg · 36 total
     20m Suitcase Carry · mine 50→70kg · 120 m total
@@ -170,7 +170,7 @@ board-carries-and-holds
     total: Farmer Carry · 120 m · @ 50→70
     total: L-sit Hold
   POSTER
-  page 1 · ACCESSORY · hero 2×70kg TOP SET
+  page 1 · ACCESSORY · hero ✓ DONE
     [3 sets]
     40m Farmer Carry · mine 50→70kg · 120 m total
     30s L-sit Hold
@@ -223,7 +223,7 @@ board-dead-heat-nested-intervals
     [4 sets]
     4 × 3 Deadlift · mine 50→70kg · 12 total
     3 × 10 LU Raise · 30 total
-  page 2 · EMOM · hero 50 TOP SET
+  page 2 · EMOM · hero 80 TOTAL REPS
     [Each round]
     200m Run · 800 m total
     [2 ROUNDS]
@@ -284,12 +284,12 @@ board-emom-4-stations
     total: Bike · 48 cal
     total: Plank
   POSTER
-  page 1 · EMOM · hero 50kg TOP SET
-    [EMOM 16 MIN · 4 ROUNDS]
-    12 cal Bike · 48 cal total
-    15 American Kettlebell Swing · mine 50kg · 60 total
-    10 Burpee · 40 total
-    30s Plank · 2 min total
+  page 1 · EMOM · hero 100 TOTAL REPS
+    [4×]
+    12 CAL Bike · 48 cal total
+    15 American Kettlebell Swings · mine 50kg · 60 total
+    10 Burpees · 40 total
+    30s Plank · 2:00 total
 
 board-emom-odd-even-max
   SAVED
@@ -344,7 +344,7 @@ board-ez-bar-accessory
     total: Bicep Curl · 36 reps · @ 50→70 kg
     total: Skull Crusher · 36 reps
   POSTER
-  page 1 · ACCESSORY · hero 70kg TOP SET
+  page 1 · ACCESSORY · hero ✓ DONE
     [3 sets]
     12 Bicep Curls · mine 50→70kg · 36 total
     12 Skull Crushers · 36 total
@@ -914,7 +914,7 @@ board-structure-left-out
   page 1 · STRENGTH · hero 50 TOP SET
     [Strength]
     Strict Press
-  page 2 · EMOM · hero 50 TOP SET
+  page 2 · EMOM · hero 48 TOTAL REPS
     [Each round]
     1800m Echo Bike · 14.40 km total
     6 Hang Clean to Push Presses · mine 50kg · 48 total
@@ -1118,7 +1118,7 @@ board-typed-sets-then-interval-metcon
   page 1 · STRENGTH · hero 70 TOP SET
     [4 sets]
     Strict Press
-  page 2 · EMOM · hero 50 TOP SET
+  page 2 · EMOM · hero 48 TOTAL REPS
     [Each round]
     1800m Echo Bike · 14.40 km total
     6 Hang Clean to Push Presses · mine 50kg · 48 total
@@ -1375,7 +1375,7 @@ palindrome-partner-chipper
     total: Pull-up · 10 reps
     total: Run · 1200 m
   POSTER
-  page 1 · ACCESSORY · hero 2×70 TOP SET
+  page 1 · ACCESSORY · hero ✓ DONE
     [3 sets]
     30 Russian Twists · 90 total
     50m Kettlebell Front Rack Carry · mine 50→70kg · 150 m total
@@ -1599,11 +1599,11 @@ station-emom-cycles-encoding
     total: Box Jump · 75 reps
     total: Pull-up · 55 reps
   POSTER
-  page 1 · EMOM · hero 50kg TOP SET
-    [EMOM 15 MIN · 5 ROUNDS]
-    Max Pull-up · 5 × 11 reps
-    Max Alternating Kettlebell Swing · 16/24kg · 5 × 18 reps
-    15 Box Jump · 75 total
+  page 1 · EMOM · hero 220 TOTAL REPS
+    [5×]
+    11 Pull-ups · 55 total
+    18 Alternating Kettlebell Swings · mine 50kg · 90 total
+    15 Box Jumps · 75 total
 
 station-emom-flutter-kick-time
   SAVED
@@ -1652,11 +1652,11 @@ station-emom-rep-ranges
     total: Box Jump · 75 reps
     total: Pull-up · 55 reps
   POSTER
-  page 1 · EMOM · hero 50kg TOP SET
-    [EMOM 15 MIN · 5 ROUNDS]
-    Max Pull-up · 5 × 11 reps
-    Max Alternating Kettlebell Swing · 16/24kg · 5 × 18 reps
-    15 Box Jump · 75 total
+  page 1 · EMOM · hero 220 TOTAL REPS
+    [5×]
+    11 Pull-ups · 55 total
+    18 Alternating Kettlebell Swings · mine 50kg · 90 total
+    15 Box Jumps · 75 total
 
 thrust-interval-amrap-run-buyin
   SAVED

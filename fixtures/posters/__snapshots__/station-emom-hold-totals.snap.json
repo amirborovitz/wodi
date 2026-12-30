@@ -3,34 +3,43 @@
     {
       "eyebrow": "WOD",
       "title": "EMOM 12",
-      "blueprint": "EMOM 12 MIN · 4 rounds",
+      "repeat": 4,
       "rows": [
         {
-          "primary": "8-10 Thruster @ 35/50kg",
-          "name": "Thruster",
+          "primary": "8-10",
+          "name": "Thrusters",
+          "nameWithLoad": "Thrusters @ 40kg",
+          "loadNote": "40kg",
+          "subNote": "36 total",
           "totalNote": "36 total",
+          "mineKey": "Thruster",
           "accent": "yellow",
-          "stationRow": true,
-          "mineOverride": "40kg",
-          "roundLabel": "MIN 1"
+          "repeatCount": 4,
+          "stationNumber": 1,
+          "rxLoad": {
+            "female": 35,
+            "male": 50,
+            "unit": "kg"
+          }
         },
         {
-          "primary": "8-10 Burpee",
-          "name": "Burpee",
+          "primary": "8-10",
+          "name": "Burpees",
+          "subNote": "36 total",
           "totalNote": "36 total",
+          "mineKey": "Burpee",
           "accent": "magenta",
-          "stationRow": true,
-          "suppressMine": true,
-          "roundLabel": "MIN 2"
+          "repeatCount": 4,
+          "stationNumber": 2
         },
         {
-          "primary": "45s Plank Hold",
+          "primary": "45s",
           "name": "Plank Hold",
-          "totalNote": "3 min total",
+          "totalNote": "3:00 total",
+          "mineKey": "Plank Hold",
           "accent": "cyan",
-          "stationRow": true,
-          "suppressMine": true,
-          "roundLabel": "MIN 3"
+          "repeatCount": 4,
+          "stationNumber": 3
         }
       ],
       "hiddenCount": 0,
@@ -42,34 +51,43 @@
       {
         "eyebrow": "WOD",
         "title": "EMOM 12",
-        "blueprint": "EMOM 12 MIN · 4 rounds",
+        "repeat": 4,
         "rows": [
           {
-            "primary": "8-10 Thruster @ 35/50kg",
-            "name": "Thruster",
+            "primary": "8-10",
+            "name": "Thrusters",
+            "nameWithLoad": "Thrusters @ 40kg",
+            "loadNote": "40kg",
+            "subNote": "36 total",
             "totalNote": "36 total",
+            "mineKey": "Thruster",
             "accent": "yellow",
-            "stationRow": true,
-            "mineOverride": "40kg",
-            "roundLabel": "MIN 1"
+            "repeatCount": 4,
+            "stationNumber": 1,
+            "rxLoad": {
+              "female": 35,
+              "male": 50,
+              "unit": "kg"
+            }
           },
           {
-            "primary": "8-10 Burpee",
-            "name": "Burpee",
+            "primary": "8-10",
+            "name": "Burpees",
+            "subNote": "36 total",
             "totalNote": "36 total",
+            "mineKey": "Burpee",
             "accent": "magenta",
-            "stationRow": true,
-            "suppressMine": true,
-            "roundLabel": "MIN 2"
+            "repeatCount": 4,
+            "stationNumber": 2
           },
           {
-            "primary": "45s Plank Hold",
+            "primary": "45s",
             "name": "Plank Hold",
-            "totalNote": "3 min total",
+            "totalNote": "3:00 total",
+            "mineKey": "Plank Hold",
             "accent": "cyan",
-            "stationRow": true,
-            "suppressMine": true,
-            "roundLabel": "MIN 3"
+            "repeatCount": 4,
+            "stationNumber": 3
           }
         ],
         "hiddenCount": 0,
@@ -80,7 +98,7 @@
   "hero": {
     "value": "72",
     "unit": "REPS",
-    "formatLine": "12 × EVERY 1:00",
+    "formatLine": "12 min · one station a minute",
     "storyLine": "36 thruster · 36 burpee",
     "storyMovements": [
       {
@@ -109,78 +127,90 @@
     "reward": [
       {
         "kind": "block",
-        "label": "EMOM 12 MIN · 4 ROUNDS",
+        "label": "",
         "cap": "",
-        "labelIsCaption": true
+        "repeat": 4,
+        "ruled": true
       },
       {
         "kind": "line",
-        "rx": "8-10 Thruster @ 35/50kg",
+        "rx": "8-10 Thrusters",
+        "stationNumber": 1,
+        "station": true,
+        "rxLoad": {
+          "female": 35,
+          "male": 50,
+          "unit": "kg"
+        },
         "load": "",
         "mine": "40kg",
         "team": "",
-        "total": "36 total",
-        "roundLabel": "MIN 1",
-        "station": true
+        "total": "36 total"
       },
       {
         "kind": "line",
-        "rx": "8-10 Burpee",
+        "rx": "8-10 Burpees",
+        "stationNumber": 2,
+        "station": true,
         "load": "",
         "mine": "",
         "team": "",
-        "total": "36 total",
-        "roundLabel": "MIN 2",
-        "station": true
+        "total": "36 total"
       },
       {
         "kind": "line",
         "rx": "45s Plank Hold",
+        "stationNumber": 3,
+        "station": true,
         "load": "",
         "mine": "",
         "team": "",
-        "total": "3 min total",
-        "roundLabel": "MIN 3",
-        "station": true
+        "total": "3:00 total"
       }
     ],
     "pages": [
       [
         {
           "kind": "block",
-          "label": "EMOM 12 MIN · 4 ROUNDS",
+          "label": "",
           "cap": "",
-          "labelIsCaption": true
+          "repeat": 4,
+          "ruled": true
         },
         {
           "kind": "line",
-          "rx": "8-10 Thruster @ 35/50kg",
+          "rx": "8-10 Thrusters",
+          "stationNumber": 1,
+          "station": true,
+          "rxLoad": {
+            "female": 35,
+            "male": 50,
+            "unit": "kg"
+          },
           "load": "",
           "mine": "40kg",
           "team": "",
-          "total": "36 total",
-          "roundLabel": "MIN 1",
-          "station": true
+          "total": "36 total"
         },
         {
           "kind": "line",
-          "rx": "8-10 Burpee",
+          "rx": "8-10 Burpees",
+          "stationNumber": 2,
+          "station": true,
           "load": "",
           "mine": "",
           "team": "",
-          "total": "36 total",
-          "roundLabel": "MIN 2",
-          "station": true
+          "total": "36 total"
         },
         {
           "kind": "line",
           "rx": "45s Plank Hold",
+          "stationNumber": 3,
+          "station": true,
           "load": "",
           "mine": "",
           "team": "",
-          "total": "3 min total",
-          "roundLabel": "MIN 3",
-          "station": true
+          "total": "3:00 total"
         }
       ]
     ]
@@ -196,6 +226,6 @@
   ],
   "pageHeroes": null,
   "pageTitles": [
-    "12 × EVERY 1:00"
+    "12 MIN · ONE STATION A MINUTE"
   ]
 }

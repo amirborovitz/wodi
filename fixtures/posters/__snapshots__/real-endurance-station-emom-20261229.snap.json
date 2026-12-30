@@ -1,0 +1,390 @@
+{
+  "reward": [
+    {
+      "eyebrow": "WOD",
+      "title": "Metcon",
+      "repeat": 6,
+      "rows": [
+        {
+          "primary": "20",
+          "name": "Russian Kettlebell Swings",
+          "nameWithLoad": "Russian Kettlebell Swings @ 24kg",
+          "loadNote": "24kg",
+          "subNote": "120 total",
+          "totalNote": "120 total",
+          "mineKey": "Russian Kettlebell Swing",
+          "accent": "yellow",
+          "repeatCount": 6,
+          "stationNumber": 1,
+          "rxLoad": {
+            "female": 24,
+            "male": 32,
+            "unit": "kg"
+          }
+        },
+        {
+          "primary": "14",
+          "name": "Alternating Box Step-ups",
+          "nameWithLoad": "Alternating Box Step-ups @ 15kg",
+          "loadNote": "15kg",
+          "subNote": "84 total",
+          "totalNote": "84 total",
+          "mineKey": "Alternating Box Step-up",
+          "accent": "yellow",
+          "repeatCount": 6,
+          "stationNumber": 2
+        },
+        {
+          "primary": "100",
+          "name": "Single Unders",
+          "subNote": "600 total",
+          "totalNote": "600 total",
+          "mineKey": "Double Under",
+          "scaledFrom": "40-60 Double Unders",
+          "accent": "magenta",
+          "repeatCount": 6,
+          "stationNumber": 3
+        },
+        {
+          "primary": "16",
+          "name": "Goblet Squats",
+          "nameWithLoad": "Goblet Squats @ 17.5kg",
+          "loadNote": "17.5kg",
+          "subNote": "96 total",
+          "totalNote": "96 total",
+          "mineKey": "Goblet Squat",
+          "accent": "yellow",
+          "repeatCount": 6,
+          "stationNumber": 4
+        },
+        {
+          "primary": "12 CAL",
+          "name": "Echo Bike",
+          "subNote": "72 cal total",
+          "totalNote": "72 cal total",
+          "mineKey": "Echo Bike",
+          "accent": "magenta",
+          "repeatCount": 6,
+          "stationNumber": 5
+        },
+        {
+          "primary": "40s",
+          "name": "Hollow Hold",
+          "totalNote": "4:00 total",
+          "mineKey": "Hollow Hold",
+          "accent": "cyan",
+          "repeatCount": 6,
+          "stationNumber": 6
+        }
+      ],
+      "hiddenCount": 0,
+      "isPartnerConfirmed": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "eyebrow": "WOD",
+        "title": "Metcon",
+        "repeat": 6,
+        "rows": [
+          {
+            "primary": "20",
+            "name": "Russian Kettlebell Swings",
+            "nameWithLoad": "Russian Kettlebell Swings @ 24kg",
+            "loadNote": "24kg",
+            "subNote": "120 total",
+            "totalNote": "120 total",
+            "mineKey": "Russian Kettlebell Swing",
+            "accent": "yellow",
+            "repeatCount": 6,
+            "stationNumber": 1,
+            "rxLoad": {
+              "female": 24,
+              "male": 32,
+              "unit": "kg"
+            }
+          },
+          {
+            "primary": "14",
+            "name": "Alternating Box Step-ups",
+            "nameWithLoad": "Alternating Box Step-ups @ 15kg",
+            "loadNote": "15kg",
+            "subNote": "84 total",
+            "totalNote": "84 total",
+            "mineKey": "Alternating Box Step-up",
+            "accent": "yellow",
+            "repeatCount": 6,
+            "stationNumber": 2
+          },
+          {
+            "primary": "100",
+            "name": "Single Unders",
+            "subNote": "600 total",
+            "totalNote": "600 total",
+            "mineKey": "Double Under",
+            "scaledFrom": "40-60 Double Unders",
+            "accent": "magenta",
+            "repeatCount": 6,
+            "stationNumber": 3
+          },
+          {
+            "primary": "16",
+            "name": "Goblet Squats",
+            "nameWithLoad": "Goblet Squats @ 17.5kg",
+            "loadNote": "17.5kg",
+            "subNote": "96 total",
+            "totalNote": "96 total",
+            "mineKey": "Goblet Squat",
+            "accent": "yellow",
+            "repeatCount": 6,
+            "stationNumber": 4
+          },
+          {
+            "primary": "12 CAL",
+            "name": "Echo Bike",
+            "subNote": "72 cal total",
+            "totalNote": "72 cal total",
+            "mineKey": "Echo Bike",
+            "accent": "magenta",
+            "repeatCount": 6,
+            "stationNumber": 5
+          },
+          {
+            "primary": "40s",
+            "name": "Hollow Hold",
+            "totalNote": "4:00 total",
+            "mineKey": "Hollow Hold",
+            "accent": "cyan",
+            "repeatCount": 6,
+            "stationNumber": 6
+          }
+        ],
+        "hiddenCount": 0,
+        "isPartnerConfirmed": false
+      }
+    ]
+  ],
+  "hero": {
+    "value": "900",
+    "unit": "",
+    "label": "TOTAL REPS",
+    "formatLine": "36 min · one station a minute",
+    "storyLine": "600 single under · 120 russian kettlebell swing · 96 goblet squat · 84 alternating box step-up · 72 echo bike cals",
+    "storyMovements": [
+      {
+        "perRound": "20",
+        "name": "Russian Kettlebell Swing",
+        "total": "120 total",
+        "color": "yellow",
+        "weight": 24,
+        "unit": "kg",
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "14",
+        "name": "Alternating Box Step-up",
+        "total": "84 total",
+        "color": "yellow",
+        "weight": 15,
+        "unit": "kg",
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "100",
+        "name": "Single Under",
+        "total": "600 total",
+        "color": "magenta",
+        "unit": "kg",
+        "wasSubstituted": true,
+        "originalMovement": "Double Under"
+      },
+      {
+        "perRound": "16",
+        "name": "Goblet Squat",
+        "total": "96 total",
+        "color": "yellow",
+        "weight": 17.5,
+        "unit": "kg",
+        "wasSubstituted": false
+      },
+      {
+        "perRound": "12 cal",
+        "name": "Echo Bike",
+        "total": "72 cal total",
+        "color": "magenta",
+        "wasSubstituted": false
+      }
+    ],
+    "accentClass": "accentMagenta"
+  },
+  "resultLabel": "TOTAL REPS",
+  "resultValue": "900",
+  "posterRows": {
+    "reward": [
+      {
+        "kind": "block",
+        "label": "",
+        "cap": "",
+        "repeat": 6,
+        "ruled": true
+      },
+      {
+        "kind": "line",
+        "rx": "20 Russian Kettlebell Swings",
+        "stationNumber": 1,
+        "station": true,
+        "rxLoad": {
+          "female": 24,
+          "male": 32,
+          "unit": "kg"
+        },
+        "load": "",
+        "mine": "24kg",
+        "team": "",
+        "total": "120 total"
+      },
+      {
+        "kind": "line",
+        "rx": "14 Alternating Box Step-ups",
+        "stationNumber": 2,
+        "station": true,
+        "load": "",
+        "mine": "15kg",
+        "team": "",
+        "total": "84 total"
+      },
+      {
+        "kind": "line",
+        "rx": "100 Single Unders",
+        "scaledFrom": "40-60 Double Unders",
+        "stationNumber": 3,
+        "station": true,
+        "load": "",
+        "mine": "",
+        "team": "",
+        "total": "600 total"
+      },
+      {
+        "kind": "line",
+        "rx": "16 Goblet Squats",
+        "stationNumber": 4,
+        "station": true,
+        "load": "",
+        "mine": "17.5kg",
+        "team": "",
+        "total": "96 total"
+      },
+      {
+        "kind": "line",
+        "rx": "12 CAL Echo Bike",
+        "stationNumber": 5,
+        "station": true,
+        "load": "",
+        "mine": "",
+        "team": "",
+        "total": "72 cal total"
+      },
+      {
+        "kind": "line",
+        "rx": "40s Hollow Hold",
+        "stationNumber": 6,
+        "station": true,
+        "load": "",
+        "mine": "",
+        "team": "",
+        "total": "4:00 total"
+      }
+    ],
+    "pages": [
+      [
+        {
+          "kind": "block",
+          "label": "",
+          "cap": "",
+          "repeat": 6,
+          "ruled": true
+        },
+        {
+          "kind": "line",
+          "rx": "20 Russian Kettlebell Swings",
+          "stationNumber": 1,
+          "station": true,
+          "rxLoad": {
+            "female": 24,
+            "male": 32,
+            "unit": "kg"
+          },
+          "load": "",
+          "mine": "24kg",
+          "team": "",
+          "total": "120 total"
+        },
+        {
+          "kind": "line",
+          "rx": "14 Alternating Box Step-ups",
+          "stationNumber": 2,
+          "station": true,
+          "load": "",
+          "mine": "15kg",
+          "team": "",
+          "total": "84 total"
+        },
+        {
+          "kind": "line",
+          "rx": "100 Single Unders",
+          "scaledFrom": "40-60 Double Unders",
+          "stationNumber": 3,
+          "station": true,
+          "load": "",
+          "mine": "",
+          "team": "",
+          "total": "600 total"
+        },
+        {
+          "kind": "line",
+          "rx": "16 Goblet Squats",
+          "stationNumber": 4,
+          "station": true,
+          "load": "",
+          "mine": "17.5kg",
+          "team": "",
+          "total": "96 total"
+        },
+        {
+          "kind": "line",
+          "rx": "12 CAL Echo Bike",
+          "stationNumber": 5,
+          "station": true,
+          "load": "",
+          "mine": "",
+          "team": "",
+          "total": "72 cal total"
+        },
+        {
+          "kind": "line",
+          "rx": "40s Hollow Hold",
+          "stationNumber": 6,
+          "station": true,
+          "load": "",
+          "mine": "",
+          "team": "",
+          "total": "4:00 total"
+        }
+      ]
+    ]
+  },
+  "pageRepsSchemes": [
+    null
+  ],
+  "pageMaxPractices": [
+    false
+  ],
+  "pageTypes": [
+    "EMOM"
+  ],
+  "pageHeroes": null,
+  "pageTitles": [
+    "36 MIN · ONE STATION A MINUTE"
+  ]
+}

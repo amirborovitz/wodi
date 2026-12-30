@@ -17,7 +17,7 @@
             "repeatCount": 4
           },
           {
-            "primary": "10-12",
+            "primary": "12",
             "name": "Reverse Shrug",
             "subNote": "48 total",
             "totalNote": "48 total",
@@ -173,7 +173,7 @@
         },
         {
           "kind": "line",
-          "rx": "10-12 Reverse Shrug",
+          "rx": "12 Reverse Shrug",
           "load": "",
           "mine": "",
           "team": "",

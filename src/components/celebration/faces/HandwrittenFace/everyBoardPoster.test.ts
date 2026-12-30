@@ -91,6 +91,15 @@ describe('the poster every corpus board ends up with', () => {
     }
   });
 
+  it('work the AI calls strength leads with the top set, never a bare tick, once a weight is told', () => {
+    const hasStrength = boards.filter(({ parsed }) => parsed.exercises.some((e) => e.type === 'strength' || e.partKind === 'strength'));
+    const wrong = hasStrength.flatMap(({ name, parsed }) => postersOf(parsed)
+      .filter((wod) => wod.type === 'STRENGTH' && wod.result.label === 'DONE'
+        && rowsOf(wod).some((row) => row.kind === 'line' && /\d\s*(?:kg|lb)/i.test(row.mine)))
+      .map((wod) => `${name}: ${wod.title}`));
+    expect(wrong).toEqual([]);
+  });
+
   it('a lift that climbed shows where it started and where it finished, whatever its part is called', () => {
     const minesOf = (name: string): string[] => postersOf(boards.find((b) => b.name === name)!.parsed)
       .flatMap((wod) => rowsOf(wod).flatMap((row) => (row.kind === 'line' ? [row.mine] : [])));

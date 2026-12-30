@@ -45,13 +45,14 @@ describe('the poster leads with the score the AI named', () => {
     expect(hero(p)).toMatch(/^\d+ TOTAL REPS$/);
   });
 
-  it('a part the AI says has no score shows no made-up number', () => {
+  // Owner's design, 30 Dec 2026: an EMOM leads with its reps added up. Only counts that are known.
+  it('an EMOM the AI says has no score adds up its reps', () => {
     const p = part({
       logging: { mode: 'emom', intervalSeconds: 60, intervalCount: 16 },
       recipe: { repeat: 4, repeatBy: 'board', items: [reps('Burpee', 10), reps('Air Squat', 15)] },
       result: null,
     });
-    expect(hero(p)).toBe('✓ DONE');
+    expect(hero(p)).toBe('100 TOTAL REPS');
   });
 
   it('a climb is scored by the round the AI said it is, as the athlete gave it', () => {
@@ -72,5 +73,34 @@ describe('the poster leads with the score the AI named', () => {
       result: { words: 'finish time', from: [0], combine: 'as_given' },
     });
     expect(hero(p)).toMatch(/^\d+:\d\d MY TIME$/);
+  });
+
+  // TOP SET is a strength word (owner, 29 Dec 2026): a kettlebell EMOM led with "24kg TOP SET".
+  // What the part IS decides, never the heading over it, its clock, or what sits beside the lift.
+  const loaded = (name: string, equipment: 'barbell' | 'kettlebell'): RecipeItem =>
+    ({ movement: { name, kind: 'reps', amount: { value: 5 }, equipment } } as RecipeItem);
+  const unscored = (kind: PartRecipe['kind'], title: string, items: RecipeItem[], mode: PartRecipe['logging']['mode'] = 'emom'): PartRecipe => part({
+    kind, title,
+    logging: mode === 'emom' ? { mode, intervalSeconds: 180, intervalCount: 6 } : { mode },
+    recipe: { repeat: 6, repeatBy: 'board', items },
+    asks: [ask('weight', 'What weight?', [(items[0] as { movement: { name: string } }).movement.name])],
+    result: null,
+  });
+
+  it.each([
+    ['conditioning with a kettlebell', '330 TOTAL REPS', unscored('metcon', 'Endurance', [loaded('Russian Kettlebell Swing', 'kettlebell'), reps('Double Under', 50)])],
+    ['conditioning with a barbell', '60 TOTAL REPS', unscored('metcon', 'Metcon', [loaded('Power Clean', 'barbell'), reps('Burpee', 5)])],
+    ['loaded accessory sets', '✓ DONE', unscored('accessory', 'Core', [loaded('Kettlebell Windmill', 'kettlebell')], 'sets')],
+  ])('%s without a score is %s, not a top set', (_, said, p) => {
+    expect(hero(p)).toBe(said);
+  });
+
+  it.each([
+    ['strength', unscored('strength', 'Strength', [loaded('Back Squat', 'barbell')])],
+    ['strength beside bodyweight work', unscored('strength', 'Strength', [loaded('Hang Power Snatch', 'barbell'), reps('Burpee', 6)])],
+    ['back squats under a SKILL heading', unscored('skill', 'SKILL', [loaded('Back Squat', 'barbell')])],
+    ['back squats under SKILL beside bodyweight work', unscored('skill', 'SKILL', [loaded('Back Squat', 'barbell'), reps('Toes to Bar', 5)])],
+  ])('%s leads with the top set', (_, p) => {
+    expect(hero(p)).toMatch(/^\d+(kg)? TOP SET$/);
   });
 });

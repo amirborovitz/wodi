@@ -1,3 +1,4 @@
+import { isMobilitySession } from './mobilitySession';
 import type { Exercise, Workout, WorkoutType, EPBreakdown } from '../types';
 
 // ============================================
@@ -204,14 +205,18 @@ export interface EffortClock {
   finishMinutes?: number;
   /** Share of the clock this athlete works — 1 alone or side by side. */
   activeShare?: number;
+  /** The whole session is mobility: moving, never working against a clock. */
+  gentle?: boolean;
 }
 
-export function effortMinutes({ clockMinutes, finishMinutes, activeShare }: EffortClock): number {
+export function effortMinutes({ clockMinutes, finishMinutes, activeShare, gentle }: EffortClock): number {
   const finished = finishMinutes != null && finishMinutes > 0 && (clockMinutes <= 0 || finishMinutes < clockMinutes)
     ? finishMinutes
     : undefined;
   const minutes = finished ?? clockMinutes;
   if (!(minutes > 0)) return 0;
+  // An easy hour of yoga is an hour of what a rest mid-piece is worth, not an hour of metcon.
+  if (gentle) return minutes * EP_REST_CREDIT;
   const push = finished != null && clockMinutes > 0 ? Math.min(clockMinutes / finished, EP_PUSH_MAX) : 1;
   const share = activeShare != null && activeShare > 0 ? Math.min(activeShare, 1) : 1;
   const worked = share + (1 - share) * EP_REST_CREDIT;
@@ -277,7 +282,7 @@ export type EPWorkout = Pick<
   'type' | 'timeCap' | 'duration' | 'format' | 'difficultyLevel' | 'workloadBreakdown' | 'teamSize'
 > & {
   isPR?: boolean;
-  exercises?: Array<Pick<Exercise, 'loggingMode' | 'sets' | 'partnerWorkout' | 'activeShare'>>;
+  exercises?: Array<Pick<Exercise, 'loggingMode' | 'sets' | 'partnerWorkout' | 'activeShare' | 'partKind'>>;
 };
 
 /**
@@ -301,16 +306,18 @@ export function effortClockOf(workout: EPWorkout): EffortClock {
     clockMinutes: getTimeCapMinutes(workout),
     ...(finishSeconds > 0 ? { finishMinutes: finishSeconds / 60 } : {}),
     activeShare,
+    ...(isMobilitySession(exercises) ? { gentle: true } : {}),
   };
 }
 
 /**
  * Minutes the workout spent on the metcon clock: a for-time finish (the cap when it went past
- * it), else the clock; none for pure strength. Plain time — no rest credit or pace, which are
+ * it), else the clock; none for pure strength or a mobility session. Plain time — no rest credit or pace, which are
  * effort's (above) — and the whole clock for a partner piece: you were on it.
  */
 export function metconMinutes(workout: EPWorkout): number {
-  const { clockMinutes, finishMinutes } = effortClockOf(workout);
+  const { clockMinutes, finishMinutes, gentle } = effortClockOf(workout);
+  if (gentle) return 0;
   if (finishMinutes == null) return clockMinutes;
   return clockMinutes > 0 ? Math.min(finishMinutes, clockMinutes) : finishMinutes;
 }

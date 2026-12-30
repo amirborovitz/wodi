@@ -55,7 +55,7 @@ import {
   type CelebrationStickerConfig,
 } from '../../services/celebrationStickerConfig';
 import { detectPartnerSplit, buildRoundLedger, type PartnerSplitInfo } from './partnerSplit';
-import { boardLineName, boardLineOfTotal, findMovementTotal, movementsForParts, createSubstitutionResolver, resolveOccurrenceLoad, getExercisePeakLoad, formatPeakLoadValue, substitutedFromName } from './movementResolution';
+import { boardLineName, boardLineOfTotal, findMovementTotal, movementsForParts, createSubstitutionResolver, resolveOccurrenceLoad, getExercisePeakLoad, formatPeakLoadValue, substitutedFromName, scaledFromName } from './movementResolution';
 import { distinctPieceSections, hasSameMovementsEveryRound, hasSequentialBlocks, ladderTiers, roundTemplateTiers, sectionsEnumerateIntervals, sequentialBlockSetCount } from '../../utils/sectionShape';
 import { timeCapLabelFromText } from '../../utils/timeCap';
 import { blockCadence, formatCadenceClock } from '../../utils/blockClock';
@@ -64,8 +64,9 @@ import { readRepsDisplay } from '../../utils/repsDisplay';
 import { boardNest, type BoardNest } from '../../services/recipe/boardNumbers';
 import { FORMAT_BY_MODE } from '../../services/recipe/toParsedWorkout';
 import { isCoreTabataBlock, coreTabataDoseSeconds, doseMinutes, TABATA_PROTOCOL_LABEL } from '../../utils/coreTabata';
-import { namesAPair, stripMovementRolePrefix } from '../../utils/movementNameMatch';
+import { namesAPair, sameMovementName, stripMovementRolePrefix } from '../../utils/movementNameMatch';
 import { boardDistanceLabel, movementMetres } from '../../utils/distanceUnits';
+import { isBodyCarePart } from '../../utils/mobilitySession';
 import { wasReadAsRecipe } from '../../services/recipe/wasReadAsRecipe';
 
 
@@ -1345,6 +1346,50 @@ export function prescribesSingleMovement(exercise: Exercise): boolean {
   return names.size <= 1;
 }
 
+/** A count the board left as a range ("20-24"), low end first — a ladder ("21-15-9") is not one. */
+function isRepRange(text: string | undefined): boolean {
+  const ends = /^(\d+)\s*[-–]\s*(\d+)$/.exec(text ?? '');
+  return ends != null && Number(ends[1]) < Number(ends[2]);
+}
+
+/**
+ * What the athlete did each round where the board wrote a range: "20-24", and they said 22.
+ *
+ * Read from their saved total, which exists for a range only once they gave a number. A part saved
+ * before the recipe reader totalled the range's middle by itself, so there the board's words stay.
+ * Rounds that differed have no one number, and keep the range too — never an average.
+ */
+function ownRangeCount(
+  exercise: Exercise,
+  movement: Pick<ParsedMovement, 'reps' | 'calories' | 'repsDisplay' | 'perSide'>,
+  total: number | undefined,
+  rounds: number | undefined,
+): number | undefined {
+  if (!total || !rounds || movement.reps || movement.calories || !isRepRange(movement.repsDisplay) || !wasReadAsRecipe(exercise)) return undefined;
+  if (new Set((exercise.sets ?? []).map((set) => set.actualReps)).size > 1) return undefined;
+  const each = total / rounds / (movement.perSide ? 2 : 1);
+  return Number.isInteger(each) ? each : undefined;
+}
+
+/**
+ * A rotation with one movement each interval — "min 1 swings, min 2 step-ups…" — and how many
+ * times it goes round. Known by the board's own arithmetic: as many intervals as movements ×
+ * rounds. Where every movement is done in every interval, there are only as many as rounds.
+ */
+function stationRotation(exercise: Exercise): { rounds: number } | undefined {
+  const movements = exercise.sections?.length
+    ? exercise.sections.flatMap((section) => section.movements ?? [])
+    : (exercise.movements ?? []);
+  const rounds = exercise.suggestedSets ?? exercise.rounds ?? exercise.sets?.length;
+  if (movements.length < 2 || !rounds || rounds < 2) return undefined;
+  // An open effort is a tally per visit ("5 × 11 cal"), which the station rows below state.
+  if (movements.some((m) => m.isMaxReps)) return undefined;
+  // Labels, where the board wrote them, must agree: a station holding two movements is no rotation of one.
+  const labels = new Set(movements.map((m) => m.stationLabel).filter(Boolean));
+  if (labels.size > 0 && labels.size !== movements.length) return undefined;
+  return exercise.intervalCount === movements.length * rounds ? { rounds } : undefined;
+}
+
 function buildCelebrationMovementRow(params: {
   movementName: string;
   prescribed?: { reps?: number; repsDisplay?: string; /** metres */ distance?: number; /** the board's own words when not metres ("1 mile") */ distanceLabel?: string; calories?: number; time?: number; weight?: number; implementCount?: 1 | 2; relay?: boolean; alternative?: ParsedMovement['alternative'] };
@@ -1368,13 +1413,17 @@ function buildCelebrationMovementRow(params: {
   together?: boolean;
   /** The board prescribed no count — the athlete's own max effort IS the quantity. */
   isMaxEffort?: boolean;
+  /** Their own count where the board wrote a range — see ownRangeCount. */
+  ownCount?: number;
+  /** What the board wrote when the athlete did something else — see swapFacts. */
+  swap?: SwapFacts;
   /**
    * The row sits inside a repeat nested in the round (boardNest). Its prescription arrives
    * multiplied out; the row states the board's own number and runs over the outer rounds × times.
    */
   nest?: BoardNest;
 }): ArtifactRow {
-  const { movementName, actual, occurrenceCount, isStrength, statesOwnReps, suppressCalorieTotal, suppressDistanceTotal, isLadder, partnerSplit, teamSize, together, isMaxEffort, nest } = params;
+  const { movementName, actual, occurrenceCount, isStrength, statesOwnReps, suppressCalorieTotal, suppressDistanceTotal, isLadder, partnerSplit, teamSize, together, isMaxEffort, ownCount, swap, nest } = params;
   const times = nest?.times ?? 1;
   const unfold = (value: number | undefined): number | undefined => (value != null ? value / times : undefined);
   const prescribed = nest && params.prescribed
@@ -1487,7 +1536,8 @@ function buildCelebrationMovementRow(params: {
     }
     accent = 'magenta';
   } else if (perRoundCalories && perRoundCalories > 0) {
-    primary = `${perRoundCalories} CAL`;
+    // A range whose rounds differed keeps the board's words: an average is a number nobody did.
+    primary = `${ownCount == null && isRepRange(prescribed?.repsDisplay) ? prescribed?.repsDisplay : perRoundCalories} CAL`;
     if (!suppressCalorieTotal && totalCalories && totalCalories !== perRoundCalories) {
       subNoteParts.push(totalLabel(totalCalories, 'cal'));
     }
@@ -1520,7 +1570,9 @@ function buildCelebrationMovementRow(params: {
     // The coach's own notation ("10-12", "10 (alt')") is what the athlete was asked to do — the
     // midpoint in `reps` only feeds totals. Read through readRepsDisplay so a doc saved before
     // the parser validated the field can't print its either/or echo ("4 / 8") as a rep count.
-    primary = readRepsDisplay({ repsDisplay: prescribed?.repsDisplay, alternative: prescribed?.alternative }) ?? `${perRoundReps}`;
+    // A range is the one notation the athlete answers: they did 22 of the "20-24", so it says 22.
+    primary = ownCount != null ? `${ownCount}`
+      : readRepsDisplay({ repsDisplay: prescribed?.repsDisplay, alternative: prescribed?.alternative }) ?? `${perRoundReps}`;
     // Carrying a load decides this row's COLOUR. It must not also decide whether the row states
     // a total: a total equal to the per-round count is the same number printed twice, and a
     // kettlebell row is no more in need of that repetition than a burpee row beside it. A
@@ -1584,7 +1636,7 @@ function buildCelebrationMovementRow(params: {
     mineKey: actual ? boardLineOfTotal(actual) : movementName,
     // The board's movement when this row is a substitute for it. The row already DISPLAYS the
     // substitute (baseDisplayName above); this is what says so out loud.
-    substitutedFrom: substitutedFromName(actual, prescribed?.alternative),
+    ...(swap ?? { substitutedFrom: substitutedFromName(actual, prescribed?.alternative) }),
     accent,
     repeatCount,
     partnerSplit,
@@ -1953,7 +2005,7 @@ function buildPerMovementLadderRows(
         ? (isHold(m0) ? `${formatHoldDuration(total)} total` : `${total}${totalUnitLabel} total`)
         : undefined,
       mineKey: m0.name,
-      substitutedFrom: substitutedFromName(bd, m0.alternative),
+      ...swapFacts(bd, m0),
       accent: hasWeight ? 'yellow' : (bd?.color ?? 'magenta'),
     };
   });
@@ -1985,6 +2037,24 @@ export function formatRxPairInBoardOrder(male: number, female: number, sourceTex
   return pair(female, male).test(sourceText) && !pair(male, female).test(sourceText)
     ? `${female}/${male}`
     : `${male}/${female}`;
+}
+
+type SwapFacts = Pick<ArtifactRow, 'substitutedFrom' | 'scaledFrom'>;
+
+/**
+ * What the board wrote on a line the athlete did differently: its whole line ("40-60 Double
+ * Unders") when they did an easier movement, its name alone when it was a plain swap.
+ */
+function swapFacts(total: MovementTotal | undefined, movement: ParsedMovement): SwapFacts {
+  const from = scaledFromName(total, movement.alternative, movement.substitution);
+  if (!from) return { substitutedFrom: substitutedFromName(total, movement.alternative) };
+  // A line that recorded the swap holds the athlete's numbers; the board's are kept on the swap. One
+  // renamed without that record has no board number left, and says the movement alone.
+  const board = movement.substitution ? movement.substitution.originalPrescription
+    : sameMovementName(movement.name, from) ? movement : undefined;
+  const range = isRepRange(movement.repsDisplay) ? movement.repsDisplay : undefined;
+  const amount = range ?? (board?.reps ? `${board.reps}` : board?.calories ? `${board.calories} cal` : board?.distance ? `${board.distance}m` : undefined);
+  return { scaledFrom: [amount, formatRepMovementNameForPoster(from, range ? 2 : board?.reps)].filter(Boolean).join(' ') };
 }
 
 /** The board's Rx as numbers, for the athlete's own side — undefined where none is printed. */
@@ -2278,7 +2348,8 @@ function buildStrengthBlockRows(exercise: Exercise, movements: MovementTotal[]):
       const countedReps = counted.reduce((sum, reps) => sum + reps, 0);
       const didOtherwise = section.movements.length === 1 && blockReps != null && countedReps > 0 && countedReps !== blockReps;
       const totalReps = (occurrences.get(key) ?? 1) === 1 ? (actual?.totalReps ?? blockReps) : didOtherwise ? countedReps : blockReps;
-      const perSet = mov.repsDisplay ?? (mov.reps != null && mov.reps > 0 ? String(mov.reps) : undefined);
+      const own = (occurrences.get(key) ?? 1) === 1 ? ownRangeCount(exercise, mov, actual?.totalReps, rounds) : undefined;
+      const perSet = own?.toString() ?? mov.repsDisplay ?? (mov.reps != null && mov.reps > 0 ? String(mov.reps) : undefined);
       // A block the board leaves open ("max reps") says so; the athlete's count rides with their bar.
       const openReps = ((mov.isMaxReps && !perSet) || didOtherwise) && counted.length > 0 ? counted.join('-') : undefined;
       const openPrimary = rounds > 1 ? `${rounds} × Max` : 'Max';
@@ -2300,7 +2371,7 @@ function buildStrengthBlockRows(exercise: Exercise, movements: MovementTotal[]):
         totalNote: totalReps ? `${totalReps} total` : undefined,
         subNote: totalReps ? `${totalReps} total` : undefined,
         mineKey: actual?.name ?? displayName,
-        substitutedFrom: substitutedFromName(actual, mov.alternative),
+        ...swapFacts(actual, mov),
         // The name-keyed mine map holds ONE value per movement, so blocks sharing a lift would
         // all read the merged figure. This row already resolved its own occupant's load — and a
         // block of a repeated lift with no load of its own (an empty bar before the working sets)
@@ -3004,6 +3075,11 @@ export function buildIntervalSchemeLine(
   // An EMOM-style piece's clock is a START cadence — a new round begins every 3:00 — and the
   // board says so with "every". Written as "3:00 × 4" it reads as four 3-minute efforts.
   if (!scheme.restSeconds && exercise && startsEveryClock(exercise)) {
+    if (stationRotation(exercise) && windows) {
+      const minutes = (windows * scheme.workSeconds) / 60;
+      const each = scheme.workSeconds === 60 ? 'a minute' : `every ${clock}`;
+      return `${Number.isInteger(minutes) ? minutes : formatCadenceClock(windows * scheme.workSeconds)} min · one station ${each}`;
+    }
     return count ? `${count} × EVERY ${clock}` : `EVERY ${clock}`;
   }
   const window = scheme.restSeconds
@@ -3161,7 +3237,10 @@ export function buildPageArtifactSections(
     if (m.implementCount) prescribedImplementMap[key] = m.implementCount;
     if (m.isMaxReps || /\bmax\b/i.test(m.name)) prescribedMaxMap[key] = true;
   }
-  const hasStations = Object.keys(stationLabelMap).length > 0;
+  // One movement each interval is a numbered list of movements, drawn by the same rows as any
+  // other piece; only a station holding several movements needs the lettered station rows.
+  const rotation = isStrength ? undefined : stationRotation(exercise);
+  const hasStations = !rotation && Object.keys(stationLabelMap).length > 0;
 
   // A station board is driven by its PRESCRIPTION, not by what got logged: the five stations are
   // the workout, and a station the athlete put no number against still has to appear or the
@@ -3669,7 +3748,9 @@ export function buildPageArtifactSections(
           // a max-effort movement.
           const isMaxMovement = !(prescTime && prescTime > 0)
             && (Boolean(prescribedMaxMap[key])
-              || (!(prescDist && prescDist > 0) && !(prescCals && prescCals > 0) && !(prescReps && prescReps > 0)));
+              || (!(prescDist && prescDist > 0) && !(prescCals && prescCals > 0) && !(prescReps && prescReps > 0)
+                // A range or a pair ("10-12", "12/9") is a count the board wrote, never a max.
+                && !/\d/.test(prescribedRepsDisplayMap[key] ?? '')));
           const wUnit = movement.unit === 'lb' ? 'lb' : 'kg';
           const displayName = movement.name.replace(/\bDbs?\b/g, (token) => token.toUpperCase());
           const totalR = movement.totalReps || 0;
@@ -3789,7 +3870,8 @@ export function buildPageArtifactSections(
         const pk = movement.wasSubstituted && parsedMovement?.substitution == null ? movement.name.toLowerCase() : key;
         const prescribed = {
           reps: prescribedRepsMap[pk],
-          repsDisplay: prescribedRepsDisplayMap[pk],
+          // The board's words are about the board's movement: a swap that recorded its own count says that.
+          repsDisplay: parsedMovement?.substitution && parsedMovement.reps ? undefined : prescribedRepsDisplayMap[pk],
           distance: prescribedDistMap[pk],
           calories: prescribedCalsMap[pk],
           time: prescribedTimeMap[pk],
@@ -3806,11 +3888,18 @@ export function buildPageArtifactSections(
         const displayName = parsedMovement
           ? getMovementDisplayNameFromContext(parsedMovement, `${exercise.name || ''} ${exercise.prescription || ''} ${rawText || ''}`)
           : movement.name;
+        const timesDone = onceOnly ? 1
+          : rotation?.rounds ?? movementRepeatCounts?.get(movement.originalMovement?.toLowerCase() || movement.name.toLowerCase()) ?? rowRepeatCount;
         const row = buildCelebrationMovementRow({
           movementName: onceOnly ? stripMovementRolePrefix(displayName) : displayName,
           prescribed,
           actual: movement,
-          repeatCount: onceOnly ? 1 : movementRepeatCounts?.get(movement.originalMovement?.toLowerCase() || movement.name.toLowerCase()) ?? rowRepeatCount,
+          repeatCount: timesDone,
+          // A pair's saved total is one athlete's share, not what a round of the board's work was.
+          ownCount: parsedMovement && !splitInfo
+            ? ownRangeCount(exercise, parsedMovement, movement.totalReps || movement.totalCalories, timesDone)
+            : undefined,
+          swap: parsedMovement && swapFacts(movement, parsedMovement),
           nest: parsedMovement && !onceOnly ? boardNest(parsedMovement) : undefined,
           isStrength,
           statesOwnReps: strengthRowsStateOwnReps,
@@ -3858,6 +3947,13 @@ export function buildPageArtifactSections(
         }
 
         if (onceOnly) row.onceOnly = onceOnly;
+        if (rotation && parsedMovement) {
+          row.stationNumber = prescribedMovements.indexOf(parsedMovement) + 1;
+          row.rxLoad = movement.wasSubstituted ? undefined : sectionRxLoad(exercise, parsedMovement);
+          if (!row.totalNote && (movement.totalTime ?? 0) > (parsedMovement.time ?? 0)) {
+            row.totalNote = `${formatCadenceClock(movement.totalTime!)} total`;
+          }
+        }
         return row;
       });
 
@@ -3928,7 +4024,9 @@ export function buildPageArtifactSections(
   return [...onceOnlyBlock('buy_in'), ...offClockBlock(bodyRows.slice(0, Math.max(clockStarts, 0))), {
     eyebrow: sectionEyebrow,
     title: exercise.name,
-    blueprint,
+    // A rotation's rounds are drawn big ("6×") and its clock is the line under the title.
+    blueprint: rotation ? undefined : blueprint,
+    ...(rotation ? { repeat: rotation.rounds } : {}),
     structureNote,
     rows: clockStarts < 0 ? bodyRows : bodyRows.slice(clockStarts, clockStops),
     hiddenCount: 0,
@@ -4454,22 +4552,65 @@ function perWindowOpenCount(exercise: Exercise): number {
 }
 
 /**
+ * Is the weight this part's story? Strength work, by the AI's own word for the part — or a lift
+ * practised on a barbell in a part it calls skill: back squats are strength whatever heading the
+ * coach put over them. A kettlebell in a conditioning EMOM is a load, not a top set. Never read
+ * from the clock or from what sits beside the lift.
+ *
+ * The AI says it twice: `type` from the read of the part, `partKind` from the split of the board, which
+ * the poster's pill shows. Either calling it strength is enough, so a STRENGTH poster has its top set.
+ */
+function isLiftingPart(exercise: Exercise): boolean {
+  if (exercise.type === 'strength' || exercise.partKind === 'strength') return true;
+  if (exercise.type !== 'skill') return false;
+  const movements = exercise.sections?.length
+    ? exercise.sections.flatMap((section) => section.movements)
+    : (exercise.movements ?? []);
+  return movements.some((m) => m.equipment === 'barbell');
+}
+
+/**
  * THE SCORE IS WHAT THE AI SAYS IT IS (owner, 28 Dec 2026). Asked plainly — no list of score kinds
  * — the AI names the part's score and says which of its questions give it. The app only does the
  * arithmetic — the answers to those questions, made one number the way the AI said (as given,
  * added up, lowest, highest) — and phrases the label from that decision (owner, 29 Dec: the AI's
  * own labels, written mid-reading, came out stiff — "LOAD", "ROUNDS + REPS").
  *
- * No score (`result: null`) puts no invented number on the poster: the athlete's top weight if they
- * gave one — their own number — else a tick. A part read before the AI named the score returns
+ * No score (`result: null`) puts no invented number on the poster: a lift leads with the athlete's
+ * top weight if they gave one — their own number — and everything else is a tick. A part read before the AI named the score returns
  * undefined, and the rules below lead as they did.
  */
+/**
+ * Every rep of a conditioning EMOM without a score, added up — or nothing. Calories, metres and
+ * holds are not reps and stay on their rows; one movement whose count nobody told means the sum is
+ * unknown, and an unknown sum is never printed.
+ */
+function emomReps(exercise: Exercise, movements: MovementTotal[]): number | undefined {
+  if (exercise.loggingMode !== 'emom' || exercise.partnerWorkout) return undefined;
+  if (exercise.type !== 'wod' || (exercise.partKind && exercise.partKind !== 'metcon')) return undefined;
+  const prescribed = exercise.sections?.length
+    ? exercise.sections.flatMap((section) => section.movements ?? [])
+    : (exercise.movements ?? []);
+  const totals = new Set<MovementTotal>();
+  for (const movement of prescribed) {
+    const total = findMovementTotal(movements, boardLineName(movement));
+    const isOtherUnit = movement.time || movement.distance || movement.calories || movement.unit === 'cal' || movement.unit === 'm'
+      || total?.totalCalories || total?.totalDistance || total?.totalTime;
+    if (isOtherUnit) continue;
+    if (!total?.totalReps) return undefined;
+    totals.add(total);
+  }
+  return totals.size > 0 ? [...totals].reduce((sum, total) => sum + (total.totalReps ?? 0), 0) : undefined;
+}
+
 function heroFromResult(exercise: Exercise | undefined, movements: MovementTotal[]): Pick<HeroResult, 'value' | 'unit' | 'label'> | undefined {
   if (!exercise || exercise.result === undefined) return undefined;
   const loadUnit = movements.some((m) => m.unit === 'lb') ? 'LB' : 'KG';
   const peak = getExercisePeakLoad(exercise, movements);
   if (exercise.result === null) {
-    return peak && peak.weight > 0
+    const reps = emomReps(exercise, movements);
+    if (reps) return { value: `${reps}`, unit: '', label: 'TOTAL REPS' };
+    return peak && peak.weight > 0 && isLiftingPart(exercise)
       ? { value: formatPeakLoadValue(peak), unit: loadUnit, label: 'TOP SET' }
       : { value: '✓', unit: '', label: 'DONE' };
   }
@@ -4668,6 +4809,16 @@ export function computeHeroResult(
       storyLine,
       storyMovements: buildStory(1),
       accentClass: 'accentMagenta',
+    };
+  }
+
+  // Mobility is not scored: its result is how long it lasted, when anyone said — never a finish time.
+  if (!isMixed && isBodyCarePart(exercises[0])) {
+    const told = (exercises[0].sets ?? []).reduce((sum, set) => sum + (set.time ?? 0), 0);
+    const minutes = Math.round((told || exercises[0].workDuration || 0) / 60);
+    return {
+      ...(minutes > 0 ? { value: `${minutes}`, unit: 'MIN', label: 'TIME' } : { value: '✓', unit: '', label: 'DONE' }),
+      formatLine: '', storyLine, storyMovements: buildStory(1), accentClass: 'accentMagenta',
     };
   }
 

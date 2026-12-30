@@ -133,6 +133,10 @@ export interface ArtifactRow {
    * Carried as data, never pre-formatted into `name` — that string is also a lookup handle.
    */
   substitutedFrom?: string;
+  /** The board's line ("40-60 Double Unders") when this row is an EASIER movement: tagged SCALED. */
+  scaledFrom?: string;
+  /** This row is the Nth station of a rotation with one movement each interval (stationRotation). */
+  stationNumber?: number;
   // This row's athlete value, resolved at row-build time and used INSTEAD of the mineKey lookup.
   // Only for rows the name-keyed mine map cannot answer: sequential strength blocks that repeat
   // one lift ("4×2 Clean & Jerk, then 4×1") share a single merged breakdown entry, so the map

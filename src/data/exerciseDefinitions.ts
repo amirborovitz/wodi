@@ -424,7 +424,8 @@ export function getAlternativeType(
   originalName: string,
   alternativeName: string
 ): ExerciseAlternative['type'] | null {
-  const normalize = (value: string) => value.toLowerCase().replace(/[-\s]+/g, ' ').trim();
+  // "Single Unders" and "Single Under" are one movement: the table writes some names in the plural.
+  const normalize = (value: string) => value.toLowerCase().replace(/[-\s]+/g, ' ').replace(/s\b/g, '').trim();
   const altFromOriginal = getExerciseAlternatives(originalName)
     .find(a => normalize(a.name) === normalize(alternativeName));
   if (altFromOriginal) return altFromOriginal.type;
