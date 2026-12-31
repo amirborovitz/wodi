@@ -142,6 +142,17 @@ export async function removeWorkout(userId: string, workoutId: string): Promise<
   }
 }
 
+/** Whether this account has a finished workout (tests don't count). Null when the server couldn't be asked. */
+export async function hasSavedWorkout(userId: string): Promise<boolean | null> {
+  try {
+    const snapshot = await getDocs(query(collection(db, 'workouts'), where('userId', '==', userId), limit(20)));
+    if (snapshot.docs.some((d) => d.data().status === 'completed' && !d.data().isTest)) return true;
+    return snapshot.metadata.fromCache ? null : false;
+  } catch {
+    return null;
+  }
+}
+
 interface WorkoutDocs {
   docs: QueryDocumentSnapshot[];
   prDocs: QueryDocumentSnapshot[];

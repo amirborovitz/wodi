@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { ChatChipView, ChatMessage, TellWodiChat as TellWodiChatState } from './useTellWodiChat';
 import { CHAT_MESSAGE_ATTR, TYPING_ROW_ID, useChatViewport } from './useChatViewport';
@@ -12,12 +12,22 @@ import { useCelebrationTakeover } from './useCelebrationTakeover';
 import { WodiText } from './WodiText';
 import { UnfinishedPosterTile } from '../home/UnfinishedPosterTile';
 import { useThreadHistory, type WodiThread } from './useWodiThread';
+import { useBoardPicker } from '../../hooks/useBoardPicker';
+import { useVoiceInput } from '../../hooks/useVoiceInput';
+import { BoardPicker } from '../ui/BoardPicker';
+import { MicIcon } from '../ui/MicIcon';
+import type { ChatStart } from './chatStart';
 import type { WorkoutWithStats } from '../../hooks/useWorkouts';
 import type { PlannedWorkout } from '../../types';
 import styles from './TellWodiChat.module.css';
 
 interface TellWodiChatProps {
   chat: TellWodiChatState;
+  /** What Today opened the chat with; `onStarted` says it's been used. */
+  start: ChatStart | null;
+  onStarted: () => void;
+  /** No poster yet: the first camera tap gets the tip. */
+  isNew: boolean;
   /** The ongoing thread drawn above this conversation. */
   thread: WodiThread;
   onBack: () => void;
@@ -31,21 +41,31 @@ interface TellWodiChatProps {
  * The Tell Wodi screen: a message thread and a composer. Renders what useTellWodiChat returns and
  * nothing more — every decision about what to ask lives in the hook.
  */
-export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate, onOpenPlanned }: TellWodiChatProps) {
-  const [draft, setDraft] = useState('');
-  const photoInputRef = useRef<HTMLInputElement>(null);
-  const libraryInputRef = useRef<HTMLInputElement>(null);
+export function TellWodiChat({ chat, start, onStarted, isNew, thread, onBack, onOpenWorkout, onCelebrate, onOpenPlanned }: TellWodiChatProps) {
+  const [draft, setDraft] = useState(start?.draft ?? '');
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const { messages, busy, send, tapChip, editBoard, changeAnswer, finished, placeholder, hasBoard, openPanelId } = chat;
   // A picked or shot board goes straight to Wodi, the same as picking one on Today — with
   // whatever was already typed in the box riding along.
-  const sendPicked = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  const { openCamera, openLibrary, picker } = useBoardPicker((file) => {
+    voice.cancel();
     send(draft, file);
     setDraft('');
+  }, isNew);
+  // Speaking writes into the message box, to read over and send like anything typed.
+  const voice = useVoiceInput(setDraft);
+  const toggleVoice = (): void => {
+    if (voice.listening) voice.finish();
+    else if (!voice.start(draft)) inputRef.current?.focus();
   };
+  useEffect(() => {
+    if (!start) return;
+    if (start.listen) voice.start('');
+    else if (start.draft) inputRef.current?.focus();
+    onStarted();
+    // Once, as the chat opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // The open card's dock sits under the message box — one surface, the pad in the keyboard's place.
   const [dockHost, setDockHost] = useState<HTMLDivElement | null>(null);
   // Typing instead of the pad (the message box tapped), for this card only: the next card opens on its pad.
@@ -78,6 +98,7 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
   const canSend = draft.trim().length > 0 && busy !== 'saving';
   const submit = (): void => {
     if (!canSend) return;
+    voice.cancel();
     // Your message goes to the top of the screen and the reply fills in under it (useChatViewport).
     send(draft);
     setDraft('');
@@ -272,6 +293,7 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
             <span className={styles.pinnedAction}>{pinned.add}</span>
           </button>
         )}
+        {voice.notice && <p className={styles.voiceNotice} role="status">{voice.notice}</p>}
         {/* While a card is open the message box steps away — "Type instead" on the dock brings it back.
             Kept mounted (only out of sight) so that tap can focus it and the keyboard comes up. */}
         <div className={`${styles.composerRow} ${docked ? styles.composerRowAway : ''}`}>
@@ -288,7 +310,7 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
             <button
               type="button"
               className={styles.iconButton}
-              onClick={() => libraryInputRef.current?.click()}
+              onClick={() => openLibrary()}
               aria-label="Send Wodi a board from your photos"
               disabled={busy === 'saving'}
             >
@@ -297,23 +319,15 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
               </svg>
             </button>
           )}
-          <input
-            ref={photoInputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className={styles.hiddenInput}
-            onChange={sendPicked}
-          />
-          <input ref={libraryInputRef} type="file" accept="image/*" className={styles.hiddenInput} onChange={sendPicked} />
+          <BoardPicker {...picker} />
           <span className={styles.inputWrap}>
           <textarea
             ref={inputRef}
             className={styles.input}
             rows={1}
-            placeholder={placeholder}
+            placeholder={voice.listening ? 'Listening…' : placeholder}
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => { voice.cancel(); setDraft(e.target.value); }}
             // Tapping the box is typing: the keyboard comes up, the pad steps aside — and comes back
             // when the keyboard goes away with nothing written.
             onFocus={() => { if (openPanelId) setTypingFor(openPanelId); }}
@@ -325,6 +339,16 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
               }
             }}
           />
+          <button
+            type="button"
+            className={voice.listening ? `${styles.mic} ${styles.micOn}` : styles.mic}
+            onClick={toggleVoice}
+            disabled={busy === 'saving'}
+            aria-label={voice.listening ? 'Stop listening' : 'Speak to Wodi'}
+            aria-pressed={voice.listening}
+          >
+            <MicIcon />
+          </button>
           </span>
           {/* On a board the message box is for answers — send, never the camera. */}
           {docked ? null : canSend || hasBoard ? (
@@ -337,7 +361,7 @@ export function TellWodiChat({ chat, thread, onBack, onOpenWorkout, onCelebrate,
             <motion.button
               type="button"
               className={styles.primaryAction}
-              onClick={() => photoInputRef.current?.click()}
+              onClick={() => openCamera()}
               disabled={busy === 'saving'}
               whileTap={{ scale: 0.94 }}
               aria-label="Send Wodi a photo of the board"

@@ -1,0 +1,61 @@
+/* Sized in em so the tip draws the same picture at twice the size. */
+.pair {
+  font-size: 1px;
+  position: relative;
+  display: block;
+  width: 118em;
+  height: 70em;
+}
+
+.large {
+  font-size: 2px;
+}
+
+.board {
+  position: absolute;
+  left: 0;
+  top: 4em;
+  width: 90em;
+  height: 64em;
+  display: flex;
+  flex-direction: column;
+  padding: 3em 7em;
+  background: #f3f4f2;
+  border: 3em solid #8d8f8c;
+  border-radius: 4em;
+  font-family: 'Kalam', 'Caveat', cursive;
+  color: #1f3a8a;
+}
+
+.board span {
+  font-size: 9.5em;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.phone {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 38em;
+  height: 70em;
+  display: flex;
+  flex-direction: column;
+  gap: 5em;
+  padding: 8em 6em;
+  background: #0f1a33;
+  border: 2em solid #3a3d44;
+  border-radius: 7em;
+}
+
+.phone span {
+  height: 3em;
+  border-radius: 2em;
+  background: #66718a;
+}
+
+.phone span:nth-child(1) { background: #aab3c5; }
+.phone span:nth-child(2) { width: 70%; }
+.phone span:nth-child(3) { width: 85%; }
+.phone span:nth-child(4) { width: 60%; }

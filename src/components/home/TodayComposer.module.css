@@ -30,10 +30,20 @@
   color: #0b0c0e;
 }
 
-.bar {
+.barWrap {
   flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.bar {
+  display: block;
+  width: 100%;
   height: 44px;
-  padding: 0 16px;
+  padding: 0 46px 0 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   border-radius: 22px;
   background: #17181b;
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -45,12 +55,51 @@
   cursor: pointer;
 }
 
+.mic {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, #26282d 17px, transparent 17.5px);
+  color: #f2f2f0;
+  cursor: pointer;
+}
+
+/* One line that scrolls sideways; the last chip showing cut off says there is more. */
+.examples {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.examples::-webkit-scrollbar {
+  display: none;
+}
+
+.example {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  background: #16181c;
+  color: #f2f2f0;
+  font-family: 'Barlow', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
 .plus:active,
 .bar:active,
 .camera:active {
   transform: scale(0.97);
-}
-
-.hiddenInput {
-  display: none;
 }

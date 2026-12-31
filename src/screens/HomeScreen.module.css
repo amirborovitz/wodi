@@ -18,6 +18,11 @@
   padding-bottom: calc(128px + var(--dock-fade) + env(safe-area-inset-bottom, 0px));
 }
 
+/* The example chips add a line to the dock: 36 and its 10 gap. */
+.screenWithExamples {
+  padding-bottom: calc(174px + var(--dock-fade) + env(safe-area-inset-bottom, 0px));
+}
+
 /* Constrained here rather than on .screen so the screen's background still
    covers the whole viewport — .screen paints a shade darker than body. */
 .layout {
@@ -148,6 +153,10 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.galleryBelowFirstTime {
+  margin-top: 24px;
 }
 
 /* The recap banner, between the header and "This week". */

@@ -18,6 +18,7 @@ import { OnDeckCard } from '../components/home/OnDeckCard';
 import { UnfinishedPosterTile } from '../components/home/UnfinishedPosterTile';
 import { buildUnfinishedPoster } from '../components/home/unfinishedPoster';
 import { RecapReadyCard } from '../components/recap/RecapReadyCard';
+import { FirstTimeToday, type FirstTimeTodayProps } from '../components/home/FirstTimeToday';
 import { FeedPulse } from '../components/home/FeedPulse';
 import { AddToHomeScreenCard } from '../components/home/AddToHomeScreenCard';
 import { DeleteActionSheet } from '../components/ui/DeleteActionSheet';
@@ -39,6 +40,12 @@ interface HomeScreenProps {
   onOpenFeed?: () => void;
   /** "All" beside Your posters. */
   onOpenGallery?: () => void;
+  /** Before the first poster: the sample poster and the two ways to start, in place of the rail. */
+  firstTime?: FirstTimeTodayProps;
+  /** Still finding out whether there is a first poster. */
+  checkingFirstTime?: boolean;
+  /** Example chips stand on the docked message box: the page clears them too. */
+  examplesDocked?: boolean;
   ringsKey?: number; // kept for API compatibility — unused
 }
 
@@ -56,6 +63,9 @@ export function HomeScreen({
   onOpenRecap,
   onOpenFeed,
   onOpenGallery,
+  firstTime,
+  checkingFirstTime = false,
+  examplesDocked = false,
 }: HomeScreenProps): React.ReactElement {
   const { user, isAdmin } = useAuth();
   // Every workout since last season began — all that the recap cards and the week strip read —
@@ -202,7 +212,7 @@ export function HomeScreen({
   return (
     <div
       ref={scrollRef}
-      className={styles.screen}
+      className={examplesDocked ? `${styles.screen} ${styles.screenWithExamples}` : styles.screen}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -274,12 +284,14 @@ export function HomeScreen({
           </div>
         )}
 
-        {/* ── Poster gallery ── */}
+        {firstTime && <FirstTimeToday {...firstTime} />}
+
+        {/* ── Poster gallery ── A board saved for later still leads it for someone new. */}
         {/* No `layout` here: this section contains the horizontal poster rail, and layout
             projection re-measures/transforms it on every re-render (the pull-to-refresh
             indicator re-renders per frame), fighting the rail's native scroll. */}
-        <motion.section
-          className={styles.gallery}
+        {(!firstTime || unfinishedPoster) && <motion.section
+          className={firstTime ? `${styles.gallery} ${styles.galleryBelowFirstTime}` : styles.gallery}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.12, duration: 0.3 }}
@@ -291,7 +303,7 @@ export function HomeScreen({
             )}
           </div>
 
-          {loading ? (
+          {loading || checkingFirstTime ? (
             <div className={styles.gallerySkeletons}>
               {[0, 1, 2].map(i => (
                 <div key={i} className={styles.skeleton} />
@@ -330,7 +342,7 @@ export function HomeScreen({
               ))}
             </div>
           )}
-        </motion.section>
+        </motion.section>}
 
         {/* Home-screen nudge. Below the athlete's own work — it is the one thing on Today that
             isn't about their training. */}

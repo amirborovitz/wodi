@@ -1,3 +1,4 @@
+import { restingPlaceholder } from './chatStart';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ParsedWorkout, PlannedWorkout, PosterVibeKey, SavedChat, SavedChatMessage } from '../../types';
 import type { StoryExerciseResult } from '../logging/story/types';
@@ -106,6 +107,8 @@ export interface ChatMessage {
 export type ChatBusy = 'reading-board' | 'thinking' | 'saving' | null;
 
 interface UseTellWodiChatArgs {
+  /** No poster yet: the resting message box says how to start. */
+  isNew: boolean;
   /** Reads the board with the same parse the forms use. */
   readBoard: (input: { file?: File; text?: string }) => Promise<ParsedWorkout>;
   /** Blank results for a parsed board, with no answer pre-filled. */
@@ -295,7 +298,7 @@ function suggestionsAsText(suggestions: LoadSuggestion[]): string {
 }
 
 export function useTellWodiChat({
-  readBoard, buildResults, lastLoads, history, athleteSex, onPersist, onBoardChanged, onFinished, onOpenForms, onUseForm, ask, habits, notes, onRemember, uploadPhoto, keepInThread, opening, waitingBoard, onTakeBoard, onDropBoard, onNotYet, nudges, onGap,
+  readBoard, buildResults, lastLoads, history, athleteSex, onPersist, onBoardChanged, onFinished, onOpenForms, onUseForm, ask, habits, notes, onRemember, uploadPhoto, keepInThread, opening, waitingBoard, onTakeBoard, onDropBoard, onNotYet, nudges, onGap, isNew,
 }: UseTellWodiChatArgs): TellWodiChat {
   const [messages, setMessages] = useState<ChatMessage[]>(() => (
     opening ? [{ id: nextId(), from: 'wodi', text: opening.text, headline: opening, at: Date.now() }] : []
@@ -1117,7 +1120,7 @@ export function useTellWodiChat({
   }, [takenBoardWords]);
 
   const placeholder = [...messages].reverse().find((m) => m.from === 'wodi' && !m.answered && m.placeholder)?.placeholder
-    ?? 'Message Wodi…';
+    ?? restingPlaceholder(isNew);
 
   const openPanelId = [...messages].reverse().find((m) => m.panel && !m.answered)?.id ?? null;
 

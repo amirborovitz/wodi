@@ -44,6 +44,7 @@ import {
 import { StoryLogResults } from '../components/logging/story/StoryLogResults';
 import { boardLoggingModes, boardResults } from '../components/tellWodi/boardResults';
 import { TellWodiChat } from '../components/tellWodi/TellWodiChat';
+import type { ChatStart } from '../components/tellWodi/chatStart';
 import { chatForSavedBoard, useTellWodiChat, type FormHandoff } from '../components/tellWodi/useTellWodiChat';
 import { useAskWodi } from '../components/tellWodi/useAskWodi';
 import { useWodiThread } from '../components/tellWodi/useWodiThread';
@@ -105,8 +106,10 @@ interface AddWorkoutScreenProps {
   plannedWorkout?: import('../types').PlannedWorkout | null; // A saved board — opens in its chat
   /** The saved board was opened from Today (its tile), not from inside the chat — Back returns there. */
   plannedFromToday?: boolean;
-  /** Open on the Tell Wodi chat instead of the capture step. */
-  startInChat?: boolean;
+  /** Open on the Tell Wodi chat instead of the capture step, with this in its message box. */
+  startWith?: ChatStart | null;
+  /** No poster yet: the message box and the camera say how to start. */
+  isNew?: boolean;
 }
 
 type Step = 'capture' | 'voice' | 'chat' | 'processing' | 'preview' | 'log-results' | 'saving' | 'wrap' | 'reward';
@@ -410,7 +413,7 @@ function normalizeParsedWorkout(parsed: ParsedWorkout): ParsedWorkout {
   };
 }
 
-export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWorkoutUpdated, onOpenWorkout, onOpenPlanned, onSavedForLater, initialImage, showRecentOnOpen, editWorkout, plannedWorkout, plannedFromToday = false, startInChat = false }: AddWorkoutScreenProps) {
+export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWorkoutUpdated, onOpenWorkout, onOpenPlanned, onSavedForLater, initialImage, showRecentOnOpen, editWorkout, plannedWorkout, plannedFromToday = false, startWith = null, isNew = false }: AddWorkoutScreenProps) {
   const { user, isAdmin, updateUserProfile } = useAuth();
   const { calculateRewardData } = useRewardData();
   // The whole log — useWorkouts reads every doc and slices after, so this costs no extra read.
@@ -428,7 +431,7 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
   const thread = useWodiThread(allWorkouts, !workoutsLoading, plannedWorkout ?? null, wodiMessage.threadId);
   // Null until the log has loaded and Wodi has its words, so the first line appears once with the
   // right words rather than as the generic opener swapped for the real one a moment later (a flicker).
-  const chatOpening = useMemo(() => (workoutsLoading || wodiMessage.pending ? null : {
+  const chatStart = useMemo(() => (workoutsLoading || wodiMessage.pending ? null : {
     text: wodiMessage.text,
     highlight: wodiMessage.highlight,
     link: wodiMessage.day && wodiMessage.dayWorkout ? { label: wodiMessage.day.label, workoutId: wodiMessage.dayWorkout.id } : null,
@@ -442,7 +445,7 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
   // not feed its volume back into the counters it was taken out of, or rewrite PRs from it.
   const isTestWorkout = editWorkout?.isTest === true;
   // Decided before the first paint: a saved board's first frame is its chat, never a flash of capture.
-  const [step, setStep] = useState<Step>(() => openingStep({ planned: plannedWorkout, startInChat }));
+  const [step, setStep] = useState<Step>(() => openingStep({ planned: plannedWorkout, startInChat: startWith != null }));
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [parsedWorkout, setParsedWorkout] = useState<ParsedWorkout | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -544,6 +547,9 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
       setShowDevWorkouts(true);
     }
   }, [showRecentOnOpen, isAdmin]);
+
+  // Used once: coming back to the chat from another step must not refill the box or listen again.
+  const [unusedStart, setUnusedStart] = useState(startWith);
 
   // Today's camera (or "+", a board from the photos) hands the board photo in on open: it goes straight into the chat as a sent
   // message. Once per photo — a re-run of this effect must not send the board twice.
@@ -1441,6 +1447,7 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
   };
 
   const tellWodi = useTellWodiChat({
+    isNew,
     readBoard: async ({ file, text }) => {
       const source = file ? 'photo' : 'text';
       let workout: ParsedWorkout;
@@ -1490,7 +1497,7 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
       return uploadBoardPhoto(user.id, file);
     },
     keepInThread: thread.keep,
-    opening: chatOpening,
+    opening: chatStart,
     waitingBoard: thread.pinned?.board ?? null,
     // The chat's saves now write to this board, and logging it clears it from Saved.
     onTakeBoard: (planned) => {
@@ -2274,6 +2281,9 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
       {step === 'chat' && (
         <TellWodiChat
           chat={tellWodi}
+          start={unusedStart}
+          onStarted={() => setUnusedStart(null)}
+          isNew={isNew}
           thread={thread}
           onBack={backOutOfChat}
           onOpenWorkout={(workout: WorkoutWithStats) => onOpenWorkout?.(workout)}

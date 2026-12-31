@@ -15,6 +15,10 @@ import { CoachHandoffScreen } from './screens/CoachHandoffScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { ProfileSettingsScreen } from './components/settings';
 import { BottomNav, UpdatePill } from './components/ui';
+import { BoardPicker } from './components/ui/BoardPicker';
+import { restingPlaceholder, type ChatStart } from './components/tellWodi/chatStart';
+import { useBoardPicker } from './hooks/useBoardPicker';
+import { useFirstTime } from './hooks/useFirstTime';
 import { TodayComposer } from './components/home/TodayComposer';
 import { WrappedStoryScreen } from './components/recap/WrappedStoryScreen';
 import { WeekDropPage } from './components/recap/WeekDropPage';
@@ -44,8 +48,8 @@ function AppContent() {
   const editingWorkout = nav.editing?.workout ?? null;
   const [homeRingsKey, setHomeRingsKey] = useState(0);
   const [pendingImage, setPendingImage] = useState<File | null>(null);
-  // Add Workout opens on the Tell Wodi chat rather than the capture step.
-  const [startInChat, setStartInChat] = useState(false);
+  // Add Workout opens on the Tell Wodi chat rather than the capture step, and with what: null = not the chat.
+  const [chatStart, setChatStart] = useState<ChatStart | null>(null);
   const [pendingPlannedWorkout, setPendingPlannedWorkout] = useState<PlannedWorkout | null>(null);
   // Where that board was opened from — Back from its chat returns there.
   const [plannedFromToday, setPlannedFromToday] = useState(false);
@@ -62,6 +66,8 @@ function AppContent() {
   // The screen actually in front of them: a visitor who hasn't signed in is on the sign-in page, not
   // Home. Nothing is sent while the account is still loading.
   // A saved poster counts as its own screen ('workout-detail'), whichever screen it covers.
+  const firstTime = useFirstTime(currentScreen === 'home' && !needsOnboarding);
+  const isNew = firstTime.phase === 'first';
   const shownScreen = loading ? null : !user ? 'login' : needsOnboarding ? 'onboarding' : nav.poster ? 'workout-detail' : currentScreen;
   useEffect(() => {
     if (shownScreen) track('screen_view', { screen_name: shownScreen });
@@ -75,7 +81,7 @@ function AppContent() {
   const handleEditWorkout = () => {
     setPendingImage(null);
     setShowRecentWorkoutsOnOpen(false);
-    setStartInChat(false);
+    setChatStart(null);
     dispatchNav({ type: 'editPoster' });
   };
 
@@ -88,18 +94,20 @@ function AppContent() {
     setPendingImage(null);
     setPendingPlannedWorkout(null);
     setShowRecentWorkoutsOnOpen(false);
-    setStartInChat(false);
+    setChatStart(null);
     go('add-workout');
   };
 
-  /** The Wodi thread — with a board photo already sent, when given. */
-  const openWodi = (photo: File | null = null): void => {
+  /** The Wodi thread — with a board photo already sent, words in the message box, or listening, when given. */
+  const openWodi = (photo: File | null = null, start: ChatStart = {}): void => {
     setPendingImage(photo);
     setPendingPlannedWorkout(null);
     setShowRecentWorkoutsOnOpen(false);
-    setStartInChat(true);
+    setChatStart(start);
     go('add-workout');
   };
+
+  const boardPicker = useBoardPicker((file) => openWodi(file), isNew);
 
   // A tapped notification opens the thread; where nudges are on, this phone's push address stays fresh.
   usePushLink(() => openWodi(), Boolean(user) && !needsOnboarding);
@@ -110,7 +118,7 @@ function AppContent() {
     setPlannedFromToday(fromToday);
     setPendingImage(null);
     setShowRecentWorkoutsOnOpen(false);
-    setStartInChat(false);
+    setChatStart(null);
     go('add-workout');
   };
 
@@ -158,8 +166,10 @@ function AppContent() {
       onEditWorkout={handleEditWorkout}
     />
   );
-  const openPoster = (from: PosterOrigin) => (workout: WorkoutWithStats, justLogged?: boolean): void =>
+  const openPoster = (from: PosterOrigin) => (workout: WorkoutWithStats, justLogged?: boolean): void => {
+    if (justLogged) firstTime.markLogged();
     dispatchNav({ type: 'openPoster', workout, from, justLogged });
+  };
 
   // Render current screen
   const renderScreen = () => {
@@ -180,16 +190,17 @@ function AppContent() {
             onBack={() => {
               setPendingImage(null);
               setShowRecentWorkoutsOnOpen(false);
-              setStartInChat(false);
+              setChatStart(null);
               setPendingPlannedWorkout(null);
               if (editingWorkout) dispatchNav({ type: 'finishEdit' });
               else go('home');
             }}
             // A saved board that was just logged is cleared by the save itself (clearWaitingBoard).
             onWorkoutCreated={() => {
+              firstTime.markLogged();
               setPendingImage(null);
               setShowRecentWorkoutsOnOpen(false);
-              setStartInChat(false);
+              setChatStart(null);
               setPendingPlannedWorkout(null);
               setHomeRingsKey((prev) => prev + 1);
               go('home');
@@ -197,7 +208,7 @@ function AppContent() {
             onSavedForLater={() => {
               setPendingImage(null);
               setShowRecentWorkoutsOnOpen(false);
-              setStartInChat(false);
+              setChatStart(null);
               setPendingPlannedWorkout(null);
               go('home');
             }}
@@ -207,7 +218,8 @@ function AppContent() {
             editWorkout={editingWorkout}
             plannedWorkout={pendingPlannedWorkout}
             plannedFromToday={plannedFromToday}
-            startInChat={startInChat}
+            startWith={chatStart}
+            isNew={isNew}
           />
           </>
         );
@@ -280,6 +292,14 @@ function AppContent() {
             onOpenRecap={handleOpenRecap}
             onOpenFeed={SOCIAL_FEED_ON ? () => go('feed') : undefined}
             onOpenGallery={() => go('history')}
+            firstTime={firstTime.showTiles ? {
+              onSnap: boardPicker.openCamera,
+              onPickScreenshot: boardPicker.openLibrary,
+              onSay: () => openWodi(null, { listen: true }),
+              onHide: firstTime.hideTiles,
+            } : undefined}
+            checkingFirstTime={firstTime.phase === 'checking'}
+            examplesDocked={firstTime.examples.length > 0}
             ringsKey={homeRingsKey}
           />
         );
@@ -305,12 +325,18 @@ function AppContent() {
           onNavigate={(screen) => go(screen)}
           accessory={currentScreen === 'home' ? (
             <TodayComposer
+              placeholder={restingPlaceholder(isNew)}
+              examples={firstTime.examples}
+              onExample={(draft) => openWodi(null, { draft })}
               onTellWodi={() => openWodi()}
-              onPhoto={(file) => openWodi(file)}
+              onSpeak={() => openWodi(null, { listen: true })}
+              onCamera={boardPicker.openCamera}
+              onLibrary={boardPicker.openLibrary}
             />
           ) : undefined}
         />
       )}
+      {currentScreen === 'home' && <BoardPicker {...boardPicker.picker} />}
 
       {/* A saved poster sits ON TOP of the screen it was opened from — Today, the Gallery or the
           chat — and that screen stays mounted underneath, exactly as it was. Pulling the poster

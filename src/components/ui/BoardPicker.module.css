@@ -1,0 +1,77 @@
+.hiddenInput {
+  display: none;
+}
+
+.tip {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  max-width: var(--app-column);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
+  background: #0b0c0e;
+}
+
+.close {
+  align-self: flex-end;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  color: #f3f1ea;
+  font-family: 'Barlow', sans-serif;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tipBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+
+.tipTitle {
+  margin: 0;
+  max-width: 320px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: #f3f1ea;
+}
+
+.tipActions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.primary,
+.secondary {
+  height: 52px;
+  border-radius: 26px;
+  font-family: 'Barlow', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.primary {
+  border: none;
+  background: #f5c200;
+  color: #0b0c0e;
+}
+
+.secondary {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: #f3f1ea;
+}
