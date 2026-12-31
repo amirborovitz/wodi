@@ -1,5 +1,36 @@
 # Changelog
 
+## v0.6.11 — New here? See what you get, and just say your workout
+
+### Today
+
+- Before your first poster, Today shows a sample one and two ways to start: snap the board, or say it or type it. Example chips fill the message box for you.
+- The first time you tap the camera, one tip helps you get the whole board in the frame.
+- Your top move shows the reps you did, never sets you didn't do.
+
+### Speaking
+
+- A mic is back in the message box, on Today and in the chat. Your words appear as you talk, and you send them when they look right. Where the phone can't listen, the keyboard opens instead.
+- The privacy page says what happens to your voice: Wodi gets the text, never a recording.
+
+### Posters
+
+- A workout with no name is titled by its rep scheme, like "21-15-9".
+- A different move every minute: numbered stations with your own numbers, and a total for each.
+- A top set reads in one piece ("90 kg × 4") and leads only on strength work.
+- An AMRAP that stopped part-way into a round says "+ some change" again.
+- A yoga or stretching session wears MOBILITY and shows its time. Its minutes earn less EP than a hard workout.
+
+### Saving
+
+- A workout is saved on the day the board says, also when the date is written out in words.
+
+### ChatGPT
+
+- New to Wodi? Connecting from ChatGPT sets up your account on the spot.
+- All of Wodi's questions come in one message, and you can answer them in one reply.
+- You can try Wodi in ChatGPT from the sign-in screen and from a shared poster.
+
 ## v0.6.10 — The empty bar says so, and the option you picked counts in every round
 
 ### Saving
