@@ -13,7 +13,7 @@ import type { ArtifactSection, ArtifactRow, StoryMovementLine, HeroResult, LineP
 import type { Exercise, MovementTotal, Achievement, WorkoutFormat } from '../../../../types';
 // Value import from helpers directly (not the useCelebrationData re-export): the hook module
 // transitively initializes Firebase, which the Node poster-corpus harness must never load.
-import { shouldLogCelebrationDebug, prescribesSingleMovement, buildIntervalSchemeLine, schemeStatesRest, partFormat, abbreviateMovementForPoster } from '../../helpers';
+import { isClimbingScheme, shouldLogCelebrationDebug, prescribesSingleMovement, buildIntervalSchemeLine, schemeStatesRest, partFormat, abbreviateMovementForPoster } from '../../helpers';
 import { formatPosterLoad } from '../../posterFormatters';
 import { formatPeakLoadValue, getExercisePeakLoad } from '../../movementResolution';
 import type { PeakLoad } from '../../movementResolution';
@@ -1487,8 +1487,18 @@ function spaceRowUnits(row: PosterRow): PosterRow {
   };
 }
 
-/** `wodName` is the board's own name for the piece, which stays the title however it is spelled. */
-function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null, wodName: string | null): PosterWodInternal {
+/** The rep scheme every movement of a for-time piece goes through ("21-15-9"), as the AI read it. */
+function sharedRepScheme(exercise: Exercise | undefined): string | null {
+  return exercise?.loggingMode === 'for_time' && isClimbingScheme(exercise.suggestedRepsPerSet)
+    ? exercise.suggestedRepsPerSet.join('-') : null;
+}
+
+/**
+ * `wodName` is the board's own name for the piece, which stays the title however it is spelled.
+ * `repScheme` titles a piece the board gave no name: it is on the board, and said like a name
+ * (owner, 30 Dec 2026). The rest of the structure ("12 MIN CAP", "3 ROUNDS") is not one.
+ */
+function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null, wodName: string | null, repScheme: string | null): PosterWodInternal {
   let { title, format, repsScheme, result } = wod;
   let rows = wod._rows;
 
@@ -1499,6 +1509,16 @@ function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null,
     const minutesAsWord = (text: string): string => text.replace(/(\d)([a-z])/gi, '$1 $2').replace(/\bmin(?:ute)?s?\b/gi, 'min');
     const said = new Set(factWords(minutesAsWord(`${title ?? ''} ${result.value}`)));
     rows = rows.filter((row) => row.kind !== 'line' || !factWords(minutesAsWord(row.rx)).every((word) => said.has(word)));
+  }
+
+  const titledByScheme = !!repScheme && !strength && !wodName && (!title || isSchemeTitle(title));
+  if (titledByScheme) {
+    title = repScheme;
+    // One number per round is how many rounds there are.
+    if (/^\d+\s+rounds?$/i.test(format)) format = '';
+    rows = rows.map((row) => (row.kind === 'line' && row.rx.startsWith(`${repScheme} `)
+      // The option beside it ("T2B / 21 Toes Over Hips") is in the same scheme.
+      ? { ...row, rx: row.rx.slice(repScheme.length + 1).replace(new RegExp(`/ ${repScheme.split('-')[0]} `), '/ ') } : row));
   }
 
   if (strength && title && strength.sets > 0) {
@@ -1580,7 +1600,7 @@ function sayEachFactOnce(wod: PosterWodInternal, strength: StrengthFacts | null,
   if (title) title = titleWithoutPill(title, wod.type);
   if (title && format && normalizePosterHeaderText(title) === normalizePosterHeaderText(format)) format = '';
   // Last, so everything above still weighs the structure as said.
-  if (title && wod.title !== wodName && isSchemeTitle(title)) {
+  if (title && !titledByScheme && wod.title !== wodName && isSchemeTitle(title)) {
     format = structureOffTheTitle(title, format);
     title = null;
   }
@@ -1851,7 +1871,7 @@ export function buildPosterWodFromPage(
     rounds,
     ...posterHighlight(sections, totalsEstimated, heroResult),
     _rows: rows,
-  } as PosterWodInternal, page.isStrength && !isMaxPractice ? strengthFactsOf(page.exercise) : null, wodName);
+  } as PosterWodInternal, page.isStrength && !isMaxPractice ? strengthFactsOf(page.exercise) : null, wodName, sharedRepScheme(page.exercise));
 }
 
 // ─── Main builder ──────────────────────────────────────────────────────────
@@ -2000,5 +2020,5 @@ export function buildPosterWod(
     _rows: rows,
   };
 
-  return sayEachFactOnce(wod, isStrengthWod && mainEx && !soloMaxPractice ? strengthFactsOf(mainEx) : null, soloWodName);
+  return sayEachFactOnce(wod, isStrengthWod && mainEx && !soloMaxPractice ? strengthFactsOf(mainEx) : null, soloWodName, sharedRepScheme(mainEx));
 }

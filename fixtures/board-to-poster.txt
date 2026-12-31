@@ -503,8 +503,7 @@ board-ladder-up-down
   POSTER
   page 1 · FOR TIME · hero 15:00 MY TIME
     [[2-4-6-8-10-8-6-4-2] for time (15 MIN CAP)]
-    2 Thrusters · mine 50lb · 50 total
-    2 Bar Facing Burpees · 50 total
+    2-4-6-8-10-8-6-4-2 Thrusters + Bar Facing Burpees · mine 50lb · 50 each
 
 board-max-cj-window
   SAVED

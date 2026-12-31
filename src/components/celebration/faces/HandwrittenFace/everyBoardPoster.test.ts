@@ -92,6 +92,33 @@ describe('the poster every corpus board ends up with', () => {
     }
   });
 
+  it('a piece with no name whose movements share one rep scheme is titled by it, and says it once', () => {
+    // Owner, 30 Dec 2026: "21-15-9" is on the board and said like a name; "12 MIN CAP" and "3 ROUNDS" are not names.
+    const metconOf = (board: string): PosterWod => postersOf(boards.find(({ name }) => name === board)!.parsed).find((wod) => wod.type === 'FOR TIME')!;
+    const expected: Record<string, [string, string[]]> = {
+      'board-squat-empty-bar-then-e3m-buyin-21-15-9': ['21-15-9', ['400m Run', 'Single Arm DB Hang C&J @ 50/35\u00a0lb']],
+      'partner-work-while-hold': ['21-15-9', ['Thruster @ 43/30\u00a0kg', 'Bar Facing Burpee']],
+      'board-ladder-up-down': ['2-4-6-8-10-8-6-4-2', ['Thrusters + Bar Facing Burpees']],
+    };
+    for (const [name, [title, rows]] of Object.entries(expected)) {
+      const wod = metconOf(name);
+      expect(wod.title, name).toBe(title);
+      expect(linesOf(wod), name).toEqual(expect.arrayContaining(rows));
+      const under = [wod.format, wod.sub, ...rowsOf(wod).map((row) => (row.kind === 'line' ? row.rx : `${row.label} ${row.cap ?? ''}`))].join(' | ');
+      expect(under, name).not.toContain(title);
+      expect(under, name).not.toMatch(/\d+ ROUNDS/i);
+    }
+  });
+
+  it('a board that names the piece keeps its name, and different schemes per movement title nothing', () => {
+    const first = (board: string): PosterWod => postersOf(boards.find(({ name }) => name === board)!.parsed)[0];
+    expect(first('board-fran-style-lbs').title).toBe('FRAN');
+    expect(linesOf(first('board-fran-style-lbs'))).toEqual(['21-15-9 Thrusters + Pull-ups']);
+    for (const board of ['per-movement-ladder-flat-collapse', 'board-ascending-ladder-amrap', 'board-bodyweight-rounds', 'board-chipper-descending']) {
+      expect(first(board).title, board).toBeNull();
+    }
+  });
+
   it('the top set reads as one thing, its weight and its reps, beside the big number in every look', () => {
     const tops = boards.flatMap(({ name, parsed }) => postersOf(parsed).filter((wod) => wod.result.label === 'TOP SET').map((wod) => ({ name, wod })));
     const withReps = tops.filter(({ wod }) => / × \d+$/.test(wod.result.value));

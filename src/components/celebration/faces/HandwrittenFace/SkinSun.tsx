@@ -41,6 +41,8 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
   const rows = rowsOf(wod);
   // No name: no headline block at all, not an empty one holding its space (content rules §1, §9).
   const { headline, subtitle, note } = posterHeading(wod);
+  // A long unbroken title (a ladder's "2-4-6-8-10-8-6-4-2") is drawn smaller, not split over two lines.
+  const longestWord = Math.max(0, ...(headline ?? '').split(' ').map((word) => word.length));
 
   return (
     <div style={{
@@ -70,7 +72,7 @@ export function SkinSun({ wod, vibe, vibeOffset, onVibeMove, onVibeDrop, onVibeL
         <div style={{ marginTop: 16, maxWidth: '78%' }}>
           {headline && (
           <div style={{
-            fontFamily: fD, fontSize: 36, fontWeight: 900, lineHeight: 0.9,
+            fontFamily: fD, fontSize: longestWord > 14 ? 28 : 36, fontWeight: 900, lineHeight: 0.9,
             letterSpacing: '-0.01em', textTransform: 'uppercase', whiteSpace: 'normal',
           }}>
             {headline}

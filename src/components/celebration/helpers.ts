@@ -688,9 +688,9 @@ export function parseDescLadderScheme(
 
 // ─── Barbell complex detection ────────────────────────────────────────────────
 
-function isClimbingScheme(reps: number[] | undefined): reps is number[] {
-  if (!reps || reps.length < 3) return false;
-  return reps.every((n, i) => i === 0 || n < reps[i - 1]) || reps.every((n, i) => i === 0 || n > reps[i - 1]);
+/** Reps that change from round to round: down (21-15-9), up, or up and back down (2-4-6-4-2). */
+export function isClimbingScheme(reps: number[] | undefined): reps is number[] {
+  return !!reps && reps.length >= 3 && new Set(reps).size > 1;
 }
 
 function parseForTimeRepScheme(
