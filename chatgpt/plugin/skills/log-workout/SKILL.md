@@ -5,7 +5,7 @@ description: Save a completed workout to Wodi from its board (Wodi reads it and 
 
 Use the connected Wodi tools for the signed-in athlete. If authentication is required, let the host show Wodi's account connection flow; never ask the athlete to paste a password, code, or token into chat.
 
-For a first-time athlete, a vague “get started” request, or a new workout, welcome them once, as in the `get-started` skill, with the link clickable: “Open [Wodi](https://www.wodi.fit) to upload your workout board and follow the guided flow. Prefer to stay here? Upload a photo of your board or paste the workout text, and I'll ask you everything in one go.” Respect the athlete's choice and don't steer them away from chat again. Answer specific history and existing-poster requests directly. When talking to the athlete, call Wodi a training buddy, never a log or tracker.
+For a first-time athlete, a vague “get started” request, or a new workout, welcome them once, as in the `get-started` skill, with the link clickable: “Snap your workout board and send me the photo, or just type the workout. I'll ask what I need in one go, keep it for you and make your poster. Prefer the app? Open [Wodi](https://www.wodi.fit).” Respect the athlete's choice and don't steer them away from chat again. Answer specific history and existing-poster requests directly. When talking to the athlete, call Wodi a training buddy, never a log or tracker.
 
 ## Logging a workout here: Wodi asks, you relay
 

@@ -7,6 +7,7 @@ import type { Firestore } from 'firebase-admin/firestore';
 import type { Auth } from 'firebase-admin/auth';
 import { firestoreOAuthAdapter } from './oauthStore';
 import type { Principal } from './auth';
+import { ensureAccount } from './account';
 import { SCOPES } from './mcp';
 import { rateLimit } from 'express-rate-limit';
 
@@ -108,7 +109,7 @@ export async function createOAuth(db: Firestore, auth: Auth, options: OAuthOptio
       const identity = await auth.verifyIdToken(req.body.idToken, true);
       const user = await auth.getUser(identity.uid);
       if (user.disabled) throw new Error('Account unavailable');
-      if (!(await db.doc(`users/${identity.uid}`).get()).exists) throw new Error('Open www.wodi.fit and finish your profile, then connect again.');
+      await ensureAccount(db, user, { userAgent: req.headers['user-agent'] ?? '', country: req.body.country });
       const grant = details.grantId ? await provider.Grant.find(details.grantId) : undefined;
       const consent = grant && grant.accountId === identity.uid ? grant : new provider.Grant({ accountId: identity.uid, clientId: String(details.params.client_id) });
       const requested = String(details.params.scope ?? '').split(' ');
@@ -119,7 +120,7 @@ export async function createOAuth(db: Firestore, auth: Auth, options: OAuthOptio
       await db.doc(`users/${identity.uid}`).set({ chatgptConnectedAt: new Date() }, { merge: true });
       const redirectTo = await provider.interactionResult(req, res, { login: { accountId: identity.uid, remember: true }, consent: { grantId } }, { mergeWithLastSubmission: false });
       res.json({ redirectTo });
-    } catch (error) { res.status(400).json({ error: error instanceof Error && /Open www|Sign in/.test(error.message) ? error.message : 'Unable to connect. Sign in again and retry.' }); }
+    } catch (error) { res.status(400).json({ error: error instanceof Error && /^Sign in/.test(error.message) ? error.message : 'Unable to connect. Sign in again and retry.' }); }
   });
   router.use(provider.callback());
   const verify = async (raw: string): Promise<Principal> => {

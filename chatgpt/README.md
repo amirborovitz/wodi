@@ -17,7 +17,7 @@ workout_history, movement_history, and personal_records query the connected athl
 
 ## Authentication
 
-A complete OAuth/OIDC server now runs alongside MCP using the established oidc-provider library. No Auth0 tenant or manual Firebase UID mapping is required. Users sign in with their existing Wodi Google account or existing email-code functions. Password sign-in supports accounts that already have one, including the dedicated reviewer account. The server verifies the Firebase ID token and Wodi profile, then obtains explicit consent.
+A complete OAuth/OIDC server now runs alongside MCP using the established oidc-provider library. No Auth0 tenant or manual Firebase UID mapping is required. Users sign in with Google or an emailed code; someone new to Wodi gets their account as they connect (src/account.ts). Password sign-in supports accounts that already have one, including the dedicated reviewer account. The server verifies the Firebase ID token, then obtains explicit consent.
 
 Security includes PKCE S256, exact callback validation, issuer identification, resource/audience binding to /mcp, one-use codes, one-hour opaque access tokens, rotating refresh tokens, and revocation. Disabled/deleted Firebase accounts immediately lose access. Public endpoints have rate limits; Cloud Run also caps concurrency and instance count. Missing tool scopes return a step-up challenge.
 

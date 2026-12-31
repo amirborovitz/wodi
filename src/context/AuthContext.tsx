@@ -22,6 +22,7 @@ import { arrayUnion, doc, getDoc, setDoc, serverTimestamp } from 'firebase/fires
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { auth, googleProvider, appleProvider, db, storage, functions } from '../services/firebase';
 import { removeUndefined } from '../utils/firestoreUtils';
+import { DEFAULT_STATS, newAccountFields } from '../utils/newAccount';
 import { isHomeScreenApp } from '../utils/homeScreenApp';
 import { currentSurface, storedArrival } from '../utils/arrival';
 import { deviceCountry } from '../utils/country';
@@ -32,7 +33,7 @@ import { readWodiNotes } from '../services/wodiAgent/athleteNotes';
 import { readCartoon, readReplayFaceChoice } from '../components/replay/figure/face';
 import { readSkinOrder } from '../components/celebration/faces/HandwrittenFace/skinRegistry';
 import { identify, track, type SignInFailureReason, type SignInMethod } from '../services/analytics';
-import type { User, UserStats, WodiNote } from '../types';
+import type { User, WodiNote } from '../types';
 
 /** A stored list of ids, as written by useRecapSeen; anything else reads as none. */
 function readIds(value: unknown): string[] | undefined {
@@ -106,24 +107,14 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const DEFAULT_STATS: UserStats = {
-  totalWorkouts: 0,
-  currentStreak: 0,
-  longestStreak: 0,
-  totalVolume: 0,
-};
-
 const USER_CACHE_KEY = 'wodboard_user_cache';
 
 function buildNewUserFromFirebase(fbUser: FirebaseUser): Omit<User, 'id'> {
   return {
-    email: fbUser.email || '',
-    displayName: fbUser.displayName || 'Athlete',
-    photoUrl: fbUser.photoURL || undefined,
+    ...newAccountFields({ email: fbUser.email, displayName: fbUser.displayName, photoUrl: fbUser.photoURL }),
     photoUpdatedAt: undefined,
     createdAt: new Date(),
     lastLoginAt: new Date(),
-    stats: DEFAULT_STATS,
     addedToHomeScreen: isHomeScreenApp() || undefined,
   };
 }

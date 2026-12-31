@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "wodi",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Turn a CrossFit whiteboard photo into a fun workout poster and keep your results with Wodi.",
   "author": {
     "name": "Wodi",
@@ -103,7 +103,7 @@
         }
       },
       "publication": {
-        "release_notes": "Faster: answer everything in one go. Tap it on the Wodi card, or type all your answers in one message."
+        "release_notes": "Faster: answer everything in one go. Tap it on the Wodi card, or type all your answers in one message. New to Wodi? Your account is set up as you connect."
       }
     }
   }

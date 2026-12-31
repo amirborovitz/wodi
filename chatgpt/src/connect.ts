@@ -7,6 +7,7 @@ import '@fontsource/barlow/700.css';
 import '@fontsource/barlow/800.css';
 import '@fontsource/barlow-condensed/900.css';
 import './connect.css';
+import { deviceCountry } from '../../src/utils/country';
 
 const element = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const status = (text: string): void => { element('status').textContent = text; };
@@ -27,7 +28,7 @@ async function busy(action: () => Promise<void>): Promise<void> {
 }
 onAuthStateChanged(auth, user => {
   element('signin').hidden = !!user; element('consent').hidden = !user;
-  element('account').textContent = user?.email ?? 'your Wodi account';
+  element('account').textContent = user?.email ?? 'your account';
 });
 element('google').addEventListener('click', () => { void busy(async () => { await signInWithPopup(auth, new GoogleAuthProvider()); }); });
 element('switch-account').addEventListener('click', () => { void busy(async () => { await signOut(auth); }); });
@@ -41,11 +42,11 @@ element('code-form').addEventListener('submit', event => { event.preventDefault(
 }); });
 element('password-form').addEventListener('submit', event => { event.preventDefault(); void busy(async () => {
   const email = element<HTMLInputElement>('email').value.trim();
-  if (!email) throw new Error('Enter your Wodi email above.');
+  if (!email) throw new Error('Enter your email above.');
   await signInWithEmailAndPassword(auth, email, element<HTMLInputElement>('password').value);
 }); });
 async function complete(deny: boolean): Promise<void> {
-  const response = await fetch(`${endpoint}/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(deny ? { deny: true } : { idToken: await auth.currentUser?.getIdToken(true) }) });
+  const response = await fetch(`${endpoint}/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(deny ? { deny: true } : { idToken: await auth.currentUser?.getIdToken(true), country: deviceCountry() }) });
   const result = await response.json() as { redirectTo?: string; error?: string };
   if (!response.ok || !result.redirectTo) throw new Error(result.error ?? 'Could not complete connection.');
   const target = new URL(result.redirectTo, location.origin);
