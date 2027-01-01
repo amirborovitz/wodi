@@ -5,7 +5,8 @@ import { currentSurface } from '../utils/arrival';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ActionMenuSheet, Button, Card } from '../components/ui';
-import { parseWorkoutImage, parseWorkoutSession, reparseWorkoutPart, aiFailureMessage, isRateLimitError } from '../services/openai';
+import { readBoard } from '../services/boardReader/readBoard';
+import { reparseWorkoutPart, aiFailureMessage, isRateLimitError } from '../services/openai';
 import { track } from '../services/analytics';
 import type { ExerciseResult } from '../services/workloadFromResults';
 import { resolveSaveTarget } from '../services/saveTarget';
@@ -415,6 +416,7 @@ function normalizeParsedWorkout(parsed: ParsedWorkout): ParsedWorkout {
 
 export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWorkoutUpdated, onOpenWorkout, onOpenPlanned, onSavedForLater, initialImage, showRecentOnOpen, editWorkout, plannedWorkout, plannedFromToday = false, startWith = null, isNew = false }: AddWorkoutScreenProps) {
   const { user, isAdmin, updateUserProfile } = useAuth();
+  const reader = useMemo(() => ({ isAdmin, sex: user?.sex, weightUnit: user?.weightUnit }), [isAdmin, user?.sex, user?.weightUnit]);
   const { calculateRewardData } = useRewardData();
   // The whole log — useWorkouts reads every doc and slices after, so this costs no extra read.
   // Ask Wodi and the weights they last used read all of it; the other recent-workout helpers keep their 50.
@@ -620,7 +622,7 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
 
       setStep('processing');
       try {
-        const parsed = await parseWorkoutSession(raw);
+        const parsed = await readBoard({ text: raw }, reader);
         if (cancelled) return;
         openInChat(parsed);
 
@@ -871,7 +873,7 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
     try {
       // Convert to base64 for API
       const base64 = await fileToBase64(file);
-      const workout = await parseWorkoutImage(base64);
+      const workout = await readBoard({ photo: base64 }, reader);
       track('board_read', { source: 'photo', entry: 'form' });
       setParsedWorkout(workout);
       addSavedWorkout(workout);
@@ -889,7 +891,7 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
     setStep('processing');
     setError(null);
     try {
-      const parsed = await parseWorkoutSession(text.trim());
+      const parsed = await readBoard({ text: text.trim() }, reader);
       track('board_read', { source: 'text', entry: 'form' });
       setParsedWorkout(parsed);
       addSavedWorkout(parsed);
@@ -1452,9 +1454,7 @@ export function AddWorkoutScreen({ onBack, onLeaveBoard, onWorkoutCreated, onWor
       const source = file ? 'photo' : 'text';
       let workout: ParsedWorkout;
       try {
-        workout = file
-          ? await parseWorkoutImage(await fileToBase64(file))
-          : await parseWorkoutSession(text ?? '');
+        workout = await readBoard(file ? { photo: await fileToBase64(file) } : { text: text ?? '' }, reader);
       } catch (err) {
         track('board_read_failed', { source, entry: 'chat' });
         throw err;

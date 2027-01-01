@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { useDeleteAccount } from '../hooks/useDeleteAccount';
+import { useNewReaderSwitch } from '../hooks/useNewReaderSwitch';
 import type { User } from '../types';
 import styles from './SettingsScreen.module.css';
 
@@ -29,6 +30,7 @@ export function SettingsScreen({
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const deletion = useDeleteAccount();
+  const newReader = useNewReaderSwitch();
 
   return (
     <motion.div
@@ -55,6 +57,17 @@ export function SettingsScreen({
           </span>
           <span className={styles.rowChevron}>›</span>
         </button>
+
+        {newReader.available && (
+          <button type="button" role="switch" aria-checked={newReader.on} className={styles.row} onClick={newReader.toggle}>
+            <span className={styles.rowIcon}><ReaderIcon /></span>
+            <span className={styles.rowText}>
+              <span className={styles.rowLabel}>Try the new reader</span>
+              <span className={styles.rowSub}>Only you see this. Takes longer to read a board.</span>
+            </span>
+            <span className={styles.rowChevron}>{newReader.on ? 'On' : 'Off'}</span>
+          </button>
+        )}
 
         <button
           type="button"
@@ -122,6 +135,15 @@ function EditIcon(): React.JSX.Element {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M17 3a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+    </svg>
+  );
+}
+
+function ReaderIcon(): React.JSX.Element {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="4" width="18" height="13" rx="2" />
+      <path d="M7 9h10M7 13h6M9 21h6" />
     </svg>
   );
 }

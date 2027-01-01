@@ -139,7 +139,7 @@ export async function parseWorkoutImage(base64Image: string): Promise<ParsedWork
 const PART_KINDS: readonly WorkoutPartKind[] = ['warmup', 'skill', 'strength', 'metcon', 'accessory', 'cooldown'];
 
 /** The training itself — everything but the warm-up and the cool-down around it. */
-const isTrainingPart = (kind: WorkoutPartKind): boolean => kind !== 'warmup' && kind !== 'cooldown';
+export const isTrainingPart = (kind: WorkoutPartKind): boolean => kind !== 'warmup' && kind !== 'cooldown';
 
 /** The piece the athlete trains for: the strength and the WOD. Every other section supports it. */
 const isMainPartKind = (kind: WorkoutPartKind): boolean => kind === 'strength' || kind === 'metcon';
@@ -421,20 +421,6 @@ async function structureSegments(
     parts: segmented.parts.map((part) => `${part.label ?? '?'} ${part.kind} (${part.text.split('\n').length} lines)`),
   });
 
-  if (segmented.parts.length === 1) {
-    const part = segmented.parts[0];
-    const parsed = await structurePart(part, sourceLabel, athleteNote, segmented.title);
-    return {
-      ...parsed,
-      rawText: originalText,
-      sourceDate: segmented.date,
-      // Single-part boards get the same stamp as merged ones — a one-part session must be
-      // just as re-parseable as one part of a three-part session.
-      exercises: parsed.exercises.map((exercise) => ({ ...exercise, partKind: part.kind })),
-      ...(segmented.title ? { title: segmented.title } : {}),
-    };
-  }
-
   // Parallel: kind-scoped prompts (see buildParsePrompt) keep a multi-part burst inside the
   // per-minute token limit that used to force this loop sequential, and structurePart's retry
   // ladder absorbs 429 stragglers. A 429 that outlives the ladder rejects this Promise.all
@@ -445,7 +431,22 @@ async function structureSegments(
     segmented.parts.map((part) => structurePart(part, sourceLabel, athleteNote, segmented.title)),
   );
   console.info(`[TIMING] structured ${segmented.parts.length} parts in parallel: ${Math.round(performance.now() - startedAt)}ms`);
-  return mergeSegmentedParses(originalText, segmented, partParses);
+  return assembleBoard(originalText, segmented, partParses);
+}
+
+/** The parts of a board, each already read, as the one workout the app runs on. */
+export function assembleBoard(originalText: string, segmented: SegmentedWorkout, partParses: ParsedWorkout[]): ParsedWorkout {
+  if (segmented.parts.length > 1) return mergeSegmentedParses(originalText, segmented, partParses);
+  const [parsed] = partParses;
+  return {
+    ...parsed,
+    rawText: originalText,
+    sourceDate: segmented.date,
+    // Single-part boards get the same stamp as merged ones — a one-part session must be
+    // just as re-parseable as one part of a three-part session.
+    exercises: parsed.exercises.map((exercise) => ({ ...exercise, partKind: segmented.parts[0].kind })),
+    ...(segmented.title ? { title: segmented.title } : {}),
+  };
 }
 
 // ─── Reading one part as a recipe ────────────────────────────────────────────

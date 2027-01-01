@@ -1,4 +1,4 @@
-import type { ChatCompletionContentPart } from 'openai/resources/chat/completions';
+import type { ChatCompletionContentPart, ChatCompletionCreateParamsNonStreaming } from 'openai/resources/chat/completions';
 import { modelClient } from './modelClient';
 import { getAI, getGenerativeModel, GoogleAIBackend, ThinkingLevel, type ThinkingConfig } from 'firebase/ai';
 
@@ -42,6 +42,8 @@ export interface ParseRequest {
   /** OpenAI-style structured output: `{ name, strict, schema }`. Absent = free JSON object. */
   schema?: { name: string; strict: boolean; schema: Record<string, unknown> };
   maxOutputTokens: number;
+  /** How long the model thinks before it answers. Absent = not at all (OpenAI). */
+  thinking?: 'low' | 'medium';
   /** Routes calls sharing a long static prompt to one cache (OpenAI). */
   cacheKey?: string;
 }
@@ -59,10 +61,10 @@ export interface ParseResponse {
   usage: ParseUsage;
 }
 
-async function completeWithOpenAI(request: ParseRequest, model: string): Promise<ParseResponse> {
-  const response = await modelClient.chat.completions.create({
+export function openAIRequest(request: ParseRequest, model: string): ChatCompletionCreateParamsNonStreaming {
+  return {
     model,
-    reasoning_effort: 'none',
+    reasoning_effort: request.thinking ?? 'none',
     messages: [{
       role: 'user',
       content: request.parts.map((part): ChatCompletionContentPart => (
@@ -75,11 +77,15 @@ async function completeWithOpenAI(request: ParseRequest, model: string): Promise
     ...(request.cacheKey ? { prompt_cache_key: request.cacheKey } : {}),
     // Reading a board has exactly one right answer, so sampling buys nothing and costs
     // reproducibility (temperature 0 only works with reasoning off).
-    temperature: 0,
+    ...(request.thinking ? {} : { temperature: 0 }),
     response_format: request.schema
       ? { type: 'json_schema', json_schema: request.schema }
       : { type: 'json_object' },
-  });
+  };
+}
+
+async function completeWithOpenAI(request: ParseRequest, model: string): Promise<ParseResponse> {
+  const response = await modelClient.chat.completions.create(openAIRequest(request, model));
   return {
     text: response.choices[0]?.message?.content || '',
     usage: {
