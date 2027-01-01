@@ -1129,7 +1129,7 @@ board-wendler-531-plus
     [rounds · ×2]
     - 5 · Deadlift · lifted 50→70
     [rounds · ×1]
-    - 1 · Deadlift · lifted 50→70
+    - 1 · Deadlift · lifted 50
     total: Deadlift · 18 reps · @ 50→70 kg
   POSTER
   page 1 · STRENGTH · hero 70kg MAX SET

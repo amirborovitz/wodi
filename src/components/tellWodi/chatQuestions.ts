@@ -320,6 +320,30 @@ function asksByBlock(asks: readonly Ask[], blocks: readonly StoryExerciseResult[
   return out;
 }
 
+/** The rows a question is about: the movements it covers, in the blocks it names (or anywhere). */
+function askRows(ask: Ask, r: StoryExerciseResult): MovementResult[] {
+  const paths = askBlockPaths(r.exercise.recipe?.recipe, ask);
+  return (r.movementResults ?? []).filter((mr) => (
+    (!paths || isInsideBlocks(mr.movement.recipePath, paths)) && ask.covers.some((name) => coversRow(name, mr))
+  ));
+}
+
+/**
+ * The rows a weight question leaves to questions more closely about them: "what did you use for
+ * the light sets?" asked of the whole part, beside "what weight for the working sets?". Each set
+ * belongs to one question, so an answer never writes over a weight given for other sets.
+ */
+function rowsAskedCloser(ask: Ask, asks: readonly Ask[], r: StoryExerciseResult): ReadonlySet<MovementResult> {
+  if (ask.type !== 'weight') return new Set();
+  const own = askRows(ask, r);
+  return new Set(asks
+    .filter((other) => other !== ask && !other.optional && (other.type === 'weight' || other.type === 'max_set'))
+    .map((other) => askRows(other, r))
+    .filter((rows) => rows.length < own.length)
+    .flat()
+    .filter((mr) => own.includes(mr)));
+}
+
 /** The set a strength block ends on, taken to max reps: its reps and its bar, one card. */
 function maxSetSlot(r: StoryExerciseResult, key: string, i: number): ChatSlot {
   const mr = r.movementResults?.[0];
@@ -527,9 +551,13 @@ export function openSlots(
     const choiceAsked = (mr: MovementResult): boolean => asks.some((ask) => ask.type === 'choice' && ask.covers.some((name) => coversRow(name, mr)));
     for (const ask of asks) {
       // The blocks the AI says the question is about: its answer lands on the rows in them and on
-      // no other row of the same lift (an empty bar before the working sets is not asked).
+      // no other row of the same lift (an empty bar before the working sets is not asked) — nor on
+      // a row another weight question is more closely about.
       const paths = askBlockPaths(r.exercise.recipe?.recipe, ask);
-      scope = paths ? (r.movementResults ?? []).filter((mr) => isInsideBlocks(mr.movement.recipePath, paths)) : undefined;
+      const closer = rowsAskedCloser(ask, asks, r);
+      scope = paths || closer.size > 0
+        ? (r.movementResults ?? []).filter((mr) => (!paths || isInsideBlocks(mr.movement.recipePath, paths)) && !closer.has(mr))
+        : undefined;
       const key = paths ? `${partKey}.at${ask.blocks!.join('+')}` : partKey;
       const list = (fallback: ChatSlot[]): ChatSlot[] => (ask.optional ? optional : fallback);
       const said = (slot: ChatSlot): ChatSlot => ({ ...slot, ...(ask.question ? { prompt: ask.question } : {}), ...(ask.optional ? { asked: false } : {}) });
@@ -1715,21 +1743,11 @@ const slotRows = (slot: ChatSlot, result: StoryExerciseResult): MovementResult[]
     ? slot.movementKeys.includes(mr.movementKey)
     : slot.movementNames?.some((name) => sameMovement(name, mr.movement.name))));
 
-/**
- * How many sets one load question is about: its own pieces' sets when the part is done in pieces.
- * A piece another question is more closely about (the back-off sets, beside "your heavy single?"
- * asked of the whole part) is that question's, not this one's.
- */
-function setsAsked(slot: ChatSlot, slots: readonly ChatSlot[], result: StoryExerciseResult): number {
+/** How many sets one load question is about: its own pieces' sets when the part is done in pieces. */
+function setsAsked(slot: ChatSlot, result: StoryExerciseResult): number {
   const pieces = distinctPieceSections(result.exercise);
   if (!pieces) return result.setsTotal;
-  const covered = slotRows(slot, result);
-  const closer = slots
-    .filter((s) => s.id !== slot.id && (s.kind === 'weight' || s.kind === 'maxset') && sameSpot(s, slot))
-    .map((s) => slotRows(s, result))
-    .filter((rows) => rows.length < covered.length)
-    .flat();
-  const paths = new Set(covered.filter((mr) => !closer.includes(mr)).flatMap((mr) => mr.movement.recipePath ?? []));
+  const paths = new Set(slotRows(slot, result).flatMap((mr) => mr.movement.recipePath ?? []));
   return pieces
     .filter((piece) => piece.movements.some((m) => m.recipePath != null && paths.has(m.recipePath)))
     .reduce((sum, piece) => sum + sectionSetCount(piece), 0);
@@ -1739,10 +1757,10 @@ function setsAsked(slot: ChatSlot, slots: readonly ChatSlot[], result: StoryExer
  * A load that can climb: a lift done over several sets, whatever it is lifted with and whether or
  * not the sets start on a clock. A metcon's rounds are not sets — one load is carried through them.
  */
-function canBuild(slot: ChatSlot, slots: readonly ChatSlot[], result: StoryExerciseResult | undefined): boolean {
+function canBuild(slot: ChatSlot, result: StoryExerciseResult | undefined): boolean {
   if (!result) return false;
   const doneInSets = result.kind === 'load' || (result.kind === 'intervals' && result.exercise.partKind !== 'metcon');
-  return doneInSets && setsAsked(slot, slots, result) > 1;
+  return doneInSets && setsAsked(slot, result) > 1;
 }
 
 /**
@@ -1761,7 +1779,7 @@ function loadGroups(
   const groups = slots
     .filter((s) => s.asked && s.kind === 'weight' && sameSpot(s, first) && !carried(s))
     .map((s) => {
-      const builds = canBuild(s, slots, slotResult(results, s));
+      const builds = canBuild(s, slotResult(results, s));
       return weightGroup(s, loadName(s), s.unit ?? 'kg', loadName(s), builds, likelyFor(s, lastLoads, builds));
     });
   // A max set pinned to its own piece is its own card, asked in the AI's words; a part's one
