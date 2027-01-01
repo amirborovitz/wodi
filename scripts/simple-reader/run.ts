@@ -1,4 +1,4 @@
-/** Reads the test photos live with the app's new reader and scores what the app would save. tsx run.ts <token|dry> <photoDir> <outFile> [repeats]. Env: CAP = most dollars to spend, EXAM_ONLY, BOARDS = 22,12 (a board without known totals is read and shown, not scored). Stops at the first refusal; resumes. */
+/** Reads the test photos live with the app's new reader and scores what the app would save. tsx run.ts <token|dry> <photoDir> <outFile> [repeats]. Env: CAP = most dollars to spend, EXAM_ONLY, WORDS = a finished run whose copied lines are sent as text, as ChatGPT does, BOARDS = 22,12 (a board without known totals is read and shown, not scored). Stops at the first refusal; resumes. */
 import fs from 'node:fs';
 import { boardRequest, readingToWorkout } from '../../src/services/boardReader/readBoard';
 import type { BoardReading } from '../../src/services/boardReader/reading';
@@ -13,11 +13,12 @@ const dry = tokenFile === 'dry';
 const token = dry ? '' : fs.readFileSync(tokenFile, 'utf8').replace(/^\uFEFF/, '').trim();
 const out: Record<string, Out> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
 const boards = process.env.BOARDS ? process.env.BOARDS.split(',').map(Number) : Object.keys(TRUTH).map(Number).filter((n) => !process.env.EXAM_ONLY || n > 11);
+const words: Record<string, Out> | null = process.env.WORDS ? JSON.parse(fs.readFileSync(process.env.WORDS, 'utf8')) : null;
 const CAP = Number(process.env.CAP ?? 1), RESERVE = 0.12;
 let spent = 0, flying = 0, refused = '';
 
 async function read(n: number): Promise<Out> {
-  const body = openAIRequest(boardRequest({ photo: fs.readFileSync(`${dir}/s${n}.jpg`).toString('base64') }, { sex: 'male', weightUnit: n === 11 ? 'lb' : 'kg' }, '2027-01-01'), 'gpt-5.5');
+  const body = openAIRequest(boardRequest(words ? { text: words[`${n}.1`].reading.copied.join('\n') } : { photo: fs.readFileSync(`${dir}/s${n}.jpg`).toString('base64') }, { sex: 'male', weightUnit: n === 11 ? 'lb' : 'kg' }, '2027-01-01'), 'gpt-5.5');
   const started = Date.now();
   const res = await fetch('https://us-central1-wodboard-17f3d.cloudfunctions.net/wodiModel', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ data: { body } }) });
   const j = await res.json() as { result?: { choices: { message: { content: string } }[]; usage: { prompt_tokens: number; completion_tokens: number } }; error?: { message: string } };

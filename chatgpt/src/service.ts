@@ -34,8 +34,8 @@ const id = (value: string): string => {
 };
 const clean = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
-/** Reads a board's words into the app's workout — the app's own reader (parseWorkoutSession). */
-export type BoardReader = (text: string, athleteNote?: string, today?: string) => Promise<ParsedWorkout>;
+/** Reads a board's words into the app's workout — the app's own reader (readBoard). */
+export type BoardReader = (board: { text: string; note?: string; today?: string }, athlete: BoardAthlete) => Promise<ParsedWorkout>;
 /** Reads an athlete's sentence onto Wodi's questions — the app chat's own AI reader (readAthleteMessage). */
 export type WordsReader = (input: { boardText: string; slots: ChatSlot[]; message: string; parts: { name: string; prescription: string }[] }) => Promise<WordsReading>;
 /** What the athlete's words answered — and the part they say how it was done (or was), in their words. */
@@ -93,7 +93,7 @@ export class WodiService {
     const athlete = await this.athlete(uid);
     let workout: ParsedWorkout;
     try {
-      workout = await this.readBoardText(text, input.athlete_note?.trim() || undefined, todayIn(timeZone));
+      workout = await this.readBoardText({ text, note: input.athlete_note?.trim() || undefined, today: todayIn(timeZone) }, athlete);
     } catch {
       throw new ToolError('Wodi could not read that board — send its words again, exactly as written');
     }

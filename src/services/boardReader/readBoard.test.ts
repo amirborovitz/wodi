@@ -78,6 +78,19 @@ describe('who reads the board', () => {
     expect(words).not.toHaveBeenCalled();
   });
 
+  it('takes what ChatGPT sends: the words, the athlete\'s note and their day', async () => {
+    const read = await readBoard({ text: '5 burpees', note: 'I did 4', today: '2026-12-30' }, { sex: 'female', weightUnit: 'lb' });
+    const sent = JSON.stringify(model.mock.calls[0][0].parts);
+    for (const said of ['5 burpees', 'I did 4', 'Today is 2026-12-30', 'a woman', 'weights in lb']) expect(sent).toContain(said);
+    expect(read.userContext).toBe('I did 4');
+  });
+
+  it('falls back with the same words, note and day', async () => {
+    model.mockRejectedValue(new Error('down'));
+    expect(await readBoard({ text: '5 burpees', note: 'I did 4', today: '2026-12-30' }, {})).toBe(TODAYS);
+    expect(words).toHaveBeenCalledWith('5 burpees', 'TEXT', 'I did 4', '2026-12-30');
+  });
+
   it('is today\'s reader for an admin who switched the new one off — and for nobody else', async () => {
     setNewReader(false);
     expect(await readBoard({ photo: 'AAAA' }, { isAdmin: true })).toBe(TODAYS);

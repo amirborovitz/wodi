@@ -1,6 +1,6 @@
 /**
- * THE NEW READER — one AI call, with thinking, reads a whole board. Admin-only while it is on trial
- * (see readBoard.ts); everyone else is read by openai.ts.
+ * THE NEW READER — one AI call, with a little thinking, reads a whole board: everyone's, in the app
+ * and in ChatGPT. openai.ts reads a board it fails on (see readBoard.ts).
  *
  * The AI says what the board means: the lines to print, what one athlete does on each line, and the
  * few questions worth asking. It never adds or multiplies: it gives the numbers as the board has

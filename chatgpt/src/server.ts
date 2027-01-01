@@ -6,7 +6,8 @@ import { createOAuth } from './oauth';
 import { createApp } from './http';
 import { PosterRenderer } from './renderer';
 import { WodiService } from './service';
-import { parseWorkoutSession, reparseWorkoutPart } from '../../src/services/openai';
+import { readBoard } from '../../src/services/boardReader/readBoard';
+import { reparseWorkoutPart } from '../../src/services/openai';
 import { readAthleteMessage } from '../../src/services/tellWodiReader';
 
 function required(name: string): string {
@@ -18,7 +19,7 @@ initializeApp({ storageBucket: required('FIREBASE_STORAGE_BUCKET') });
 // The app's board reader calls OpenAI directly on a server (services/modelClient.ts).
 required('OPENAI_API_KEY');
 const renderer = new PosterRenderer();
-const service = new WodiService(getFirestore(), getStorage().bucket(), renderer, (text, note, today) => parseWorkoutSession(text, 'TEXT', note, today),
+const service = new WodiService(getFirestore(), getStorage().bucket(), renderer, (board, { sex, weightUnit }) => readBoard(board, { sex, weightUnit }),
   async ({ boardText, slots, message, parts }) => {
     // ChatGPT has shown Wodi's reading of the board by the time the athlete answers, so their words may fix it.
     const reading = await readAthleteMessage({ boardText, slots, recent: [], message, notes: [], parts, canFixBoard: true });

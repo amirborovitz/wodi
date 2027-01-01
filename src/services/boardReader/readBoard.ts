@@ -7,12 +7,14 @@
 import type { ParsedWorkout } from '../../types';
 import { parseSourceDate, toIsoDate } from '../../utils/workoutDate';
 import { assembleBoard, isRateLimitError, isTrainingPart, parseWorkoutImage, parseWorkoutSession } from '../openai';
+import { athleteContextBlock } from '../recipe/request';
 import { completeParse, type ParsePart, type ParseRequest } from '../parseModel';
 import { recipeToParsedWorkout } from '../recipe/toParsedWorkout';
 import { athleteLine, READER_PROMPT, READING_SCHEMA, type BoardReading, type ReaderAthlete } from './reading';
 import { readingToParts } from './toRecipes';
 
-export type BoardSource = { photo: string } | { text: string };
+/** `note`: what the athlete added about the board. `today`: their day, where this isn't their device. */
+export type BoardSource = { photo: string } | { text: string; note?: string; today?: string };
 
 const SWITCH = 'wodi_new_reader';
 
@@ -48,26 +50,29 @@ export function boardRequest(source: BoardSource, athlete: ReaderAthlete, today:
       { type: 'text', text: READER_PROMPT },
       { type: 'text', text: `${athleteLine(athlete, today)} Here is the board.` },
       board,
+      ...('text' in source && source.note ? [athleteContextBlock(source.note)] : []),
     ],
     schema: { name: 'board', strict: true, schema: READING_SCHEMA },
     maxOutputTokens: 10_000,
-    thinking: 'medium',
+    // People won't wait (owner, 1 Jan 2027): a little thinking reads a board in ~9 s, more in ~46 s.
+    thinking: 'low',
     cacheKey: 'wodi-board',
   };
 }
 
 async function readWithNewReader(source: BoardSource, athlete: ReaderAthlete): Promise<ParsedWorkout> {
   const startedAt = performance.now();
-  const response = await completeParse(boardRequest(source, athlete, toIsoDate(new Date())));
+  const response = await completeParse(boardRequest(source, athlete, ('today' in source && source.today) || toIsoDate(new Date())));
   console.info(`[NEW-READER] ${Math.round(performance.now() - startedAt)}ms\n${response.text}`);
-  return readingToWorkout(JSON.parse(response.text) as BoardReading, 'text' in source ? source.text : undefined);
+  const workout = readingToWorkout(JSON.parse(response.text) as BoardReading, 'text' in source ? source.text : undefined);
+  return 'text' in source && source.note ? { ...workout, userContext: source.note } : workout;
 }
 
 const readWithTodays = (source: BoardSource): Promise<ParsedWorkout> => (
-  'photo' in source ? parseWorkoutImage(source.photo) : parseWorkoutSession(source.text));
+  'photo' in source ? parseWorkoutImage(source.photo) : parseWorkoutSession(source.text, 'TEXT', source.note, source.today));
 
-export async function readBoard(source: BoardSource, athlete: ReaderAthlete & { isAdmin: boolean }): Promise<ParsedWorkout> {
-  if (!isNewReaderOn(athlete.isAdmin)) return readWithTodays(source);
+export async function readBoard(source: BoardSource, athlete: ReaderAthlete & { isAdmin?: boolean }): Promise<ParsedWorkout> {
+  if (!isNewReaderOn(athlete.isAdmin === true)) return readWithTodays(source);
   try {
     return await readWithNewReader(source, athlete);
   } catch (error) {
