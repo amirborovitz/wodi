@@ -8,6 +8,7 @@ alternating-stations-amrap
     - Sit-up
     total: Double Under · 300 reps
     total: Run · 1200 m
+    total: Single Dumbbell Alternating Devil Press · @ 50 kg
   POSTER
   page 1 · AMRAP · hero 1.2km DISTANCE
     [2:00 WORK / 1:00 REST]
@@ -944,12 +945,13 @@ board-tabata-mix
     [rounds · ×1]
     [rounds · ×8]
     - Row
+    total: Kettlebell Swing · @ 50 kg
     total: Hollow Hold
     total: Row · 80 cal
   POSTER
   page 1 · INTERVALS · hero 80cal ROW
     [8×]
-    Max Kettlebell Swings @ 24/16kg
+    Max Kettlebell Swings @ 24/16kg · mine 50kg
     [8×]
     Hollow Hold
     [8×]

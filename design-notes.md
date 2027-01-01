@@ -10,3 +10,5 @@ Small design decisions made in code that the specs don't cover. One line each: d
 2026-12-31 · Camera tip · full screen with two buttons, "Open camera" and "Pick a screenshot" · shown once per phone, only before the first poster
 2026-12-31 · Message box · mic turns yellow and pulses while listening, the box says "Listening…" · where the phone can't listen, the keyboard opens with "Use the mic on your keyboard instead"
 2026-12-31 · Today, first time · headline is "Do the WOD. Get the poster.", line under it "Your first poster takes about a minute." · owner approved; the spec's "Log a workout" breaks the never-say-log rule, please update section 7 and its image
+- 2027-01-01 — Ranges in chat: one move at a time, reps and weight together, all sent at Done (owner's call, over wodi-logging-questions.md §1–2). Buttons, unit labels, LAST and the doubles/singles switch follow design/logging-ranges.png.
+- 2027-01-01 — Ranges in chat: a move with only one row goes on by itself on a tap; answered moves shrink to a line that opens again; the next card slides in without a fade.

@@ -42,6 +42,28 @@ export function boardNest(movement: Pick<ParsedMovement, 'recipeFold' | 'recipeP
   return { times, group: path.includes('.') ? path.slice(0, path.lastIndexOf('.')) : path };
 }
 
+/** How many numbers of a range fit one row of buttons, beside "Other". */
+const MAX_CHOICES = 6;
+const CHOICE_STEPS = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+
+/** The numbers of a range worth a button each: every one of a short range, even steps through a long one — always both ends. */
+export function rangeChoices(low: number, high: number): number[] {
+  const span = high - low;
+  const step = CHOICE_STEPS.find((s) => span % s === 0 && span / s < MAX_CHOICES);
+  if (step == null) return [low, Math.round((low + high) / 2), high];
+  return Array.from({ length: span / step + 1 }, (_, k) => low + k * step);
+}
+
+/** A ranged movement's buttons, and those of the movement the board offers in its place. */
+export function boardRange(exercise: ParsedExercise, movement: ParsedMovement): { picks: number[]; otherPicks: number[] } | undefined {
+  if (!exercise.recipe || movement.recipePath == null) return undefined;
+  const placed = recipeIndex(exercise.recipe).movements.get(movement.recipePath);
+  const fold = movement.recipeFold ?? 1;
+  const choices = ({ low, high, value }: { low?: number; high?: number; value?: number }): number[] => (
+    low != null && high != null && high > low ? rangeChoices(low, high) : value != null ? [value] : []).map((n) => n * fold);
+  return placed ? { picks: choices(placed.amount), otherPicks: choices(placed.alternative?.amount ?? {}) } : undefined;
+}
+
 export function boardNumbers(exercise: ParsedExercise, movement: ParsedMovement): BoardNumbers | undefined {
   if (!exercise.recipe || movement.recipePath == null) return undefined;
   const placed = recipeIndex(exercise.recipe).movements.get(movement.recipePath);

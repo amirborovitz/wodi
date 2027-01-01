@@ -1,4 +1,4 @@
-/** Reads the test photos live with the app's new reader and scores what the app would save. tsx run.ts <token|dry> <photoDir> <outFile> [repeats]. Env: CAP = most dollars to spend, EXAM_ONLY. Stops at the first refusal; resumes. */
+/** Reads the test photos live with the app's new reader and scores what the app would save. tsx run.ts <token|dry> <photoDir> <outFile> [repeats]. Env: CAP = most dollars to spend, EXAM_ONLY, BOARDS = 22,12 (a board without known totals is read and shown, not scored). Stops at the first refusal; resumes. */
 import fs from 'node:fs';
 import { boardRequest, readingToWorkout } from '../../src/services/boardReader/readBoard';
 import type { BoardReading } from '../../src/services/boardReader/reading';
@@ -12,7 +12,7 @@ const [tokenFile, dir, file, repeats = '1'] = process.argv.slice(2);
 const dry = tokenFile === 'dry';
 const token = dry ? '' : fs.readFileSync(tokenFile, 'utf8').replace(/^\uFEFF/, '').trim();
 const out: Record<string, Out> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-const boards = Object.keys(TRUTH).map(Number).filter((n) => !process.env.EXAM_ONLY || n > 11);
+const boards = process.env.BOARDS ? process.env.BOARDS.split(',').map(Number) : Object.keys(TRUTH).map(Number).filter((n) => !process.env.EXAM_ONLY || n > 11);
 const CAP = Number(process.env.CAP ?? 1), RESERVE = 0.12;
 let spent = 0, flying = 0, refused = '';
 
@@ -47,7 +47,7 @@ else await Promise.all(Array.from({ length: 6 }, async () => {
 }));
 let right = 0, all = 0; const ms: number[] = [], cards: number[] = [];
 for (const [key, o] of Object.entries(out)) {
-  const truth = TRUTH[parseInt(key, 10)];
+  const truth = TRUTH[parseInt(key, 10)] ?? [];
   try {
     const got = saved(o.reading);
     cards.push(got.cards); ms.push(o.ms);

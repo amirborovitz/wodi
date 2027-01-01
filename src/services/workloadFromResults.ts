@@ -924,8 +924,9 @@ export function buildWorkloadBreakdownFromResults(
   // Partner factor already applied per-exercise above (only to team exercises)
   const movements = Array.from(movementMap.values())
     // A prescribed timed hold (plank, wall sit, hollow hold) carries only totalTime — no reps,
-    // distance, or calories. It's still part of the workout and must reach the poster.
-    .filter(m => (m.totalReps && m.totalReps > 0) || (m.totalDistance && m.totalDistance > 0) || (m.totalCalories && m.totalCalories > 0) || (m.totalTime && m.totalTime > 0))
+    // distance, or calories. It's still part of the workout and must reach the poster. So must the
+    // weight typed on a recipe's movement whose total nobody knows (a range of reps).
+    .filter(m => (m.weight && m.exerciseIndex != null && results[m.exerciseIndex]?.exercise.recipe) || (m.totalReps && m.totalReps > 0) || (m.totalDistance && m.totalDistance > 0) || (m.totalCalories && m.totalCalories > 0) || (m.totalTime && m.totalTime > 0))
     .sort((a, b) => (b.totalReps || 0) - (a.totalReps || 0));
 
   // Derive grandTotalVolume from the final movements so it always matches

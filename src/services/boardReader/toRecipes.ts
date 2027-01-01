@@ -4,7 +4,7 @@
  */
 
 import type { WorkoutPartKind } from '../../types';
-import type { Ask, PartLogging, PartRecipe, PartResult, QuantityKind, RecipeBlock, RecipeItem, RecipeMovement } from '../recipe/types';
+import type { Amount, Ask, PartLogging, PartRecipe, PartResult, QuantityKind, RecipeBlock, RecipeItem, RecipeMovement } from '../recipe/types';
 import type { BoardLine, BoardPart, BoardQuestion, BoardReading, LineWork } from './reading';
 
 export interface ReadPart { kind: WorkoutPartKind; text: string; recipe: PartRecipe }
@@ -25,16 +25,24 @@ const SCORE_WORDS: Partial<Record<BoardQuestion['answer'], string>> = {
 };
 
 /** Two movements on a line that one choice question picks between: the first, or the other instead. */
-function isEitherOr(line: BoardLine, question: BoardQuestion | undefined): boolean {
-  return question?.answer === 'choice' && line.work.length > 1 && line.work.length === question.options.length;
+function isEitherOr(line: BoardLine, questions: BoardQuestion[]): boolean {
+  return questions.some((q) => line.answers.includes(q.id) && q.answer === 'choice' && line.work.length > 1 && line.work.length === q.options.length);
 }
 
-/** `open`: the athlete is asked for the number. One the board leaves out and nobody asks is no number at all. */
-function movementOf(work: LineWork, amount: number | undefined, part: BoardPart, open: boolean): RecipeMovement {
+/** The board's number: one, or both ends of a range. None is an open effort when the athlete is asked for it. */
+function amountOf(work: LineWork, step: number, asked: boolean): Amount {
+  const value = work.amounts[step];
+  if (value == null) return asked ? { max: true } : {};
+  return isRange(work) ? { low: value, high: work.upTo! } : { value };
+}
+
+const isRange = (work: LineWork): boolean => work.upTo != null && work.amounts.length === 1 && work.upTo > work.amounts[0];
+
+function movementOf(work: LineWork, amount: Amount, part: BoardPart): RecipeMovement {
   return {
     name: work.movement,
     kind: KIND[work.unit],
-    amount: amount != null ? { value: amount } : open ? { max: true } : {},
+    amount,
     ...(work.unit === 'm' ? { distanceUnit: 'm' as const } : {}),
     equipment: work.loadedWith,
     ...(work.weight ? { load: { women: work.weight.women, men: work.weight.men, unit: work.weight.unit } } : {}),
@@ -45,10 +53,11 @@ function movementOf(work: LineWork, amount: number | undefined, part: BoardPart,
 }
 
 /** What a line asks for at one step of its numbers. A line with fewer steps has nothing left to do there. */
-function lineItems(line: BoardLine, step: number, part: BoardPart, question: BoardQuestion | undefined): RecipeItem[] {
+function lineItems(line: BoardLine, step: number, part: BoardPart, questions: BoardQuestion[]): RecipeItem[] {
+  const asked = questions.some((q) => line.answers.includes(q.id) && q.answer === 'number');
   const at = (work: LineWork): RecipeMovement | undefined => (
-    step < Math.max(1, work.amounts.length) ? movementOf(work, work.amounts[step], part, question?.answer === 'number') : undefined);
-  if (isEitherOr(line, question)) {
+    step < Math.max(1, work.amounts.length) ? movementOf(work, amountOf(work, step, asked), part) : undefined);
+  if (isEitherOr(line, questions)) {
     const [first, other] = line.work.map(at);
     if (!first) return [];
     return [{ movement: other ? { ...first, alternative: { name: other.name, kind: other.kind, amount: other.amount } } : first }];
@@ -89,13 +98,12 @@ function roundsQuestion(part: BoardPart, questions: BoardQuestion[]): string | n
 function recipeBlockOf(part: BoardPart, questions: BoardQuestion[]): { root: RecipeBlock; blocksOf: Map<string, string[]> } {
   const blocksOf = new Map<string, string[]>();
   const name = (line: BoardLine, id: string): void => {
-    if (line.answer) blocksOf.set(line.answer, [...new Set([...(blocksOf.get(line.answer) ?? []), id])]);
+    for (const answer of line.answers) blocksOf.set(answer, [...new Set([...(blocksOf.get(answer) ?? []), id])]);
   };
-  const asked = (line: BoardLine): BoardQuestion | undefined => questions.find((q) => q.id === line.answer);
   const blocks = runsOf(part).map((run, r): RecipeBlock => {
     const steps = Array.from({ length: stepsOf(run) }, (_, s): RecipeBlock => ({
       id: `b${r}s${s}`, repeat: 1, repeatBy: 'board',
-      items: run.lines.flatMap((line) => lineItems(line, s, part, asked(line))),
+      items: run.lines.flatMap((line) => lineItems(line, s, part, questions)),
     }));
     run.lines.forEach((line) => name(line, `b${r}`));
     return {
@@ -117,7 +125,7 @@ function recipeBlockOf(part: BoardPart, questions: BoardQuestion[]): { root: Rec
 /** A block a question must be able to point at: its movement is also done elsewhere, where the answer doesn't belong. */
 function needsOwnBlock(part: BoardPart, block: RecipeBlock, blocksOf: Map<string, string[]>): boolean {
   const names = new Set(block.items.flatMap((item) => ('movement' in item ? [item.movement.name.toLowerCase()] : [])));
-  const answersFor = new Set(part.lines.filter((l) => l.work.some((w) => names.has(w.movement.toLowerCase()))).map((l) => l.answer));
+  const answersFor = new Set(part.lines.filter((l) => l.work.some((w) => names.has(w.movement.toLowerCase()))).map((l) => l.answers.join()));
   return answersFor.size > 1 && [...blocksOf.values()].some((ids) => ids.includes(block.id!));
 }
 
@@ -125,9 +133,9 @@ function needsOwnBlock(part: BoardPart, block: RecipeBlock, blocksOf: Map<string
  * A question as the chat's ask. Undefined when its answer has no place of its own in the save: it
  * would be kept as the part's score, over the real one, so it is not asked.
  */
-function askOf(question: BoardQuestion, part: BoardPart, rounds: string | null, blocks: string[] | undefined): Ask | undefined {
-  const lines = part.lines.filter((l) => l.answer === question.id);
-  const works = lines.flatMap((l) => (isEitherOr(l, question) ? l.work.slice(0, 1) : l.work));
+function askOf(question: BoardQuestion, part: BoardPart, questions: BoardQuestion[], rounds: string | null, blocks: string[] | undefined): Ask | undefined {
+  const lines = part.lines.filter((l) => l.answers.includes(question.id));
+  const works = lines.flatMap((l) => (isEitherOr(l, questions) ? l.work.slice(0, 1) : l.work));
   const covers = [...new Set(works.map((w) => w.movement))];
   const about = { covers, optional: false, question: question.ask, ...(blocks?.length ? { blocks } : {}) };
   const whole = { covers: [], optional: false, question: question.ask };
@@ -141,9 +149,24 @@ function askOf(question: BoardQuestion, part: BoardPart, rounds: string | null, 
       if (works.length > 0 && works.every((w) => w.unit === 'sec')) return { ...about, type: 'hold' };
       return { ...about, type: 'count', per: 'round' };
     }
-    case 'choice': return lines.some((l) => isEitherOr(l, question)) ? { ...about, type: 'choice' } : inTheirWords;
+    case 'choice': return lines.some((l) => isEitherOr(l, questions)) ? { ...about, type: 'choice' } : inTheirWords;
     case 'words': return inTheirWords;
   }
+}
+
+/** What they did inside each range. A lift's sets are about the weight: there it is kept only when they say it. */
+function rangeAsks(part: BoardPart, questions: BoardQuestion[]): Ask[] {
+  return part.lines.flatMap((line) => (isEitherOr(line, questions) ? line.work.slice(0, 1) : line.work))
+    .filter((work) => isRange(work) && work.unit !== 'sec')
+    .map((work) => ({ type: 'count', covers: [work.movement], per: 'round', range: true, optional: part.kind === 'strength', question: '' }));
+}
+
+/** A weight on the board is the coach's plan: what the athlete used is asked, whether or not the reader thought to. */
+function plannedWeightAsks(part: BoardPart, questions: BoardQuestion[]): Ask[] {
+  const weighs = (line: BoardLine): boolean => questions.some((q) => line.answers.includes(q.id) && (q.answer === 'weight' || q.answer === 'weight_build'));
+  const asked = new Set(part.lines.filter(weighs).flatMap((line) => line.work.map((w) => w.movement.toLowerCase())));
+  const planned = part.lines.flatMap((line) => line.work).filter((w) => w.weight && w.loadedWith !== 'none' && !asked.has(w.movement.toLowerCase()));
+  return [...new Set(planned.map((w) => w.movement))].map((movement) => ({ type: 'weight', covers: [movement], optional: false, question: '' }));
 }
 
 function modeOf(part: BoardPart, result: BoardQuestion | undefined): PartLogging['mode'] {
@@ -186,9 +209,9 @@ function recipeOf(reading: BoardReading, part: BoardPart): PartRecipe {
   const { questions } = reading;
   const rounds = roundsQuestion(part, questions);
   const { root, blocksOf } = recipeBlockOf(part, questions);
-  const ids = new Set([part.result, part.rounds, ...part.lines.map((l) => l.answer)]);
+  const ids = new Set([part.result, part.rounds, ...part.lines.flatMap((l) => l.answers)]);
   const mine = questions.flatMap((question) => {
-    const ask = ids.has(question.id) ? askOf(question, part, rounds, blocksOf.get(question.id)) : undefined;
+    const ask = ids.has(question.id) ? askOf(question, part, questions, rounds, blocksOf.get(question.id)) : undefined;
     return ask ? [{ question, ask }] : [];
   });
   const resultAt = mine.findIndex(({ question }) => question.id === part.result);
@@ -200,7 +223,7 @@ function recipeOf(reading: BoardReading, part: BoardPart): PartRecipe {
   const lifts = part.lines.filter((l) => l.work.length > 0);
   // Several lifts written as one line of a strength part are one set of one bar: a complex.
   const complex = part.kind === 'strength' && lifts.length > 0
-    && lifts.every((l) => l.work.length > 1 && !isEitherOr(l, questions.find((q) => q.id === l.answer)) && l.work.every((w) => w.loadedWith === 'barbell'));
+    && lifts.every((l) => l.work.length > 1 && !isEitherOr(l, questions) && l.work.every((w) => w.loadedWith === 'barbell'));
   return {
     title: part.title ?? (kind === 'strength' ? lifts[0]?.work[0].movement : undefined) ?? SECTION_NAME[kind],
     kind,
@@ -212,7 +235,7 @@ function recipeOf(reading: BoardReading, part: BoardPart): PartRecipe {
     ...(part.partners > 1 ? { teamSize: part.partners, share: 1 / part.partners } : {}),
     recipe: root,
     totals: [],
-    asks: mine.map(({ ask }) => ask),
+    asks: [...mine.map(({ ask }) => ask), ...plannedWeightAsks(part, questions), ...rangeAsks(part, questions)],
     result,
   };
 }

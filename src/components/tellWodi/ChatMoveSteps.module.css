@@ -1,0 +1,276 @@
+/* One move at a time (design/logging-ranges.png for the buttons): reps, weight under them, the
+   answered moves a line each above. White is picked; the one yellow is Next / Done. */
+.steps {
+  width: min(100%, 372px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.locked {
+  opacity: 0.6;
+}
+
+.done,
+.card {
+  margin: 0;
+  background: #17181b;
+  border: 1px solid var(--wodi-line2);
+  border-radius: var(--r-xl);
+}
+
+.done {
+  padding: 0 var(--sp-4);
+  list-style: none;
+}
+
+.done li + li {
+  border-top: 1px solid var(--wodi-line);
+}
+
+.doneRow {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-1) 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--wodi-white);
+  cursor: pointer;
+}
+
+.doneTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--wodi-dim);
+}
+
+.doneValue,
+.doneEmpty {
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.doneEmpty {
+  color: var(--wodi-dim2);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  animation: rise 0.18s ease-out;
+}
+
+/* Moves only, never fades: the question can't be left invisible. */
+@keyframes rise {
+  from { transform: translateY(10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.title {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--wodi-white);
+}
+
+.position,
+.unit {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wodi-dim);
+}
+
+.unit {
+  margin: 0 0 var(--sp-1);
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+}
+
+.chip {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+  border: 1px solid var(--wodi-line);
+  border-radius: 12px;
+  background: #222428;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--wodi-white);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.small .chip {
+  min-height: 44px;
+  font-size: 19px;
+}
+
+.other,
+.small .other {
+  flex-grow: 1.35;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.on {
+  background: var(--wodi-white);
+  color: #0c0d0f;
+}
+
+.last {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+/* 16px: a smaller box makes the iPhone zoom in on focus. */
+.field {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 0 var(--sp-3);
+  border: 2px solid var(--wodi-white);
+  border-radius: 12px;
+  background: #1c1e22;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--wodi-white);
+  outline: none;
+}
+
+.field::placeholder {
+  color: var(--wodi-dim2);
+}
+
+.choice {
+  min-width: 0;
+  display: flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: #222428;
+}
+
+.side {
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--wodi-dim);
+  cursor: pointer;
+}
+
+.sideOn {
+  background: var(--wodi-white);
+  color: #0c0d0f;
+}
+
+.dock {
+  padding: var(--sp-1) 0 var(--sp-3);
+}
+
+.links {
+  display: flex;
+  justify-content: space-between;
+}
+
+.link,
+.skip {
+  min-height: 44px;
+  background: none;
+  border: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wodi-dim);
+  cursor: pointer;
+}
+
+.link {
+  padding: 0;
+}
+
+.actions {
+  display: flex;
+  gap: var(--sp-3);
+}
+
+.skip {
+  flex: none;
+  width: 88px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.next {
+  flex: 1;
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--wodi-yellow);
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 800;
+  color: #0c0d0f;
+  cursor: pointer;
+}
+
+.next:disabled {
+  background: #222428;
+  color: var(--wodi-dim2);
+}

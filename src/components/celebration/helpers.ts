@@ -542,6 +542,7 @@ function buildLadderAddOnRow(
     prescribed: {
       reps: movement.reps,
       repsDisplay: movement.repsDisplay,
+      inCalories: movement.unit === 'cal',
       distance: movementMetres(movement),
       distanceLabel: boardDistanceLabel(movement.distance, movement.unit),
       calories: movement.calories,
@@ -1392,7 +1393,7 @@ function stationRotation(exercise: Exercise): { rounds: number } | undefined {
 
 function buildCelebrationMovementRow(params: {
   movementName: string;
-  prescribed?: { reps?: number; repsDisplay?: string; /** metres */ distance?: number; /** the board's own words when not metres ("1 mile") */ distanceLabel?: string; calories?: number; time?: number; weight?: number; implementCount?: 1 | 2; relay?: boolean; alternative?: ParsedMovement['alternative'] };
+  prescribed?: { reps?: number; repsDisplay?: string; /** the written count is calories */ inCalories?: boolean; /** metres */ distance?: number; /** the board's own words when not metres ("1 mile") */ distanceLabel?: string; calories?: number; time?: number; weight?: number; implementCount?: 1 | 2; relay?: boolean; alternative?: ParsedMovement['alternative'] };
   actual?: MovementTotal;
   repeatCount?: number;
   /** How many times this movement is written in the piece this row belongs to. */
@@ -1583,7 +1584,7 @@ function buildCelebrationMovementRow(params: {
   } else if (readRepsDisplay({ repsDisplay: prescribed?.repsDisplay, alternative: prescribed?.alternative })) {
     // A count the coach wrote only as notation ("25-30" sec, "10-12") — no single number to
     // read. It is shown as written; ranges are never resolved for the athlete.
-    primary = readRepsDisplay({ repsDisplay: prescribed?.repsDisplay, alternative: prescribed?.alternative }) as string;
+    primary = `${readRepsDisplay({ repsDisplay: prescribed?.repsDisplay, alternative: prescribed?.alternative })}${prescribed?.inCalories ? ' CAL' : ''}`;
   } else if (hasWeight) {
     primary = `${weight}${unitUpper}`;
     accent = 'yellow';
@@ -2241,6 +2242,7 @@ function buildSequentialMovementRows(
       prescribed: {
         reps: movement.reps,
         repsDisplay: movement.repsDisplay,
+        inCalories: movement.unit === 'cal',
         distance: movementMetres(movement),
         distanceLabel: boardDistanceLabel(movement.distance, movement.unit),
         calories: movement.calories,
@@ -3872,6 +3874,7 @@ export function buildPageArtifactSections(
           reps: prescribedRepsMap[pk],
           // The board's words are about the board's movement: a swap that recorded its own count says that.
           repsDisplay: parsedMovement?.substitution && parsedMovement.reps ? undefined : prescribedRepsDisplayMap[pk],
+          inCalories: !movement.wasSubstituted && parsedMovement?.unit === 'cal',
           distance: prescribedDistMap[pk],
           calories: prescribedCalsMap[pk],
           time: prescribedTimeMap[pk],

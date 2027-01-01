@@ -6,7 +6,7 @@
  * few questions worth asking. It never adds or multiplies: it gives the numbers as the board has
  * them and the app does the arithmetic (toRecipes.ts → recipe/totals.ts). It copies the board first
  * and says which copied lines each line came from, so a line that went missing can be seen. Each
- * line names the ONE question whose answer belongs on it, so no answer can be written over another.
+ * line names the questions whose answers belong on it, so no answer can be written over another.
  */
 
 import type { User } from '../../types';
@@ -30,10 +30,10 @@ const LOADED_WITH = ['barbell', 'dumbbell', 'kettlebell', 'other', 'none'] as co
 
 export interface BoardWeight { women: number; men: number; unit: 'kg' | 'lb' }
 export interface LineWork {
-  movement: string; unit: typeof UNITS[number]; amounts: number[]; times: number | null; eachSide: boolean; split: boolean;
+  movement: string; unit: typeof UNITS[number]; amounts: number[]; upTo: number | null; times: number | null; eachSide: boolean; split: boolean;
   loadedWith: typeof LOADED_WITH[number]; pair: boolean; weight: BoardWeight | null;
 }
-export interface BoardLine { from: number[]; heading: boolean; text: string; group: number; answer: string | null; work: LineWork[] }
+export interface BoardLine { from: number[]; heading: boolean; text: string; group: number; answers: string[]; work: LineWork[] }
 /** The part's clock, in seconds and windows, each only when the board gives it. */
 export interface BoardClock { cap: number | null; window: number | null; rest: number | null; windows: number | null }
 export interface BoardPart {
@@ -60,8 +60,8 @@ export const READING_SCHEMA: JsonSchema = obj({
       heading: bool,
       text: str,
       group: { type: 'integer' },
-      answer: nullable(str),
-      work: list(obj({ movement: str, unit: oneOf(UNITS), amounts: list(num), times: nullable(num), eachSide: bool, split: bool, loadedWith: oneOf(LOADED_WITH), pair: bool, weight: nullable(obj({ women: num, men: num, unit: oneOf(['kg', 'lb']) })) })),
+      answers: list(str),
+      work: list(obj({ movement: str, unit: oneOf(UNITS), amounts: list(num), upTo: nullable(num), times: nullable(num), eachSide: bool, split: bool, loadedWith: oneOf(LOADED_WITH), pair: bool, weight: nullable(obj({ women: num, men: num, unit: oneOf(['kg', 'lb']) })) })),
     })),
   })),
   questions: list(obj({ id: str, ask: str, answer: oneOf(ANSWERS), movements: list(str), options: list(str) })),
@@ -86,9 +86,10 @@ LINES: the piece as the coach wrote it, short enough to read on a poster, in ord
 - heading: true for a line that only says how the lines under it are done.
 - text: movement names written out in full. An abbreviation is the movement a CrossFit coach would mean by it. Weights stay exactly as the board writes them, with a unit only if the board has one. Do not repeat the title or the timing.
 - group: lines done in turn, round after round, share a number. Lines where every set is finished before the next line starts have a number each.
-- answer: the id of the one question whose answer belongs on this line, such as the weight used for it. Null when nothing does. The piece's result belongs to result, not to a line.
-- work: one entry for each movement on the line, a movement always under the same name. Empty for a heading and for rest. You give the numbers; the app does the arithmetic, so never add or multiply.
+- answers: the ids of the questions whose answers belong on this line: its weight, its open number, which movement was done. Never two of the same kind. Empty when nothing does. The piece's result belongs to result, not to a line.
+- work: one entry for each movement on the line, a movement always under the same name, in the singular. Empty for a heading and for rest. You give the numbers; the app does the arithmetic, so never add or multiply.
   - amounts: the number written for one time through. One number when it is always the same, or the numbers in order when it changes from set to set or round to round. Empty when the board leaves the number open.
+  - upTo: the top of a range, when the board lets the athlete choose between two numbers of the same thing; amounts then holds only the bottom. Otherwise null.
   - times: how many times the athlete goes through amounts in this piece, counting every round and set around it; 1 when it is done once. Null when it depends on how far they get.
   - eachSide: true when the number is for one arm or leg and is done on both.
   - split: true when partners divide this number between them; false when everyone does all of it.
@@ -96,7 +97,7 @@ LINES: the piece as the coach wrote it, short enough to read on a poster, in ord
   - pair: true when it is done with two dumbbells or kettlebells at once.
   - weight: the weight the board gives for it, both numbers the same when it gives one for everyone. Null when it gives none, a percentage or more than two.
 
-QUESTIONS: what a friend who was not there would ask to remember this workout: every score, and the weights worth remembering. Each question asks for one answer. Two scores are two questions; two weights are two questions, but movements done with the same weight share one. A weight on the board is what the coach planned, not what this athlete used: everything loaded gets its weight asked, whether or not the board gives one. Otherwise ask nothing the board already says, and nothing about an empty bar, build-up sets, or work done with the body's own weight. When open work is repeated, ask what they got in a typical round.
+QUESTIONS: what a friend who was not there would ask to remember this workout: every score, and the weights worth remembering. Each question asks for one answer. Two scores are two questions; two weights are two questions, but movements done with the same weight share one. A weight on the board is what the coach planned, not what this athlete used: everything loaded gets its weight asked, whether or not the board gives one. Otherwise ask nothing the board already says, never which number of a range they did (the app asks that itself), and nothing about an empty bar, build-up sets, or work done with the body's own weight. When open work is repeated, ask what they got in a typical round.
 - answer: time; rounds; number (reps, calories or metres the board leaves open); weight; weight_build (sets of a lift that can climb: where they started and the heaviest); choice (the board offers one movement or another, listed in options; picking a weight is a weight question); words (only when nothing else fits).
 - movements: the movements the answer is about.
 

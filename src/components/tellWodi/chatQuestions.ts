@@ -17,7 +17,7 @@ import { buildPartialRows, ladderPartialRows } from '../logging/story/partialRou
 import { stripMovementRolePrefix } from '../../utils/movementNameMatch';
 import type { MovementEquipment, ParsedMovement, ParsedWorkout, ParseUncertainty, WorkoutPartKind } from '../../types';
 import { askableUncertainty } from '../../services/parseUncertainty';
-import { boardNumbers } from '../../services/recipe/boardNumbers';
+import { boardRange, boardNumbers } from '../../services/recipe/boardNumbers';
 import { athleteLoops, recipeBlockAt, recipeIndex } from '../../services/recipe/totals';
 import type { Ask, RecipeBlock } from '../../services/recipe/types';
 import { askBlockPaths, isInsideBlocks } from '../../services/recipe/askScope';
@@ -87,6 +87,10 @@ export interface ChatSlot {
    * "10-12". The one-tap answers; any other number can still be typed.
    */
   picks?: number[];
+  /** A 'count' slot inside a range the board gives: asked a move at a time (moveQuestion). */
+  range?: boolean;
+  /** A ranged slot with an either/or: the other movement's own numbers ("60-80 singles"). */
+  otherPicks?: number[];
   /** A 'ladder' slot: the rungs to offer, in order — the board's and a few beyond it. */
   rungs?: number[];
   /** The AI's own question for it (Ask.question) — said as it is where one card asks one thing. */
@@ -625,7 +629,7 @@ export function openSlots(
               continue;
             } else {
               const board = boardNumbers(r.exercise, mr.movement);
-              const metric = openQuantitySlot(mr.movement) ?? board?.metric ?? 'reps';
+              const metric = openQuantitySlot(mr.movement) ?? board?.metric ?? boardUnit(mr);
               const id = `${key}.count.${mr.movement.name.toLowerCase()}`;
               if (!toAsk(id, (mr[metric] ?? 0) > 0)) continue;
               push(list(isScoredKind(r) ? scores : loads), said({
@@ -633,7 +637,7 @@ export function openSlots(
                 subject: stripMovementRolePrefix(mr.substitution?.selectedName ?? mr.movement.name), movementNames: [mr.movement.name],
                 metric, ...(metric === 'distance' && mr.movement.unit && mr.movement.unit !== 'm' ? { lengthUnit: mr.movement.unit } : {}),
                 total: countedWhole(r, mr.movement, metric), per: isScoredKind(r) || r.kind === 'intervals' ? 'round' : 'set',
-                ...(board ? { picks: board.numbers } : {}), asked: true,
+                ...(board ? { picks: board.numbers } : {}), ...(ask.range ? { range: true, ...boardRange(r.exercise, mr.movement) } : {}), asked: true,
               }));
             }
           }
@@ -1364,7 +1368,7 @@ export interface ChatPanelGroup {
    * beside its number. Starts on the board's side — Rx unless they say otherwise. It answers the
    * movement's 'choice' slot, so the choice is never asked again on a card of its own.
    */
-  choice?: { slotId: string; options: string[]; labels: string[] };
+  choice?: { slotId: string; options: string[]; labels: string[]; /** Each side's own one-tap numbers, when they differ. */ quick?: ChatChip[][] };
 }
 
 export interface ChatPanel {
@@ -1373,6 +1377,8 @@ export interface ChatPanel {
   /** Beside the title: the part as the board has it — "Every 4:15 x 8 · EMOM". */
   meta?: string;
   groups: ChatPanelGroup[];
+  /** Asked a move at a time, each with its own buttons, all sent together at the end (ChatMoveSteps). */
+  byMove?: boolean;
 }
 
 export const panelFieldKey = (field: ChatPanelField): string => `${field.slotId}:${field.field}`;
@@ -1704,8 +1710,7 @@ const LIKELY_COUNTS: Record<'reps' | 'calories' | 'distance', number[]> = {
   distance: [100, 150, 200, 250],
 };
 
-function countChips(slot: ChatSlot): ChatChip[] {
-  const numbers = slot.picks ?? (slot.total ? [] : LIKELY_COUNTS[slot.metric ?? 'reps']);
+function countChips(slot: ChatSlot, numbers = slot.picks ?? (slot.total ? [] : LIKELY_COUNTS[slot.metric ?? 'reps'])): ChatChip[] {
   return numbers.map((n) => ({ label: String(n), answers: [{ id: slot.id, ...EMPTY_ANSWER, count: n }] }));
 }
 
@@ -1789,6 +1794,65 @@ function loadGroups(
   return maxSet ? [...groups, maxSetGroup(maxSet, loadName(maxSet), maxSet.unit ?? 'kg')] : groups;
 }
 
+/** An open range in the same spot as this question. */
+const rangeBeside = (first: ChatSlot, slots: readonly ChatSlot[]): ChatSlot | undefined => (
+  slots.find((s) => s.asked && s.range && sameSpot(s, first)));
+
+const countUnit = (s: ChatSlot): string => (s.metric === 'calories' ? 'cal' : s.metric === 'distance' ? s.lengthUnit ?? 'm' : 'reps');
+const countHow = (s: ChatSlot): string => (s.total ? 'in total' : `each ${s.per ?? 'round'}`);
+
+/** Every open count of a part, a box each, with the slots they answer. */
+function countGroups(first: ChatSlot, slots: readonly ChatSlot[]): { counts: ChatSlot[]; slotIds: string[]; sameHow: boolean; groups: ChatPanelGroup[] } {
+  const counts = slots.filter((s) => s.asked && s.kind === 'count' && sameSpot(s, first));
+  // A station with the board's own either/or picks its side right beside its number.
+  const choiceFor = (s: ChatSlot): ChatSlot | undefined => slots.find((c) => c.asked && c.kind === 'choice'
+    && sameSpot(c, s) && c.movementNames?.[0] === s.movementNames?.[0] && (c.options?.length ?? 0) > 1);
+  const choices = counts.map(choiceFor).filter((c): c is ChatSlot => c != null);
+  const sameHow = counts.every((s) => countHow(s) === countHow(first));
+  return {
+    counts,
+    slotIds: [...counts.map((s) => s.id), ...choices.map((c) => c.id)],
+    sameHow,
+    groups: counts.map((s): ChatPanelGroup => {
+      const either = choiceFor(s);
+      return {
+        title: slotName(s),
+        measure: sameHow ? countUnit(s) : `${countUnit(s)} ${countHow(s)}`,
+        control: 'boxes',
+        joiner: '@',
+        prefix: '',
+        start: {},
+        quick: countChips(s),
+        fields: [{ slotId: s.id, field: 'count', label: countUnit(s), unit: countUnit(s) }],
+        ...(either?.options ? { choice: {
+          slotId: either.id, options: either.options, labels: either.options.map(stripMovementRolePrefix),
+          ...(s.otherPicks?.length ? { quick: [countChips(s), countChips(s, s.otherPicks)] } : {}),
+        } } : {}),
+      };
+    }),
+  };
+}
+
+/**
+ * A part whose board gives ranges: one movement at a time, its number and its weight together, in
+ * board order, sent together at the end (owner, 2027-01-01).
+ */
+function moveQuestion(range: ChatSlot, slots: readonly ChatSlot[], results: readonly StoryExerciseResult[], lastLoads: ReadonlyMap<string, LastLoad>): ChatQuestion {
+  const { slotIds, sameHow, groups: counts } = countGroups(range, slots);
+  const loads = loadGroups(range, slots, results, lastLoads);
+  const result = slotResult(results, range);
+  const order = (result?.movementResults ?? []).map((mr) => stripMovementRolePrefix(mr.movement.name));
+  const place = (group: ChatPanelGroup): number => { const at = order.indexOf(group.title); return at < 0 ? order.length : at; };
+  return {
+    text: `How many${sameHow ? ` ${countHow(range)}` : ''}${loads.length > 0 ? ', and what weight' : ''}?`,
+    hint: 'Roughly is fine. Skip any you don’t remember.',
+    placeholder: 'Or say it — e.g. 18 swings at 24, 14 step-ups',
+    slotIds: [...slotIds, ...loads.flatMap((g) => [...new Set(g.fields.map((f) => f.slotId))])],
+    chips: [],
+    panel: { ...sectionHeading(result, results, range), byMove: true, groups: [...counts, ...loads].sort((a, b) => place(a) - place(b)) },
+  };
+}
+
 /**
  * A card about a part's result, with the part's loads below it: one card for everything the part
  * left open, answered one number at a time on the dock. Its question asks for the weights too.
@@ -1800,6 +1864,8 @@ function withPartLoads(
   results: readonly StoryExerciseResult[],
   lastLoads: ReadonlyMap<string, LastLoad>,
 ): ChatQuestion {
+  // Where the board gives ranges, each weight is asked with its own movement's number.
+  if (rangeBeside(first, slots)) return question;
   const loads = loadGroups(first, slots, results, lastLoads);
   if (!question.panel || loads.length === 0) return question;
   const weights = loads.filter((g) => g.control === 'weight' || g.control === 'bells').length;
@@ -1825,6 +1891,8 @@ export function nextQuestion(
 ): ChatQuestion | null {
   const first = slots.find((s) => s.asked);
   if (!first) return null;
+  const range = rangeBeside(first, slots);
+  if (range && (first.kind === 'count' || first.kind === 'weight' || first.kind === 'choice')) return moveQuestion(range, slots, results, lastLoads);
   const result = slotResult(results, first);
   // A block is named even on a one-part board: two blocks asked the same words read as one question twice.
   const onPart = results.length > 1 || first.block != null ? ` on ${first.subject}` : '';
@@ -1918,42 +1986,22 @@ export function nextQuestion(
     }
     case 'count': {
       // Every open movement of the part on one card, a box each — a station board is one answer.
-      const counts = slots.filter((s) => s.asked && s.kind === 'count' && sameSpot(s, first));
-      // A station with the board's own either/or picks its side right beside its number.
-      const choiceFor = (s: ChatSlot): ChatSlot | undefined => slots.find((c) => c.asked && c.kind === 'choice'
-        && sameSpot(c, s) && c.movementNames?.[0] === s.movementNames?.[0] && (c.options?.length ?? 0) > 1);
-      const choices = counts.map(choiceFor).filter((c): c is ChatSlot => c != null);
-      const how = (s: ChatSlot): string => (s.total ? 'in total' : `each ${s.per ?? 'round'}`);
-      const unitOf = (s: ChatSlot): string => (s.metric === 'calories' ? 'cal' : s.metric === 'distance' ? s.lengthUnit ?? 'm' : 'reps');
-      const sameHow = counts.every((s) => how(s) === how(first));
+      const { counts, slotIds, sameHow, groups } = countGroups(first, slots);
       const one = counts.length === 1;
       return withPartLoads({
-        text: !one ? `How many at each one${sameHow ? `, ${how(first)}` : ''}?`
-          : first.metric === 'calories' ? `How many calories on the ${slotName(first)} ${how(first)}?`
-          : first.metric === 'distance' ? `How far on the ${slotName(first)} ${how(first)}?`
-          : `How many ${pluralizeMovementLabel(slotName(first)).toLowerCase()} ${how(first)}?`,
+        text: !one ? `How many at each one${sameHow ? `, ${countHow(first)}` : ''}?`
+          : first.metric === 'calories' ? `How many calories on the ${slotName(first)} ${countHow(first)}?`
+          : first.metric === 'distance' ? `How far on the ${slotName(first)} ${countHow(first)}?`
+          : `How many ${pluralizeMovementLabel(slotName(first)).toLowerCase()} ${countHow(first)}?`,
         hint: 'Roughly is fine — nobody counts perfectly mid-workout.',
         // A swap the board didn't offer is said, not picked — the box below says so.
         placeholder: 'Did something else? Say it — e.g. lunges instead of step-ups',
-        slotIds: [...counts.map((s) => s.id), ...choices.map((c) => c.id)],
+        slotIds,
         // Skip is on the card itself.
         chips: [],
         panel: {
           ...sectionHeading(result, results, first),
-          groups: counts.map((s): ChatPanelGroup => {
-            const either = choiceFor(s);
-            return {
-              title: slotName(s),
-              measure: sameHow ? unitOf(s) : `${unitOf(s)} ${how(s)}`,
-              control: 'boxes',
-              joiner: '@',
-              prefix: '',
-              start: {},
-              quick: countChips(s),
-              fields: [{ slotId: s.id, field: 'count', label: unitOf(s), unit: unitOf(s) }],
-              ...(either?.options ? { choice: { slotId: either.id, options: either.options, labels: either.options.map(stripMovementRolePrefix) } } : {}),
-            };
-          }),
+          groups,
         },
       }, first, slots, results, lastLoads);
     }

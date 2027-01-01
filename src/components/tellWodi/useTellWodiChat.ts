@@ -47,6 +47,8 @@ export type FormHandoff = 'typed' | 'chip';
 export interface ChatChipView {
   label: string;
   answers?: SlotAnswer[];
+  /** What a card's answer says in words, beside its numbers: read like a typed message, with the rest already filled in. */
+  words?: string;
   action?: 'forms' | 'done' | 'later' | 'remember' | 'not-now' | 'this-board' | 'new-board' | 'not-done' | 'not-yet' | 'nudge' | 'another' | 'edit-board' | 'fix-part';
   /** A 'fix-part' chip: the part Wodi read wrong (its place on the board); `note` is what they said it was. */
   fixPart?: number;
@@ -1064,6 +1066,10 @@ export function useTellWodiChat({
     if (chip.action !== 'done') {
       const { closed } = applyAnswers(chip.answers ?? [], slotsNow());
       markAnswered(said.id, closed);
+    }
+    if (chip.words) {
+      void readWords(chip.words, said.id);
+      return;
     }
     askNext();
     // eslint-disable-next-line react-hooks/exhaustive-deps

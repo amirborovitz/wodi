@@ -147,6 +147,8 @@ export interface Ask {
   blocks?: string[];
   /** A count's unit of repetition: per round, per set, or one total. */
   per?: 'round' | 'set' | 'total';
+  /** A count inside a range the board gives ("16-20"): asked a move at a time, its numbers one tap each. */
+  range?: boolean;
   /** The save is complete without it — taken if they say it, never asked out loud. */
   optional: boolean;
   /** The question in the athlete's words. */

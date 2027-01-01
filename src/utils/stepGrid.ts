@@ -30,7 +30,7 @@ export const WEIGHT_ROW = 7;
  * peak is never under its start; the row starts at the start) and nothing at or below zero — near
  * either edge the row runs heavier instead of getting shorter.
  */
-export function weightRow(anchor: number, steps: number | readonly number[], floor = 0): number[] {
+export function weightRow(anchor: number, steps: number | readonly number[], floor = 0, count = WEIGHT_ROW): number[] {
   const round = (n: number): number => Math.round(n * 100) / 100;
   const centre = round(Math.max(anchor, floor));
   const grid = typeof steps === 'number'
@@ -40,6 +40,6 @@ export function weightRow(anchor: number, steps: number | readonly number[], flo
     .filter((w) => w > 0 && w >= floor)
     .sort((a, b) => a - b);
   const at = all.indexOf(centre);
-  const from = Math.max(0, Math.min(at - Math.floor(WEIGHT_ROW / 2), all.length - WEIGHT_ROW));
-  return all.slice(from, from + WEIGHT_ROW);
+  const from = Math.max(0, Math.min(at - Math.floor(count / 2), all.length - count));
+  return all.slice(from, from + count);
 }

@@ -295,7 +295,8 @@ const TOTAL_FIELD: Record<QuantityKind, 'totalReps' | 'totalCalories' | 'totalDi
 
 /**
  * The breakdown rows of one part: one per movement the athlete did, with the load they logged on
- * it. A movement whose total is still unknown is left out.
+ * it. A movement whose total is still unknown is left out, unless the athlete typed its weight: the
+ * weight is theirs whatever the reps were, and the row then carries no total.
  */
 export function loggedRecipeRows(result: ExerciseResult, exerciseIndex: number, profileSide?: Side): MovementTotal[] {
   const part = result.exercise.recipe;
@@ -306,7 +307,7 @@ export function loggedRecipeRows(result: ExerciseResult, exerciseIndex: number, 
   const setWeights = [...new Set(result.sets.map((set) => set.weight).filter((w): w is number => typeof w === 'number' && w > 0))];
 
   return recipeTotals(part, choices).flatMap((total): MovementTotal[] => {
-    if (total.total == null || total.total <= 0) return [];
+    if (total.total != null && total.total <= 0) return [];
     const placed = rows.filter(({ path }) => total.paths.includes(path));
     const first = placed[0];
     const boardMovement = first ? movements.get(first.path) : undefined;
@@ -327,14 +328,15 @@ export function loggedRecipeRows(result: ExerciseResult, exerciseIndex: number, 
     const rawWeight = logged ?? fromSets;
     const weight = rawWeight != null && implementCount > 1 ? rawWeight * implementCount : rawWeight;
 
-    const value = total.kind === 'distance' && boardMovement
+    if (total.total == null && logged == null) return [];
+    const value = total.total != null && total.kind === 'distance' && boardMovement
       ? toMetres(total.total, boardMovement.distanceUnit ?? 'm')
       : total.total;
     const together = boardMovement?.shared === 'together';
     return [{
       name: total.name,
       exerciseIndex,
-      [TOTAL_FIELD[total.kind]]: Math.round(value),
+      ...(value != null ? { [TOTAL_FIELD[total.kind]]: Math.round(value) } : {}),
       ...(weight != null ? { weight } : {}),
       ...(progression ? { weightProgression: progression } : setWeights.length > 1 && fromSets != null ? { weightProgression: setWeights } : {}),
       unit: total.kind === 'distance' ? 'm' : total.kind === 'calories' ? 'cal' : weight != null && first ? movementLoadUnit(first.row) : undefined,

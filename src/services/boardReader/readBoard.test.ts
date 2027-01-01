@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ParsedWorkout } from '../../types';
 import { buildSavedWorkoutTotals, sessionPartnerScope } from '../savedWorkout';
 import { logAsWritten, ATHLETE } from '../../../scripts/lib/asWritten';
+import { boardResults } from '../../components/tellWodi/boardResults';
+import { openSlots } from '../../components/tellWodi/chatQuestions';
 import type { BoardLine, BoardPart, BoardReading, LineWork } from './reading';
 
 const TODAYS = { title: 'read by today\'s reader', exercises: [] } as unknown as ParsedWorkout;
@@ -16,9 +18,9 @@ vi.stubGlobal('localStorage', {
 });
 
 const work = (movement: string, amounts: number[], times: number | null = 1, more: Partial<LineWork> = {}): LineWork => ({
-  movement, unit: 'reps', amounts, times, eachSide: false, split: false, loadedWith: 'none', pair: false, weight: null, ...more,
+  movement, unit: 'reps', amounts, times, eachSide: false, split: false, loadedWith: 'none', pair: false, weight: null, upTo: null, ...more,
 });
-const line = (group: number, w: LineWork[], answer: string | null = null): BoardLine => ({ from: [], heading: false, text: w.map((x) => x.movement).join(' + '), group, answer, work: w });
+const line = (group: number, w: LineWork[], answer: string | null = null): BoardLine => ({ from: [], heading: false, text: w.map((x) => x.movement).join(' + '), group, answers: answer ? [answer] : [], work: w });
 const part = (kind: BoardPart['kind'], lines: BoardLine[], more: Partial<BoardPart> = {}): BoardPart => ({
   title: null, kind, timing: null, partners: 1, result: null, rounds: null, clock: { cap: null, window: null, rest: null, windows: null }, lines, ...more,
 });
@@ -122,6 +124,50 @@ describe('a reading becomes the workout the app saves', () => {
       line(0, [work('Burpee', [100], 1, { split: true })]), line(1, [work('Box Jump', [20])]), line(2, [work('Lunge', [10], 1, { eachSide: true })]),
     ], { partners: 2 })] });
     expect(reps).toMatchObject({ Burpee: 50, 'Box Jump': 20, Lunge: 20 });
+  });
+
+  // The owner's EMOM of 29 Dec 2026: every station a range, two of them loaded.
+  const EMOM: BoardReading = {
+    copied: [], leftOut: [], day: null,
+    parts: [part('emom', [
+      line(0, [work('Russian Kettlebell Swing', [16], 6, { upTo: 20, loadedWith: 'kettlebell', weight: { women: 24, men: 32, unit: 'kg' } })], 'kb'),
+      line(0, [work('Double Under', [40], 6, { upTo: 60 }), work('Single Under', [60], 6, { upTo: 80 })], 'rope'),
+      line(0, [work('Echo Bike', [8], 6, { upTo: 12, unit: 'cal' })]),
+      line(0, [work('Hollow Hold', [40], 6, { unit: 'sec' })]),
+    ], { clock: { cap: null, window: 60, rest: null, windows: 36 } })],
+    questions: [
+      { id: 'kb', ask: 'What weight for the swings?', answer: 'weight', movements: [], options: [] },
+      { id: 'rope', ask: 'Doubles or singles?', answer: 'choice', movements: [], options: ['Double Under', 'Single Under'] },
+    ],
+  };
+
+  it('keeps a range as the board wrote it, and asks everything about it at once', () => {
+    const { parsed, asked, reps } = save(EMOM);
+    const [exercise] = parsed.exercises;
+    expect(exercise.suggestedSets).toBe(6);
+    expect(exercise.movements?.map((m) => m.repsDisplay)).toEqual(['16-20', '40-60', '8-12', undefined]);
+    expect(asked).toHaveLength(1);
+    // As written is the middle of 16-20, six times through.
+    expect(reps['Russian Kettlebell Swing']).toBe(108);
+  });
+
+  it('asks the number of a range in the unit the board uses', () => {
+    const slots = openSlots(boardResults(readingToWorkout(EMOM), ATHLETE), new Set(), new Map());
+    const bike = slots.find((s) => s.kind === 'count' && s.subject === 'Echo Bike');
+    expect(bike).toMatchObject({ asked: true, range: true, metric: 'calories', picks: [8, 9, 10, 11, 12] });
+  });
+
+  it('asks both the weight and the open count of one line', () => {
+    const { parsed } = save({ ...READING, parts: [part('emom', [{ ...line(0, [work('Thruster', [], 4, bar)]), answers: ['w', 'n'] }])],
+      questions: [{ id: 'w', ask: 'Weight?', answer: 'weight', movements: [], options: [] }, { id: 'n', ask: 'Reps?', answer: 'number', movements: [], options: [] }] });
+    expect(parsed.exercises[0].asks?.map((a) => a.type)).toEqual(['weight', 'count']);
+  });
+
+  it('never asks calories the board already gives as if they were reps', () => {
+    const parsed = readingToWorkout({ ...READING, parts: [part('emom', [line(0, [work('Echo Bike', [10], 4, { unit: 'cal' })], 'n'), line(0, [work('Burpee', [5], 4)])])],
+      questions: [{ id: 'n', ask: 'How many calories?', answer: 'number', movements: [], options: [] }] });
+    const slots = openSlots(boardResults(parsed, ATHLETE), new Set(), new Map());
+    expect(slots.filter((s) => s.kind === 'count')).toEqual([]);
   });
 
   it('keeps a buy-in out of the rounds after it, whatever the grouping says', () => {

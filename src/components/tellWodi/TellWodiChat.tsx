@@ -4,6 +4,7 @@ import type { ChatChipView, ChatMessage, TellWodiChat as TellWodiChatState } fro
 import { CHAT_MESSAGE_ATTR, TYPING_ROW_ID, useChatViewport } from './useChatViewport';
 import { Receipts, ThreadHistory } from './ThreadHistory';
 import { ChatPanelCard } from './ChatPanelCard';
+import { ChatMoveSteps } from './ChatMoveSteps';
 import { ChatPoster } from './ChatPoster';
 import { ChatBoardPreview } from './ChatBoardPreview';
 import { ChatPickCard } from './ChatPickCard';
@@ -227,7 +228,18 @@ export function TellWodiChat({ chat, start, onStarted, isNew, thread, onBack, on
               {message.pick && !message.answered && (
                 <ChatPickCard pick={message.pick} disabled={busy != null} onAnswer={(chip) => { tap(message.id, chip); }} />
               )}
-              {message.panel && (
+              {message.panel?.byMove && (
+                <ChatMoveSteps
+                  panel={message.panel}
+                  locked={message.answered === true}
+                  disabled={busy != null}
+                  dockHost={dockHost}
+                  dockHidden={typingFor === message.id}
+                  onTypeInstead={() => inputRef.current?.focus()}
+                  onSubmit={(reply) => { tap(message.id, reply); }}
+                />
+              )}
+              {message.panel && !message.panel.byMove && (
                 <ChatPanelCard
                   panel={message.panel}
                   locked={message.answered === true}
