@@ -65,34 +65,34 @@ describe('who reads the board', () => {
     model.mockResolvedValue({ text: JSON.stringify(READING) });
   });
 
-  it('is today\'s reader for everyone, photo or words', async () => {
-    expect(await readBoard({ photo: 'AAAA' }, { isAdmin: false })).toBe(TODAYS);
-    expect(await readBoard({ text: '5 burpees' }, { isAdmin: true })).toBe(TODAYS);
-    expect(model).not.toHaveBeenCalled();
-  });
-
-  it('is never the new reader for someone who is not an admin, even with the switch left on', async () => {
-    setNewReader(true);
-    expect(await readBoard({ photo: 'AAAA' }, { isAdmin: false })).toBe(TODAYS);
-    expect(model).not.toHaveBeenCalled();
-  });
-
-  it('is the new reader for an admin who turned it on, in one call', async () => {
-    setNewReader(true);
-    const read = await readBoard({ photo: 'AAAA' }, { isAdmin: true });
+  it.each([true, false])('is the new reader for everyone, in one call (admin: %s)', async (isAdmin) => {
+    const read = await readBoard({ photo: 'AAAA' }, { isAdmin });
     expect(read.exercises.map((e) => e.name)).toEqual(['Power Snatch', 'Metcon']);
     expect(model).toHaveBeenCalledTimes(1);
     expect(photo).not.toHaveBeenCalled();
   });
 
-  it('is today\'s reader again when the new one fails', async () => {
-    setNewReader(true);
-    model.mockResolvedValue({ text: '{"copied": [' });
+  it('reads typed words with it too', async () => {
+    await readBoard({ text: '5 burpees' }, { isAdmin: false });
+    expect(model).toHaveBeenCalledTimes(1);
+    expect(words).not.toHaveBeenCalled();
+  });
+
+  it('is today\'s reader for an admin who switched the new one off — and for nobody else', async () => {
+    setNewReader(false);
     expect(await readBoard({ photo: 'AAAA' }, { isAdmin: true })).toBe(TODAYS);
+    expect(model).not.toHaveBeenCalled();
+    expect(await readBoard({ photo: 'AAAA' }, { isAdmin: false })).not.toBe(TODAYS);
+    setNewReader(true);
+    expect(await readBoard({ photo: 'AAAA' }, { isAdmin: true })).not.toBe(TODAYS);
+  });
+
+  it('is today\'s reader again when the new one fails', async () => {
+    model.mockResolvedValue({ text: '{"copied": [' });
+    expect(await readBoard({ photo: 'AAAA' }, { isAdmin: false })).toBe(TODAYS);
   });
 
   it('does not ask twice when the AI is out of requests', async () => {
-    setNewReader(true);
     model.mockRejectedValue({ status: 429, message: 'rate limit' });
     await expect(readBoard({ photo: 'AAAA' }, { isAdmin: true })).rejects.toMatchObject({ status: 429 });
     expect(photo).not.toHaveBeenCalled();

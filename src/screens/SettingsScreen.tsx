@@ -62,8 +62,8 @@ export function SettingsScreen({
           <button type="button" role="switch" aria-checked={newReader.on} className={styles.row} onClick={newReader.toggle}>
             <span className={styles.rowIcon}><ReaderIcon /></span>
             <span className={styles.rowText}>
-              <span className={styles.rowLabel}>Try the new reader</span>
-              <span className={styles.rowSub}>Only you see this. Takes longer to read a board.</span>
+              <span className={styles.rowLabel}>New reader</span>
+              <span className={styles.rowSub}>On for everyone. Only you can turn it off, on this device.</span>
             </span>
             <span className={styles.rowChevron}>{newReader.on ? 'On' : 'Off'}</span>
           </button>

@@ -9,7 +9,7 @@ export interface NewReaderSwitch {
   toggle: () => void;
 }
 
-/** "Try the new reader" — kept on this device, for an admin account only. */
+/** The new reader is on for everyone; an admin can turn it off on this device, to compare. */
 export function useNewReaderSwitch(): NewReaderSwitch {
   const { isAdmin } = useAuth();
   const [, redraw] = useState(0);

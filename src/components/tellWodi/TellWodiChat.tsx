@@ -116,7 +116,7 @@ export function TellWodiChat({ chat, start, onStarted, isNew, thread, onBack, on
     (headline?.posterId ? thread.workoutById(headline.posterId) : undefined);
   const takeover = useCelebrationTakeover(messages, (m) => cheeredWorkout(m.headline), onCelebrate);
 
-  const typingLabel = busy === 'reading-board' ? 'Reading the board…' : busy === 'thinking' ? null : undefined;
+  const typingLabel = busy === 'reading-board' ? 'Reading the board… this can take a minute' : busy === 'thinking' ? null : undefined;
 
   return (
     <div className={styles.screen} style={screenStyle}>

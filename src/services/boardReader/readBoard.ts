@@ -1,7 +1,7 @@
 /**
- * Which reader reads a board. Everyone is read by today's (openai.ts); an admin who turned "Try the
- * new reader" on is read by the new one. When the new one fails for any reason, today's reads the
- * same board, so the switch can never leave its owner without a workout.
+ * Which reader reads a board: the one-call reader, for everyone (owner, 1 Jan 2027). When it fails
+ * for any reason, the part-by-part one (openai.ts) reads the same board, so nobody is left without a
+ * workout. An admin can switch back to that one on their own device, to compare.
  */
 
 import type { ParsedWorkout } from '../../types';
@@ -17,12 +17,12 @@ export type BoardSource = { photo: string } | { text: string };
 const SWITCH = 'wodi_new_reader';
 
 export function isNewReaderOn(isAdmin: boolean): boolean {
-  return isAdmin && localStorage.getItem(SWITCH) === 'on';
+  return !(isAdmin && localStorage.getItem(SWITCH) === 'off');
 }
 
 export function setNewReader(on: boolean): void {
-  if (on) localStorage.setItem(SWITCH, 'on');
-  else localStorage.removeItem(SWITCH);
+  if (on) localStorage.removeItem(SWITCH);
+  else localStorage.setItem(SWITCH, 'off');
 }
 
 /** A reading as the workout the app runs on. Throws when it holds no work. */
