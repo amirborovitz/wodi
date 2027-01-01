@@ -6,7 +6,7 @@ import { buildSavedWorkoutTotals, sessionPartnerScope } from '../../services/sav
 import { ATHLETE } from '../../../scripts/lib/asWritten';
 import { boardResults } from './boardResults';
 import { applyAnswer, nextQuestion, openSlots, type ChatPanel } from './chatQuestions';
-import { choicesFor, emptyMoves, movesOf, movesReply, moveTitle, moveValue, withOther, withSide, withTap, type MoveDraft } from './moveSteps';
+import { choicesFor, emptyMoves, moveMissing, movesOf, movesReply, moveTitle, moveValue, rowLabel, withOther, withSide, withTap, type MoveDraft } from './moveSteps';
 
 const store = new Map<string, string>();
 vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); } });
@@ -124,6 +124,26 @@ describe('a board of ranges, a move at a time', () => {
     const [group, field] = at(panel, 'Box Step-up', 'weight');
     expect(group.noLoad).toBeDefined();
     expect(choicesFor(group, field, emptyMoves(panel).state)).toEqual([5, 10, 15, 20, 25]);
+  });
+
+  it('says on each row what it asks and what the board wrote', () => {
+    const results = boardResults(readingToWorkout(EMOM), ATHLETE);
+    const panel = nextQuestion(openSlots(results, new Set(), new Map()), results)!.panel!;
+    const labels = movesOf(panel).map((m) => m.groups.map((g) => rowLabel(g, g.fields[0], emptyMoves(panel).state)));
+    expect(labels[0][0]).toBe('Reps · board says 16-20');
+    expect(labels[0][1]).toMatch(/^Weight, kg · Rx /);
+    expect(labels.flat()).toContain('Calories · board says 8-12');
+  });
+
+  it('says what a half-answered move still lacks', () => {
+    const results = boardResults(readingToWorkout(EMOM), ATHLETE);
+    const panel = nextQuestion(openSlots(results, new Set(), new Map()), results)!.panel!;
+    const [swing] = movesOf(panel);
+    const [reps, weight] = swing.groups;
+    const half = withTap(emptyMoves(panel), weight, weight.fields[0], 20);
+    expect(moveMissing(emptyMoves(panel), swing)).toBeNull();
+    expect(moveMissing(half, swing)).toBe('no reps yet');
+    expect(moveMissing(withTap(half, reps, reps.fields[0], 20), swing)).toBeNull();
   });
 
   it('keeps words for Wodi and leaves that question open', () => {

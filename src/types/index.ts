@@ -606,6 +606,7 @@ export interface ParsedMovement {
     reps?: number;
     distance?: number;
     calories?: number;
+    repsDisplay?: string;       // Its own range ("60-80")
   };
   // The swap the ATHLETE made on this movement — never the AI, never the coach. Written at save
   // time and read back by the edit path only. On a SAVED movement the fields above are the

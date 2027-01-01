@@ -1348,28 +1348,47 @@ export function prescribesSingleMovement(exercise: Exercise): boolean {
 }
 
 /** A count the board left as a range ("20-24"), low end first — a ladder ("21-15-9") is not one. */
+interface OwnRange { board: string; did: number }
+
+/** A range that arrives folded over the repeats inside a round, back to one of them. */
+function oneTimeOf({ board, did }: OwnRange, times: number): OwnRange | undefined {
+  const [low, high] = board.split(/\s*[-–]\s*/).map((end) => Number(end) / times);
+  return [low, high, did / times].every(Number.isInteger) ? { board: `${low}-${high}`, did: did / times } : undefined;
+}
+
 function isRepRange(text: string | undefined): boolean {
   const ends = /^(\d+)\s*[-–]\s*(\d+)$/.exec(text ?? '');
   return ends != null && Number(ends[1]) < Number(ends[2]);
 }
 
+/** The board's range for the movement this line records: a swapped line's is the one it gave that option. */
+function rangeOfLine({ substitution, alternative, repsDisplay }: ParsedMovement): string | undefined {
+  const text = !substitution ? repsDisplay
+    : alternative && sameMovementName(alternative.name, substitution.selectedName) ? alternative.repsDisplay : undefined;
+  return isRepRange(text) ? text : undefined;
+}
+
 /**
  * What the athlete did each round where the board wrote a range: "20-24", and they said 22.
+ * The poster says both: the range, and their number on a small tag (owner, 1 Jan 2027).
  *
  * Read from their saved total, which exists for a range only once they gave a number. A part saved
  * before the recipe reader totalled the range's middle by itself, so there the board's words stay.
  * Rounds that differed have no one number, and keep the range too — never an average.
  */
-function ownRangeCount(
+function ownRange(
   exercise: Exercise,
-  movement: Pick<ParsedMovement, 'reps' | 'calories' | 'repsDisplay' | 'perSide'>,
+  movement: ParsedMovement,
   total: number | undefined,
   rounds: number | undefined,
-): number | undefined {
-  if (!total || !rounds || movement.reps || movement.calories || !isRepRange(movement.repsDisplay) || !wasReadAsRecipe(exercise)) return undefined;
+): OwnRange | undefined {
+  const board = rangeOfLine(movement);
+  // A line that recorded a swap holds the athlete's own number; on any other, a number is the board's.
+  const isFixed = !movement.substitution && (movement.reps || movement.calories);
+  if (!board || !total || !rounds || isFixed || !wasReadAsRecipe(exercise)) return undefined;
   if (new Set((exercise.sets ?? []).map((set) => set.actualReps)).size > 1) return undefined;
   const each = total / rounds / (movement.perSide ? 2 : 1);
-  return Number.isInteger(each) ? each : undefined;
+  return Number.isInteger(each) ? { board, did: each } : undefined;
 }
 
 /**
@@ -1414,8 +1433,8 @@ function buildCelebrationMovementRow(params: {
   together?: boolean;
   /** The board prescribed no count — the athlete's own max effort IS the quantity. */
   isMaxEffort?: boolean;
-  /** Their own count where the board wrote a range — see ownRangeCount. */
-  ownCount?: number;
+  /** The board's range and their own count in it — see ownRange. */
+  range?: OwnRange;
   /** What the board wrote when the athlete did something else — see swapFacts. */
   swap?: SwapFacts;
   /**
@@ -1424,8 +1443,9 @@ function buildCelebrationMovementRow(params: {
    */
   nest?: BoardNest;
 }): ArtifactRow {
-  const { movementName, actual, occurrenceCount, isStrength, statesOwnReps, suppressCalorieTotal, suppressDistanceTotal, isLadder, partnerSplit, teamSize, together, isMaxEffort, ownCount, swap, nest } = params;
+  const { movementName, actual, occurrenceCount, isStrength, statesOwnReps, suppressCalorieTotal, suppressDistanceTotal, isLadder, partnerSplit, teamSize, together, isMaxEffort, swap, nest } = params;
   const times = nest?.times ?? 1;
+  const range = params.range && times > 1 ? oneTimeOf(params.range, times) : params.range;
   const unfold = (value: number | undefined): number | undefined => (value != null ? value / times : undefined);
   const prescribed = nest && params.prescribed
     ? {
@@ -1538,7 +1558,7 @@ function buildCelebrationMovementRow(params: {
     accent = 'magenta';
   } else if (perRoundCalories && perRoundCalories > 0) {
     // A range whose rounds differed keeps the board's words: an average is a number nobody did.
-    primary = `${ownCount == null && isRepRange(prescribed?.repsDisplay) ? prescribed?.repsDisplay : perRoundCalories} CAL`;
+    primary = `${range?.board ?? (isRepRange(prescribed?.repsDisplay) ? prescribed?.repsDisplay : perRoundCalories)} CAL`;
     if (!suppressCalorieTotal && totalCalories && totalCalories !== perRoundCalories) {
       subNoteParts.push(totalLabel(totalCalories, 'cal'));
     }
@@ -1571,9 +1591,8 @@ function buildCelebrationMovementRow(params: {
     // The coach's own notation ("10-12", "10 (alt')") is what the athlete was asked to do — the
     // midpoint in `reps` only feeds totals. Read through readRepsDisplay so a doc saved before
     // the parser validated the field can't print its either/or echo ("4 / 8") as a rep count.
-    // A range is the one notation the athlete answers: they did 22 of the "20-24", so it says 22.
-    primary = ownCount != null ? `${ownCount}`
-      : readRepsDisplay({ repsDisplay: prescribed?.repsDisplay, alternative: prescribed?.alternative }) ?? `${perRoundReps}`;
+    primary = range?.board
+      ?? readRepsDisplay({ repsDisplay: prescribed?.repsDisplay, alternative: prescribed?.alternative }) ?? `${perRoundReps}`;
     // Carrying a load decides this row's COLOUR. It must not also decide whether the row states
     // a total: a total equal to the per-round count is the same number printed twice, and a
     // kettlebell row is no more in need of that repetition than a burpee row beside it. A
@@ -1638,6 +1657,7 @@ function buildCelebrationMovementRow(params: {
     // The board's movement when this row is a substitute for it. The row already DISPLAYS the
     // substitute (baseDisplayName above); this is what says so out loud.
     ...(swap ?? { substitutedFrom: substitutedFromName(actual, prescribed?.alternative) }),
+    ...(range && primary.startsWith(range.board) ? { did: range.did } : {}),
     accent,
     repeatCount,
     partnerSplit,
@@ -2350,8 +2370,8 @@ function buildStrengthBlockRows(exercise: Exercise, movements: MovementTotal[]):
       const countedReps = counted.reduce((sum, reps) => sum + reps, 0);
       const didOtherwise = section.movements.length === 1 && blockReps != null && countedReps > 0 && countedReps !== blockReps;
       const totalReps = (occurrences.get(key) ?? 1) === 1 ? (actual?.totalReps ?? blockReps) : didOtherwise ? countedReps : blockReps;
-      const own = (occurrences.get(key) ?? 1) === 1 ? ownRangeCount(exercise, mov, actual?.totalReps, rounds) : undefined;
-      const perSet = own?.toString() ?? mov.repsDisplay ?? (mov.reps != null && mov.reps > 0 ? String(mov.reps) : undefined);
+      const own = (occurrences.get(key) ?? 1) === 1 ? ownRange(exercise, mov, actual?.totalReps, rounds) : undefined;
+      const perSet = own?.board ?? mov.repsDisplay ?? (mov.reps != null && mov.reps > 0 ? String(mov.reps) : undefined);
       // A block the board leaves open ("max reps") says so; the athlete's count rides with their bar.
       const openReps = ((mov.isMaxReps && !perSet) || didOtherwise) && counted.length > 0 ? counted.join('-') : undefined;
       const openPrimary = rounds > 1 ? `${rounds} × Max` : 'Max';
@@ -2374,6 +2394,7 @@ function buildStrengthBlockRows(exercise: Exercise, movements: MovementTotal[]):
         subNote: totalReps ? `${totalReps} total` : undefined,
         mineKey: actual?.name ?? displayName,
         ...swapFacts(actual, mov),
+        ...(own && !setList ? { did: own.did } : {}),
         // The name-keyed mine map holds ONE value per movement, so blocks sharing a lift would
         // all read the merged figure. This row already resolved its own occupant's load — and a
         // block of a repeated lift with no load of its own (an empty bar before the working sets)
@@ -3899,8 +3920,8 @@ export function buildPageArtifactSections(
           actual: movement,
           repeatCount: timesDone,
           // A pair's saved total is one athlete's share, not what a round of the board's work was.
-          ownCount: parsedMovement && !splitInfo
-            ? ownRangeCount(exercise, parsedMovement, movement.totalReps || movement.totalCalories, timesDone)
+          range: parsedMovement && !splitInfo
+            ? ownRange(exercise, parsedMovement, movement.totalReps || movement.totalCalories, timesDone)
             : undefined,
           swap: parsedMovement && swapFacts(movement, parsedMovement),
           nest: parsedMovement && !onceOnly ? boardNest(parsedMovement) : undefined,

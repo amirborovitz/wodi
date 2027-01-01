@@ -1602,8 +1602,8 @@ station-emom-cycles-encoding
   POSTER
   page 1 · EMOM · hero 220 TOTAL REPS
     [5×]
-    11 Pull-ups · 55 total
-    18 Alternating Kettlebell Swings · mine 50kg · 90 total
+    10-12 Pull-ups ✓ 11 · 55 total
+    16-20 Alternating Kettlebell Swings ✓ 18 · mine 50kg · 90 total
     15 Box Jumps · 75 total
 
 station-emom-flutter-kick-time
@@ -1655,8 +1655,8 @@ station-emom-rep-ranges
   POSTER
   page 1 · EMOM · hero 220 TOTAL REPS
     [5×]
-    11 Pull-ups · 55 total
-    18 Alternating Kettlebell Swings · mine 50kg · 90 total
+    10-12 Pull-ups ✓ 11 · 55 total
+    16-20 Alternating Kettlebell Swings ✓ 18 · mine 50kg · 90 total
     15 Box Jumps · 75 total
 
 thrust-interval-amrap-run-buyin

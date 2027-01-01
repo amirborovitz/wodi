@@ -66,6 +66,21 @@ export function choicesFor(group: ChatPanelGroup, field: ChatPanelField, state: 
   return weightRow(anchor, kit.step, floor ?? 0, WEIGHT_CHOICES);
 }
 
+const MEASURE_NAMES: Record<string, string> = { reps: 'Reps', cal: 'Calories', m: 'Metres' };
+
+/** What a row asks, in words, with what the board says: "Reps · board says 16-20", "Weight, kg · Rx 24/32". */
+export function rowLabel(group: ChatPanelGroup, field: ChatPanelField, state: PanelDraftState): string {
+  const unit = unitOf(state, group, field);
+  const which = group.fields.length > 1 ? `${field.label} · ` : '';
+  if (isWeight(field)) {
+    const rx = group.rx ? ` · Rx ${group.rx.weights.join('/')}${group.rx.unit === unit ? '' : ` ${group.rx.unit}`}` : '';
+    return `${which}Weight, ${unit}${group.pair ? ' each' : ''}${rx}`;
+  }
+  const board = choicesFor(group, field, state);
+  const range = board.length > 1 ? ` · board says ${Math.min(...board)}-${Math.max(...board)}` : '';
+  return `${which}${MEASURE_NAMES[unit] ?? unit}${range}`;
+}
+
 const without = (typed: MoveDraft['typed'], keys: string[]): MoveDraft['typed'] => (
   Object.fromEntries(Object.entries(typed).filter(([key]) => !keys.includes(key))));
 
@@ -130,6 +145,15 @@ export function moveValue(draft: MoveDraft, move: Move): string | null {
     return given.length > 0 ? [`${group.prefix}${[...new Set(given)].join(` ${group.joiner} `)}`] : [];
   });
   return said.length > 0 ? said.join(' · ') : null;
+}
+
+/** What a half-answered move still lacks: "no reps yet". Null when it is whole, or skipped altogether. */
+export function moveMissing(draft: MoveDraft, move: Move): string | null {
+  if (moveValue(draft, move) == null) return null;
+  const lacking = move.groups.flatMap((group) => group.fields
+    .filter((field) => draft.state.values[panelFieldKey(field)] == null && !draft.state.unloaded.has(field.slotId) && !wordsIn(draft, field))
+    .map((field) => (isWeight(field) ? 'weight' : unitOf(draft.state, group, field))));
+  return lacking.length > 0 ? `no ${[...new Set(lacking)].join(' or ')} yet` : null;
 }
 
 /** Everything at once: numbers and sides as answers, words with what they are about. */

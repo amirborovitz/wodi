@@ -6,7 +6,7 @@ import type { Exercise, MovementTotal } from '../../../../types';
 
 /**
  * An EMOM where every minute is the next station (owner's design, 30 Dec 2026): numbered stations,
- * the athlete's own counts, SCALED beside an easier movement, and the reps added up as the result.
+ * the board's range with the athlete's own count on a tag, SCALED beside an easier movement, and the reps added up as the result.
  */
 vi.mock('react', async (original) => {
   const react = await original<typeof import('react')>();
@@ -38,11 +38,11 @@ const total = (doc: Doc, name: string): MovementTotal => doc.workloadBreakdown.m
 describe('one station a minute', () => {
   it('prints each station with its number, what they did, and its total', () => {
     expect(poster().drawn).toEqual([
-      '1|20 Russian KB Swings = 120 / 24\u00a0kg · Rx 32\u00a0kg',
-      '2|14 Alternating Box Step-ups = 84 / 15\u00a0kg',
+      '1|16-20 Russian KB Swings|✓ 20 = 120 / 24\u00a0kg · Rx 32\u00a0kg',
+      '2|12-16 Alternating Box Step-ups|✓ 14 = 84 / 15\u00a0kg',
       '3|100 Single Unders|SCALED|Rx: 40-60 DU = 600',
-      '4|16 Goblet Squats = 96 / 17.5\u00a0kg',
-      '5|12 CAL Echo Bike = 72 CAL',
+      '4|12-16 Goblet Squats|✓ 16 = 96 / 17.5\u00a0kg',
+      '5|8-12 CAL Echo Bike|✓ 12 = 72 CAL',
       '6|40s Hollow Hold = 4:00',
     ]);
   });
@@ -71,6 +71,11 @@ describe('one station a minute', () => {
     expect(drawn[4]).toMatch(/^5\|8-12 CAL Echo Bike = 72 CAL/);
   });
 
+  it('an easier movement with a range of its own shows that range and their count', () => {
+    const { drawn } = poster((doc) => { doc.exercises[0].movements![2].alternative!.repsDisplay = '60-80'; });
+    expect(drawn[2]).toBe('3|60-80 Single Unders|✓ 100|SCALED|Rx: 40-60 DU = 600');
+  });
+
   it('a movement that is not easier is a swap, not SCALED', () => {
     const { drawn } = poster((doc) => {
       const row = doc.exercises[0].movements![2];
@@ -86,12 +91,12 @@ describe('one station a minute', () => {
       Object.assign(doc.exercises[0].movements![2], { name: 'Double Under', reps: undefined, substitution: undefined });
       Object.assign(total(doc, 'Single Under'), { name: 'Double Under', originalMovement: undefined, wasSubstituted: undefined, totalReps: 300 });
     });
-    expect(drawn[2]).toBe('3|50 Double Unders = 300');
+    expect(drawn[2]).toBe('3|40-60 Double Unders|✓ 50 = 300');
   });
 
   it('every movement in every interval is a round, not a station', () => {
     const { wod, drawn } = poster((doc) => { Object.assign(doc.exercises[0], { intervalCount: 6, intervalSeconds: 360 }); });
     expect(wod.format).not.toContain('STATION');
-    expect(drawn[0]).toMatch(/^20 Russian/);
+    expect(drawn[0]).toMatch(/^16-20 Russian KB Swings\|✓ 20/);
   });
 });

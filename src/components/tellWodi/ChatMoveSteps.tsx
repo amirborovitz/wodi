@@ -21,7 +21,7 @@ interface ChatMoveStepsProps {
 function ButtonRow({ row, disabled, onEnter }: { row: StepRow; disabled: boolean; onEnter: () => void }): React.ReactElement {
   return (
     <div>
-      <p className={styles.unit}>{row.unit}</p>
+      <p className={styles.unit}>{row.label}</p>
       <div className={`${styles.chips} ${row.weight ? styles.small : ''}`}>
         {row.chips.map((chip) => (
           <motion.button key={chip.label} type="button" className={`${styles.chip} ${chip.on ? styles.on : ''}`} aria-pressed={chip.on} disabled={disabled} whileTap={{ scale: 0.94 }} onClick={chip.tap}>
@@ -38,7 +38,7 @@ function ButtonRow({ row, disabled, onEnter }: { row: StepRow; disabled: boolean
           className={styles.field}
           autoFocus
           enterKeyHint="next"
-          aria-label={`Other, ${row.unit}`}
+          aria-label={`Other, ${row.label}`}
           placeholder={row.weight ? 'e.g. 22, or “20 then 24”' : 'e.g. 25, or “16 then 12 at the end”'}
           value={row.other.text}
           disabled={disabled}
@@ -66,7 +66,7 @@ export function ChatMoveSteps({ panel, disabled, locked, onSubmit, dockHost, doc
             <li key={move.key}>
               <button type="button" className={styles.doneRow} disabled={disabled} onClick={move.open} aria-label={`Change ${move.title}`}>
                 <span className={styles.doneTitle}>{move.title}</span>
-                <span className={move.value ? styles.doneValue : styles.doneEmpty}>{move.value ?? 'skipped'}</span>
+                <span className={move.value ? styles.doneValue : styles.doneEmpty}>{move.value ?? 'skipped'}{move.missing && <span className={styles.missing}> · {move.missing}</span>}</span>
               </button>
             </li>
           ))}

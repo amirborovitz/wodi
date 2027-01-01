@@ -17,11 +17,12 @@
             "repeatCount": 4
           },
           {
-            "primary": "12",
+            "primary": "10-12",
             "name": "Reverse Shrug",
             "subNote": "48 total",
             "totalNote": "48 total",
             "mineKey": "Reverse Shrug",
+            "did": 12,
             "accent": "magenta",
             "repeatCount": 4
           },
@@ -173,7 +174,8 @@
         },
         {
           "kind": "line",
-          "rx": "12 Reverse Shrug",
+          "rx": "10-12 Reverse Shrug",
+          "did": 12,
           "load": "",
           "mine": "",
           "team": "",

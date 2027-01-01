@@ -98,9 +98,11 @@ function toMovement(m: RecipeMovement, path: RecipePath, factor: number, station
   if (m.alternative) {
     const altField = QUANTITY_FIELD[m.alternative.kind];
     const altN = amountNumber(m.alternative.amount, factor);
+    const altDisplay = altN == null ? amountDisplay(m.alternative.amount, factor) : undefined;
     movement.alternative = {
       name: m.alternative.name,
       ...(altN != null && altField !== 'time' ? { [altField]: altN } : {}),
+      ...(altDisplay ? { repsDisplay: altDisplay } : {}),
     };
   }
   if (stationLabel) movement.stationLabel = stationLabel;

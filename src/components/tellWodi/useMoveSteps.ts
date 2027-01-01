@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { panelFieldKey, type ChatPanel } from './chatQuestions';
 import { unitOf, withNoLoad } from './panelDraft';
 import {
-  choicesFor, emptyMoves, movesOf, movesReply, moveTitle, moveValue, withOther, withoutMove, withSide, withTap,
+  choicesFor, emptyMoves, moveMissing, movesOf, movesReply, moveTitle, moveValue, rowLabel, withOther, withoutMove, withSide, withTap,
   type MoveDraft, type MoveReply,
 } from './moveSteps';
 
@@ -11,15 +11,14 @@ export interface StepChip { label: string; on: boolean; last: boolean; tap: () =
 /** One row of buttons: the reps, or the weight. */
 export interface StepRow {
   key: string;
-  /** "reps", "kg · Rx 24/32". */
-  unit: string;
+  label: string;
   weight: boolean;
   chips: StepChip[];
   other: { label: string; on: boolean; open: boolean; text: string; toggle: () => void; type: (text: string) => void };
 }
 
 export interface MoveSteps {
-  done: { key: string; title: string; value: string | null; open: () => void }[];
+  done: { key: string; title: string; value: string | null; missing: string | null; open: () => void }[];
   /** The movement being asked; null once every one has been, before sending. */
   current: { key: string; title: string; choice: { labels: string[]; on: number; pick: (side: number) => void } | null; rows: StepRow[] } | null;
   /** The ones after it, by position only: "2 of 5". */
@@ -74,11 +73,9 @@ export function useMoveSteps(panel: ChatPanel, onSubmit: (reply: MoveReply) => v
       else setDraft(next);
     };
     const choices = choicesFor(group, field, draft.state);
-    const rx = weight && group.rx ? ` · Rx ${group.rx.weights.join('/')}${group.rx.unit === unit ? '' : ` ${group.rx.unit}`}` : '';
-    const which = group.fields.length > 1 ? `${field.label} ` : '';
     return {
       key,
-      unit: `${which}${weight && group.pair ? `${unit} each` : unit}${rx}`,
+      label: rowLabel(group, field, draft.state),
       weight,
       chips: [
         ...(group.noLoad && field === group.fields[0] ? [{
@@ -104,7 +101,7 @@ export function useMoveSteps(panel: ChatPanel, onSubmit: (reply: MoveReply) => v
 
   return {
     done: moves.slice(0, reached).map((m, index) => ({
-      key: m.title, title: moveTitle(m, draft.state), value: moveValue(draft, m), index,
+      key: m.title, title: moveTitle(m, draft.state), value: moveValue(draft, m), missing: moveMissing(draft, m), index,
       open: () => { setAt(index); setTyping(null); },
     })).filter((m) => m.index !== at),
     current: move ? {

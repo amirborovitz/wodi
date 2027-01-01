@@ -66,6 +66,11 @@
   color: var(--wodi-dim2);
 }
 
+.missing {
+  color: var(--wodi-dim);
+  font-size: 16px;
+}
+
 .card {
   display: flex;
   flex-direction: column;

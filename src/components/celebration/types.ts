@@ -135,6 +135,8 @@ export interface ArtifactRow {
   substitutedFrom?: string;
   /** The board's line ("40-60 Double Unders") when this row is an EASIER movement: tagged SCALED. */
   scaledFrom?: string;
+  /** What the athlete did each round where `primary` is the board's range: "16-20 … ✓ 20". */
+  did?: number;
   /** This row is the Nth station of a rotation with one movement each interval (stationRotation). */
   stationNumber?: number;
   // This row's athlete value, resolved at row-build time and used INSTEAD of the mineKey lookup.

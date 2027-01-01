@@ -170,6 +170,8 @@ export interface PosterLine {
   swapFrom?: string;
   /** The board's line when `rx` is an easier movement: tagged SCALED, with "Rx: …" under it. */
   scaledFrom?: string;
+  /** What the athlete did each round where `rx` states the board's range: a small "✓ 20" beside it. */
+  did?: number;
   /** The Nth station of a rotation: its number leads the line. */
   stationNumber?: number;
   /** The board's Rx as numbers — see ArtifactRow.rxLoad. */
@@ -1240,6 +1242,7 @@ function artifactRowToPosterLine(row: ArtifactRow, mineMap?: Map<string, string>
       rx: rxLabel.trim(),
       swapFrom: row.substitutedFrom,
       ...(row.scaledFrom ? { scaledFrom: row.scaledFrom } : {}),
+    ...(row.did != null ? { did: row.did } : {}),
       load: '',
       mine: '',
       team: '',
@@ -1352,6 +1355,7 @@ function artifactRowToPosterLine(row: ArtifactRow, mineMap?: Map<string, string>
     rx: rxLabel.trim(),
     swapFrom: row.substitutedFrom,
     ...(row.scaledFrom ? { scaledFrom: row.scaledFrom } : {}),
+    ...(row.did != null ? { did: row.did } : {}),
     ...(row.stationNumber ? { stationNumber: row.stationNumber, station: true } : {}),
     ...(row.rxLoad ? { rxLoad: row.rxLoad } : {}),
     load,

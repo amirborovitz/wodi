@@ -323,19 +323,29 @@ function formatTotalNote(note: string | undefined): string | null {
     .replace(/\breps\b/i, 'REPS');
 }
 
+/** Its own dark ground, a step off the darkest card: white on it reads on every skin. */
+const DID_GROUND = '#2E3036';
+
 /**
  * What the athlete did, and what the board wrote when that was something else.
  *
  * An easier movement is tagged SCALED with the board's line under it (owner's design, 30 Dec
  * 2026). Any other swap is "Echo Bike ⇄ Run" with no wording: neither side ranks above the other.
- * A station of a rotation leads with its number.
+ * A station of a rotation leads with its number. Where the board wrote a range, the athlete's own
+ * number follows it on a small tag: "16-20 KB Swings ✓ 20" (owner, 1 Jan 2027).
  *
  * The board's words are dimmed with OPACITY rather than a colour, so they stay correct on chalk,
  * paper and foil alike without any skin having to hand over its palette — dimmed only as far as
  * still reads at 4.5:1 on every card (rules §7; 0.5 fell to 3.1 on cream and yellow). The tag
  * brings its own dark ground for the same reason: yellow on it reads on every card.
  */
-function movementLabel(name: string, { swapFrom, scaledFrom, stationNumber }: PosterLine): React.ReactNode {
+function movementLabel(movement: string, { swapFrom, scaledFrom, stationNumber, did }: PosterLine): React.ReactNode {
+  const name = did == null ? movement : (
+    <>
+      {movement}
+      <span style={{ display: 'inline-block', marginLeft: 7, padding: '1px 5px', verticalAlign: 'middle', borderRadius: 9, background: DID_GROUND, color: '#fff', fontFamily: fM, fontSize: 10.5, fontWeight: 600, lineHeight: 1.3, whiteSpace: 'nowrap' }}>{`✓ ${did}`}</span>
+    </>
+  );
   const label = scaledFrom ? (
     <>
       {name}

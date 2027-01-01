@@ -6,13 +6,14 @@
       "repeat": 6,
       "rows": [
         {
-          "primary": "20",
+          "primary": "16-20",
           "name": "Russian Kettlebell Swings",
           "nameWithLoad": "Russian Kettlebell Swings @ 24kg",
           "loadNote": "24kg",
           "subNote": "120 total",
           "totalNote": "120 total",
           "mineKey": "Russian Kettlebell Swing",
+          "did": 20,
           "accent": "yellow",
           "repeatCount": 6,
           "stationNumber": 1,
@@ -23,13 +24,14 @@
           }
         },
         {
-          "primary": "14",
+          "primary": "12-16",
           "name": "Alternating Box Step-ups",
           "nameWithLoad": "Alternating Box Step-ups @ 15kg",
           "loadNote": "15kg",
           "subNote": "84 total",
           "totalNote": "84 total",
           "mineKey": "Alternating Box Step-up",
+          "did": 14,
           "accent": "yellow",
           "repeatCount": 6,
           "stationNumber": 2
@@ -46,23 +48,25 @@
           "stationNumber": 3
         },
         {
-          "primary": "16",
+          "primary": "12-16",
           "name": "Goblet Squats",
           "nameWithLoad": "Goblet Squats @ 17.5kg",
           "loadNote": "17.5kg",
           "subNote": "96 total",
           "totalNote": "96 total",
           "mineKey": "Goblet Squat",
+          "did": 16,
           "accent": "yellow",
           "repeatCount": 6,
           "stationNumber": 4
         },
         {
-          "primary": "12 CAL",
+          "primary": "8-12 CAL",
           "name": "Echo Bike",
           "subNote": "72 cal total",
           "totalNote": "72 cal total",
           "mineKey": "Echo Bike",
+          "did": 12,
           "accent": "magenta",
           "repeatCount": 6,
           "stationNumber": 5
@@ -89,13 +93,14 @@
         "repeat": 6,
         "rows": [
           {
-            "primary": "20",
+            "primary": "16-20",
             "name": "Russian Kettlebell Swings",
             "nameWithLoad": "Russian Kettlebell Swings @ 24kg",
             "loadNote": "24kg",
             "subNote": "120 total",
             "totalNote": "120 total",
             "mineKey": "Russian Kettlebell Swing",
+            "did": 20,
             "accent": "yellow",
             "repeatCount": 6,
             "stationNumber": 1,
@@ -106,13 +111,14 @@
             }
           },
           {
-            "primary": "14",
+            "primary": "12-16",
             "name": "Alternating Box Step-ups",
             "nameWithLoad": "Alternating Box Step-ups @ 15kg",
             "loadNote": "15kg",
             "subNote": "84 total",
             "totalNote": "84 total",
             "mineKey": "Alternating Box Step-up",
+            "did": 14,
             "accent": "yellow",
             "repeatCount": 6,
             "stationNumber": 2
@@ -129,23 +135,25 @@
             "stationNumber": 3
           },
           {
-            "primary": "16",
+            "primary": "12-16",
             "name": "Goblet Squats",
             "nameWithLoad": "Goblet Squats @ 17.5kg",
             "loadNote": "17.5kg",
             "subNote": "96 total",
             "totalNote": "96 total",
             "mineKey": "Goblet Squat",
+            "did": 16,
             "accent": "yellow",
             "repeatCount": 6,
             "stationNumber": 4
           },
           {
-            "primary": "12 CAL",
+            "primary": "8-12 CAL",
             "name": "Echo Bike",
             "subNote": "72 cal total",
             "totalNote": "72 cal total",
             "mineKey": "Echo Bike",
+            "did": 12,
             "accent": "magenta",
             "repeatCount": 6,
             "stationNumber": 5
@@ -231,7 +239,8 @@
       },
       {
         "kind": "line",
-        "rx": "20 Russian Kettlebell Swings",
+        "rx": "16-20 Russian Kettlebell Swings",
+        "did": 20,
         "stationNumber": 1,
         "station": true,
         "rxLoad": {
@@ -246,7 +255,8 @@
       },
       {
         "kind": "line",
-        "rx": "14 Alternating Box Step-ups",
+        "rx": "12-16 Alternating Box Step-ups",
+        "did": 14,
         "stationNumber": 2,
         "station": true,
         "load": "",
@@ -267,7 +277,8 @@
       },
       {
         "kind": "line",
-        "rx": "16 Goblet Squats",
+        "rx": "12-16 Goblet Squats",
+        "did": 16,
         "stationNumber": 4,
         "station": true,
         "load": "",
@@ -277,7 +288,8 @@
       },
       {
         "kind": "line",
-        "rx": "12 CAL Echo Bike",
+        "rx": "8-12 CAL Echo Bike",
+        "did": 12,
         "stationNumber": 5,
         "station": true,
         "load": "",
@@ -307,7 +319,8 @@
         },
         {
           "kind": "line",
-          "rx": "20 Russian Kettlebell Swings",
+          "rx": "16-20 Russian Kettlebell Swings",
+          "did": 20,
           "stationNumber": 1,
           "station": true,
           "rxLoad": {
@@ -322,7 +335,8 @@
         },
         {
           "kind": "line",
-          "rx": "14 Alternating Box Step-ups",
+          "rx": "12-16 Alternating Box Step-ups",
+          "did": 14,
           "stationNumber": 2,
           "station": true,
           "load": "",
@@ -343,7 +357,8 @@
         },
         {
           "kind": "line",
-          "rx": "16 Goblet Squats",
+          "rx": "12-16 Goblet Squats",
+          "did": 16,
           "stationNumber": 4,
           "station": true,
           "load": "",
@@ -353,7 +368,8 @@
         },
         {
           "kind": "line",
-          "rx": "12 CAL Echo Bike",
+          "rx": "8-12 CAL Echo Bike",
+          "did": 12,
           "stationNumber": 5,
           "station": true,
           "load": "",
